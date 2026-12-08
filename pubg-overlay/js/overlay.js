@@ -62,7 +62,7 @@
   let ac = null;
   window.__sfx = [];
   function sfx(kind) {
-    if (!live.show.sound) return;
+    if (kind.startsWith('sk') ? live.show.skSound === false : !live.show.sound) return;     // streamer kill sounds have their own switch
     window.__sfx.push(kind);
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
@@ -88,6 +88,15 @@
       else if (kind === 'champ') { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i * .14, .5, 'triangle', .3)); tone(1047, 1047, .56, 1.1, 'triangle', .32); noise(0, .7, 500, 6000, .14); }
       else if (kind === 'scene') noise(0, .5, 300, 3000, .2);
       else if (kind === 'tick') tone(880, 880, 0, .09, 'square', .1);
+      /* streamer kills: a sharp hit that gets bigger with the combo */
+      else if (/^sk[1-5]$/.test(kind)) {
+        const n = +kind[2];
+        for (let i = 0; i < Math.min(n, 4); i++) { tone(1100 + i * 260, 1700 + i * 320, i * .09, .14, 'square', .16); noise(i * .09, .1, 3000, 9000, .12); }
+        if (n >= 3) tone(150, 45, 0, .5, 'sine', .55);
+        if (n >= 4) noise(0, .6, 600, 7000, .2);
+        if (n >= 5) [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, .25 + i * .08, .5, 'triangle', .22));
+      }
+      else if (kind === 'skboom') { noise(0, .55, 1800, 90, .55); tone(95, 32, 0, .6, 'sine', .8); }
     } catch (e) { /* no audio available */ }
   }
 
@@ -194,6 +203,22 @@
     el.classList.remove('hide'); sfx('elim');
     setTimeout(() => { el.classList.add('hide'); setTimeout(() => { elimBusy = false; nextElim(); }, 600); }, elimQ.length ? 3200 : 5000);
   }
+  /* ---------- streamer kills: logos + count + sound ---------- */
+  const SK_TAG = { gren: 'GRENADE', fire: 'MOLOTOV', knife: 'KNIFE', car: 'VEHICLE', snip: 'SNIPER' };
+  const SK_TITLE = ['', 'KILL', 'DOUBLE KILL', 'TRIPLE KILL', 'QUADRA KILL'];
+  let skT = 0, skOn = false;
+  function showSk(b) {
+    const s = (cfg.streamers || []).find(x => x.id === b.sid), el = $('sk');
+    if (!s || live.show.scene) return;
+    const n = Math.max(1, b.n || 1), multi = n >= 5 ? 'RAMPAGE' : SK_TITLE[n];
+    const head = b.c ? 'CLUTCH' : multi, sub = [b.c ? multi : '', SK_TAG[b.w] || '', s.name].filter(Boolean).map(esc).join(' · ');
+    const logos = [s.logo2, s.logo].filter(Boolean).map(u => img(u)).join('') || `<div class="nolg">${esc((s.name || '?').slice(0, 2))}</div>`;
+    const changed = setHtml(el, `<div class="sk-in"><div class="sk-lg">${logos}</div><div class="sk-n">×<b>${n}</b></div><div class="sk-t"><b>${esc(head)}</b><span>${sub}</span></div></div>`);
+    el.classList.remove('hide'); skOn = true;
+    if (changed || b.k > 0) { const in_ = el.firstChild; in_.classList.remove('bump'); void in_.offsetWidth; in_.classList.add('bump'); }
+    if (b.k > 0 || b.test) { sfx('sk' + Math.min(5, n)); if (b.w === 'gren') setTimeout(() => sfx('skboom'), 120); }
+    clearTimeout(skT); skT = setTimeout(() => { el.classList.add('hide'); skOn = false; }, 5500);   // stays while the combo goes on
+  }
   function takeBanners() {
     const first = seen === null;
     if (first) seen = {};
@@ -202,12 +227,12 @@
     // Old banners are never replayed: not after a (re)load, and not when a whole backlog
     // arrives at once after a lost connection. Nothing pops over a fullscreen scene either.
     if (!first && fresh.length <= 5 && !live.show.scene) {
-      fresh.forEach(b => (b.type === 'teamelim' ? elimQ : popQ).push(Object.assign({ _in: Date.now() }, b)));
+      fresh.forEach(b => { if (b.type === 'strimer') showSk(b); else (b.type === 'teamelim' ? elimQ : popQ).push(Object.assign({ _in: Date.now() }, b)); });
     }
     // never fall far behind the game: keep only the newest few
     if (popQ.length > 3) popQ.splice(0, popQ.length - 3);
     if (elimQ.length > 3) elimQ.splice(0, elimQ.length - 3);
-    if (live.show.scene) { popQ.length = 0; elimQ.length = 0; $('telim').classList.add('hide'); $('pop').classList.remove('on'); }
+    if (live.show.scene) { popQ.length = 0; elimQ.length = 0; $('telim').classList.add('hide'); $('pop').classList.remove('on'); $('sk').classList.add('hide'); }
     nextPop(); nextElim();
   }
 

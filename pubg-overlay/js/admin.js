@@ -59,7 +59,7 @@
     const J = JSON.stringify;
     new Set(Object.keys(b.players).concat(Object.keys(a.players))).forEach(id => { if (J(b.players[id]) !== J(a.players[id])) p.players[id] = b.players[id] || null; });
     new Set(Object.keys(b.teams).concat(Object.keys(a.teams))).forEach(id => { if (J(b.teams[id]) !== J(a.teams[id])) p.teams[id] = b.teams[id] || null; });
-    ['startedAt', 'zone', 'matchNo', 'map', 'show'].forEach(k => { if (J(b[k]) !== J(a[k])) p.top[k] = b[k] === undefined ? null : b[k]; });
+    ['startedAt', 'zone', 'matchNo', 'map', 'show', 'sk'].forEach(k => { if (J(b[k]) !== J(a[k])) p.top[k] = b[k] === undefined ? null : b[k]; });
     const had = new Set(b.banners.map(x => x.id)); p.ban = a.banners.filter(x => !had.has(x.id)).map(x => x.id);
     const hadL = new Set(b.log.map(J)); p.log = a.log.map(J).filter(x => !hadL.has(x));
     return p;
@@ -210,7 +210,16 @@
   window.AdminAPI = {
     roster: () => gridTeams().flatMap(t => t.players.map(p => ({ pid: p.id, tid: t.id, tag: t.tag, name: p.name, nick: p.nick || '', st: (live.players[p.id] || {}).st || 'a' }))),
     label: pid => ix.p[pid] ? ix.p[pid].t.tag + ' · ' + ix.p[pid].p.name : '?',
-    kind: autoKind, event: autoEvent, render: () => render(), room: () => Store.room
+    kind: autoKind, event: autoEvent, render: () => render(), room: () => Store.room,
+    streamer: () => cfg.streamers.find(s => s.id === cfg.streamerId) || null,
+    skSound: () => live.show.skSound !== false,
+    skToggleSound: () => { const on = !(live.show.skSound !== false); act(() => { live.show.skSound = on; }); },
+    /* k kills by streamer sid (k = 0: only the label of the running combo changed); n / w / c are worked out by the caller (act may run twice) */
+    skEvent: (sid, k, n, w, c, test) => act(() => {
+      if (k > 0) { const s = live.sk[sid] || (live.sk[sid] = { k: 0 }); s.k += k; }
+      banner({ type: 'strimer', sid, k, n, w: w || '', c: !!c, test: !!test });
+    }),
+    skFix: (sid, d) => act(() => { const s = live.sk[sid] || (live.sk[sid] = { k: 0 }); s.k = Math.max(0, s.k + d); })
   };
   /* back to alive: the killer loses that kill and the log line goes (used by ☠ on a dead player and by the log editor) */
   function unkill(pid, entryId) {
@@ -360,6 +369,7 @@
     return `${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}</div></div>
     ${musicHtml()}
     ${camHtml()}
+    ${typeof Streamer !== 'undefined' && !MOB ? Streamer.mini() : ''}
     <div class="box"><h3>Zona</h3><div class="row"><input type="number" data-u="zone" value="${ui.zone}" style="max-width:80px"><span>sek</span><button class="pri" data-a="zone">Boshlash</button><button data-a="zoneOff">To'xtatish</button></div>
       <p class="hint">Oxirgi ${cfg.zoneShowAt} soniyada "CIRCLE CLOSING IN" chiqadi.</p></div>
     <div class="box"><h3>O'yinchi bannerlari ${se ? '' : '(avval o\'yinchini tanlang)'}</h3>
@@ -435,6 +445,19 @@
       ${players.slice(0, 30).map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.e.t.tag)} · ${esc(x.e.p.name)}</td><td>${x.s.k}</td><td>${x.s.kn}</td><td>${Math.round(x.s.dmg)}</td><td>${x.s.n ? U.mmss(x.s.surv / x.s.n) : '-'}</td></tr>`).join('')}</table></div></div></div>
     <div class="box"><h3>Yakunlangan matchlar — ${esc(cfg.stage)}</h3>${hist.matches.map(m => (m.sid || 'main') !== cfg.stageId ? '' : `<details class="fm"><summary>Match ${m.no} — ${esc(m.map || '')} <small>· ${m.at ? new Date(m.at).toLocaleTimeString().slice(0, 5) : ''}</small></summary>${tbl(U.matchRows(cfg, m))}<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="dng" data-a="delMatch" data-id="${esc(U.mid(m))}">🗑 Match ${m.no} natijasini o'chirish</button></div></details>`).join('') || '<p class="hint">Hali yo\'q.</p>'}</div>
     ${hist.trash.length ? `<div class="box"><h3>O'chirilgan natijalar <small>(qaytarish mumkin)</small></h3>${hist.trash.map(m => `<div class="row"><span style="flex:1">Match ${m.no} — ${esc(m.map || '')} <small class="hint">· ${esc((cfg.stages.find(x => x.id === (m.sid || 'main')) || {}).name || '?')} · o'chirildi ${m.deletedAt ? new Date(m.deletedAt).toLocaleString().slice(0, 17) : ''}</small></span><button data-a="undelMatch" data-id="${esc(U.mid(m))}">↩ Qaytarish</button></div>`).join('')}</div>` : ''}`;
+  }
+
+  /* ---------- STREAMER tab ---------- */
+  function strimerHtml() {
+    const list = cfg.streamers.map(s => `<div class="skc ${s.id === cfg.streamerId ? 'cur' : ''}">
+        <div class="row"><span style="width:64px">${up(s.logo, 'slogo', s.id, 'Asosiy logo')}</span><span style="width:64px">${up(s.logo2, 'slogo2', s.id, 'Ikkinchi logo (ixtiyoriy)')}</span>
+          <input data-sk="name" data-id="${s.id}" value="${esc(s.name)}" placeholder="Strimer nomi" style="flex:1"><button class="dng" data-a="skDel" data-id="${s.id}" title="O'chirish">✕</button></div>
+        <div class="row">${s.id === cfg.streamerId ? '<b class="hint" style="margin:0;color:var(--ok)">✔ Hozir shu strimer ulangan</b>' : `<button data-a="skUse" data-id="${s.id}">Shuni faol qilish</button>`}</div></div>`).join('');
+    return `<div class="cols"><div class="box"><h3>Strimerlar</h3>
+        <p class="hint">Har bir strimerga nom va logo (1–2 ta) qo'ying. Kill qilganda overlay'da shu logolar bilan banner chiqadi. Ekran ulanganda faqat <b>faol</b> strimer hisoblanadi.</p>
+        ${list || '<p class="hint">Hali strimer yo\'q.</p>'}
+        <button class="pri" data-a="skAdd">+ Strimer qo'shish</button></div>
+      <div>${typeof Streamer !== 'undefined' ? Streamer.html() + Streamer.mini() : ''}</div></div>`;
   }
 
   /* ---------- SETTINGS tab ---------- */
@@ -520,7 +543,7 @@
       const y = scrollY, a = document.activeElement;
       if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'file' && m.contains(a)) return;   // don't wipe a field being typed in
       const opened = [...m.querySelectorAll('details')].map(d => d.open);
-      m.innerHTML = tab === 'teams' ? teamsHtml() : tab === 'map' ? mapHtml() : tab === 'results' ? resultsHtml() : settingsHtml();
+      m.innerHTML = tab === 'teams' ? teamsHtml() : tab === 'map' ? mapHtml() : tab === 'strimer' ? strimerHtml() : tab === 'results' ? resultsHtml() : settingsHtml();
       m.querySelectorAll('details').forEach((d, i) => { if (opened[i]) d.open = true; });
       scrollTo(0, y);
     }
@@ -644,6 +667,9 @@
     knock(d) { knock(d.id); },
     kill(d) { kill(d.id); },
     wipe(d) { const t = ix.t[d.id]; if (t && confirm(`${t.tag} jamoasi to'liq yopilsinmi? (zona yoki o'yindan chiqib ketdi — kill hech kimga yozilmaydi)`)) wipe(d.id); },
+    skAdd() { const s = { id: U.uid(), name: '', nicks: '', logo: '', logo2: '' }; cfg.streamers.push(s); if (!cfg.streamerId) cfg.streamerId = s.id; saveCfg(); render(); },
+    skDel(d) { const s = cfg.streamers.find(x => x.id === d.id); if (!s || !confirm(`"${s.name || 'Strimer'}" o'chirilsinmi?`)) return; cfg.streamers = cfg.streamers.filter(x => x !== s); saveCfg(); render(); },
+    skUse(d) { cfg.streamerId = d.id; saveCfg(); render(); },
     keepAtk() { keepAtk = !keepAtk; try { localStorage.setItem('pgo:pref:keepAtk', keepAtk ? '1' : '0'); } catch (e) { /* private mode */ } render(); },
     logEd(d) { ui.logEd = ui.logEd === d.id ? '' : d.id; render(); },
     logDel(d) { const id = d.id; ui.logEd = ''; logDel(id); },
@@ -819,7 +845,7 @@
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
     if (d.c) { // image uploads
       const f = el.files[0]; if (!f) return;
-      const src = await readImage(f, d.c === 'char' ? 760 : d.c === 'bg' ? 1920 : d.c === 'mapimg' ? 1100 : d.c === 'sponsor' ? 360 : d.c === 'pphoto' ? 400 : 200, d.c === 'mapimg' || d.c === 'bg' ? .86 : .82);
+      const src = await readImage(f, d.c === 'char' ? 760 : d.c === 'bg' ? 1920 : d.c === 'mapimg' ? 1100 : d.c === 'sponsor' || d.c === 'slogo' || d.c === 'slogo2' ? 360 : d.c === 'pphoto' ? 400 : 200, d.c === 'mapimg' || d.c === 'bg' ? .86 : .82);
       if (!src) return alert('Rasm o\'qilmadi');
       if (d.c === 'mapimg') { maps.list.find(m => m.id === d.id).img = src; saveMaps(); render(); return; }
       if (d.c === 'tlogo') ix.t[d.id].logo = src;
@@ -827,6 +853,7 @@
       else if (d.c === 'logo') cfg.logo = src;
       else if (d.c === 'sponsor') cfg.sponsors.push(src);
       else if (d.c === 'bg') cfg.bg = src;
+      else if (d.c === 'slogo' || d.c === 'slogo2') { const s = cfg.streamers.find(x => x.id === d.id); if (s) s[d.c === 'slogo' ? 'logo' : 'logo2'] = src; }
       else if (d.c === 'char') { while (cfg.chars.length < 4) cfg.chars.push(''); cfg.chars[+d.id] = src; }
       saveCfg(); render();
     } else if (d.t) { ix.t[d.id][d.t] = d.t === 'name' ? el.value : d.t === 'tag' ? el.value.toUpperCase() : el.value.toLowerCase(); saveCfg(); }
@@ -844,6 +871,7 @@
     else if (d.mu === 'vol') { const v = +el.value; act(() => { live.show.music = Object.assign({}, live.show.music, { vol: v }); }); }
     else if (d.cam) saveCam(d.cam, el.value);
     else if (d.le) { const id = d.le, na = el.value || null; ui.logEd = ''; el.blur(); logFix(id, na); }
+    else if (d.sk) { const s = cfg.streamers.find(x => x.id === d.id); if (s) { s[d.sk] = el.value; saveCfg(); } }
     else if (d.mm) { cfg.musicMap[d.mm] = el.value; saveCfg(); render(); }
     else if (d.dmg) { const id = d.dmg, v = +el.value || 0; act(() => { P(id).dmg = v; }); }
     else if (d.g) {

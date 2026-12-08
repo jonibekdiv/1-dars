@@ -118,6 +118,16 @@ yana admin qo'shish uchun Supabase SQL Editor'da:
 
 Boshqa Supabase loyihasiga ko'chirish uchun `supabase.sql` ni ishga tushirib, `config.js` dagi manzil va kalitni almashtiring.
 
+### 🎮 Strimer bo'limi
+Strimer o'ynayotganda uning kill'lari uchun ovoz va logolari bilan banner chiqadi.
+1. **Strimer** bo'limida strimer qo'shing: nom va 1–2 ta logo. Bir nechta bo'lsa, ekran ulangan strimerni "faol" qiling.
+2. **🖥 Strimer ekranini ulash** — strimerning o'yin ekrani (yoki uning strimi ochilgan oyna) tanlanadi. **▭ Hisoblagich joyi** — ekranda strimerning **kill soni** yozilgan kichik joyni (faqat raqam) belgilang. Bir marta, eslab qolinadi.
+3. Raqam oshganda overlay'da **ovoz** chiqadi va ekran markazi-pastda logolar + "×N" + sarlavha chiqadi: KILL, DOUBLE, TRIPLE, QUADRA, RAMPAGE. **Combo oynasi** (standart 10 soniya) ichidagi killlar birga sanaladi.
+4. **Belgilar** (bir bosishda, combo davomida ham bo'ladi): 💣 Granata, 🔥 Olov, 🔪 Pichoq, 🚗 Mashina, 🎯 Snayper va **⚡ Clutch**. Banner "CLUTCH · TRIPLE KILL · GRENADE" deb chiqadi. Granata belgisida portlash ovozi ham chaladi. Belgilar combo tugagach o'zi o'chadi.
+5. Qo'lda ham bo'ladi: **+1 kill**, **−1**, **▶ Sinov** (hisobga olinmaydi), **↺ Combo**. Jonli bo'limning o'ng panelida ham shu tugmalar bor.
+6. **🔊 Kill ovozi** alohida yoqiladi/o'chiriladi (umumiy "Ovoz" tugmasiga bog'liq emas).
+- Hisoblagich o'qilishi uchun raqam aniq ko'rinishi kerak. Noto'g'ri o'qilgan raqam soxta kill yaratmasligi uchun hisob faqat oshganda sanaladi, 0 dan boshqa raqamga tushish e'tiborga olinmaydi (yangi match 0 ga qaytganda boshlanadi). Hisob adashsa **↻** tugmasi hozirgi raqamdan qayta boshlaydi.
+
 ### Reyting joylashuvi va o'lcham
 - Reyting endi yuqoridan 270 px dan boshlanadi (o'yinning minixaritasi ostida). **Sozlamalar → OBS ga ulash → Reyting joylashuvi** slayderi bilan 100–520 px oralig'ida o'zgartiriladi. Jamoa ko'p bo'lsa qatorlar o'zi ixchamlashadi, o'ng tepada kamera ramkasi bo'lsa reyting undan pastga tushadi.
 - Overlay manbasi 16:9 bo'lmasa (masalan 1920×1200), rasm kichrayib, markazga joylashadi, kesilmaydi. OBS'da manba Width 1920, Height 1080 bo'lsin; sahna (canvas) ham 1920×1080 bo'lsin.

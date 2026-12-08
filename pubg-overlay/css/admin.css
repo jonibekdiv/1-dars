@@ -272,3 +272,14 @@ body.mob #filter { width: 100%; box-sizing: border-box; }
 .akpick .pic { position: relative; cursor: crosshair; user-select: none; touch-action: none; }
 .akpick .pic img { width: 100%; display: block; pointer-events: none; }
 .akpick .sel { position: absolute; border: 2px solid #4da3ff; background: rgba(77, 163, 255, .18); }
+
+/* ---------- streamer tab ---------- */
+.skc { background: var(--p2); border: 1px solid var(--ln); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+.skc.cur { border-color: var(--ok); }
+.sk .g3 button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+
+/* six sections no longer fit on a phone: the row scrolls sideways instead of overlapping */
+#tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+#tabs::-webkit-scrollbar { display: none; }
+#tabs button { flex: none; white-space: nowrap; }
+@media (max-width: 900px) { #tabs button { padding: 7px 10px; } }

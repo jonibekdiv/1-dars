@@ -15,6 +15,7 @@ const U = {
       matchPoint: { on: false, target: 60 },
       brand: { pos: 'tr', size: 'm', name: true },
       layout: { rankTop: 270 },
+      streamers: [], streamerId: '',                 // streamers: [{id, name, nicks, logo, logo2}]
       auto: { teamElim: true, stealer: true, firstBlood: true, rampage: 4, domination: 7 },
       zoneShowAt: 10
     };
@@ -28,6 +29,8 @@ const U = {
     c.brand = Object.assign({ pos: 'tr', size: 'm', name: true }, c.brand);
     c.layout = Object.assign({ rankTop: 270 }, c.layout);                  // ranking: distance from the top of the 1920x1080 picture
     c.layout.rankTop = Math.max(100, Math.min(520, +c.layout.rankTop || 270));
+    c.streamers = (Array.isArray(c.streamers) ? c.streamers : []).filter(s => s && s.id).map(s => Object.assign({ name: '', nicks: '', logo: '', logo2: '' }, s));
+    if (!c.streamers.some(s => s.id === c.streamerId)) c.streamerId = c.streamers.length ? c.streamers[0].id : '';
     c.teams = c.teams || []; c.sponsors = c.sponsors || [];
     c.music = Array.isArray(c.music) ? c.music : [];               // playlist: [{id, name, url}]
     c.musicMap = Object.assign({}, U.DEF_MUSIC_MAP, c.musicMap);     // scene -> track that starts by itself
@@ -43,8 +46,8 @@ const U = {
   defLive(no) {
     return {
       matchNo: no || 1, map: 'ERANGEL', startedAt: null,
-      players: {}, teams: {}, banners: [], log: [],
-      show: { ranking: true, lower: true, wwcd: false, sound: false, scene: null, sceneTeam: null, sceneTeam2: null, mvp: null, info: null, autoMusic: true, cam: null },
+      players: {}, teams: {}, banners: [], log: [], sk: {},          // sk: kills per streamer in this match
+      show: { ranking: true, lower: true, wwcd: false, sound: false, scene: null, sceneTeam: null, sceneTeam2: null, mvp: null, info: null, autoMusic: true, cam: null, skSound: true },
       zone: null, _s: 0
     };
   },
@@ -53,7 +56,7 @@ const U = {
     l = Object.assign(d, l || {});
     l.show = Object.assign(U.defLive(1).show, l.show);
     l.show.cam = Object.assign({ on: false, pos: 'bl', size: 'm', name: '', sub: '' }, l.show.cam);
-    l.players = l.players || {}; l.teams = l.teams || {}; l.banners = l.banners || []; l.log = l.log || [];
+    l.players = l.players || {}; l.teams = l.teams || {}; l.banners = l.banners || []; l.log = l.log || []; l.sk = l.sk || {};
     l._s = l._s || 0;
     return l;
   },
