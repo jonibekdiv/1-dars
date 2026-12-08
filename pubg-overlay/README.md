@@ -128,6 +128,15 @@ Strimer o'ynayotganda uning kill'lari uchun ovoz va logolari bilan banner chiqad
 6. **🔊 Kill ovozi** alohida yoqiladi/o'chiriladi (umumiy "Ovoz" tugmasiga bog'liq emas).
 - Hisoblagich o'qilishi uchun raqam aniq ko'rinishi kerak. Noto'g'ri o'qilgan raqam soxta kill yaratmasligi uchun hisob faqat oshganda sanaladi, 0 dan boshqa raqamga tushish e'tiborga olinmaydi (yangi match 0 ga qaytganda boshlanadi). Hisob adashsa **↻** tugmasi hozirgi raqamdan qayta boshlaydi.
 
+### 🎮 Mustaqil strimer paneli (turnirsiz)
+Turnirga aloqasi yo'q strimer o'z kompyuteri yoki telefonidan, hisobsiz ishlata oladi: `…/strimer.html`
+1. **Profil:** nom, 1–2 logo, rang.
+2. **OBS'ga ulash:** sahifadagi havolani OBS'da **Sources → Browser** (1920×1080, "Control audio via OBS") qilib qo'shing. Yuqorida **🟢 OBS ulangan** chiqadi.
+3. **Kill:** kompyuterda **Strimer ekranini ulash** + kill soni joyini belgilash (avtomatik), yoki **+1 kill** tugmasi (qo'lda). Belgilar: granata, olov, pichoq, mashina, snayper, clutch. Overlay'da logolar + "×N" + sarlavha chiqadi, ovoz chaladi.
+4. **Telefon:** "Boshqa qurilmadan boshqarish" havolasini telefonda oching: telefon pult bo'ladi (kill va belgi tugmalari). Telefon brauzerlari ekran ulashni qo'llamaydi, shuning uchun avtomatik o'qish faqat kompyuterda.
+- Havolaning ichidagi uzun kalit strimerning shaxsiy yopiq kanalini bildiradi (hisob yoki baza kerak emas, Supabase Realtime "broadcast"). Kalitni boshqalarga bermang; "Yangi havola" eskisini bekor qiladi.
+- Turnir adminida "Strimer" bo'limidan ham shu sahifa havolasini strimerlarga yuborish mumkin.
+
 ### Reyting joylashuvi va o'lcham
 - Reyting endi yuqoridan 270 px dan boshlanadi (o'yinning minixaritasi ostida). **Sozlamalar → OBS ga ulash → Reyting joylashuvi** slayderi bilan 100–520 px oralig'ida o'zgartiriladi. Jamoa ko'p bo'lsa qatorlar o'zi ixchamlashadi, o'ng tepada kamera ramkasi bo'lsa reyting undan pastga tushadi.
 - Overlay manbasi 16:9 bo'lmasa (masalan 1920×1200), rasm kichrayib, markazga joylashadi, kesilmaydi. OBS'da manba Width 1920, Height 1080 bo'lsin; sahna (canvas) ham 1920×1080 bo'lsin.

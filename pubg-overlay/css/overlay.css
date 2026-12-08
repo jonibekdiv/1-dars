@@ -569,24 +569,3 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #stage.cam-bl #lower { bottom: calc(var(--camh) + 120px); }
 #stage.cam-tl #zone { left: calc(var(--camw) + 100px); }
 
-/* =====================================================================
-   STREAMER KILLS: logos + big count + title, in the same glossy frame
-   ===================================================================== */
-#sk { left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 29; isolation: isolate; transition: opacity .35s ease, transform .5s var(--ease); }
-#sk.hide { opacity: 0; transform: translate(-50%, 46px); pointer-events: none; }
-#sk::before {
-  content: ''; position: absolute; z-index: -1; left: -14px; right: -14px; top: -16px; bottom: -14px;
-  border-style: solid; border-width: 30px 22px 28px 22px; border-image: url('../img/panel.png') 76 44 72 44 fill stretch;
-  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55));
-}
-.sk-in { display: flex; align-items: center; gap: 24px; min-width: 520px; height: 112px; padding: 0 30px 0 20px; }
-.sk-lg { display: flex; align-items: center; gap: 10px; flex: none; }
-.sk-lg img { height: 86px; width: auto; max-width: 130px; object-fit: contain; filter: drop-shadow(0 5px 9px rgba(0, 0, 0, .55)); }
-.sk-lg .nolg { width: 86px; height: 86px; font-size: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--acc); font-weight: 800; }
-.sk-n { font-family: 'Alfa Slab One', serif; font-size: 82px; line-height: 1; color: #fff; text-shadow: 0 4px 0 var(--acc-dd), 0 8px 16px rgba(0, 0, 0, .5); flex: none; }
-.sk-n b { font-weight: 400; }
-.sk-t { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-.sk-t b { font-size: 50px; font-weight: 800; letter-spacing: .04em; line-height: .95; white-space: nowrap; text-shadow: 0 3px 10px rgba(0, 0, 0, .5); }
-.sk-t span { font-size: 23px; font-weight: 700; letter-spacing: .2em; color: #ffd9de; white-space: nowrap; margin-top: 6px; }
-.sk-in.bump { animation: skbump .38s cubic-bezier(.2, .9, .3, 1.3); }
-@keyframes skbump { 0% { transform: scale(.82); } 55% { transform: scale(1.08); } 100% { transform: scale(1); } }

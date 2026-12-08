@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strimer paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/skfx.css">
+<link rel="stylesheet" href="css/strimer.css">
+</head>
+<body class="skpage">
+<header>
+  <b style="font-size:16px">🎮 Strimer paneli</b>
+  <div class="grow"></div>
+  <span id="obs" class="st">…</span>
+</header>
+<main id="main">
+  <div class="box skhow"><h3>Qanday ishlaydi</h3>
+    <ol>
+      <li><b>Profil:</b> nom va logolaringizni qo'ying.</li>
+      <li><b>OBS'ga ulash:</b> pastdagi havolani OBS'da <b>Browser</b> manbasi sifatida qo'shing (1920×1080).</li>
+      <li><b>Kill:</b> kompyuterda ekraningizni ulab, kill soni joyini belgilang — raqam oshganda overlay o'zi ishlaydi. Telefonda yoki ekran ulamasdan <b>+1 kill</b> tugmasini bosasiz.</li>
+    </ol></div>
+
+  <div class="cols">
+    <div class="box"><h3>1. Profil</h3>
+      <div class="row"><span class="pl"><span class="up" title="Asosiy logo"><img id="pl1" alt=""><b>+</b><input type="file" accept="image/*" data-logo="logo"></span></span>
+        <span class="pl"><span class="up" title="Ikkinchi logo (ixtiyoriy)"><img id="pl2" alt=""><b>+</b><input type="file" accept="image/*" data-logo="logo2"></span></span>
+        <input id="pname" placeholder="Strimer nomi" maxlength="30" style="flex:1"><label title="Banner rangi"><input id="pcolor" type="color" value="#d0142c"></label></div>
+      <p class="hint">Logolar (ixtiyoriy) va nom kill banneri ustida chiqadi. O'zgartirsangiz, overlay'da darhol yangilanadi.</p>
+      <div class="pvwrap"><div class="pvbox" id="pvbox"><div id="pvstage"><div id="sk" class="hide"></div></div></div></div>
+      <div class="row"><button data-pv="test">▶ Ko'rish (ovozsiz)</button></div></div>
+
+    <div class="box"><h3>2. OBS'ga ulash</h3>
+      <p>OBS → Sources → <b>+</b> → <b>Browser</b> → URL:</p>
+      <input id="olink" readonly onclick="this.select()" style="width:100%">
+      <div class="row" style="margin-top:6px"><button class="pri" data-ln="copy-o">📋 Havolani nusxalash</button><a id="oprev" target="_blank"><button>👁 Ko'rib chiqish</button></a></div>
+      <p class="hint">Width <b>1920</b>, Height <b>1080</b>. Ovoz chiqishi uchun <b>"Control audio via OBS"</b> katakchasini belgilang. Yuqoridagi belgi <b>🟢 OBS ulangan</b> bo'lsa — hammasi tayyor.</p>
+      <h3 style="margin-top:12px">Boshqa qurilmadan boshqarish</h3>
+      <p class="hint">Telefondan kill va belgilarni (granata, clutch) bosish uchun shu havolani telefonda oching:</p>
+      <input id="clink" readonly onclick="this.select()" style="width:100%">
+      <div class="row" style="margin-top:6px"><button data-ln="copy-c">📋 Nusxalash</button><button class="dng" data-ln="new">🔄 Yangi havola</button></div>
+      <p class="hint">Havola — sizning shaxsiy kalitingiz: uni boshqalarga bermang. "Yangi havola" eskisini bekor qiladi.</p></div>
+  </div>
+
+  <div id="dyn"></div>
+</main>
+<script src="vendor/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/skfx.js"></script>
+<script src="js/sknet.js"></script>
+<script src="js/streamer.js"></script>
+<script src="js/strimer.js"></script>
+</body>
+</html>

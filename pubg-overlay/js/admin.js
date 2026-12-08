@@ -456,7 +456,10 @@
     return `<div class="cols"><div class="box"><h3>Strimerlar</h3>
         <p class="hint">Har bir strimerga nom va logo (1–2 ta) qo'ying. Kill qilganda overlay'da shu logolar bilan banner chiqadi. Ekran ulanganda faqat <b>faol</b> strimer hisoblanadi.</p>
         ${list || '<p class="hint">Hali strimer yo\'q.</p>'}
-        <button class="pri" data-a="skAdd">+ Strimer qo'shish</button></div>
+        <button class="pri" data-a="skAdd">+ Strimer qo'shish</button>
+        <h3 style="margin-top:14px">Mustaqil strimer paneli</h3>
+        <p class="hint">Turnirga aloqasi yo'q strimerlar uchun alohida sahifa: o'z kompyuteri yoki telefonidan, hisobsiz, o'z OBS'iga overlay chiqaradi.</p>
+        <div class="row"><input readonly onclick="this.select()" style="flex:1" value="${esc(location.href.replace(/admin\.html.*$/, '') + 'strimer.html')}"><button data-a="copy" data-v="${esc(location.href.replace(/admin\.html.*$/, '') + 'strimer.html')}">📋</button></div></div>
       <div>${typeof Streamer !== 'undefined' ? Streamer.html() + Streamer.mini() : ''}</div></div>`;
   }
 
