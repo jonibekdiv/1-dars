@@ -27,8 +27,15 @@ const AutoKill = (() => {
   }
   const sim = (a, b) => !a || !b ? 0 : 1 - lev(a, b) / Math.max(a.length, b.length);
   let keys = [];                                                    // [{pid, tid, k:[normalized forms]}]
+  function variants(name) {                                         // spellings a name can show up as when its start is hidden
+    const out = [], full = String(name || '').trim(), words = full.split(/\s+/);
+    if (words.length > 1 && norm(words[words.length - 1]).length >= 4) out.push(norm(words[words.length - 1]));        // "wI LAPLAS" -> LAPLAS
+    const m = /^[a-zа-я]{2,6}(?=[A-ZА-Я0-9])/.exec(full.replace(/^\S+\s+/, m2 => (m2.trim().length <= 3 ? '' : m2)));       // clan prefix glued to the name: forceJUMONG77 -> JUMONG77
+    if (m) { const rest = full.slice(full.indexOf(m[0]) + m[0].length); if (norm(rest).length >= 4) out.push(norm(rest)); }
+    return out;
+  }
   function buildKeys() {
-    keys = AdminAPI.roster().map(r => ({ pid: r.pid, tid: r.tid, k: [norm(r.tag + r.name), norm(r.name + r.tag), norm(r.name), r.nick && norm(r.nick), r.nick && norm(r.tag + r.nick)].filter(x => x && x.length >= 3) }));
+    keys = AdminAPI.roster().map(r => ({ pid: r.pid, tid: r.tid, k: [norm(r.tag + r.name), norm(r.name + r.tag), norm(r.name), r.nick && norm(r.nick), r.nick && norm(r.tag + r.nick)].concat(variants(r.name), r.nick ? variants(r.nick) : []).filter((x, i, a) => x && x.length >= 3 && a.indexOf(x) === i) }));
   }
   /* best roster match for a piece of text + how close the runner-up (another player) is: close = ambiguous */
   function best(text) {
@@ -83,7 +90,7 @@ const AutoKill = (() => {
     iw = Math.round(sw * k); ih = Math.round(sh * k); cv.width = iw; cv.height = ih;
     cx.imageSmoothingQuality = 'high'; cx.drawImage(video, sx, sy, sw, sh, 0, 0, iw, ih);
     const d = cx.getImageData(0, 0, iw, ih).data, n = iw * ih, lum = new Float32Array(n), wmin = new Uint8Array(n);
-    for (let i = 0, j = 0; j < n; i += 4, j++) { lum[j] = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; wmin[j] = Math.min(d[i], d[i + 1], d[i + 2]) - (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) * .5; }
+    for (let i = 0, j = 0; j < n; i += 4, j++) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); lum[j] = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; wmin[j] = (110 - (mx - mn)) + 55; }     // wmin: "how white", fades gently with colour
     // "white top-hat": brightness minus its opening. Thin bright strokes (letters) survive, big bright areas
     // (clouds, sky) and their edges do not. The window follows the picture size (strokes are ~W/400 px wide).
     const S = Math.max(3, Math.round(W / 1920 * 11 * k) | 1), r = S >> 1, tmp = new Float32Array(n), op = new Float32Array(n);
@@ -101,7 +108,7 @@ const AutoKill = (() => {
     pass(lum, tmp, true, true); pass(tmp, op, false, true);             // erosion
     pass(op, tmp, true, false); pass(tmp, op, false, false);            // dilation  -> opening
     ink = ink && ink.length === n ? ink : new Uint8Array(n);
-    for (let j = 0; j < n; j++) { const v = Math.min(lum[j] - op[j] - 14, wmin[j] - 115) * 5; ink[j] = v <= 0 ? 0 : v >= 255 ? 255 : v; }
+    for (let j = 0; j < n; j++) { const v = Math.min((lum[j] - op[j] - 14) * 5, (wmin[j] - 115) * 5); ink[j] = v <= 0 ? 0 : v >= 255 ? 255 : v; }
     // a letter has no horizontal run longer than ~3.5 strokes of height: long bright strips (gaps between plates, gun silhouettes) go
     const runMax = Math.round(S * 3.5);
     for (let y = 0; y < ih; y++) {
@@ -131,6 +138,12 @@ const AutoKill = (() => {
     }
     const merged = [];
     out.forEach(b => { const l = merged[merged.length - 1]; if (l && b[0] - l[1] <= 3) l[1] = b[1]; else merged.push(b.slice()); });
+    // dragons / flames / dotted lines make a band taller than the letters: keep the dense core around the busiest line
+    merged.forEach(b => {
+      let mx = 0, at = b[0]; for (let y = b[0]; y < b[1]; y++) if (sm[y] > mx) { mx = sm[y]; at = y; }
+      let a = at, z = at; while (a > b[0] && sm[a - 1] >= mx * .42) a--; while (z < b[1] - 1 && sm[z + 1] >= mx * .42) z++;
+      if (z - a + 1 >= 7 && (b[1] - b[0]) > (z - a + 1) * 1.25) { b[0] = Math.max(b[0], a - 2); b[1] = Math.min(b[1], z + 3); }
+    });
     if (merged.length > 1) {                                           // rows blurred together: cut tall bands in equal parts
       const hs = merged.map(b => b[1] - b[0]).sort((a, c) => a - c), med = hs[Math.floor(hs.length / 2)];
       const cut = []; merged.forEach(b => { const h = b[1] - b[0], n = Math.max(1, Math.round(h / med)); if (h > med * 1.7 && n > 1) for (let i = 0; i < n; i++) cut.push([b[0] + Math.round(h * i / n), b[0] + Math.round(h * (i + 1) / n)]); else cut.push(b); });
@@ -210,7 +223,7 @@ const AutoKill = (() => {
   async function readRow(b) {
     let text = '', ev = null, w = 0;
     for (const th of [44, 32, 58]) {
-      const c = rowCanvas(b, th), t1 = performance.now(); w = c.inkW; const r = await worker.addJob('recognize', c);
+      const c = rowCanvas(b, th), t1 = performance.now(); w = c.inkW; if (window.__akdbg && window.__akdbg.rows && th === 44) window.__akdbg.rows.push(c.toDataURL('image/png')); const r = await worker.addJob('recognize', c);
       if (st.ms) st.ms.ocr = Math.round(performance.now() - t1);
       text = (r.data.text || '').replace(/\s+/g, ' ').trim(); ev = parse(text);
       if (ev || !plausible(text)) break;                               // read, or nothing like a name here: no more tries
@@ -278,8 +291,9 @@ const AutoKill = (() => {
       if (!worker) {
         // several readers share the rows (about one per spare processor core); dictionaries are off: nicknames are not words
         const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)), sch = Tesseract.createScheduler();
+        const cyr = AdminAPI.roster().some(r => /[а-яё]/i.test(r.name + r.tag + (r.nick || '')));
         for (let i = 0; i < n; i++) {
-          const w = await Tesseract.createWorker(['eng', 'rus'], 1, {}, { load_system_dawg: '0', load_freq_dawg: '0' });
+          const w = await Tesseract.createWorker(cyr ? ['eng', 'rus'] : ['eng'], 1, {}, { load_system_dawg: '0', load_freq_dawg: '0' });
           await w.setParameters({ preserve_interword_spaces: '1', tessedit_pageseg_mode: Tesseract.PSM.SINGLE_LINE }); sch.addWorker(w);
         }
         worker = sch;
