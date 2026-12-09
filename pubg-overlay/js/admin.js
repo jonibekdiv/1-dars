@@ -211,6 +211,7 @@
     roster: () => gridTeams().flatMap(t => t.players.map(p => ({ pid: p.id, tid: t.id, tag: t.tag, name: p.name, nick: p.nick || '', st: (live.players[p.id] || {}).st || 'a' }))),
     label: pid => ix.p[pid] ? ix.p[pid].t.tag + ' · ' + ix.p[pid].p.name : '?',
     kind: autoKind, event: autoEvent, render: () => render(), room: () => Store.room,
+    alive: pid => (live.players[pid] || {}).st !== 'd',
     streamer: () => cfg.streamers.find(s => s.id === cfg.streamerId) || null,
     skSound: () => live.show.skSound !== false,
     skToggleSound: () => { const on = !(live.show.skSound !== false); act(() => { live.show.skSound = on; }); },

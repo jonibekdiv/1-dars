@@ -283,3 +283,4 @@ body.mob #filter { width: 100%; box-sizing: border-box; }
 #tabs::-webkit-scrollbar { display: none; }
 #tabs button { flex: none; white-space: nowrap; }
 @media (max-width: 900px) { #tabs button { padding: 7px 10px; } }
+.akp.alt { padding-left: 14px; color: var(--mu); }

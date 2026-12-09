@@ -64,6 +64,10 @@ Jonli bo'limning o'ng tomonida. O'yinga tegmaydi: faqat ekrandagi kill yozuvlari
 2. **▭ Joyni belgilash** — kill yozuvlari chiqadigan joyni sichqoncha bilan belgilang (bir marta, eslab qolinadi).
 3. Rejim: **✋ Tasdiqlab** — har bir yozuv taklif bo'lib chiqadi, ✔ bilan tasdiqlaysiz; **⚡ To'liq avto** — o'zi yozadi.
 - Nok yoki kill o'yin qoidasidan aniqlanadi: sherigi tik turgan bo'lsa — nok; nokdagi yoki oxirgi tik turgan — kill.
+- **Qanday o'qiladi:** belgilangan joy qatorlarga bo'linadi, harflar atrofdagi fondan (bulut, yorqin osmon, plastinka) ajratiladi va **har bir qator alohida** (bir nechta o'quvchi bilan parallel) o'qiladi. Yozuv bir necha kadrda bir xil o'qilgandagina (juftlik 2, zona qatori 3 kadr) qabul qilinadi.
+- **Faqat ishonchli narsa avtomatik yoziladi.** Ism noaniq o'qilsa, ikki o'yinchi o'xshash bo'lsa (Cobra7 / Cobra1) yoki "hujumchi" allaqachon o'lgan bo'lsa, yozuv **tasdiqlash ro'yxatiga** tushadi (to'liq avto rejimda ham), o'xshash o'yinchilar uchun ikkala variant bir bosishda tanlanadi.
+- **Sifat ko'rsatkichi** (🟢/🟡/🔴) va maslahat (tasvir mayda bo'lsa, ekranni kattaroq ulang) panelda chiqadi. Qator balandligi kamida ~14 px bo'lsin.
+- Ro'yxatda yo'q o'yinchilarning (almashtirish, boshqa lobbi) yozuvlari boshqa o'yinchiga yozilmaydi.
 - Ismlar jamoalar ro'yxatidagi o'yinchilarga solishtiriladi (o'xshash harflar: $→S, 6→G, 7→T, kirillcha harflar hisobga olinadi). O'yinchi ismlarini o'yindagi nik bilan bir xil yozing.
 - **Kill o'g'irlash:** nok qilgan va tugatgan o'yinchi boshqa bo'lsa, nok birinchisida qoladi, kill tugatganga yoziladi ("elim stealer" banneri chiqadi).
 - **Zona:** qurbon ismi yolg'iz turgan qator = zona. Qurbon tik turgan bo'lsa zona nok qiladi (hech kimga yozilmaydi); nokdagini zona tugatsa, kill uni nok qilgan o'yinchiga yoziladi. Zona nok qilib, o'yinchi tugatsa — kill o'sha o'yinchiga.
