@@ -508,6 +508,7 @@
     const url = `${base}overlay.html${rq}`, pub = `${base}table.html${rq}`;
     return `<div class="cols"><div class="box"><h3>Brend</h3>
       <div class="row"><span style="width:64px">${up(cfg.logo, 'logo', '', 'Turnir logosi')}</span><div style="flex:1"><label>Turnir nomi<input data-g="title" value="${esc(cfg.title)}"></label></div></div>
+      <div class="row"><label style="flex:1">Overlay mavzusi<select data-g="theme">${[['red', 'Suyuq qizil (eski)'], ['winter', 'Qish (qor, ajdarho, pingvin)']].map(o => `<option value="${o[0]}" ${cfg.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
       <div class="row"><label>Asosiy rang<input type="color" data-g="accent" value="${esc(cfg.accent === '#ff6a1a' ? '#d0142c' : cfg.accent)}"></label>
         <label>O'z fon rasmingiz (ixtiyoriy, 1920×1080)<span class="row" style="margin:0"><span style="width:96px">${up(cfg.bg, 'bg', '', 'Fon rasmi')}</span>${cfg.bg ? '<button class="dng" data-a="delBg">O\'chirish</button>' : ''}</span></label></div>
       <h3 style="margin-top:12px">Logo va nom sahnalarda</h3>
@@ -1041,6 +1042,7 @@
       if (k === 'place') cfg.points.place = el.value.split(',').map(s => +s.trim() || 0);
       else if (k === 'kill') cfg.points.kill = +el.value || 0;
       else if (k === 'mpOn') cfg.matchPoint.on = el.checked;
+      else if (k === 'theme') cfg.theme = el.value === 'winter' ? 'winter' : 'red';
       else if (k === 'bpos') cfg.brand.pos = el.value;
       else if (k === 'bsize') cfg.brand.size = el.value;
       else if (k === 'bname') cfg.brand.name = el.checked;

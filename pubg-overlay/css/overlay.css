@@ -699,3 +699,52 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .mrc .mm { border-radius: 0 0 10px 10px; font-size: 30px; }
 .mrc.now { transform: translateY(-22px) scale(1.1); border-color: #ffd24a; box-shadow: 0 0 36px rgba(224, 20, 44, .65), 0 10px 30px rgba(0, 0, 0, .5); z-index: 2; }
 .mrc.now { margin: 0 16px; }
+
+/* =====================================================================
+   WINTER THEME (cfg.theme = 'winter' or overlay.html?theme=winter)
+   Ice-blue palette, snow, ice dragon wipe, penguin mascot. The red theme is untouched.
+   ===================================================================== */
+#snowfx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 40; pointer-events: none; display: none; }
+#dragonfx { position: absolute; top: 120px; left: 0; width: 1500px; z-index: 61; pointer-events: none; display: none; filter: drop-shadow(0 0 30px rgba(127, 208, 255, .7)); }
+:root.winter #dragonfx { display: block; transform: translateX(1960px); }
+:root.winter #dragonfx.go { animation: dragfly 1.25s cubic-bezier(.45, 0, .55, 1) both; }
+@keyframes dragfly { 0% { transform: translateX(1960px) translateY(60px) rotate(2deg); } 50% { transform: translateX(160px) translateY(-30px) rotate(-1deg); } 100% { transform: translateX(-1560px) translateY(40px) rotate(2deg); } }
+:root.winter { --mut: #b9d8f0; --ink: #0b1a2e; --line: rgba(190, 230, 255, .25);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 45%);
+  --panel: linear-gradient(155deg, rgba(36, 94, 160, .92), rgba(12, 40, 80, .95) 55%, rgba(6, 20, 44, .97)); }
+.winter #stinger { background: linear-gradient(100deg, transparent 0, #cdeeff 14%, #ffffff 46%, #a8e6ff 62%, #5fb4e8 88%, transparent 100%), #5fb4e8; filter: none; }
+.winter #stinger::after { background: linear-gradient(180deg, rgba(255, 255, 255, .5), transparent 60%); }
+.winter .lq::before { filter: none; border: 2px solid #bfe9ff; border-radius: 12px; box-shadow: 0 0 24px rgba(95, 180, 232, .35), 0 12px 28px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.winter .lb, .winter .sc .lb { display: none; }
+.winter .sc h1 { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; letter-spacing: .04em;
+  background: linear-gradient(180deg, #fff 0%, #d7f3ff 45%, #7cc7f0 62%, #eaf8ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 0 16px rgba(120, 210, 255, .55)) drop-shadow(0 3px 0 #0a1e38); }
+.winter .sc h2 { color: #a8e6ff; }
+.winter .rk-rows { background: linear-gradient(180deg, rgba(10, 32, 64, .96), rgba(5, 16, 34, .96)); }
+.winter .rk-head, .winter .rk-foot { background: #071a33; }
+.winter .sc > .mascot { height: 250px; }
+.winter .sc .info { padding-top: 130px; }
+
+/* --- winter: the red 9-slice frames become ice frames --- */
+.winter #rank::before, .winter .wc::before, .winter #zone::before, .winter .te::before, .winter #base::before, .winter .bn::before, .winter .lq::before {
+  left: -8px; right: -8px; top: -8px; bottom: -8px; border: 2px solid #bfe9ff; border-image: none; border-radius: 14px; filter: none;
+  background: var(--gloss), var(--panel);
+  box-shadow: 0 0 22px rgba(95, 180, 232, .4), 0 12px 26px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .2), inset 0 0 18px rgba(150, 215, 255, .18); }
+.winter .hero .ppl .nolg, .winter .champ .bd .nolg, .winter .cards .side .nolg, .winter .vt .nolg, .winter .mv1 .ph .nolg {
+  background: linear-gradient(155deg, #3f8fd8, #123a70); border: 2px solid #bfe9ff; border-radius: 16px; filter: none; }
+.winter .hb::before { background: linear-gradient(180deg, #e9f8ff, #8fd0f4 55%, #3b86c6); border-radius: 12px; border: 2px solid #fff;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45)); left: -22px; right: -22px; top: -12px; bottom: -12px; }
+.winter #cam .cf::before { border-image: none; border: 4px solid #bfe9ff; border-radius: 10px; left: -10px; right: -10px; top: -10px; bottom: -10px;
+  box-shadow: 0 0 22px rgba(95, 180, 232, .5); filter: none; }
+.winter #wg stop:nth-child(1) { stop-color: #1b4a80; }
+.winter #wg stop:nth-child(2) { stop-color: #0d2a52; }
+.winter #wg stop:nth-child(3) { stop-color: #06162e; }
+.winter .lg.lqb, .winter #base .lg { background: linear-gradient(160deg, #6fb8ee, #1f5c9e); }
+.winter .bn .tx em { color: #d6f1ff; }
+.winter .bg.wblur { filter: blur(9px) brightness(.5) saturate(1.1); transform: scale(1.08); }
+.winter .sc::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(3, 12, 28, .7) 100%); pointer-events: none; z-index: 0; }
+/* winter: the ice dragon hovers in the corner of every scene (idle animation) */
+.winter .sc::before { content: ''; position: absolute; right: -60px; bottom: -30px; width: 620px; height: 335px; z-index: 1; pointer-events: none;
+  background: url('../img/winter/dragon.webp') center / contain no-repeat; opacity: .92; filter: drop-shadow(0 0 22px rgba(120, 210, 255, .6));
+  animation: dragidle 5.5s ease-in-out infinite; }
+@keyframes dragidle { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-16px) rotate(1.5deg) scale(1.02); } }

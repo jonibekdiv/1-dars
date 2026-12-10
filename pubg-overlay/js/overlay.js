@@ -44,8 +44,10 @@
   const pips = pl => `<div class="pips">${pl.map(p => `<i class="${p.st === 'd' ? '' : p.st === 'k' ? 'k' : 'a'}"></i>`).join('')}</div>`;
 
   /* Accent colour and the shades derived from it (computed here so old OBS browsers need no modern CSS) */
+  const winter = () => (new URLSearchParams(location.search).get('theme') || cfg.theme) === 'winter';
   function applyTheme() {
-    let hex = (/^#?([0-9a-f]{6})$/i.exec(cfg.accent || '') || [0, 'd0142c'])[1].toLowerCase();
+    document.documentElement.classList.toggle('winter', winter());
+    let hex = winter() ? '2a78c8' : (/^#?([0-9a-f]{6})$/i.exec(cfg.accent || '') || [0, 'd0142c'])[1].toLowerCase();
     if (hex === 'ff6a1a') hex = 'd0142c';                     // the old default colour
     const n = parseInt(hex, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     const mix = k => `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`;
@@ -261,9 +263,10 @@
   /* Backdrop: the artwork plate. "rank" has the table panel painted in, "clean" is only the liquid frame.
      With an own background picture the panels are drawn in CSS instead (positions cannot be known). */
   let forceClean = false;
-  const plate = () => !cfg.bg && !forceClean;
+  const plate = () => !cfg.bg && !forceClean && !winter();
   function backdrop(kind) {
-    return `<div class="bg" style="background-image:url('${cfg.bg ? esc(cfg.bg) : 'img/bg-' + kind + '.webp'}')"></div>`;
+    const w = winter(), file = w ? 'img/winter/bg-wait.webp' : 'img/bg-' + (kind === 'wait' ? 'clean' : kind) + '.webp';
+    return `<div class="bg${w && kind !== 'wait' ? ' wblur' : ''}" style="background-image:url('${cfg.bg && !w ? esc(cfg.bg) : file}')"></div>`;
   }
   /* Tournament logo + name: position, size and name visibility are chosen in the admin settings */
   function brandHtml(where) {
@@ -272,7 +275,7 @@
     if ((where === 'bottom') !== (B.pos === 'bottom')) return '';
     return `<div class="brand b-${esc(B.pos)} s-${esc(B.size)} ${cfg.logo ? '' : 'noimg'}">${cfg.logo ? img(cfg.logo) : ''}${name ? `<span>${esc(cfg.title)}</span>` : ''}</div>`;
   }
-  const mascot = () => cfg.mascot ? `<img class="mascot" src="${esc(cfg.mascot)}" alt="">` : '';
+  const mascot = () => cfg.mascot || winter() ? `<img class="mascot" src="${esc(cfg.mascot || 'img/winter/penguin.webp')}" alt="">` : '';
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
@@ -353,7 +356,7 @@
     }
     if (s === 'info' && live.show.info) {
       const inf = live.show.info;
-      if (inf.layout === 'side') return winFrame('sd', WIN.side, `<div class="sdc"><div class="hd2"><h1>${esc(inf.h1)}</h1><h2>${esc(inf.h2)}</h2></div>${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`);
+      if (inf.layout === 'side') return winFrame('sd', WIN.side, `<div class="sdc"><div class="hd2"><h1>${esc(inf.h1)}</h1><h2>${esc(inf.h2)}</h2></div>${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`, '', 'wait');
       return frame(inf.h1, inf.h2, `<div class="info">${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`);
     }
     if (s === 'map') {
@@ -471,10 +474,27 @@
       if (pendKey === key) return;
       pendKey = key;
       const st = $('stinger'); st.classList.remove('go'); void st.offsetWidth; st.classList.add('go');
+      if (winter()) { const dr = $('dragonfx'); dr.classList.remove('go'); void dr.offsetWidth; dr.classList.add('go'); }
       setTimeout(() => { pendKey = null; drawScene(); }, 360);
       return;
     }
     drawScene();
+  }
+  /* falling snow over the fullscreen scenes of the winter theme (a light canvas, stopped when not needed) */
+  let snowRun = false;
+  function snowOn(on) {
+    const c = $('snowfx'); c.style.display = on ? 'block' : 'none';
+    if (!on || snowRun) return;
+    snowRun = true;
+    const x = c.getContext('2d'), F = Array.from({ length: 110 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, r: 1 + Math.random() * 3, s: .5 + Math.random() * 1.4, w: Math.random() * 6 }));
+    let last = 0;
+    (function loop(t) {
+      if (c.style.display === 'none') { snowRun = false; return; }
+      requestAnimationFrame(loop);
+      if (t - last < 33) return; last = t;
+      x.clearRect(0, 0, 1920, 1080); x.fillStyle = 'rgba(255,255,255,.85)';
+      F.forEach(f => { f.y += f.s; f.x += Math.sin(t / 1000 + f.w) * .6; if (f.y > 1090) { f.y = -10; f.x = Math.random() * 1920; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); });
+    })(0);
   }
   function drawScene() {
     const el = $('scene'), s = live.show.scene;
@@ -486,6 +506,7 @@
     if (!same && html && booted) sfx(s === 'champion' ? 'champ' : 'scene');
     if (setHtml(el, html) && same) el.querySelectorAll('.tr,.pc,.champ *,.pin,.hb').forEach(n => { n.style.animation = 'none'; });
     el.classList.toggle('on', !!html);
+    snowOn(winter() && !!html);
   }
 
   /* commentator camera: a liquid frame with an empty middle — the camera source sits under the overlay in OBS */

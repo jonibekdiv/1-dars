@@ -8,7 +8,7 @@ const U = {
 
   defConfig() {
     return {
-      title: 'MY TOURNAMENT', stage: 'GRAND FINALS', logo: '', accent: '#d0142c', bg: '',
+      title: 'MY TOURNAMENT', stage: 'GRAND FINALS', logo: '', accent: '#d0142c', bg: '', theme: 'red',
       sponsors: [], teams: [],
       stages: null, stageId: 'main',
       points: { place: [10, 6, 5, 4, 3, 2, 1, 1], kill: 1 },
@@ -39,6 +39,7 @@ const U = {
     c.casters = [0, 1].map(i => Object.assign({ name: '', sub: 'SHARHLOVCHI' }, (c.casters || [])[i]));
     c.flow = (Array.isArray(c.flow) && c.flow.length ? c.flow : U.FLOW_DEF).filter(x => typeof x === 'string');
     c.autoFlow = !!c.autoFlow;
+    c.theme = c.theme === 'winter' ? 'winter' : 'red';
     c.music = Array.isArray(c.music) ? c.music : [];               // playlist: [{id, name, url}]
     c.musicMap = Object.assign({}, U.DEF_MUSIC_MAP, c.musicMap);     // scene -> track that starts by itself
     c.chars = Array.isArray(c.chars) ? c.chars.slice(0, 4) : [];   // admin's own default characters (empty = built-in)
