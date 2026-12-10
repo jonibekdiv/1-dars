@@ -692,3 +692,10 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .wmc.nx { flex: 1; width: auto; min-width: 0; }
 .wmc.nx .wl { padding: 40px 14px 14px; }
 .wmc.nx .wl b { font-size: 27px; letter-spacing: .04em; white-space: nowrap; }
+
+/* map cards like the official broadcast: tall frames, name banner on top, match no. at the bottom, current card raised */
+.mrc { border: 3px solid rgba(255, 255, 255, .55); border-radius: 14px; background: #0c0306; box-shadow: 0 0 0 2px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .5); }
+.mrc .mn { border-radius: 10px 10px 0 0; }
+.mrc .mm { border-radius: 0 0 10px 10px; font-size: 30px; }
+.mrc.now { transform: translateY(-22px) scale(1.1); border-color: #ffd24a; box-shadow: 0 0 36px rgba(224, 20, 44, .65), 0 10px 30px rgba(0, 0, 0, .5); z-index: 2; }
+.mrc.now { margin: 0 16px; }
