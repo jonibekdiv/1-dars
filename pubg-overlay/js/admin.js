@@ -431,8 +431,9 @@
 
   /* ---------- RESULTS tab ---------- */
   function tbl(rows, live_) {
-    return `<div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>O'rin</th><th>O'rin ochko</th><th>Kill</th><th>Jami</th></tr>${rows.map((r, i) =>
-      `<tr><td>${i + 1}</td><td class="l">${esc(r.t.tag)} — ${esc(r.t.name)}</td><td>${live_ ? `<input type="number" min="1" data-place="${r.t.id}" value="${r.place || ''}">` : (r.place || '-')}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>`;
+    const base = {}; if (live_) U.overall(cfg, SH()).forEach(r => { base[r.t.id] = r.total; });   // overall points before this match
+    return `<div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>O'rin</th><th>O'rin ochko</th><th>Kill</th><th>Jami</th>${live_ ? '<th>Umumiy PTS</th>' : ''}</tr>${rows.map((r, i) =>
+      `<tr><td>${i + 1}</td><td class="l">${esc(r.t.tag)} — ${esc(r.t.name)}</td><td>${live_ ? `<input type="number" min="1" data-place="${r.t.id}" value="${r.place || ''}">` : (r.place || '-')}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td>${live_ ? `<td><b>${(base[r.t.id] || 0) + r.total}</b></td>` : ''}</tr>`).join('')}</table></div>`;
   }
   function resultsHtml() {
     const sh = SH(), tot = U.playerTotals(cfg, sh, null), ov = U.overall(cfg, sh), mp = U.matchPoint(cfg, sh);

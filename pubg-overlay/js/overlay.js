@@ -408,12 +408,13 @@
       return winFrame('sp', WIN.sp, side(sp.a, 0) + side(sp.b, 1), `<div class="hd"><h1 style="font-size:58px">SPLIT VIEW</h1><h2>${sub([cfg.stage, 'MATCH ' + live.matchNo])}</h2></div>`);
     }
     if (s === 'flight') {
-      const want = String(live.map || '').toUpperCase();
-      const m = maps.list.find(x => x.name === want && x.img) || maps.list.find(x => x.img);
-      const ts = m ? U.teams(cfg).filter(t => m.drops[t.id]) : [];
-      const R = m && m.route, X = v => v * 960, line = R ? `<svg class="rt" viewBox="0 0 960 960"><line class="rl" x1="${X(R[0][0])}" y1="${X(R[0][1])}" x2="${X(R[1][0])}" y2="${X(R[1][1])}"/><circle class="rs" cx="${X(R[0][0])}" cy="${X(R[0][1])}" r="14"/></svg>` : '';
-      const map = m ? `<div class="fmap lq"><div class="fm"><img src="${esc(m.img)}">${line}${ts.map((t, i) => `<div class="pin" style="left:${m.drops[t.id][0] * 100}%;top:${m.drops[t.id][1] * 100}%;animation-delay:${i * 40}ms">${logo(t)}</div>`).join('')}</div></div>` : '<div class="fmap nomap lq"><b>NO MAP IMAGE</b></div>';
-      return winFrame('fl', WIN.fl, `<div class="ftag lq"><b>MATCH ${esc(live.matchNo)}</b><span>${esc(sub([cfg.stage, live.map]))}</span></div>${map}`);
+      /* waiting screen: which map is being played now and which maps come next (no drop route: it is unknown beforehand) */
+      const rot = String(cfg.rot || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+      const nameOf = n => String(rot[n - 1] || (n === live.matchNo ? live.map : '') || '').toUpperCase();
+      const mapOf = nm => maps.list.find(x => x.name === nm && x.img);
+      const card = (n, cls) => { const nm = nameOf(n), mp = mapOf(nm); return `<div class="wmc lq ${cls}" style="animation-delay:${(n - live.matchNo) * 90}ms"><div class="wi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}>${mp ? '' : '<i>🗺</i>'}</div><div class="wl"><span>${cls === 'now' ? 'HOZIR · MATCH ' + n : 'MATCH ' + n}</span><b>${esc(nm || 'TBA')}</b></div></div>`; };
+      const nxt = []; for (let n = live.matchNo + 1; n <= live.matchNo + 4; n++) if (nameOf(n) || n === live.matchNo + 1) nxt.push(card(n, 'nx'));
+      return winFrame('fl', WIN.fl, `<div class="ftag lq"><b>MATCH ${esc(live.matchNo)}</b><span>${esc(sub([cfg.stage, live.map]))}</span></div><div class="wmaps">${card(live.matchNo, 'now')}${nxt.length ? `<div class="wnx"><h3>KEYINGI KARTALAR</h3><div>${nxt.join('')}</div></div>` : ''}</div>`);
     }
     if (s === 'maprot') {
       const rot = String(cfg.rot || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean), hm = H().matches;

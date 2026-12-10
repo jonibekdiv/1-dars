@@ -672,3 +672,23 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .mv1 .sts.five b { font-size: 54px; }
 .mv1 .sts.five span { font-size: 18px; letter-spacing: .1em; }
 .mv1 .inf { width: 900px; }
+
+/* waiting scene: current map + upcoming maps */
+.sc.win > .wmaps { position: absolute; left: 820px; top: 70px; width: 1040px; height: 940px; display: flex; flex-direction: column; gap: 26px; }
+.wmc { position: relative; overflow: hidden; border-radius: 18px; animation: rowin .6s both; }
+.wmc .wi { position: absolute; inset: 0; background: linear-gradient(135deg, #3a0a14, #12030a) center/cover; display: grid; place-items: center; }
+.wmc .wi i { font-style: normal; font-size: 90px; opacity: .35; }
+.wmc .wl { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 26px 18px; background: linear-gradient(transparent, rgba(8, 2, 4, .92)); }
+.wmc .wl span { display: block; font-size: 24px; font-weight: 800; letter-spacing: .24em; color: #ffd24a; }
+.wmc .wl b { display: block; font-family: 'Alfa Slab One', Georgia, serif; font-weight: 400; letter-spacing: .1em; line-height: 1.05; }
+.wmc.now { flex: 1; }
+.wmc.now .wl b { font-size: 92px; }
+.wmc.now::after { content: ''; position: absolute; inset: 0; border-radius: 18px; box-shadow: inset 0 0 0 4px var(--acc, #e0142c); pointer-events: none; }
+.wnx h3 { margin: 0 0 12px; font-size: 26px; font-weight: 800; letter-spacing: .26em; color: var(--mut); }
+.wnx > div { display: flex; gap: 18px; }
+.wmc.nx { width: 235px; height: 300px; flex: none; }
+.wmc.nx .wl b { font-size: 34px; }
+.wmc.nx .wl span { font-size: 18px; }
+.wmc.nx { flex: 1; width: auto; min-width: 0; }
+.wmc.nx .wl { padding: 40px 14px 14px; }
+.wmc.nx .wl b { font-size: 27px; letter-spacing: .04em; white-space: nowrap; }
