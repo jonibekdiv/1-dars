@@ -306,3 +306,11 @@ body.mob #filter { width: 100%; box-sizing: border-box; }
 .crdedit { border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
 .crdedit textarea { width: 100%; margin-top: 6px; font: inherit; background: rgba(0, 0, 0, .25); color: inherit; border: 1px solid rgba(255, 255, 255, .15); border-radius: 6px; padding: 6px 8px; resize: vertical; }
 .mapbox.rt { cursor: crosshair; outline: 2px dashed var(--acc); }
+
+/* collapsible boxes */
+.box.fold > h3 { cursor: pointer; user-select: none; display: flex; justify-content: space-between; align-items: center; }
+.box.fold > h3::after { content: '▾'; opacity: .6; font-size: 13px; }
+.box.fold.shut > h3::after { content: '▸'; }
+.box.fold.shut > *:not(h3) { display: none !important; }
+.box.fold.shut { padding-bottom: 8px; }
+.box.fold.shut > h3 { margin-bottom: 0; }

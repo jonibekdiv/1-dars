@@ -367,7 +367,7 @@
     const winner = cfg.teams.find(t => (live.teams[t.id] || {}).place === 1);
     const tid = ui.team || (winner && winner.id) || (se && se.t.id) || '';
     const opts = v => gridTeams().map(t => `<option value="${t.id}" ${t.id === v ? 'selected' : ''}>${esc(t.tag)} — ${esc(t.name)}</option>`).join('');
-    return `${flowHtml()}${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}</div></div>
+    return `${flowHtml()}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}</div></div>${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}
     ${musicHtml()}
     ${camHtml()}
     ${typeof Streamer !== 'undefined' && !MOB ? Streamer.mini() : ''}
@@ -557,12 +557,29 @@
       <h3 style="margin-top:12px">Xavfli zona</h3><div class="row"><button class="dng" data-a="resetMatch">Joriy matchni tozalash</button><button class="dng" data-a="resetHist">Shu bosqich natijalarini o'chirish</button>${Store.mode === 'supabase' ? '<button data-a="logout">Chiqish</button>' : ''}</div></div></div>`;
   }
 
+  /* collapsible boxes: click a heading to fold it; the choice is remembered per browser */
+  const FOLD_DEF = /musiqa|kamera|strimer|obs ga|tomoshabin|telefon|zaxira|avtomatik|standart personaj|homiylar/i;
+  let foldSt = {}; try { foldSt = JSON.parse(localStorage.getItem('pgo:pref:fold') || '{}'); } catch (e) { /* private mode */ }
+  function foldApply(root) {
+    if (!root) return;
+    root.querySelectorAll('.box').forEach(b => {
+      const h = b.querySelector(':scope > h3'); if (!h || b.classList.contains('flow')) return;
+      const k = h.textContent.trim().toLowerCase().slice(0, 40);
+      b.classList.add('fold'); b.classList.toggle('shut', k in foldSt ? !!foldSt[k] : FOLD_DEF.test(k));
+    });
+  }
+  document.addEventListener('click', e => {
+    const h = e.target.closest && e.target.closest('.box.fold > h3'); if (!h || e.target.closest('button,input,select,a,label')) return;
+    const b = h.parentElement, k = h.textContent.trim().toLowerCase().slice(0, 40);
+    b.classList.toggle('shut'); foldSt[k] = b.classList.contains('shut');
+    try { localStorage.setItem('pgo:pref:fold', JSON.stringify(foldSt)); } catch (e2) { /* private mode */ }
+  });
   let sideT = 0;
   function renderSide() {
     const a = document.activeElement;
     if (a && a.closest && a.closest('#side') && /INPUT|SELECT/.test(a.tagName)) return;   // don't wipe a field being typed in
     const open = $('#side details') && $('#side details').open;
-    $('#side').innerHTML = sideHtml(); if (open) $('#side details').open = true;
+    $('#side').innerHTML = sideHtml(); if (open) $('#side details').open = true; foldApply($('#side'));
   }
   let ready = false;                                 // nothing is drawn before the tournament's data has really been read
   function render() {
@@ -588,6 +605,7 @@
       const opened = [...m.querySelectorAll('details')].map(d => d.open);
       m.innerHTML = tab === 'teams' ? teamsHtml() : tab === 'map' ? mapHtml() : tab === 'strimer' ? strimerHtml() : tab === 'efir' ? efirHtml() : tab === 'results' ? resultsHtml() : settingsHtml();
       m.querySelectorAll('details').forEach((d, i) => { if (opened[i]) d.open = true; });
+      if (tab === 'settings') foldApply(m);
       scrollTo(0, y);
     }
   }
