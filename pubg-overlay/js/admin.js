@@ -733,8 +733,10 @@
       for (let n = 0; n < st.length; n++) {
         i = (i + 1) % st.length;
         if (st[i] === 'finish') {
+          const played = Object.values(live.players).some(p => p.st === 'd' || p.k > 0 || p.kn > 0);
+          if (!played) continue;                                  // nothing was played in this match: never save an empty one
           if (!(await finish('flow'))) return;                    // not confirmed: stay where we are
-          await histQ; continue;
+          await histQ; const at = Date.now(); act(() => { live.show.flowI = i; live.show.flowAt = at; live.show.flowW = me; }, true); continue;
         }
         const o = flowPatch(st[i]);
         if (o) { flowApply(i, o); return; }                       // steps that cannot be shown right now (no winner, no pair) are skipped
