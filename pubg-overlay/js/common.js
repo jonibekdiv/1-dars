@@ -14,7 +14,7 @@ const U = {
       points: { place: [10, 6, 5, 4, 3, 2, 1, 1], kill: 1 },
       matchPoint: { on: false, target: 60 },
       brand: { pos: 'tr', size: 'm', name: true },
-      layout: { rankTop: 270 },
+      layout: { rankTop: 270, twoCol: false },
       streamers: [], streamerId: '',                 // streamers: [{id, name, nicks, logo, logo2}]
       auto: { teamElim: true, stealer: true, firstBlood: true, rampage: 4, domination: 7 },
       zoneShowAt: 10,
@@ -30,7 +30,7 @@ const U = {
     c.auto = Object.assign(U.defConfig().auto, c.auto);
     c.matchPoint = Object.assign({ on: false, target: 60 }, c.matchPoint);
     c.brand = Object.assign({ pos: 'tr', size: 'm', name: true }, c.brand);
-    c.layout = Object.assign({ rankTop: 270 }, c.layout);                  // ranking: distance from the top of the 1920x1080 picture
+    c.layout = Object.assign({ rankTop: 270, twoCol: false }, c.layout); c.layout.twoCol = !!c.layout.twoCol;                  // ranking: distance from the top of the 1920x1080 picture
     c.layout.rankTop = Math.max(100, Math.min(520, +c.layout.rankTop || 270));
     c.streamers = (Array.isArray(c.streamers) ? c.streamers : []).filter(s => s && s.id).map(s => Object.assign({ name: '', nicks: '', logo: '', logo2: '' }, s));
     if (!c.streamers.some(s => s.id === c.streamerId)) c.streamerId = c.streamers.length ? c.streamers[0].id : '';

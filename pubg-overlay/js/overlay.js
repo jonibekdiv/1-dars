@@ -260,7 +260,8 @@
   /* ---------- fullscreen scenes ---------- */
   /* Backdrop: the artwork plate. "rank" has the table panel painted in, "clean" is only the liquid frame.
      With an own background picture the panels are drawn in CSS instead (positions cannot be known). */
-  const plate = () => !cfg.bg;
+  let forceClean = false;
+  const plate = () => !cfg.bg && !forceClean;
   function backdrop(kind) {
     return `<div class="bg" style="background-image:url('${cfg.bg ? esc(cfg.bg) : 'img/bg-' + kind + '.webp'}')"></div>`;
   }
@@ -271,20 +272,21 @@
     if ((where === 'bottom') !== (B.pos === 'bottom')) return '';
     return `<div class="brand b-${esc(B.pos)} s-${esc(B.size)} ${cfg.logo ? '' : 'noimg'}">${cfg.logo ? img(cfg.logo) : ''}${name ? `<span>${esc(cfg.title)}</span>` : ''}</div>`;
   }
+  const mascot = () => cfg.mascot ? `<img class="mascot" src="${esc(cfg.mascot)}" alt="">` : '';
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
     const spons = cfg.sponsors.map(s => img(s)).join(''), bb = brandHtml('bottom');
     return `<div class="sc ${plate() ? 'art' : ''} ${plate() && kind === 'rank' ? 'plate' : ''} bp-${esc(cfg.brand.pos)} ${cls || ''}">${backdrop(kind || 'clean')}${brandHtml('top')}` +
       `<div class="hd"><h1 style="font-size:${Math.min(plate() ? 74 : 82, Math.floor(fit / (Math.max(1, String(h1).length) * .8)))}px">${esc(h1)}</h1><h2>${esc(h2)}</h2></div><div class="body">${body}</div>` +
-      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + '</div>';
+      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean ? '' : mascot()) + '</div>';
   }
   /* Left side: the leading team (player photos, or the logo when there are none) */
-  function hero(t, label) {
+  function hero(t, label, extra) {
     const ph = t.players.map(p => U.photo(t, p));
     const mid = Math.floor((ph.length - 1) / 2);
     return `<div class="hero"><div class="ppl">${ph.length ? ph.map((p, i) => `<img class="${p.def ? 'def' : ''}" src="${esc(p.src)}" style="z-index:${10 - Math.abs(i - mid)};height:${100 - Math.abs(i - mid) * 9}%">`).join('') : logo(t)}</div>` +
-      `${plate() ? '<img class="rib" src="img/ribbon.png" alt="">' : ''}<div class="hb lq"><b>${esc(label)}</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div></div>`;
+      `${plate() ? '<img class="rib" src="img/ribbon.png" alt="">' : ''}<div class="hb lq"><b>${esc(label)}</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div>${extra || ''}</div>`;
   }
   function table(list, cols, moves, mp, off) {
     off = off || 0;
@@ -301,12 +303,17 @@
     return `<div class="tb lq ${two ? 'two' : ''}" style="--th:${th}px">${colHtml(items.slice(0, per))}${two ? colHtml(items.slice(per)) : ''}</div>`;
   }
   /* More than 16 teams: the admin switches pages (16 per page); the hero shows the best team of the page */
-  function ranking(h1, h2, list, cols, moves, mp) {
+  function ranking(h1, h2, list, cols, moves, mp, names) {
     if (!list.length) return frame(h1, h2, '');
     const pages = U.pages(list.length), pg = Math.min(pages - 1, Math.max(0, +live.show.page || 0)), off = pg * U.PER_PAGE;
     const part = list.slice(off, off + U.PER_PAGE);
     const h2p = pages > 1 ? h2 + ' ▪ ' + (pg + 1) + '/' + pages : h2;
-    return frame(h1, h2p, hero(part[0].t, '#' + (off + 1)) + table(part, cols, moves, pg ? null : mp, off), !plate() && part.length > 10 ? 'wide' : '', 'rank');
+    if (cfg.layout.twoCol && part.length > 8) {                        // two columns, no hero (like the official broadcast)
+      forceClean = true;
+      try { return frame(h1, h2p, table(part, cols, moves, pg ? null : mp, off), 'wide', 'clean'); } finally { forceClean = false; }
+    }
+    const top = names && !pg ? `<div class="t1n">${part[0].t.players.slice(0, 4).map(p => `<span>${esc(p.name)}</span>`).join('')}</div>` : '';
+    return frame(h1, h2p, hero(part[0].t, '#' + (off + 1), top) + table(part, cols, moves, pg ? null : mp, off), !plate() && part.length > 10 ? 'wide' : '', 'rank');
   }
   function playerCard(pid, i, withTeam) {
     const e = ix.p[pid]; if (!e) return '';
@@ -323,7 +330,7 @@
       const hm = H().matches;
       const used = Object.keys(live.players).length || !hm.length ? live : hm[hm.length - 1];
       const no = used === live ? live.matchNo : used.no, map = used === live ? live.map : used.map;
-      return ranking('MATCH RESULTS', sub([cfg.stage, 'MATCH ' + no, map]), U.matchRows(cfg, used), [['WWCD', wwcd], ['PLACE PTS.', r => r.pp], ['ELIMS.', r => r.elims], ['TOTAL PTS.', r => r.total, 'tot']]);
+      return ranking('MATCH RESULTS', sub([cfg.stage, 'MATCH ' + no, map]), U.matchRows(cfg, used), [['WWCD', wwcd], ['PLACE PTS.', r => r.pp], ['ELIMS.', r => r.elims], ['TOTAL PTS.', r => r.total, 'tot']], null, null, true);
     }
     if (s === 'overall') {
       const sh = H(), now = U.overall(cfg, sh), moves = {};
@@ -380,9 +387,11 @@
       const e = pid && ix.p[pid]; if (!e) return frame(sc === 'match' ? 'MATCH MVP' : 'TOURNAMENT MVP', cfg.stage, '');
       const v = stats[pid] || { k: 0, kn: 0, dmg: 0 };
       const tile = (n, l) => `<div class="lq"><b>${n}</b><span>${l}</span></div>`;
+      const teamK = e.t.players.reduce((n, p) => n + ((stats[p.id] || {}).k || 0), 0), share = teamK ? Math.round(100 * (v.k || 0) / teamK) : 0;
+      const sv = sc === 'match' ? (v.surv != null ? v.surv : v.st === 'd' ? v.dt : live.startedAt ? (Date.now() - live.startedAt) / 1000 : null) : (v.n ? v.surv / v.n : null);
       return frame(sc === 'match' ? 'MATCH MVP' : sc === 'all' ? 'TOURNAMENT MVP' : 'PLAYER SPOTLIGHT', sub([cfg.stage, sc === 'match' ? 'MATCH ' + (matchStats === live.players ? live.matchNo : hm[hm.length - 1].no) : '']),
         `<div class="mv1"><div class="ph lq">${(ph => img(ph.src, ph.def ? 'def' : ''))(U.photo(e.t, e.p))}</div><div class="inf"><div class="nm">${esc(e.p.name)}</div><div class="tm">${e.t.logo ? img(e.t.logo) : ''}<span>${esc(e.t.name || e.t.tag)}</span>${flag(e.t)}</div>` +
-        `<div class="sts">${tile(v.k || 0, 'ELIMS')}${tile(Math.round(+v.dmg || 0), 'DAMAGE')}${tile(v.kn || 0, 'KNOCKS')}${sc !== 'match' && v.n ? tile(U.mmss(v.surv / v.n), 'AVG. SURV.') : ''}</div></div></div>`);
+        `<div class="sts five">${tile(v.k || 0, 'ELIMS')}${tile(Math.round(+v.dmg || 0), 'DAMAGE')}${tile(v.kn || 0, 'KNOCKS')}${tile(share + '%', 'TEAM SHARE')}${sv != null ? tile(U.mmss(sv), sc === 'match' ? 'SURVIVAL' : 'AVG. SURV.') : ''}</div></div></div>`);
     }
 
     /* ----- scenes with transparent windows (game / webcams in OBS show through) ----- */
@@ -440,7 +449,7 @@
     const spons = cfg.sponsors.map(x => img(x)).join(''), bb = brandHtml('bottom');
     return `<div class="sc win ${cls}"><svg class="cov" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a060d"/><stop offset=".55" stop-color="#14040a"/><stop offset="1" stop-color="#0a0205"/></linearGradient></defs><path fill="url(#wg)" fill-rule="evenodd" d="${d}"/></svg>` +
       holes.map(h => `<div class="hf" style="left:${h[0]}px;top:${h[1]}px;width:${h[2]}px;height:${h[3]}px"></div>`).join('') + brandHtml('top') + (head || '') + inner +
-      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + '</div>';
+      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (cls === 'hl' ? '' : mascot()) + '</div>';
   }
   /* Countdown of the break scenes: started locally when it arrives (clock differences don't matter) */
   function takeInfo() {

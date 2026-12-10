@@ -172,6 +172,7 @@ const Store = (() => {
       window.addEventListener('pagehide', () => pc.postMessage({ id, bye: true }));
     },
     async user() { if (!useSb) return { email: 'local' }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
+    async token() { if (!useSb) return ''; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : ''; },
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); return error ? error.message : null; },
     /* Returns {error} or {needConfirm:true} when the email must be confirmed first */
     async signUp(email, password) {

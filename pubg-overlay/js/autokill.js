@@ -10,7 +10,7 @@ const AutoKill = (() => {
   const LS = k => 'pgo:ak:' + k;
   const get = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch (e) { /* private mode */ } };
-  st.mode = get('mode', 'confirm');
+  st.mode = get('mode', 'confirm'); st.ai = get('ai', false); st.aiN = 0; st.aiBusy = 0; st.aiErr = '';
   // kill-feed area as fractions of the frame (left side, under the team list) — the admin can redraw it
   let area = get('area', { x: 0, y: .3, w: .5, h: .16 });
 
@@ -82,11 +82,12 @@ const AutoKill = (() => {
      sky and the plate behind the text drop out); 3. cut the area into feed rows; 4. every row becomes its own
      picture, scaled to a size the reader likes, soft edges kept. */
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
-  let ink = null, iw = 0, ih = 0;                                      // soft mask of the whole area: 255 = sure letter
+  let ink = null, iw = 0, ih = 0, geo = null;                                      // soft mask of the whole area: 255 = sure letter
   function grab() {
     const W = video.videoWidth, H = video.videoHeight; if (!W || !H) return null;
     const sx = Math.round(area.x * W), sy = Math.round(area.y * H), sw = Math.max(16, Math.round(area.w * W)), sh = Math.max(16, Math.round(area.h * H));
     const k = Math.min(1, 1400 / sw);                                  // never work on more than ~1400 px wide
+    geo = { sx, sy, sw, sh, k };
     iw = Math.round(sw * k); ih = Math.round(sh * k); cv.width = iw; cv.height = ih;
     cx.imageSmoothingQuality = 'high'; cx.drawImage(video, sx, sy, sw, sh, 0, 0, iw, ih);
     const d = cx.getImageData(0, 0, iw, ih).data, n = iw * ih, lum = new Float32Array(n), wmin = new Uint8Array(n);
@@ -228,7 +229,63 @@ const AutoKill = (() => {
       text = (r.data.text || '').replace(/\s+/g, ' ').trim(); ev = parse(text);
       if (ev || !plausible(text)) break;                               // read, or nothing like a name here: no more tries
     }
-    return { text, ev, w };
+    return { text, ev, w, b };
+  }
+
+
+  /* ---------- Claude vision (optional): rows the local reader could not make sense of ----------
+     The server function /api/read-feed keeps the API key secret. Only NEW unread rows are sent (a row that looks
+     like one already sent is skipped), so the cost stays small; the answer goes through the same checks as the
+     local reader (names must match the roster) and the same game rules decide knock or kill. */
+  const aiSeen = {}, aiRecent = {};
+  function colorRow(b) {                                              // the row as it is on the screen (icons included), not the black/white mask
+    const pad = 4, y0 = Math.max(0, b[0] - pad), y1 = Math.min(ih, b[1] + pad);
+    const sy = geo.sy + y0 / geo.k, sh = Math.max(8, (y1 - y0) / geo.k), sc = Math.min(1, 900 / geo.sw);
+    const c = document.createElement('canvas'); c.width = Math.round(geo.sw * sc); c.height = Math.round(sh * sc);
+    c.getContext('2d').drawImage(video, geo.sx, sy, geo.sw, sh, 0, 0, c.width, c.height); return c;
+  }
+  function sigOf(b) {                                                 // position-independent fingerprint of the ink of a row
+    let xa = iw, xb = 0; const y0 = b[0], y1 = b[1];
+    for (let y = y0; y < y1; y++) for (let x = 0; x < iw; x++) if (ink[y * iw + x] > 110) { if (x < xa) xa = x; if (x > xb) xb = x; }
+    const w = Math.max(1, xb - xa + 1); let out = '';
+    for (let by = 0; by < 3; by++) for (let bx = 0; bx < 32; bx++) {
+      let n = 0, t = 0;
+      for (let y = y0 + Math.floor((y1 - y0) * by / 3); y < y0 + Math.floor((y1 - y0) * (by + 1) / 3); y++) for (let x = xa + Math.floor(w * bx / 32); x < xa + Math.floor(w * (bx + 1) / 32); x++) { t++; if (ink[y * iw + x] > 110) n++; }
+      out += t ? Math.min(3, Math.floor(n / t * 6)) : 0;
+    }
+    return out;
+  }
+  const sameSig = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a.charCodeAt(i) - b.charCodeAt(i)); return d <= 14; };
+  function aiApply(row) {                                             // one answer of the AI -> take()
+    if (!row || !row.victim || row.victim === '?') return false;
+    const v = best(row.victim), zone = row.type === 'zone' || !row.attacker || row.attacker === 'null';
+    if (!v || v.s < .75) return false;
+    const key = (zone ? '-' : row.attacker) + '>' + v.pid, now = Date.now();
+    if (aiRecent[key] && now - aiRecent[key] < 8000) return false; aiRecent[key] = now;
+    const conf = Math.max(0, Math.min(1, +row.conf || .8));
+    if (zone) { take({ a: null, v: v.pid, one: true, clean: true, narrow: true, sa: 1, sv: v.s, conf: Math.min(conf, v.s), ambig: false, alts: [], ai: true }); return true; }
+    const a = row.attacker === '?' ? null : best(row.attacker);
+    if (!a || a.s < .75 || a.tid === v.tid) return false;             // attacker unreadable / same team: never guess
+    take({ a: a.pid, v: v.pid, sa: a.s, sv: v.s, conf: Math.min(conf, a.s, v.s), ambig: false, alts: [], ai: true });
+    return true;
+  }
+  async function aiRead(b) {
+    if (st.aiBusy >= 2) return;
+    const sg = sigOf(b), now = Date.now();
+    for (const k of Object.keys(aiSeen)) if (now - aiSeen[k].t > 25000) delete aiSeen[k];
+    if (Object.values(aiSeen).some(x => sameSig(x.sg, sg))) return;
+    aiSeen[sg + now] = { sg, t: now };
+    st.aiBusy++;
+    try {
+      if (Store.mode !== 'supabase') throw Object.assign(new Error('AI faqat internet (Supabase) rejimida ishlaydi'), { off: 1 });
+      const names = [...new Set(AdminAPI.roster().map(r => r.name))];
+      const r = await fetch('/api/read-feed', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (await Store.token()) }, body: JSON.stringify({ images: [colorRow(b).toDataURL('image/jpeg', .85)], roster: names }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(j.error === 'no_key' ? 'AI kaliti Vercel\'da sozlanmagan (ANTHROPIC_API_KEY)' : j.error === 'daily_cap' ? 'AI kunlik limiti tugadi' : j.error === 'login' ? 'Admin sifatida qayta kiring' : 'AI xatosi: ' + (j.error || r.status)), { off: r.status === 503 || r.status === 429 || r.status === 401 });
+      st.aiN = j.used || (st.aiN + 1); st.aiErr = '';
+      (j.rows || []).forEach(aiApply);
+    } catch (e) { st.aiErr = e.message; if (e.off) { st.ai = false; put('ai', false); } }
+    st.aiBusy--; AdminAPI.render();
   }
 
   async function tick() {
@@ -254,6 +311,7 @@ const AutoKill = (() => {
         st.rowH = bs.length ? Math.round(bs.map(b => b[1] - b[0]).sort((a, c) => a - c)[Math.floor(bs.length / 2)] / Math.min(1, 1400 / Math.max(16, Math.round(area.w * video.videoWidth)))) : st.rowH;
         st.ms.total = Math.round(performance.now() - t0);
         track(evs).forEach(take);
+        if (st.ai) rs.forEach(r => { const sure = r.ev && r.ev.a && !r.ev.amb && Math.min(r.ev.sa, r.ev.sv) >= SURE; if (!sure && norm(r.text).length >= 5 && r.b) aiRead(r.b); });      // only rows the local reader is not sure about
         const pv = document.createElement('canvas'); pv.width = iw; pv.height = ih; const px = pv.getContext('2d'), im = px.createImageData(iw, ih);
         for (let j = 0; j < iw * ih; j++) { im.data[j * 4] = im.data[j * 4 + 1] = im.data[j * 4 + 2] = 255 - ink[j]; im.data[j * 4 + 3] = 255; }
         px.putImageData(im, 0, 0); st.prev = pv.toDataURL('image/png'); st.frames++;
@@ -342,6 +400,8 @@ const AutoKill = (() => {
     return `<div class="box ak"><h3>🤖 Avto-kill (ekrandan o'qish)</h3>
       <div class="row">${st.on ? '<button data-ak="stop">⏹ To\'xtatish</button>' : '<button class="pri" data-ak="start" style="flex:1">🖥 Ekranni ulash</button>'}<button data-ak="area" ${st.on ? '' : 'disabled'}>▭ Joyni belgilash</button></div>
       <div class="row"><button class="${st.mode === 'confirm' ? 'on' : ''}" data-ak="mode" data-v="confirm">✋ Tasdiqlab</button><button class="${st.mode === 'auto' ? 'on' : ''}" data-ak="mode" data-v="auto">⚡ To'liq avto</button></div>
+      <div class="row"><button class="${st.ai ? 'on' : ''}" data-ak="ai" style="flex:1" title="Local o'quvchi tushunmagan qatorlarni Claude ko'rib o'qiydi">${st.ai ? '🧠 AI yordami: YOQILGAN' + (st.aiN ? ' · ' + st.aiN + ' qator' : '') : '🧠 AI yordami: o\'chiq'}</button></div>
+      ${st.aiErr ? `<p class="hint bad" style="margin:2px 0">⚠ ${esc(st.aiErr)}</p>` : ''}
       <div id="akStat" class="hint" style="margin:4px 0">${statHtml()}</div>
       ${st.on ? `<img id="akPrev" class="akprev" src="${st.prev || ''}" alt="">` : ''}
       ${pend ? `<div class="akl">${pend}</div><div class="row"><button data-ak="okAll" class="pri">✔ Hammasini tasdiqlash</button><button data-ak="noAll">✕ Hammasini rad</button></div>` : ''}
@@ -354,11 +414,12 @@ const AutoKill = (() => {
     if (k === 'start') start();
     else if (k === 'stop') stop();
     else if (k === 'area') pickArea();
+    else if (k === 'ai') { st.ai = !st.ai; st.aiErr = ''; put('ai', st.ai); AdminAPI.render(); }
     else if (k === 'mode') { st.mode = b.dataset.v; put('mode', st.mode); AdminAPI.render(); }
     else if (k === 'oka') { const p = st.pend.find(x => x.id === id), x = p && p.alts[+b.dataset.i]; st.pend = st.pend.filter(y => y.id !== id); if (x) AdminAPI.event(x.a, x.v); AdminAPI.render(); }
     else if (k === 'ok' || k === 'no') { const p = st.pend.find(x => x.id === id); st.pend = st.pend.filter(x => x.id !== id); if (k === 'ok' && p) AdminAPI.event(p.a, p.v); AdminAPI.render(); }
     else if (k === 'okAll') { const l = st.pend; st.pend = []; l.forEach(p => AdminAPI.event(p.a, p.v)); AdminAPI.render(); }
     else if (k === 'noAll') { st.pend = []; AdminAPI.render(); }
   });
-  return { html, _parse: line => { buildKeys(); return parse(line); }, _norm: norm, _pend: () => st.pend.flatMap(p => [{ a: p.a, v: p.v }].concat((p.alts || []).map(x => ({ a: x.a, v: x.v })))), _quality: quality, _ms: () => st.ms };
+  return { html, _parse: line => { buildKeys(); return parse(line); }, _norm: norm, _pend: () => st.pend.flatMap(p => [{ a: p.a, v: p.v }].concat((p.alts || []).map(x => ({ a: x.a, v: x.v })))), _quality: quality, _ms: () => st.ms, _ai: row => { buildKeys(); return aiApply(row); } };
 })();

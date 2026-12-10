@@ -489,6 +489,9 @@
         <h3 style="margin-top:12px">🗺 Map Rotation</h3>
         <label>Keyingi matchlar xaritasi (vergul bilan, 1-matchdan boshlab)<input data-g="rot" placeholder="ERANGEL, ERANGEL, MIRAMAR, ERANGEL" value="${esc(cfg.rot || '')}"></label>
         <p class="hint">Yozilmagan matchlar joriy xarita bilan ko'rinadi. Xarita rasmlari <b>Xarita</b> bo'limida.</p>
+        <h3 style="margin-top:12px">🐧 Mascot (stiker)</h3>
+        <div class="row"><span style="width:84px">${up(cfg.mascot, 'mascot', '', 'Mascot rasmi (shaffof PNG)')}</span>${cfg.mascot ? '<button class="dng" data-a="delMascot">O\'chirish</button>' : ''}<span class="hint" style="margin:0;flex:1">Shaffof PNG yuklang: sahnalar ochilganda ekran pastidan yurib o'tadi (reyting sahnalarida chiqmaydi).</span></div>
+        <div class="row" style="margin-top:8px"><label><span><input type="checkbox" data-g="twoCol" ${cfg.layout.twoCol ? 'checked' : ''}> Match va umumiy reyting 2 ustunda (rasmiy efir kabi, 8 tadan)</span></label></div>
         <h3 style="margin-top:12px">OBS'da oynalar joyi (1920×1080)</h3>
         <p class="hint">Highlights / kameralar / o'yin OBS'da overlay <b>ostiga</b> shu o'lchamda qo'yiladi — ramka o'rtasi shaffof:</p>
         <div class="obswin">${OBS_WIN.map(w => `<div><b>${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div></div></div>
@@ -813,6 +816,7 @@
       act(() => { if (closing) live.show.scene = null; else Object.assign(live.show, o); if (mus) live.show.music = U.clone(mus); });
     },
     flowNext, flowBack,
+    delMascot() { cfg.mascot = ''; saveCfg(); render(); },
     flowMove(d) { const i = +d.i, j = i + +d.v; if (j < 0 || j >= cfg.flow.length) return; const f = cfg.flow.slice(); [f[i], f[j]] = [f[j], f[i]]; cfg.flow = f; saveCfg(); render(); },
     flowDel(d) { cfg.flow = cfg.flow.filter((x, i) => i !== +d.i); if (!cfg.flow.length) cfg.flow = U.FLOW_DEF.slice(); saveCfg(); render(); },
     flowAdd() { if (!ui.flowAdd) return; cfg.flow = cfg.flow.concat(ui.flowAdd); ui.flowAdd = ''; saveCfg(); render(); },
@@ -996,7 +1000,7 @@
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
     if (d.c) { // image uploads
       const f = el.files[0]; if (!f) return;
-      const src = await readImage(f, d.c === 'char' ? 760 : d.c === 'bg' ? 1920 : d.c === 'mapimg' ? 1100 : d.c === 'sponsor' || d.c === 'slogo' || d.c === 'slogo2' ? 360 : d.c === 'pphoto' ? 400 : 200, d.c === 'mapimg' || d.c === 'bg' ? .86 : .82);
+      const src = await readImage(f, d.c === 'char' ? 760 : d.c === 'bg' ? 1920 : d.c === 'mapimg' ? 1100 : d.c === 'mascot' ? 500 : d.c === 'sponsor' || d.c === 'slogo' || d.c === 'slogo2' ? 360 : d.c === 'pphoto' ? 400 : 200, d.c === 'mapimg' || d.c === 'bg' ? .86 : .82);
       if (!src) return alert('Rasm o\'qilmadi');
       if (d.c === 'mapimg') { maps.list.find(m => m.id === d.id).img = src; saveMaps(); render(); return; }
       if (d.c === 'tlogo') ix.t[d.id].logo = src;
@@ -1004,6 +1008,7 @@
       else if (d.c === 'logo') cfg.logo = src;
       else if (d.c === 'sponsor') cfg.sponsors.push(src);
       else if (d.c === 'bg') cfg.bg = src;
+      else if (d.c === 'mascot') cfg.mascot = src;
       else if (d.c === 'slogo' || d.c === 'slogo2') { const s = cfg.streamers.find(x => x.id === d.id); if (s) s[d.c === 'slogo' ? 'logo' : 'logo2'] = src; }
       else if (d.c === 'char') { while (cfg.chars.length < 4) cfg.chars.push(''); cfg.chars[+d.id] = src; }
       saveCfg(); render();
@@ -1036,6 +1041,7 @@
       else if (k === 'bpos') cfg.brand.pos = el.value;
       else if (k === 'bsize') cfg.brand.size = el.value;
       else if (k === 'bname') cfg.brand.name = el.checked;
+      else if (k === 'twoCol') cfg.layout.twoCol = el.checked;
       else if (k === 'rankTop') cfg.layout.rankTop = Math.max(100, Math.min(520, +el.value || 270));
       else if (k === 'mpTarget') cfg.matchPoint.target = Math.max(1, +el.value || 1);
       else if (k === 'teamElim' || k === 'stealer' || k === 'firstBlood') cfg.auto[k] = el.checked;

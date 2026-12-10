@@ -67,6 +67,7 @@ Uchish yo'li → O'yin → Match chempioni → Highlights → *Matchni yakunlash
 - **✨ O'tish** — sahnalar orasidagi suyuq o'tish animatsiyasi.
 - Yangi sahnalar: Uchish yo'li (xaritada samolyot chizig'i — **Xarita** bo'limida ✈ tugmasi bilan 2 marta bosib belgilanadi), Highlights, Ikki sharhlovchi, Split-screen, Team Roster, Map Rotation, Info kartalar (Prize Pool, Challenge Rewards va h.k.), yon panelli sanoq. Oynali sahnalarda o'yin/kamera OBS'da overlay **ostida** turadi, oyna koordinatalari Efir bo'limida yozilgan.
 - Jonli reytingda endi **PTS** (jami ochko) ustuni ham bor.
+- Efir bo'limida: **mascot** (shaffof PNG, sahnalarda yurib o'tadi), reytinglarni **2 ustunda** ko'rsatish; Match reytingida #1 jamoa o'yinchi ismlari; MVP kartasida damage / jamoa ulushi / yashash vaqti.
 
 ### 🤖 Avto-kill (ekrandan o'qish)
 Jonli bo'limning o'ng tomonida. O'yinga tegmaydi: faqat ekrandagi kill yozuvlarini o'qiydi (OCR).
@@ -86,6 +87,10 @@ Jonli bo'limning o'ng tomonida. O'yinga tegmaydi: faqat ekrandagi kill yozuvlari
 - Qator toza bo'lmasa (ism yoniga o'qilgan boshqa so'z chiqib qolsa) zona yozuvi avtomatik yozilmaydi, "Zona / ?" deb tasdiqlash ro'yxatiga tushadi.
 - O'yinchi ismi kamida 3 belgi bo'lsin (1–2 belgi belgi/qurol shovqinidan farqlanmaydi); qisqa nik bo'lsa jamoa tegini qo'shib yozing.
 - Xato bo'lsa "Oxirgi harakatlar"dan bosib tuzating.
+
+### 🧠 AI yordami (Claude ko'rib kill-feedni o'qiydi)
+Avto-kill panelida **🧠 AI yordami** tugmasi. Yoqilsa, mahalliy o'quvchi ishonchsiz o'qigan YANGI qatorlargina serverdagi `api/read-feed.js` funksiyasiga ketadi (avval tez model, ikkilansa kuchliroq model). Javob o'yinchi ismlari ro'yxati bilan solishtiriladi, knock yoki kill esa o'sha o'yin qoidasi bilan aniqlanadi.
+Sozlash (bir marta): Anthropic'dan API kalit oling → Vercel loyihasi → Settings → Environment Variables → `ANTHROPIC_API_KEY` (kalitni chatga yozmang) → qayta deploy. Ixtiyoriy: `AI_MODEL`, `AI_MODEL_STRONG`, `AI_DAILY_CAP` (kuniga qator limiti, standart 3000). Faqat kirgan admin ishlata oladi; internet (Supabase) rejimi kerak.
 
 ### Kill / nok tez kiritish
 - **📌 Hujumchi qoladi**: hujumchi kill'dan keyin ham tanlangan turadi, ketma-ket killarni bosaverasiz (Esc — tozalash). O'chirilsa, har kill'dan keyin o'zi tozalanadi. Har bir admin uchun alohida eslab qolinadi.
