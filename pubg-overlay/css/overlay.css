@@ -748,3 +748,6 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
   background: url('../img/winter/dragon.webp') center / contain no-repeat; opacity: .92; filter: drop-shadow(0 0 22px rgba(120, 210, 255, .6));
   animation: dragidle 5.5s ease-in-out infinite; }
 @keyframes dragidle { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-16px) rotate(1.5deg) scale(1.02); } }
+/* winter: a second, smaller penguin walks the other way */
+.winter .sc > .mascot.m2 { height: 170px; bottom: 40px; left: auto; right: -300px; transform: scaleX(-1); animation: walk2 19s linear 7s both, bob .38s ease-in-out infinite alternate; }
+@keyframes walk2 { from { right: -300px; } to { right: 2000px; } }

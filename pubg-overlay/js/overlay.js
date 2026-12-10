@@ -275,7 +275,7 @@
     if ((where === 'bottom') !== (B.pos === 'bottom')) return '';
     return `<div class="brand b-${esc(B.pos)} s-${esc(B.size)} ${cfg.logo ? '' : 'noimg'}">${cfg.logo ? img(cfg.logo) : ''}${name ? `<span>${esc(cfg.title)}</span>` : ''}</div>`;
   }
-  const mascot = () => cfg.mascot || winter() ? `<img class="mascot" src="${esc(cfg.mascot || 'img/winter/penguin.webp')}" alt="">` : '';
+  const mascot = () => cfg.mascot || winter() ? `<img class="mascot" src="${esc(cfg.mascot || 'img/winter/penguin.webp')}" alt="">` + (winter() && !cfg.mascot ? '<img class="mascot m2" src="img/winter/penguin.webp" alt="">' : '') : '';
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
