@@ -58,6 +58,16 @@ Misol: `011 A 032 K` — 1-jamoaning 1-o'yinchisi 3-jamoaning 2-o'yinchisini o'l
 | Tez orada, Keyingi match, Tanaffus | Sanoq taymeri (daqiqa) bilan tanaffus ekrani |
 | 🔊 Ovoz | Banner va sahnalarda qisqa ovoz effekti (OBS'da "Control audio via OBS" ni belgilang) |
 
+### 🎬 Efir ketma-ketligi (admin faqat "Davom etish" bosadi)
+Jonli bo'limning tepasida katta **▶ DAVOM ETISH** tugmasi (yoki **Space**) bor. U sahnalarni **Efir** bo'limida belgilangan tartibda almashtiradi:
+Uchish yo'li → O'yin → Match chempioni → Highlights → *Matchni yakunlash (natija saqlanadi, yangi match ochiladi)* → Match MVP → Match reytingi → Umumiy reyting → Map Rotation → Ikki sharhlovchi → (keyingi match: boshiga qaytadi).
+- Ko'p sahifali sahnalarda (Team Roster, reytinglar) tugma avval sahifalarni varaqlaydi, keyin keyingi sahnaga o'tadi. **◀ Orqaga** oldingisiga qaytaradi.
+- Chempion jamoa avtomatik (1-o'rin), Map Rotation'da o'tgan match g'olibi avtomatik chiqadi.
+- **⏱ Avto** yoqilsa chempion / MVP / reytinglar / rotation o'zi almashadi (admin sahifasi ochiq turishi kerak).
+- **✨ O'tish** — sahnalar orasidagi suyuq o'tish animatsiyasi.
+- Yangi sahnalar: Uchish yo'li (xaritada samolyot chizig'i — **Xarita** bo'limida ✈ tugmasi bilan 2 marta bosib belgilanadi), Highlights, Ikki sharhlovchi, Split-screen, Team Roster, Map Rotation, Info kartalar (Prize Pool, Challenge Rewards va h.k.), yon panelli sanoq. Oynali sahnalarda o'yin/kamera OBS'da overlay **ostida** turadi, oyna koordinatalari Efir bo'limida yozilgan.
+- Jonli reytingda endi **PTS** (jami ochko) ustuni ham bor.
+
 ### 🤖 Avto-kill (ekrandan o'qish)
 Jonli bo'limning o'ng tomonida. O'yinga tegmaydi: faqat ekrandagi kill yozuvlarini o'qiydi (OCR).
 1. **🖥 Ekranni ulash** — observer o'yini oynasini yoki OBS proyektorini tanlang (Chrome/Edge, kompyuterda). iPhone/Safari ekran ulashni qo'llamaydi: telefon ekrani avval kompyuterga olib o'tiladi (AirPlay dasturi, Mac'da kabel + QuickTime/OBS yoki Lightning–HDMI + capture card).

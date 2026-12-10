@@ -569,3 +569,94 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #stage.cam-bl #lower { bottom: calc(var(--camh) + 120px); }
 #stage.cam-tl #zone { left: calc(var(--camw) + 100px); }
 
+
+/* ---------- Total points column in the live ranking ---------- */
+#rank { width: 330px; }
+.rk-head { grid-template-columns: 34px 1fr 58px 44px 50px; }
+.rk-head span:nth-child(4), .rk-head span:nth-child(5) { text-align: center; }
+.rk-row { grid-template-columns: 34px 28px 28px 1fr 58px 44px 50px; }
+.rk-row .el { background: rgba(0, 0, 0, .28); }
+.rk-row .pt { text-align: center; height: 100%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); font-weight: 800; }
+
+/* ---------- Liquid wipe between scenes (stinger) ---------- */
+#stinger { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; transform: translateX(-105%);
+  background: linear-gradient(100deg, transparent 0, var(--acc-d) 12%, var(--acc) 40%, var(--acc-l) 50%, var(--acc) 60%, var(--acc-d) 88%, transparent 100%), var(--acc-dd);
+  background-blend-mode: normal; filter: url(#liq); }
+#stinger::after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--gloss); }
+#stinger.go { animation: sting .95s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes sting { 0% { transform: translateX(-105%); } 38%, 56% { transform: translateX(0); } 100% { transform: translateX(105%); } }
+
+/* ---------- Scenes with transparent windows ---------- */
+.sc.win { background: transparent; }
+.sc.win > svg.cov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.sc.win > .hf { position: absolute; border: 4px solid var(--acc); border-radius: 6px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .12), 0 0 34px rgba(208, 20, 44, .55), inset 0 0 22px rgba(0, 0, 0, .5); pointer-events: none; }
+.sc.win > .hd { position: absolute; left: 0; right: 0; top: 0; padding-top: 34px; }
+.sc.win > .spons { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 56px; margin: 0; }
+.sc.win .spons img { height: 36px; }
+.sc.win > .plq { position: absolute; left: 50%; top: 950px; transform: translateX(-50%); width: 560px; height: 76px; display: grid; place-items: center; animation: rowin .6s .2s both; }
+.plq b { font-family: 'Alfa Slab One', Georgia, serif; font-weight: 400; font-size: 44px; letter-spacing: .22em; }
+.sc.win > .cnm { position: absolute; top: 715px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: rowin .6s .15s both; }
+.cnm b { font-size: 58px; font-weight: 800; line-height: 1; letter-spacing: .06em; white-space: nowrap; }
+.cnm span { font-size: 24px; font-weight: 700; letter-spacing: .3em; color: var(--mut); margin-top: 6px; }
+.sc.win > .cnm.sp { top: 790px; flex-direction: row; gap: 16px; }
+.cnm.sp img { width: 62px; height: 62px; }
+.cnm.sp span { margin: 0; }
+/* flight path scene */
+.sc.win > .ftag { position: absolute; left: 60px; top: 730px; width: 700px; height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: rowin .6s .15s both; }
+.ftag b { font-size: 60px; font-weight: 800; letter-spacing: .08em; line-height: 1; }
+.ftag span { font-size: 26px; font-weight: 700; letter-spacing: .26em; color: var(--mut); margin-top: 4px; }
+.sc.win > .fmap { position: absolute; left: 860px; top: 60px; width: 960px; height: 960px; padding: 0; animation: rowin .6s both; }
+.fmap.nomap { display: grid; place-items: center; font-size: 56px; }
+.fm { position: absolute; left: 0; top: 0; width: 960px; height: 960px; border-radius: 12px; overflow: hidden; background: #0c0c0f; }
+.fm > img { width: 100%; height: 100%; object-fit: cover; }
+.fm .pin { position: absolute; transform: translate(-50%, -50%); animation: pop .5s both; }
+.fm .pin .lg, .fm .pin .nolg { width: 46px; height: 46px; font-size: 14px; background: rgba(0, 0, 0, .72); border: 2px solid #fff; border-radius: 50%; padding: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .7); }
+.fm .rt { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.fm .rl { stroke: #fff; stroke-width: 9; stroke-dasharray: 22 14; stroke-linecap: butt; filter: drop-shadow(0 0 6px var(--acc)); stroke-dashoffset: 1400; animation: dash 3.5s .4s linear forwards, march 1.2s 3.9s linear infinite; }
+.fm .rs { fill: #fff; stroke: var(--acc); stroke-width: 5; }
+@keyframes dash { to { stroke-dashoffset: 0; } }
+@keyframes march { to { stroke-dashoffset: -36; } }
+/* countdown beside a video window */
+.sc.win > .sdc { position: absolute; left: 60px; top: 110px; width: 780px; height: 860px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; }
+.sdc .hd2 { text-align: center; }
+.sdc h1 { font-family: 'Alfa Slab One', Georgia, serif; font-weight: 400; font-size: 70px; letter-spacing: .05em; line-height: 1; text-shadow: 0 6px 22px rgba(0, 0, 0, .55); }
+.sdc h2 { font-size: 32px; font-weight: 600; letter-spacing: .28em; margin-top: 8px; }
+.sdc .cd { padding: 22px 60px; animation: rowin .6s both; }
+.sdc .cd b { font-size: 190px; font-weight: 800; line-height: .95; }
+.sdc .biglogo { width: 260px; height: 260px; }
+.sdc .ttl { font-size: 36px; font-weight: 700; letter-spacing: .3em; opacity: .9; }
+/* Map rotation */
+.mrot { flex: 1; display: flex; gap: 30px; align-items: center; justify-content: center; padding: 10px 0 20px; }
+.mrc { width: 290px; height: 590px; display: flex; flex-direction: column; align-items: center; animation: rowin .6s both; overflow: visible; }
+.mrc.now { transform: translateY(-14px) scale(1.05); }
+.mrc .mn { width: 100%; text-align: center; font-size: 30px; font-weight: 800; letter-spacing: .2em; padding: 8px 0; background: var(--gloss), var(--shine); border-radius: 12px 12px 0 0; }
+.mrc .mi { flex: 1; width: 100%; background: #101014 center/cover; }
+.mrc.done .mi { filter: saturate(.55) brightness(.6); }
+.mrc .mm { width: 100%; text-align: center; font-size: 34px; font-weight: 800; letter-spacing: .14em; padding: 10px 0; background: var(--acc-k); border-radius: 0 0 12px 12px; }
+.mrc .mw { position: absolute; left: 0; right: 0; top: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mrc .mw .wph { width: 150px; height: 170px; object-fit: cover; object-position: top; border: 3px solid #ffd24a; border-radius: 10px; }
+.mrc .mw .lg, .mrc .mw .nolg { width: 150px; height: 150px; font-size: 44px; }
+.mrc .mw b { font-size: 34px; font-weight: 800; }
+.mrc .mw span { font-size: 28px; font-weight: 800; letter-spacing: .24em; color: #ffd24a; text-shadow: 0 0 14px rgba(255, 210, 74, .5); }
+/* Team roster */
+.rost { flex: 1; display: flex; gap: 34px; align-items: center; justify-content: center; }
+.rst { width: 380px; padding: 26px 18px 22px; display: flex; flex-direction: column; gap: 12px; animation: rowin .6s both; }
+.rst .rh { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rst .rh .lg, .rst .rh .nolg { width: 170px; height: 170px; font-size: 50px; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .5)); }
+.rst .rh b { display: block; font-size: 40px; font-weight: 800; text-align: center; line-height: 1.05; }
+.rst .rh div { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rst .rh .fl { width: 48px; height: 32px; }
+.rst .rp { display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 16px; background: rgba(0, 0, 0, .34); border: 1px solid var(--line); border-left: 5px solid var(--acc-l); border-radius: 8px; font-size: 32px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rst .rp i { width: 10px; height: 10px; background: var(--acc-l); transform: rotate(45deg); flex: none; }
+.sc > .dots { position: absolute; right: 70px; bottom: 150px; display: flex; gap: 12px; }
+.dots i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 255, 255, .3); }
+.dots i.on { background: #fff; box-shadow: 0 0 0 3px var(--acc-l); }
+/* Info cards (prize pool, rewards ...) */
+.crd { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; }
+.cbig { padding: 22px 100px; animation: pop .6s both; }
+.cbig b { font-size: 190px; font-weight: 800; line-height: 1; letter-spacing: .02em; text-shadow: 0 8px 26px rgba(0, 0, 0, .5); }
+.crw { width: 1000px; padding: 16px 40px; }
+.crw > div { display: flex; justify-content: space-between; align-items: center; height: 74px; border-bottom: 1px solid var(--line); font-size: 40px; font-weight: 700; animation: rowin .5s both; }
+.crw > div:last-child { border: 0; }
+.crw > div span { letter-spacing: .06em; }
+.crw > div b { font-size: 46px; font-weight: 800; color: #ffd24a; }

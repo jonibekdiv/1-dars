@@ -284,3 +284,25 @@ body.mob #filter { width: 100%; box-sizing: border-box; }
 #tabs button { flex: none; white-space: nowrap; }
 @media (max-width: 900px) { #tabs button { padding: 7px 10px; } }
 .akp.alt { padding-left: 14px; color: var(--mu); }
+
+/* ---------- Efir (broadcast flow) ---------- */
+.flow { border-color: var(--acc); }
+.flow .fnow { display: flex; flex-direction: column; margin-bottom: 8px; }
+.flow .fnow small { font-size: 11px; letter-spacing: .14em; opacity: .6; }
+.flow .fnow b { font-size: 20px; }
+.flow .fnow b i { font-style: normal; opacity: .7; font-size: 15px; }
+.flow .fgo { width: 100%; height: 74px; font-size: 24px; font-weight: 800; letter-spacing: .06em; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.flow .fgo small { font-size: 13px; font-weight: 600; letter-spacing: 0; opacity: .85; margin-top: 3px; }
+.fsteps { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; max-height: 260px; overflow: auto; }
+.fsteps > button { text-align: left; padding: 5px 9px; font-size: 13px; }
+.fsteps > button.cur { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 700; }
+.fsteps.edit { max-height: none; }
+.fsteps.edit > div { display: flex; gap: 4px; align-items: center; }
+.fsteps.edit > div span { flex: 1; font-size: 14px; }
+.fsteps.edit button { padding: 3px 9px; }
+.obswin { display: grid; gap: 4px; }
+.obswin > div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 8px; background: rgba(255, 255, 255, .05); border-radius: 6px; }
+.obswin span { opacity: .8; font-variant-numeric: tabular-nums; }
+.crdedit { border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+.crdedit textarea { width: 100%; margin-top: 6px; font: inherit; background: rgba(0, 0, 0, .25); color: inherit; border: 1px solid rgba(255, 255, 255, .15); border-radius: 6px; padding: 6px 8px; resize: vertical; }
+.mapbox.rt { cursor: crosshair; outline: 2px dashed var(--acc); }

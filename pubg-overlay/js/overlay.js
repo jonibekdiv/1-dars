@@ -98,8 +98,10 @@
     const list = U.liveRanking(cfg, live);
     el.classList.toggle('hide', !live.show.ranking || !list.length || !!live.show.scene);
     if (!list.length) return;
-    if (!el.firstChild) el.innerHTML = '<div class="rk-lead lqb"></div><div class="rk-head"><span>#</span><span>TEAM</span><span>ALIVE</span><span>ELIMS</span></div><div class="rk-rows"></div><div class="rk-foot"><span><i class="a"></i>ALIVE</span><span><i class="k"></i>KNOCKED</span><span><i></i>ELIMINATED</span></div>';
+    if (!el.firstChild) el.innerHTML = '<div class="rk-lead lqb"></div><div class="rk-head"><span>#</span><span>TEAM</span><span>ALIVE</span><span>ELIMS</span><span>PTS</span></div><div class="rk-rows"></div><div class="rk-foot"><span><i class="a"></i>ALIVE</span><span><i class="k"></i>KNOCKED</span><span><i></i>ELIMINATED</span></div>';
     const lead = list[0], rest = list.slice(1), MP = U.matchPoint(cfg, H());
+    const base = {}; U.overall(cfg, H()).forEach(r => { base[r.t.id] = r.total; });          // points of finished matches
+    const pts = r => (base[r.t.id] || 0) + U.placePts(cfg, r.place) + r.elims * (cfg.points.kill || 0);
     setHtml(el.querySelector('.rk-lead'),
       drips('lead' + lead.t.id, 4) + `<div class="bdg">#1${MP.mp[lead.t.id] ? ' · MP' : ''}</div>${logo(lead.t)}<div class="inf"><div class="tg">${flag(lead.t)}<span>${esc(lead.t.tag)}</span></div>${pips(lead.pl)}</div><div class="el"><b>${lead.elims}</b><small>ELIMS</small></div>`);
     // row height: as tall as fits between the chosen top and the bottom edge (the leader card, header and legend take ~175px)
@@ -119,7 +121,7 @@
       d.style.top = i * rh + 'px';
       d.classList.toggle('out', r.out);
       d.classList.toggle('odd', i % 2 === 1);
-      setHtml(d, `<span class="n">${i + 2}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="tg">${esc(r.t.tag)}${MP.mp[r.t.id] ? '<i class="mpt">MP</i>' : ''}</span>${pips(r.pl)}<span class="el">${r.elims}</span>`);
+      setHtml(d, `<span class="n">${i + 2}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="tg">${esc(r.t.tag)}${MP.mp[r.t.id] ? '<i class="mpt">MP</i>' : ''}</span>${pips(r.pl)}<span class="el">${r.elims}</span><span class="pt">${pts(r)}</span>`);
       if (prevElims[r.t.id] !== undefined && r.elims > prevElims[r.t.id]) { d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }
     });
     Object.keys(rows).forEach(id => { if (!keep[id]) { rows[id].remove(); delete rows[id]; } });
@@ -344,6 +346,7 @@
     }
     if (s === 'info' && live.show.info) {
       const inf = live.show.info;
+      if (inf.layout === 'side') return winFrame('sd', WIN.side, `<div class="sdc"><div class="hd2"><h1>${esc(inf.h1)}</h1><h2>${esc(inf.h2)}</h2></div>${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`);
       return frame(inf.h1, inf.h2, `<div class="info">${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`);
     }
     if (s === 'map') {
@@ -381,7 +384,63 @@
         `<div class="mv1"><div class="ph lq">${(ph => img(ph.src, ph.def ? 'def' : ''))(U.photo(e.t, e.p))}</div><div class="inf"><div class="nm">${esc(e.p.name)}</div><div class="tm">${e.t.logo ? img(e.t.logo) : ''}<span>${esc(e.t.name || e.t.tag)}</span>${flag(e.t)}</div>` +
         `<div class="sts">${tile(v.k || 0, 'ELIMS')}${tile(Math.round(+v.dmg || 0), 'DAMAGE')}${tile(v.kn || 0, 'KNOCKS')}${sc !== 'match' && v.n ? tile(U.mmss(v.surv / v.n), 'AVG. SURV.') : ''}</div></div></div>`);
     }
+
+    /* ----- scenes with transparent windows (game / webcams in OBS show through) ----- */
+    if (s === 'highlights') {
+      return winFrame('hl', WIN.hl, `<div class="plq lq"><b>HIGHLIGHTS</b></div>`);
+    }
+    if (s === 'casters') {
+      const c = cfg.casters;
+      return winFrame('cas', WIN.cas, c.map((x, i) => `<div class="cnm lq" style="left:${WIN.cas[i][0] + 90}px;width:${WIN.cas[i][2] - 180}px"><b>${esc(x.name || ('COMMENTATOR ' + (i + 1)))}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</div>`).join(''),
+        `<div class="hd"><h1 style="font-size:58px">COMMENTATORS</h1><h2>${esc(cfg.title)}</h2></div>`);
+    }
+    if (s === 'split' && live.show.split) {
+      const sp = live.show.split, side = (pid, i) => { const e = ix.p[pid]; return `<div class="cnm lq sp" style="left:${WIN.sp[i][0] + 40}px;width:${WIN.sp[i][2] - 80}px">${e && e.t.logo ? img(e.t.logo) : ''}<b>${esc(e ? e.p.name : '—')}</b>${e ? `<span>${esc(e.t.tag)}</span>` : ''}</div>`; };
+      return winFrame('sp', WIN.sp, side(sp.a, 0) + side(sp.b, 1), `<div class="hd"><h1 style="font-size:58px">SPLIT VIEW</h1><h2>${sub([cfg.stage, 'MATCH ' + live.matchNo])}</h2></div>`);
+    }
+    if (s === 'flight') {
+      const want = String(live.map || '').toUpperCase();
+      const m = maps.list.find(x => x.name === want && x.img) || maps.list.find(x => x.img);
+      const ts = m ? U.teams(cfg).filter(t => m.drops[t.id]) : [];
+      const R = m && m.route, X = v => v * 960, line = R ? `<svg class="rt" viewBox="0 0 960 960"><line class="rl" x1="${X(R[0][0])}" y1="${X(R[0][1])}" x2="${X(R[1][0])}" y2="${X(R[1][1])}"/><circle class="rs" cx="${X(R[0][0])}" cy="${X(R[0][1])}" r="14"/></svg>` : '';
+      const map = m ? `<div class="fmap lq"><div class="fm"><img src="${esc(m.img)}">${line}${ts.map((t, i) => `<div class="pin" style="left:${m.drops[t.id][0] * 100}%;top:${m.drops[t.id][1] * 100}%;animation-delay:${i * 40}ms">${logo(t)}</div>`).join('')}</div></div>` : '<div class="fmap nomap lq"><b>NO MAP IMAGE</b></div>';
+      return winFrame('fl', WIN.fl, `<div class="ftag lq"><b>MATCH ${esc(live.matchNo)}</b><span>${esc(sub([cfg.stage, live.map]))}</span></div>${map}`);
+    }
+    if (s === 'maprot') {
+      const rot = String(cfg.rot || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean), hm = H().matches;
+      const no0 = Math.max(1, live.matchNo - 1), cards = [];
+      for (let n = no0; n < no0 + 5; n++) {
+        const done = hm.find(m => m.no === n), name = done ? done.map : (rot[n - 1] || live.map);
+        const mp = maps.list.find(x => x.name === String(name || '').toUpperCase() && x.img) || maps.list.find(x => x.img);
+        const win = done && U.matchRows(cfg, done).find(r => r.place === 1), wp = win && win.t.players[0];
+        cards.push(`<div class="mrc lq ${done ? 'done' : ''} ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(String(name || '').toUpperCase())}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}></div>` +
+          (win ? `<div class="mw">${wp ? img(U.photo(win.t, wp).src, 'wph') : logo(win.t)}<b>${esc(win.t.tag)}</b><span>WINNER</span></div>` : '') + `<div class="mm">MATCH ${n}</div></div>`);
+      }
+      return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + no0 + '–' + (no0 + 4)]), `<div class="mrot">${cards.join('')}</div>`);
+    }
+    if (s === 'roster') {
+      const ts = U.teams(cfg), per = U.ROSTER_PER, pages = Math.max(1, Math.ceil(ts.length / per)), pg = Math.min(pages - 1, Math.max(0, +live.show.page || 0));
+      const part = ts.slice(pg * per, (pg + 1) * per);
+      return frame('TEAM ROSTER', sub([cfg.stage, pages > 1 ? (pg + 1) + '/' + pages : '']),
+        `<div class="rost">${part.map((t, i) => `<div class="rst lq" style="animation-delay:${i * 90}ms"><div class="rh">${logo(t)}<div><b>${esc(t.name || t.tag)}</b>${flag(t)}</div></div>${t.players.slice(0, 5).map(p => `<div class="rp"><i></i>${esc(p.name)}</div>`).join('')}</div>`).join('')}</div>` +
+        (pages > 1 ? `<div class="dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</div>` : ''));
+    }
+    if (s === 'card' && live.show.card) {
+      const c = cfg.cards.find(x => x.id === live.show.card);
+      if (!c) return '';
+      const rows = String(c.rows || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => { const k = x.indexOf('|'); return k < 0 ? [x, ''] : [x.slice(0, k).trim(), x.slice(k + 1).trim()]; });
+      return frame(c.h1 || 'INFO', c.h2 || cfg.stage, `<div class="crd">${c.big ? `<div class="cbig lq"><b>${esc(c.big)}</b></div>` : ''}${rows.length ? `<div class="crw lq">${rows.map((r, i) => `<div style="animation-delay:${i * 70}ms"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>` : ''}</div>`);
+    }
     return '';
+  }
+  /* Scenes with "windows": the artwork is drawn around holes, the game / cameras of OBS show through them */
+  const WIN = { hl: [[300, 110, 1440, 810]], cas: [[110, 215, 830, 467], [980, 215, 830, 467]], fl: [[60, 300, 700, 394]], sp: [[50, 250, 900, 506], [970, 250, 900, 506]], side: [[900, 250, 940, 529]] };
+  function winFrame(cls, holes, inner, head) {
+    const d = 'M0 0H1920V1080H0Z' + holes.map(h => `M${h[0]} ${h[1]}h${h[2]}v${h[3]}h${-h[2]}Z`).join('');
+    const spons = cfg.sponsors.map(x => img(x)).join(''), bb = brandHtml('bottom');
+    return `<div class="sc win ${cls}"><svg class="cov" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a060d"/><stop offset=".55" stop-color="#14040a"/><stop offset="1" stop-color="#0a0205"/></linearGradient></defs><path fill="url(#wg)" fill-rule="evenodd" d="${d}"/></svg>` +
+      holes.map(h => `<div class="hf" style="left:${h[0]}px;top:${h[1]}px;width:${h[2]}px;height:${h[3]}px"></div>`).join('') + brandHtml('top') + (head || '') + inner +
+      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + '</div>';
   }
   /* Countdown of the break scenes: started locally when it arrives (clock differences don't matter) */
   function takeInfo() {
@@ -391,11 +450,25 @@
     infoId = cd.id; infoEnd = booted ? Date.now() + cd.sec * 1000 : cd.at + cd.sec * 1000;
   }
   setInterval(() => { const el = $('cd'); if (el && infoEnd) el.textContent = U.mmss(Math.max(0, (infoEnd - Date.now()) / 1000)); }, 250);
+  /* A scene change is covered by a liquid wipe (stinger): the new scene appears while the screen is covered */
+  let pendKey = null;
   function renderScene() {
+    const s = live.show.scene;
+    const key = !s ? '' : [s, live.show.sceneTeam, live.show.sceneTeam2, (live.show.mvp || {}).scope, (live.show.info || {}).kind, (live.show.info || {}).layout, live.show.card, (live.show.split || {}).a, (live.show.split || {}).b, live.show.page || 0].join('|');
+    if (booted && live.show.stinger !== false && sceneKey.split('|')[0] !== (s || '')) {
+      if (pendKey === key) return;
+      pendKey = key;
+      const st = $('stinger'); st.classList.remove('go'); void st.offsetWidth; st.classList.add('go');
+      setTimeout(() => { pendKey = null; drawScene(); }, 360);
+      return;
+    }
+    drawScene();
+  }
+  function drawScene() {
     const el = $('scene'), s = live.show.scene;
     if (!s) { sceneKey = ''; el.classList.remove('on'); return; }
     const html = sceneHtml();
-    const key = [s, live.show.sceneTeam, live.show.sceneTeam2, (live.show.mvp || {}).scope, (live.show.info || {}).kind, live.show.page || 0].join('|');
+    const key = [s, live.show.sceneTeam, live.show.sceneTeam2, (live.show.mvp || {}).scope, (live.show.info || {}).kind, (live.show.info || {}).layout, live.show.card, (live.show.split || {}).a, (live.show.split || {}).b, live.show.page || 0].join('|');
     const same = sceneKey === key;                              // same scene, only numbers changed
     sceneKey = key;
     if (!same && html && booted) sfx(s === 'champion' ? 'champ' : 'scene');
