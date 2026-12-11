@@ -367,7 +367,7 @@
     const winner = cfg.teams.find(t => (live.teams[t.id] || {}).place === 1);
     const tid = ui.team || (winner && winner.id) || (se && se.t.id) || '';
     const opts = v => gridTeams().map(t => `<option value="${t.id}" ${t.id === v ? 'selected' : ''}>${esc(t.tag)} — ${esc(t.name)}</option>`).join('');
-    return `${flowHtml()}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}</div></div>${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}
+    return `${flowHtml()}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}</div><p class="hint" style="margin:6px 0 0">Tugmalar: <b>R</b> reyting · <b>B</b> banner · <b>W</b> final · <b>Space</b> davom</p></div>${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}
     ${musicHtml()}
     ${camHtml()}
     ${typeof Streamer !== 'undefined' && !MOB ? Streamer.mini() : ''}
@@ -723,6 +723,36 @@
 
 
   /* ---------- broadcast flow: the admin only presses "continue" ---------- */
+
+  /* "only one team left" -> one tap to the champion scene */
+  function winBanner(cur) {
+    if (cur === 'champion') return '';
+    const rk = U.liveRanking(cfg, live), left = rk.filter(x => !x.out), fi = flowSteps().indexOf('champion');
+    const played = Object.values(live.players).some(p => p.st === 'd' || p.k > 0);
+    if (!played || rk.length < 2 || left.length !== 1 || fi < 0) return '';
+    return `<button class="pri fwin" data-a="flowGo" data-i="${fi}" style="width:100%;margin-bottom:8px">🏆 Faqat ${esc(left[0].t.tag)} qoldi — Chempion sahnasi</button>`;
+  }
+  /* self-test: walks through every scene of the flow, 3 s each, then puts the screen back */
+  let testT = 0;
+  function selfTest() {
+    if (ui.testing) { ui.testing = false; clearTimeout(testT); return testEnd(); }
+    if (!confirm('Barcha sahnalar ketma-ket 3 soniyadan ko\'rsatiladi. Efir ketayotgan bo\'lsa tomoshabinlar ham ko\'radi. Boshlansinmi?')) return;
+    const ids = flowSteps().filter(id => id !== 'finish' && id !== 'game' && flowPatch(id));
+    if (!ids.length) return alert('Sahna yo\'q');
+    ui.testing = true; ui.testPrev = U.clone(live.show); let k = 0;
+    const step = () => {
+      if (!ui.testing) return;
+      if (k >= ids.length) { ui.testing = false; return testEnd(); }
+      const o = flowPatch(ids[k++]); if (o) act(() => { Object.assign(live.show, o); live.show.page = 0; }, true);
+      render(); testT = setTimeout(step, 3000);
+    };
+    step();
+  }
+  function testEnd() {
+    const pv = ui.testPrev; if (pv) act(() => { for (const k of ['scene', 'sceneTeam', 'sceneTeam2', 'info', 'card', 'mvp', 'split', 'page']) live.show[k] = pv[k] === undefined ? null : pv[k]; }, true);
+    render();
+  }
+
   const flowSteps = () => cfg.flow.filter(id => id === 'finish' || U.flowLabel(cfg, id));
   const AUTO_SEC = { champion: 12, mvp: 10, results: 14, overall: 14, maprot: 12, roster: 10, top: 10, map: 10 };   // seconds per page when "avto" is on
   function flowPatch(id) {
@@ -794,12 +824,13 @@
     const pages = cur ? U.flowPages(cfg, cur) : 1, pg = +live.show.page || 0;
     const nxt = pages > 1 && pg < pages - 1 ? `${U.flowLabel(cfg, cur)} — ${pg + 2}/${pages}-sahifa` : (() => { const k = st[(i + 1) % st.length]; return k ? (U.flowLabel(cfg, k) || '💾 Matchni yakunlash') : '—'; })();
     const lab = id => id === 'finish' ? U.FLOW_LABELS.finish : U.flowLabel(cfg, id);
-    return `<div class="box flow"><h3>🎬 Efir ketma-ketligi</h3>
+    return `<div class="box flow"><h3>🎬 Efir ketma-ketligi</h3>${winBanner(cur)}
       <div class="fnow"><small>HOZIR</small><b>${cur ? esc(lab(cur)) + (pages > 1 ? ` <i>${pg + 1}/${pages}</i>` : '') : 'Boshlanmagan'}</b></div>
       <button class="pri fgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt)}</small></button>
       <div class="g3" style="margin-top:6px"><button data-a="flowBack">◀ Orqaga</button><button class="${cfg.autoFlow ? 'on' : ''}" data-a="flowAuto" title="Sahifalar o'zi almashadi">${cfg.autoFlow ? '⏱ Avto: YOQIQ' : '⏱ Avto: o\'chiq'}</button><button class="${live.show.stinger !== false ? 'on' : ''}" data-a="stinger" title="Sahnalar orasida suyuq o'tish">${live.show.stinger !== false ? '✨ O\'tish: ha' : '✨ O\'tish: yo\'q'}</button></div>
       <div class="fsteps">${st.map((id, k) => `<button class="${k === i ? 'cur' : ''}" data-a="flowGo" data-i="${k}">${k + 1}. ${esc(lab(id))}</button>`).join('')}</div>
-      <p class="hint">Bo'shliq (Space) tugmasi ham "davom etish". Sozlash: <b>Efir</b> bo'limi.</p></div>`;
+      <p class="hint">Bo'shliq (Space) tugmasi ham "davom etish". Sozlash: <b>Efir</b> bo'limi.</p>
+      <button data-a="selfTest" class="${ui.testing ? 'on' : ''}" title="Barcha sahnalarni 3 soniyadan ko'rsatib chiqadi">${ui.testing ? '⏹ Sinovni to\'xtatish' : '🧪 Sinov: hamma sahnalar'}</button></div>`;
   }
 
   const INFO = {
@@ -862,6 +893,7 @@
 
     flowAuto() { cfg.autoFlow = !cfg.autoFlow; saveCfg(); render(); },
     stinger() { act(() => { live.show.stinger = live.show.stinger === false; }); },
+    selfTest() { selfTest(); },
     flowGo(d) {
       const st = flowSteps(), i = +d.i, id = st[i]; if (!id) return;
       if (id === 'finish') return finish('flow');
@@ -1118,6 +1150,7 @@
     if (e.key === 'Escape') { if (typing) a.blur(); sel = null; cur = null; kb = ''; render(); return; }
     if (typing || tab !== 'live' || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Space' && !e.repeat && !MOB) { e.preventDefault(); flowNext(); return; }
+    if (!cur && !kb) { const hk = { KeyR: 'ranking', KeyB: 'lower', KeyW: 'wwcd' }[e.code]; if (hk) { e.preventDefault(); A.show({ v: hk }); return; } }
     const dg = /^(Digit|Numpad)(\d)$/.exec(e.code);
     if (dg) { kb += dg[2]; cur = null; if (kb.length === 3) pickByNumber(); e.preventDefault(); render(); return; }
     if (e.code === 'Backspace') { kb = ''; cur = null; e.preventDefault(); render(); return; }
@@ -1130,6 +1163,8 @@
   setInterval(() => {
     const r = U.liveRanking(cfg, live);
     const pl = r.reduce((n, x) => n + x.alive, 0), tm = r.filter(x => !x.out).length;
+    const dead = Object.values(live.players).filter(p => p.st === 'd').length, sk = Object.values(live.players).reduce((n, p) => n + (p.k || 0), 0), w = $('#warn');
+    if (w) { w.hidden = sk <= dead; w.textContent = `⚠ Kill (${sk}) o'limdan (${dead}) ko'p — qayta sanang`; }
     $('#clock').innerHTML = `<small>Tirik</small> ${pl} <small>Jamoa</small> ${tm} <small>Vaqt</small> ${U.mmss(elapsed())}`;
   }, 500);
 
@@ -1139,6 +1174,8 @@
     el.className = 'st ' + s;
     el.textContent = s === 'ok' ? '● Ulangan' : s === 'local' ? '● Lokal rejim' : '● ' + (msg || 'Xato');
   });
+  window.addEventListener('offline', () => { const el = $('#status'); el.className = 'st error'; el.textContent = '● Internet yo\'q — o\'zgarishlar saqlanib turadi'; });
+  window.addEventListener('online', () => { const el = $('#status'); el.className = 'st ok'; el.textContent = '● Qayta ulandi — yuborilyapti'; });
   Store.on('config', d => { if (started && d._w !== me) { cfg = U.normConfig(d); ix = U.index(cfg); render(); } });
   Store.on('history', d => { if (started && d._w !== me && (d._s || 0) >= (hist._s || 0)) { hist = U.normHist(d); render(); } });
   Store.on('maps', d => { if (started && d._w !== me) { maps = U.normMaps(d); render(); } });
