@@ -33,7 +33,9 @@
   }
   function render() {
     if (!cfg) return;
-    document.documentElement.style.setProperty('--acc', cfg.accent && cfg.accent !== '#ff6a1a' ? cfg.accent : '#d0142c');
+    document.documentElement.classList.toggle('winter', (new URLSearchParams(location.search).get('theme') || cfg.theme) === 'winter');
+    if (document.documentElement.classList.contains('winter')) document.documentElement.style.removeProperty('--acc');
+    else document.documentElement.style.setProperty('--acc', cfg.accent && cfg.accent !== '#ff6a1a' ? cfg.accent : '#d0142c');
     const html = tab === 'overall' ? overall() : tab === 'live' ? liveTab() : matches();
     const key = tab + html + cfg.title;
     if (key !== last) {

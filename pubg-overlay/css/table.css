@@ -34,3 +34,9 @@ summary { cursor: pointer; padding: 10px 6px; font: 800 20px 'Barlow Condensed',
 .hint { color: var(--mu); font-size: 13px; padding: 12px 6px; }
 footer { text-align: center; color: var(--mu); font-size: 12px; padding: 0 0 26px; }
 @media (max-width: 480px) { .tm span { display: none; } td { font-size: 18px; padding: 8px 4px; } }
+
+/* winter theme (same switch as the overlay) */
+.winter { --acc: #2a78c8; --bg: #07162b; --p: #0e2848; --ln: rgba(170, 220, 255, .22); --tx: #eaf6ff; --mu: #9fc3e3; }
+.winter body { background: #07162b radial-gradient(900px 500px at 100% -10%, rgba(80, 170, 240, .35), transparent 70%) no-repeat; }
+.winter header { background: rgba(7, 22, 43, .94); border-bottom-color: #8fd0f4; }
+.winter #brand b { background: linear-gradient(180deg, #fff, #9bd7f7); -webkit-background-clip: text; background-clip: text; color: transparent; }

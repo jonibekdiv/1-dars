@@ -11,7 +11,7 @@
   let tab = 'live', sel = null, cur = null, kb = '', filter = '', undo = [], lastKillTeam = null, quiet = false;
   const queue = []; let pumping = false, pumpDone = Promise.resolve();
   /* phone mode (admin.html?m=1): only kills / knocks with big buttons — the normal panel is unchanged */
-  const QS = new URLSearchParams(location.search), MOB = QS.get('m') === '1';
+  const QS = new URLSearchParams(location.search), MOB = QS.get('m') === '1', OP = QS.get('op') === '1';
   if (MOB) document.body.classList.add('mob');
   const pref = (k, d) => { try { const v = localStorage.getItem('pgo:pref:' + k); return v === null ? d : v === '1'; } catch (e) { return d; } };
   let keepAtk = pref('keepAtk', true);             // the attacker stays selected after a kill (for multi-kills)
@@ -548,17 +548,23 @@
       <p class="hint">Telefonda ochiladi: umumiy reyting, jonli match va natijalar. Har 10 soniyada o'zi yangilanadi.</p></div></div>
     <div class="cols"><div class="box"><h3>📱 Telefon / planshetdan kill kiritish</h3><p>Havola: <code>${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'm=1')}</code></p>
       <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'm=1')}">Havolani nusxalash</button></div>
+      <h3 style="margin-top:12px">🎛 Operator havolasi (yordamchi admin)</h3><p>Havola: <code>${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}</code></p>
+      <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}">Havolani nusxalash</button></div>
+      <p class="hint">Faqat "Jonli" va "Efir" bo'limlari ochiladi — jamoalar, sozlamalar va natijalarga tegib bo'lmaydi. Bu qulaylik uchun (xavfsizlik emas): yordamchi baribir admin hisobi bilan kirishi kerak.</p>
       <p class="hint">Faqat kill / nok / turg'izish uchun katta tugmali sahifa. Ikkinchi admin telefondan shu havola bilan kirib kill yozadi, siz kompyuterda banner va sahnalarni boshqarasiz. Oddiy havola avvalgidek to'liq panelni ochadi.</p></div></div>
     <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Bu turnir adminlari</h3><p class="hint">Ular faqat shu turnirni ko'radi va boshqaradi, bir vaqtda birga ishlashi mumkin. ${ME && ME.owner ? 'Yangi admin emailini qo\'shing — u admin sahifasida o\'sha email bilan ro\'yxatdan o\'tadi.' : 'Admin qo\'shish va o\'chirishni turnir egasi qiladi.'}</p>
       ${ui.admins === null ? '<p class="hint">Yuklanmoqda…</p>' : ui.admins.map(e => `<div class="row"><code style="flex:1">${esc(e)}</code>${ME && ME.owner ? `<button class="dng" data-a="delAdmin" data-v="${esc(e)}">✕</button>` : ''}</div>`).join('') || '<p class="hint">Hali admin qo\'shilmagan — hozircha faqat egasi boshqaradi.</p>'}
       ${ME && ME.owner ? `<div class="row"><input type="email" data-u="newAdmin" placeholder="admin@email.com" value="${esc(ui.newAdmin)}"><button class="pri" data-a="addAdmin">Qo'shish</button></div>` : ''}</div>` : ''}
     <div class="box"><h3>Zaxira nusxa</h3><p class="hint">Barcha jamoalar, rasmlar, xaritalar va natijalar bitta faylda. Turnirdan oldin va keyin saqlab qo'ying.</p>
       <div class="row"><button class="pri" data-a="backup">⬇ Zaxira faylini yuklab olish</button><label class="filebtn">⬆ Fayldan tiklash<input type="file" accept=".json,application/json" data-c="restore"></label></div>
+      <h3 style="margin-top:12px">Avto-zaxira (har daqiqada, oxirgi 10 ta)</h3>
+      ${snapList().length ? snapList().map((x, i) => `<div class="row"><span style="flex:1">${new Date(x.at).toLocaleTimeString()} · ${x.n} match · match №${(x.live && x.live.matchNo) || '?'}</span><button data-a="snapRestore" data-i="${i}">↩ Tiklash</button></div>`).join('') : '<p class="hint">Hali nusxa yo\'q — birinchi o\'zgarishdan keyin paydo bo\'ladi.</p>'}
+      <p class="hint">Brauzer yopilsa yoki internet uzilsa, shu yerdan oxirgi holatga qaytasiz. Faqat shu kompyuterda saqlanadi.</p>
       <h3 style="margin-top:12px">Xavfli zona</h3><div class="row"><button class="dng" data-a="resetMatch">Joriy matchni tozalash</button><button class="dng" data-a="resetHist">Shu bosqich natijalarini o'chirish</button>${Store.mode === 'supabase' ? '<button data-a="logout">Chiqish</button>' : ''}</div></div></div>`;
   }
 
   /* collapsible boxes: click a heading to fold it; the choice is remembered per browser */
-  const FOLD_DEF = /musiqa|kamera|strimer|obs ga|tomoshabin|telefon|zaxira|avtomatik|standart personaj|homiylar/i;
+  const FOLD_DEF = /kamera|strimer|obs ga|tomoshabin|telefon|zaxira|avtomatik|standart personaj|homiylar/i;
   let foldSt = {}; try { foldSt = JSON.parse(localStorage.getItem('pgo:pref:fold') || '{}'); } catch (e) { /* private mode */ }
   function foldApply(root) {
     if (!root) return;
@@ -584,7 +590,8 @@
   let ready = false;                                 // nothing is drawn before the tournament's data has really been read
   function render() {
     if (!ready) return;
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+    document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === tab); if (OP) b.hidden = !/^(live|efir)$/.test(b.dataset.v); });
+    if (OP && !/^(live|efir)$/.test(tab)) tab = 'live';
     $('#undo').disabled = !undo.length;
     const m = $('#main');
     if (tab === 'live') {
@@ -960,6 +967,7 @@
     /* admins, backup */
     async addAdmin() { const e = ui.newAdmin.trim(); if (!e) return; const err = await Store.addRoomAdmin(Store.room, e); if (err) return alert(err); ui.newAdmin = ''; ui.admins = await Store.roomAdmins(Store.room); render(); },
     async delAdmin(d) { if (!confirm(d.v + ' bu turnir adminlaridan olib tashlansinmi?')) return; const err = await Store.delRoomAdmin(Store.room, d.v); if (err) return alert(err); ui.admins = await Store.roomAdmins(Store.room); render(); },
+    snapRestore(d) { snapRestore(+d.i); },
     async backup() { await pumpDone; download(`overlay-backup-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify({ v: 1, room: Store.room, config: cfg, live, history: hist, maps })], { type: 'application/json' })); },
     copy(d) { navigator.clipboard && navigator.clipboard.writeText(d.v); },
     async logout() { await Store.signOut(); location.reload(); },
@@ -982,6 +990,30 @@
     const L = U.normLive(d.live); undo = [];
     act(() => { live = U.clone(L); }, true);
     alert('Tiklandi');
+  }
+
+  /* ---------- automatic local snapshots (last 10 of the match state + results), restorable from Settings ---------- */
+  const SNAP_KEY = () => `pgo:${Store.room}:snaps`;
+  const snapList = () => { try { return JSON.parse(localStorage.getItem(SNAP_KEY()) || '[]'); } catch (e) { return []; } };
+  let snapLast = '';
+  function snapTake(force) {
+    if (!ready) return;
+    const body = JSON.stringify({ live, matches: hist.matches });
+    if (body === snapLast && !force) return;
+    snapLast = body;
+    const L = snapList(); L.unshift({ at: Date.now(), live: U.clone(live), matches: U.clone(hist.matches), n: hist.matches.length });
+    while (L.length > 10) L.pop();
+    try { localStorage.setItem(SNAP_KEY(), JSON.stringify(L)); } catch (e) { L.length = Math.min(L.length, 3); try { localStorage.setItem(SNAP_KEY(), JSON.stringify(L)); } catch (e2) { /* storage full */ } }
+  }
+  setInterval(() => snapTake(false), 60000);
+  window.addEventListener('beforeunload', () => snapTake(false));
+  function snapRestore(i) {
+    const x = snapList()[i]; if (!x) return;
+    if (!confirm(new Date(x.at).toLocaleTimeString() + ' dagi holatga qaytarilsinmi? (hozirgi match va natijalar almashadi)')) return;
+    snapTake(true);                                   // keep the state we are leaving, too
+    const bm = U.normHist({ matches: U.clone(x.matches) }).matches;
+    histAct(h => { toTrash(h, h.matches); h.matches = U.clone(bm); });
+    undo = []; act(() => { live = U.clone(U.normLive(x.live)); }, true);
   }
 
   /* ---------- events ---------- */

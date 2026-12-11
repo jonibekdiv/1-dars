@@ -165,7 +165,7 @@ const U = {
   /* Slim copy of the config for the public standings page (no player photos, no backgrounds) */
   publicConfig(cfg) {
     return {
-      title: cfg.title, logo: cfg.logo, accent: cfg.accent, brand: cfg.brand, stages: cfg.stages, stageId: cfg.stageId,
+      title: cfg.title, logo: cfg.logo, accent: cfg.accent, theme: cfg.theme, brand: cfg.brand, stages: cfg.stages, stageId: cfg.stageId,
       points: cfg.points, matchPoint: cfg.matchPoint,
       teams: cfg.teams.map(t => ({ id: t.id, tag: t.tag, name: t.name, flag: t.flag, logo: t.logo, players: t.players.map(p => ({ id: p.id, name: p.name })) }))
     };
