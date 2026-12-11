@@ -751,3 +751,18 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 /* winter: a second, smaller penguin walks the other way */
 .winter .sc > .mascot.m2 { height: 170px; bottom: 40px; left: auto; right: -300px; transform: scaleX(-1); animation: walk2 19s linear 7s both, bob .38s ease-in-out infinite alternate; }
 @keyframes walk2 { from { right: -300px; } to { right: 2000px; } }
+
+/* --- winter v2: real walking penguin, ice window frames, living dragon --- */
+.winter .sc > .mascot { height: 230px; animation: walk 16s linear 1.2s both, waddle .55s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.winter .sc > .mascot.m2 { height: 160px; transform: scaleX(-1); animation: walk2 21s linear 7s both, waddle2 .5s ease-in-out infinite alternate; }
+@keyframes waddle { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(5deg) translateY(-14px); } }
+@keyframes waddle2 { from { transform: scaleX(-1) rotate(-5deg) translateY(0); } to { transform: scaleX(-1) rotate(5deg) translateY(-12px); } }
+.winter .sc::before { filter: url(#dragwave) drop-shadow(0 0 22px rgba(120, 210, 255, .6)); animation: dragidle 5.5s ease-in-out infinite, dragglow 3.2s ease-in-out infinite alternate; }
+@keyframes dragglow { from { opacity: .86; } to { opacity: 1; } }
+.winter .pwave { position: absolute; left: 80px; bottom: 30px; height: 400px; z-index: 5; pointer-events: none; transform-origin: 50% 100%;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); animation: pwave 2.4s ease-in-out infinite alternate; }
+@keyframes pwave { from { transform: rotate(-3deg) scaleY(.99); } to { transform: rotate(3deg) scaleY(1.02) translateY(-6px); } }
+.winter .sc.win > .hf { border: 0; border-radius: 0; box-shadow: none; border-style: solid; border-width: 50px;
+  border-image: url('../img/winter/ice-frame.webp') 125 stretch; border-image-outset: 50px; filter: drop-shadow(0 0 16px rgba(110, 200, 255, .55)); }
+.winter #cam .cf::before { border: 0; border-style: solid; border-width: 44px; border-image: url('../img/winter/ice-frame.webp') 125 stretch; left: -40px; right: -40px; top: -40px; bottom: -40px; box-shadow: none;
+  filter: drop-shadow(0 0 16px rgba(110, 200, 255, .55)); }
