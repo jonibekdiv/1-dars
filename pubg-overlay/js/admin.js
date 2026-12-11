@@ -381,7 +381,7 @@
       <div class="row"><input data-u="c1" placeholder="1-qator" value="${esc(ui.c1)}"><input data-u="c2" placeholder="2-qator" value="${esc(ui.c2)}"></div>
       <button ${dis} data-a="bn" data-v="custom" style="width:100%">O'z matnim</button></div>
     <div class="box"><h3>To'liq ekran sahnalar</h3>
-      <div class="g2" style="margin-bottom:8px">${sc('results', 'Match natijasi')}${sc('overall', 'Umumiy reyting')}${sc('mvp', 'Top fraggers')}${sc('map', 'Xarita (drop)')}
+      <div class="g2" style="margin-bottom:8px">${sc('results', 'Match natijasi')}${sc('overall', 'Umumiy reyting')}${sc('mvp', 'Top fraggers')}${sc('map', 'Xarita (drop)')}${sc('stats', '📈 Statistika')}
         ${sc('mvp1', 'Match MVP', 'data-s="match"', 'mvp1:match')}${sc('mvp1', 'Turnir MVP', 'data-s="all"', 'mvp1:all')}
         ${sc('highlights', 'Highlights')}${sc('flight', 'Uchish yo\'li')}${sc('maprot', 'Map Rotation')}${sc('roster', 'Team Roster')}${sc('casters', 'Sharhlovchilar')}${sc('split', 'Split-screen')}
         ${cfg.cards.map(c => sc('card', esc(c.h1 || 'Karta'), `data-id="${c.id}"`, 'card:' + c.id)).join('')}</div>
@@ -445,7 +445,7 @@
     <div class="cols"><div class="box"><h3>Umumiy reyting — ${esc(cfg.stage)} (${sh.matches.length} match)</h3>
       ${mp.on ? `<p class="hint">Match point: <b>${mp.target}</b> ochko. ${mp.champ ? `🏆 Chempion: <b>${esc((ix.t[mp.champ] || {}).name || '')}</b>` : `Match point'dagi jamoalar: <b>${Object.keys(mp.mp).map(id => esc((ix.t[id] || {}).tag)).join(', ') || 'hali yo\'q'}</b>`}</p>` : ''}
       <div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>WWCD</th><th>O'rin ochko</th><th>Kill</th><th>Jami</th></tr>${ov.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${esc(r.t.tag)} — ${esc(r.t.name)}${mark(r)}</td><td>${r.wwcd}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>
-      <div class="row" style="margin-top:10px"><button class="pri" data-a="pngOverall">🖼 PNG: umumiy reyting</button><button data-a="pngMatch">🖼 PNG: oxirgi match</button><button data-a="csvTeams">CSV: jamoalar</button><button data-a="csvPlayers">CSV: o'yinchilar</button></div></div>
+      <div class="row" style="margin-top:10px"><select data-u="pngFmt" title="PNG o'lchami">${Object.entries(PNG_FMT).map(([k, v]) => `<option value="${k}" ${(ui.pngFmt || '') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select><button class="pri" data-a="pngOverall">🖼 PNG: umumiy reyting</button><button data-a="pngMatch">🖼 PNG: oxirgi match</button><button data-a="csvTeams">CSV: jamoalar</button><button data-a="csvPlayers">CSV: o'yinchilar</button></div></div>
       <div class="box"><h3>O'yinchilar (yakunlangan matchlar)</h3><div class="tw"><table><tr><th>#</th><th class="l">O'yinchi</th><th>Kill</th><th>Nok</th><th>Damage</th><th>O'rt. yashash</th></tr>
       ${players.slice(0, 30).map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.e.t.tag)} · ${esc(x.e.p.name)}</td><td>${x.s.k}</td><td>${x.s.kn}</td><td>${Math.round(x.s.dmg)}</td><td>${x.s.n ? U.mmss(x.s.surv / x.s.n) : '-'}</td></tr>`).join('')}</table></div></div></div>
     <div class="box"><h3>Yakunlangan matchlar — ${esc(cfg.stage)}</h3>${hist.matches.map(m => (m.sid || 'main') !== cfg.stageId ? '' : `<details class="fm"><summary>Match ${m.no} — ${esc(m.map || '')} <small>· ${m.at ? new Date(m.at).toLocaleTimeString().slice(0, 5) : ''}</small></summary>${tbl(U.matchRows(cfg, m))}<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="dng" data-a="delMatch" data-id="${esc(U.mid(m))}">🗑 Match ${m.no} natijasini o'chirish</button></div></details>`).join('') || '<p class="hint">Hali yo\'q.</p>'}</div>
@@ -662,6 +662,19 @@
   function newTeam(tag, name, flag, players) {
     return { id: U.uid(), tag: tag || 'TAG', name: name || '', flag: flag || '', logo: '', players: (players || ['Player 1', 'Player 2', 'Player 3', 'Player 4']).map(n => ({ id: U.uid(), name: n, photo: '' })) };
   }
+
+  /* social formats: the 1920x1080 picture is placed on a canvas of the chosen size (blurred copy behind it) */
+  const PNG_FMT = { '': ['1920×1080 (OBS / YouTube)', 1920, 1080], ig: ['1080×1350 (Instagram portret)', 1080, 1350], sq: ['1080×1080 (kvadrat)', 1080, 1080], tg: ['1280×720 (Telegram)', 1280, 720], st: ['1080×1920 (Stories / Reels)', 1080, 1920] };
+  async function fitBlob(blob, fmt) {
+    const f = PNG_FMT[fmt]; if (!blob || !f || (f[1] === 1920 && f[2] === 1080)) return blob;
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(blob); });
+    const cv = document.createElement('canvas'); cv.width = f[1]; cv.height = f[2]; const c = cv.getContext('2d');
+    const cover = Math.max(f[1] / img.width, f[2] / img.height);
+    c.filter = 'blur(28px) brightness(.55)'; c.drawImage(img, (f[1] - img.width * cover) / 2, (f[2] - img.height * cover) / 2, img.width * cover, img.height * cover); c.filter = 'none';
+    const k = Math.min(f[1] / img.width, f[2] / img.height), w = img.width * k, h = img.height * k;
+    c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; c.drawImage(img, (f[1] - w) / 2, (f[2] - h) / 2, w, h); URL.revokeObjectURL(img.src);
+    return new Promise(r => cv.toBlob(r, 'image/png'));
+  }
   async function png(kind) {
     const sh = SH();
     if (!sh.matches.length) return alert('Hali yakunlangan match yo\'q');
@@ -680,7 +693,7 @@
       hero: { rank: off + 1, name: part[0].t.name || part[0].t.tag, tag: part[0].t.tag, flag: U.flagUrl(part[0].t.flag), logo: part[0].t.logo, photos: part[0].t.players.map(p => U.photo(part[0].t, p)) }, first: !pg,
       rows: part.map((r, i) => ({ rank: off + i + 1, mv: overall ? (moves[r.t.id] || 0) : null, flag: U.flagUrl(r.t.flag), logo: r.t.logo, tag: r.t.tag || r.t.name, mark: overall && mp.champ === r.t.id ? 'champ' : overall && mp.mp[r.t.id] ? 'mp' : '', cols: [overall ? r.wwcd : (r.wwcd ? '●' : '0'), r.pp, r.elims, r.total] }))
     });
-    if (blob) download((overall ? 'overall' : 'match-' + last.no) + (pages > 1 ? '-' + (pg + 1) : '') + '.png', blob); else return alert('Rasm yaratilmadi');
+    if (blob) download((overall ? 'overall' : 'match-' + last.no) + (pages > 1 ? '-' + (pg + 1) : '') + (ui.pngFmt ? '-' + ui.pngFmt : '') + '.png', await fitBlob(blob, ui.pngFmt || '')); else return alert('Rasm yaratilmadi');
     if (pg < pages - 1) await new Promise(r => setTimeout(r, 400));   // browsers drop downloads fired at the same instant
     }
   }
@@ -766,6 +779,7 @@
       }
       case 'highlights': case 'casters': case 'flight': case 'maprot': case 'map': case 'roster': case 'results': case 'overall': return { scene: id, page: 0 };
       case 'top': return { scene: 'mvp' };
+      case 'stats': return { scene: 'stats' };
       case 'mvp': return { scene: 'mvp1', mvp: { scope: 'match', pid: null } };
       case 'split': return cfg.sp && cfg.sp.a && cfg.sp.b && ix.p[cfg.sp.a] && ix.p[cfg.sp.b] ? { scene: 'split', split: { a: cfg.sp.a, b: cfg.sp.b } } : null;
       case 'soon': case 'next': case 'break': return info(id);

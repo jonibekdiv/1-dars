@@ -351,8 +351,21 @@
       const top = Object.keys(tot).filter(id => ix.p[id]).sort((a, b) => (tot[b].k - tot[a].k) || (tot[b].dmg - tot[a].dmg) || (tot[b].kn - tot[a].kn)).slice(0, 5);
       return frame('TOP FRAGGERS', cfg.stage, `<div class="cards">${top.map((id, i) => playerCard(id, i, true)).join('')}</div>`);
     }
+    if (s === 'stats') {
+      const tot = U.playerTotals(cfg, { matches: [] }, live), ids = Object.keys(tot).filter(id => ix.p[id]);
+      const best = key => ids.slice().sort((a, b) => (tot[b][key] - tot[a][key]))[0];
+      const bk = best('k'), bn = best('kn'), bd = best('dmg');
+      const rk = U.liveRanking(cfg, live), alive = rk.reduce((n, r) => n + r.alive, 0), teamsLeft = rk.filter(r => !r.out).length, kills = ids.reduce((n, id) => n + tot[id].k, 0);
+      const who = (id, v, unit) => id && v > 0 ? `<b>${esc(ix.p[id].p.name)}</b><em>${esc(ix.p[id].t.tag)} · ${v}${unit}</em>` : '<b>—</b>';
+      const tile = (h, body) => `<div class="stt lq"><small>${h}</small>${body}</div>`;
+      const base = {}; U.overall(cfg, H()).forEach(r => { base[r.t.id] = r.total; });
+      const proj = U.matchRows(cfg, live).map(r => ({ t: r.t, v: (base[r.t.id] || 0) + r.total })).sort((a, b) => b.v - a.v).slice(0, 8);
+      return frame('LIVE STATS', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]),
+        `<div class="stats"><div class="stg">${tile('TOP FRAGGER', who(bk, bk ? tot[bk].k : 0, ' kills'))}${tile('MOST KNOCKS', who(bn, bn ? tot[bn].kn : 0, ' knocks'))}${tile('MOST DAMAGE', who(bd, bd ? Math.round(tot[bd].dmg) : 0, ' dmg'))}${tile('ALIVE', `<b>${alive}</b><em>${teamsLeft} teams · ${kills} kills</em>`)}</div>
+        <div class="stp lq"><h3>IF IT ENDED NOW</h3>${proj.map((r, i) => `<div class="tr"><i>${i + 1}</i>${r.t.logo ? logo(r.t) : ''}<b>${esc(r.t.tag || r.t.name)}</b><span>${r.v}</span></div>`).join('')}</div></div>`);
+    }
     if (s === 'champion' && t) {
-      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div></div>`, 'ch');
+      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `${winter() ? '<img class="pwave jump l" src="img/winter/penguin-wave.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-wave.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div></div>`, 'ch');
     }
     if (s === 'info' && live.show.info) {
       const inf = live.show.info;

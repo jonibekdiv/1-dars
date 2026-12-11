@@ -196,7 +196,7 @@ const U = {
   FLOW_LABELS: {
     flight: '✈ Uchish yo\'li', game: '🎮 O\'yin (jonli reyting)', champion: '🏆 Match chempioni', highlights: '🎞 Highlights (yozuv)', finish: '💾 Matchni yakunlash va saqlash',
     mvp: '⭐ Match MVP', results: '📋 Match reytingi', overall: '📊 Umumiy reyting', maprot: '🗺 Map Rotation', casters: '🎙 Ikki sharhlovchi', roster: '👥 Team Roster',
-    split: '↔ Split-screen', map: '📍 Xarita (drop)', top: '🔥 Top fraggers', soon: '⏳ Tez orada (sanoq)', next: '⏭ Keyingi match (sanoq)', break: '☕ Tanaffus (sanoq)'
+    split: '↔ Split-screen', stats: '📈 Jonli statistika va prognoz', map: '📍 Xarita (drop)', top: '🔥 Top fraggers', soon: '⏳ Tez orada (sanoq)', next: '⏭ Keyingi match (sanoq)', break: '☕ Tanaffus (sanoq)'
   },
   flowLabel(c, id) { const k = /^card:(.+)$/.exec(id); if (k) { const x = c.cards.find(y => y.id === k[1]); return x ? '🧾 ' + (x.h1 || 'Karta') : null; } return U.FLOW_LABELS[id] || null; },
   ROSTER_PER: 4,
