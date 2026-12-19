@@ -24,6 +24,7 @@
   function paint() {
     const sh = live.show;
     $('#now').textContent = 'EFIRDA: ' + PultCore.nowLabel(sh);
+    $('#now').classList.toggle('live', !!sh.scene);
     document.querySelectorAll('#grid button[data-id]').forEach(el => {
       const id = el.dataset.id, patch = PultCore.showPatch(id, cfg, live);
       el.disabled = !ready || !patch;

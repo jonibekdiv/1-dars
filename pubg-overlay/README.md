@@ -167,7 +167,7 @@ Strimer telefondan efirdagi sahnalarni o'zi almashtirishi uchun alohida sahifa: 
 - **Kirish:** strimerning emaili turnir adminlari ro'yxatiga qo'shilgan bo'lishi kerak (asosiy admin **Turnirlar** sahifasida qo'shadi); pult shu email bilan ochiladi. Ro'yxatda bo'lmagan hisob sahnani o'zgartira olmaydi.
 - **Tepada** — hozir efirda nima ketayotganining preview'i (ovozsiz), "EFIRDA: …" yozuvi va 🟢/🔴 OBS holati. Preview faqat overlay qatlamini ko'rsatadi, o'yin tasviri OBS da qoladi.
 - **Pastda** katta tugmalar: Kutish, Statistika, Reyting, 🏆 Chempion, Match natijasi, Top fraggers, Xarita, Highlights, Tanaffus va **✕ O'yinga qaytish**.
-- **Tugmani ~0,4 soniya bosib turing** — tasodifiy tegib ketsa sahna almashmaydi. Faol sahna tugmasini yana bosib tursangiz, sahna yopiladi. Reyting va natija sahnalarida ◀ ▶ varoqlarni almashtiradi.
+- **Tugmani ~0,4 soniya bosib turing** — tasodifiy tegib ketsa sahna almashmaydi. Faol sahna tugmasini yana bosib tursangiz, sahna yopiladi. Reyting va natija sahnalarida ◀ ▶ varoqlarni almashtiradi. Tugmani bosib turganda barmoqni surib yuborsangiz (skroll) bosish bekor bo'ladi; klaviaturada Enter/Space ni bosib turish ham ishlaydi. Boshqa admin bir vaqtda sahnani o'zgartirib qo'ygan bo'lsa, pult uning sozlamalarini buzmaydi va "hech narsa o'zgarmadi" deb xabar beradi. Telefon uxlab uyg'onganda pult yangi holatni o'zi o'qiydi.
 - 🏆 **Chempion** 1-o'rindagi jamoa aniqlangandan keyin yoqiladi (o'yin davomida jamoa o'rni o'zi belgilanadi; Natijalar bo'limida qo'lda ham tuzatish mumkin).
 - A vs B, tanlangan MVP va Split-screen kabi tanlov talab qiladigan sahnalar pultda yo'q — ularni admin paneldan oching.
 
