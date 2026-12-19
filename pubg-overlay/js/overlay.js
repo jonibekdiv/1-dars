@@ -188,6 +188,7 @@
     popBusy = true;
     const pop = $('pop');
     pop.innerHTML = html; pop.classList.add('on'); sfx('pop');
+    if (winter()) { const sh = $('shatterfx'); sh.classList.remove('go'); void sh.offsetWidth; sh.classList.add('go'); }
     setTimeout(() => { pop.classList.remove('on'); setTimeout(() => { popBusy = false; nextPop(); }, 650); }, popQ.length ? 4200 : 6000);
   }
   function nextElim() {
