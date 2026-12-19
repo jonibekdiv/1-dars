@@ -228,6 +228,98 @@ test('pult: two quick taps on next turn two pages', async browser => {
   await page.context().close();
 });
 
+/* ---------- polish round ---------- */
+const otherAdmin = (page, patch) => page.evaluate(([room, patch]) => {      // another admin saved first (a newer version)
+  const l = JSON.parse(localStorage.getItem(`pgo:${room}:live`) || '{}');
+  l._s = (l._s || 0) + 5; l.show = Object.assign({}, l.show, patch.show || {}); if (patch.teams) l.teams = patch.teams;
+  localStorage.setItem(`pgo:${room}:live`, JSON.stringify(l));
+}, [ROOM, patch]);
+
+test('pult: "O\'yinga qaytish" with nothing on air writes nothing', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  await hold(page, '#close', 650); await page.waitForTimeout(800);
+  assert.equal((await liveOf(page))._s || 0, 0);
+  await page.context().close();
+});
+
+test('pult: a press that turned into "nothing to do" tells the streamer', async browser => {
+  const page = await newPage(browser, seed(3, { t1: { place: 1 } }));
+  await page.goto(pultUrl()); await ready(page);
+  await otherAdmin(page, { teams: {} });                      // the 1st place was cleared meanwhile
+  await hold(page, 'button[data-id=champion]', 650);
+  await page.waitForFunction(() => /o'zgarmadi/.test(document.querySelector('#msg').textContent));
+  assert.equal((await showOf(page)).scene || null, null);
+  await page.context().close();
+});
+
+test('pult: showing a scene another admin already put on air leaves their settings alone', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  await otherAdmin(page, { show: { scene: 'info', info: { kind: 'soon', h1: 'MY TITLE', h2: 'X', layout: 'full', cd: { id: 'c', sec: 300, at: 1 } } } });
+  await hold(page, 'button[data-id=soon]', 650); await page.waitForTimeout(900);
+  const l = await liveOf(page);
+  assert.equal(l.show.info.h1, 'MY TITLE'); assert.equal(l.show.info.cd.sec, 300); assert.equal(l._s, 5);
+  await page.context().close();
+});
+
+test('pult: the press does what the streamer saw when the finger went down, even if the screen changed during the hold', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  const other = await page.context().newPage(); await other.goto(`${BASE}css/pult.css`);
+  const b = await page.locator('button[data-id=stats]').boundingBox();
+  await page.mouse.move(b.x + 20, b.y + 20); await page.mouse.down();              // Statistika is off: the streamer wants it ON
+  await page.waitForTimeout(100);
+  await other.evaluate(room => localStorage.setItem(`pgo:${room}:live`, JSON.stringify({ _s: 1, teams: {}, show: { scene: 'stats' } })), ROOM);
+  await page.waitForSelector('button[data-id=stats].on');                          // the screen now shows it as on
+  await page.waitForTimeout(450); await page.mouse.up(); await page.waitForTimeout(900);
+  assert.equal((await showOf(page)).scene, 'stats');                               // it must NOT have been switched off
+  await page.context().close();
+});
+
+test('pult: moving the finger while holding cancels the press', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  const b = await page.locator('button[data-id=soon]').boundingBox();
+  await page.mouse.move(b.x + 20, b.y + 20); await page.mouse.down();
+  await page.waitForTimeout(100); await page.mouse.move(b.x + 60, b.y + 30, { steps: 4 });   // stays inside the button but travels
+  await page.waitForTimeout(600); await page.mouse.up(); await page.waitForTimeout(300);
+  assert.equal((await showOf(page)).scene || null, null);
+  await page.context().close();
+});
+
+test('pult: keyboard users hold Enter or Space like a finger', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  await page.focus('button[data-id=soon]');
+  await page.keyboard.down('Enter'); await page.waitForTimeout(100); await page.keyboard.up('Enter'); await page.waitForTimeout(600);
+  assert.equal((await showOf(page)).scene || null, null);
+  await page.keyboard.down(' '); await page.waitForTimeout(650); await page.keyboard.up(' ');
+  await waitScene(page, 'info');
+  await page.context().close();
+});
+
+test('pult: a connection "ok" does not wipe a save error before it was read', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  await page.evaluate(() => { __pult.msg('Saqlanmadi: x — qayta bosing', true, 'save'); __pult.status('ok'); });
+  assert.match(await page.textContent('#msg'), /Saqlanmadi/);
+  await page.evaluate(() => { __pult.msg('Aloqa uzildi', true, 'status'); __pult.status('ok'); });
+  assert.equal((await page.textContent('#msg')).trim(), '');
+  await page.context().close();
+});
+
+test('pult: waking the phone also re-reads the settings (page count)', async browser => {
+  const page = await newPage(browser, { config: { teams: TEAMS(3) }, live: { teams: {}, show: { scene: 'results', page: 0 } } });
+  await page.goto(pultUrl()); await ready(page);
+  assert.equal(await page.isHidden('#pager'), true);
+  await page.evaluate(room => localStorage.setItem(`pgo:${room}:config`, JSON.stringify({ teams: Array.from({ length: 20 }, (_, i) => ({ id: 't' + i, tag: 'T' + i, name: 'N' + i, players: [{ id: 'p' + i, name: 'P' }] })) })), ROOM);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForSelector('#pager:not([hidden])');
+  assert.equal((await page.textContent('#pg-label')).trim(), '1 / 2');
+  await page.context().close();
+});
+
 (async () => {
   const browser = await chromium.launch();
   let failed = 0;

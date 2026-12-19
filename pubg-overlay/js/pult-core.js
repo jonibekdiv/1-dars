@@ -67,6 +67,11 @@ const PultCore = (() => {
     const patch = showPatch(id, cfg, live);
     return patch ? withShow(cfg, live, patch) : null;
   }
+  /* like show(), but null when the scene is already on: a retry after a conflict must not reset what another admin set
+     (countdown, custom title, page) */
+  const showOnce = (id, cfg, live) => isOn(id, cfg, live) ? null : show(id, cfg, live);
+  /* close whatever is on air; null (nothing to write) when nothing is */
+  const closeAny = (cfg, live) => live.show.scene ? close(cfg, live) : null;
   /* a toggling press: shows the scene, or closes it when it is already on */
   function apply(id, cfg, live) {
     return isOn(id, cfg, live) ? close(cfg, live) : show(id, cfg, live);
@@ -100,7 +105,7 @@ const PultCore = (() => {
       let error = 'error';
       for (let i = 0; i < TRIES; i++) {
         const next = fn(U.normLive(U.clone(srv)));
-        if (!next) return { ok: true };
+        if (!next) return { ok: true, noop: true };
         const cand = U.clone(next); cand._s = (srv._s || 0) + 1; cand._w = me;
         const r = await store.cas('live', srv._s || 0, cand);
         if (r.ok) { srv = U.normLive(cand); return { ok: true }; }
@@ -124,6 +129,6 @@ const PultCore = (() => {
     };
   }
 
-  return { HOLD_MS, BUTTONS, createWriter, sceneKey, showPatch, isOn, show, apply, close, closeIf, nowLabel, pageInfo, setPage, turnPage };
+  return { HOLD_MS, BUTTONS, createWriter, sceneKey, showPatch, isOn, show, showOnce, apply, close, closeIf, closeAny, nowLabel, pageInfo, setPage, turnPage };
 })();
 if (typeof module !== 'undefined') module.exports = PultCore;

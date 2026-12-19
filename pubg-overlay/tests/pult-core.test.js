@@ -230,3 +230,27 @@ test('writer: a permission error (42501) is not retried and keeps its code', asy
   assert.equal(store.calls.length, 1);
   assert.equal(wait.n, 0);
 });
+
+/* ---------- polish round: the deferred minors ---------- */
+test('showOnce: shows a scene only when it is not already on (a retry never resets what another admin set)', () => {
+  const cfg = mkCfg(), l0 = mkLive();
+  assert.equal(PultCore.showOnce('soon', cfg, l0).show.scene, 'info');
+  const custom = PultCore.show('soon', cfg, l0); custom.show.info.h1 = 'MY TITLE'; custom.show.info.cd = { id: 'x', sec: 300, at: 1 };
+  assert.equal(PultCore.showOnce('soon', cfg, custom), null);            // already on: leave the admin's countdown and title alone
+  assert.equal(PultCore.showOnce('champion', cfg, l0), null);            // unavailable
+});
+
+test('closeAny: closes whatever is on air, but writes nothing when nothing is', () => {
+  const cfg = mkCfg();
+  assert.equal(PultCore.closeAny(cfg, mkLive()), null);
+  assert.equal(PultCore.closeAny(cfg, PultCore.show('map', cfg, mkLive())).show.scene, null);
+});
+
+test('writer: an update that ended up writing nothing says so (noop)', async () => {
+  const w = PultCore.createWriter({ store: fakeStore([]), server: mkLive(), me: 'me', wait: noWait() });
+  const r = await w.update(() => null);
+  assert.equal(r.ok, true);
+  assert.equal(r.noop, true);
+  const w2 = PultCore.createWriter({ store: fakeStore([{ ok: true }]), server: mkLive(), me: 'me', wait: noWait() });
+  assert.equal((await w2.update(l => PultCore.show('map', mkCfg(), l))).noop, undefined);
+});

@@ -4,9 +4,18 @@
   const $ = s => document.querySelector(s);
   const room = Store.roomParam, me = U.uid();
   let cfg = U.normConfig(null), live = U.normLive(null), ready = false, writer = null;
-  window.__pult = { get ready() { return ready; }, live: () => live, writer: () => writer };
-
-  function msg(text, err) { const m = $('#msg'); m.textContent = text || ''; m.className = err ? 'err' : ''; }
+  let msgSrc = '', msgTimer = null;
+  /* src tells who wrote the message: a connection "ok" may only clear its own text, never a save error nobody read yet */
+  function msg(text, err, src) {
+    const m = $('#msg'); clearTimeout(msgTimer);
+    m.textContent = text || ''; m.className = err ? 'err' : ''; msgSrc = text ? (src || '') : '';
+    if (text && src === 'note') msgTimer = setTimeout(() => { if (msgSrc === 'note') msg(''); }, 4000);
+  }
+  function onStatus(s, m) {
+    if (s === 'error') msg(m || 'Aloqa xatosi', true, 'status');
+    else if (s === 'ok' && msgSrc === 'status') msg('');
+  }
+  window.__pult = { get ready() { return ready; }, live: () => live, writer: () => writer, msg, status: onStatus };
 
   /* ---------- screen: the buttons are created once and only repainted, so a press in progress is never wiped ---------- */
   function build() {
@@ -33,14 +42,14 @@
   /* ---------- state ---------- */
   Store.on('live', d => { if (!ready) return; writer.adopt(d); live = writer.server(); paint(); });
   Store.on('config', d => { if (!ready) return; cfg = U.normConfig(d); paint(); });
-  Store.onStatus((s, m) => { if (s === 'error') msg(m || 'Aloqa xatosi', true); else if (s === 'ok' && $('#msg').classList.contains('err')) msg(''); });
+  Store.onStatus(onStatus);
 
   /* every document must really be read first: an empty screen after a network error must never be written over real data */
   async function load() {
     for (let i = 0; ; i++) {
       const rs = await Promise.all(['config', 'live'].map(k => Store.loadStrict(k)));
       if (rs.every(r => r.ok)) return rs.map(r => r.data);
-      msg('Ma\'lumotlar yuklanmadi — qayta urinilmoqda (' + (i + 1) + ')…', true);
+      msg('Ma\'lumotlar yuklanmadi — qayta urinilmoqda (' + (i + 1) + ')…', true, 'status');
       await new Promise(r => setTimeout(r, 2500));
     }
   }
@@ -49,6 +58,7 @@
     cfg = U.normConfig(c); live = U.normLive(l);
     writer = PultCore.createWriter({ store: Store, server: live, me });
     ready = true; msg('');
+    if (Store.mode === 'supabase') $('#signout').hidden = false;
     Store.poll(10000, ['live']);                                   // safety net when realtime drops (Supabase mode)
     Store.presence(me, 'admin', n => {
       const o = $('#obs'); o.className = 'st ' + (n.overlay ? 'ok' : 'err');
@@ -59,37 +69,54 @@
 
   /* ---------- presses: a scene button fires only after being held, so a stray touch never changes the air ---------- */
   document.documentElement.style.setProperty('--hold', PultCore.HOLD_MS + 'ms');
-  function saved(job, el) {
-    msg('Saqlanmoqda…');
+  function saved(job, el, note) {
+    msg('Saqlanmoqda…', false, 'save');
     job.then(r => {
       if (el) el.classList.remove('busy');
       live = writer.server(); paint();
-      if (r.ok) { if (!writer.pending()) msg(''); }
-      else if (r.code === '42501') { msg('Bu hisobda bu turnirni boshqarishga ruxsat yo\'q yoki kirish muddati tugagan. Chiqib, qayta kiring.', true); $('#signout').hidden = false; }
-      else msg('Saqlanmadi: ' + r.error + ' — qayta bosing', true);
+      if (r.ok) {
+        if (r.noop && note) msg(note, false, 'note');
+        else if (!writer.pending()) msg('');
+      }
+      else if (r.code === '42501') { msg('Bu hisobda bu turnirni boshqarishga ruxsat yo\'q yoki kirish muddati tugagan. Chiqib, qayta kiring.', true, 'save'); $('#signout').hidden = false; }
+      else msg('Saqlanmadi: ' + r.error + ' — qayta bosing', true, 'save');
     });
   }
-  function fire(el) {
+  const NOOP = 'Sahna allaqachon o\'zgargan — hech narsa o\'zgarmadi';
+  /* what the streamer saw when the press began; a screen that changes during the hold must not flip the meaning */
+  const intentOf = el => { const id = el.dataset.id; return { id, on: !!id && PultCore.isOn(id, cfg, live), key: PultCore.sceneKey(live.show) }; };
+  function fire(el, it) {
     if (!ready) return;
     if (navigator.vibrate) navigator.vibrate(30);
     el.classList.add('busy');
-    const id = el.dataset.id;
-    // the intent is fixed by what the streamer sees now, so a retry after a conflict never flips a scene:
-    // "show" is repeatable, "off" only closes the very scene that was on air when the button was held
-    if (!id) return saved(writer.update(l => PultCore.close(cfg, l)), el);                // ✕ O'yinga qaytish: nothing on air, always
-    if (PultCore.isOn(id, cfg, live)) { const key = PultCore.sceneKey(live.show); saved(writer.update(l => PultCore.closeIf(key, cfg, l)), el); }
-    else saved(writer.update(l => PultCore.show(id, cfg, l)), el);
+    const id = it.id;
+    // "show" is repeatable and never resets another admin's settings; "off" only closes the scene that was on air at the press
+    if (!id) return saved(writer.update(l => PultCore.closeAny(cfg, l)), el, 'Efirda hech narsa yo\'q — hech narsa o\'zgarmadi');
+    if (it.on) saved(writer.update(l => PultCore.closeIf(it.key, cfg, l)), el, NOOP);
+    else saved(writer.update(l => PultCore.showOnce(id, cfg, l)), el, NOOP);
   }
+  const MOVE_PX = 10;
   function bindHold(el) {
-    let t = null;
-    const stop = () => { clearTimeout(t); t = null; el.classList.remove('holding'); };
+    let t = null, it = null, x0 = 0, y0 = 0;
+    const stop = () => { clearTimeout(t); t = null; it = null; el.classList.remove('holding'); };
+    const begin = () => {
+      stop(); it = intentOf(el); el.classList.add('holding');
+      const mine = it; t = setTimeout(() => { stop(); fire(el, mine); }, PultCore.HOLD_MS);
+    };
     el.addEventListener('pointerdown', e => {
       if (el.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      stop(); el.classList.add('holding');
-      t = setTimeout(() => { stop(); fire(el); }, PultCore.HOLD_MS);
+      x0 = e.clientX; y0 = e.clientY; begin();
     });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, stop));   // lifted, scrolled or slid off
-    el.addEventListener('contextmenu', e => e.preventDefault());                                    // no long-press menu on the phone
+    el.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > MOVE_PX) stop(); });   // a drag is a scroll, not a press
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, stop));
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    el.addEventListener('keydown', e => {                                   // keyboard: hold Enter or Space like a finger
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!e.repeat && !el.disabled) begin();
+    });
+    el.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') stop(); });
+    el.addEventListener('blur', stop);
   }
   function turn(d) {
     if (!ready) return;
@@ -100,8 +127,11 @@
   /* a phone that slept: take the newest state when the page is back */
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden || !ready) return;
-    const r = await Store.loadStrict('live');
-    if (r.ok && r.data) { writer.adopt(U.normLive(r.data)); live = writer.server(); paint(); }
+    if (Store.mode === 'supabase' && !(await Store.user())) { msg('Kirish muddati tugagan. Chiqib, qayta kiring.', true, 'save'); $('#signout').hidden = false; return; }
+    const [c, l] = await Promise.all([Store.loadStrict('config'), Store.loadStrict('live')]);
+    if (c.ok && c.data) cfg = U.normConfig(c.data);
+    if (l.ok && l.data) { writer.adopt(U.normLive(l.data)); live = writer.server(); }
+    paint();
   });
 
   /* ---------- access ---------- */
