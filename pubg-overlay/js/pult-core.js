@@ -77,6 +77,41 @@ const PultCore = (() => {
   }
   function setPage(live, page) { const out = U.clone(live); out.show.page = page; return out; }
 
-  return { HOLD_MS, BUTTONS, sceneKey, showPatch, isOn, apply, close, nowLabel, pageInfo, setPage };
+  /* ---------- writing live state safely (the same versioned save the admin panel uses) ---------- */
+  const TRIES = 5, RETRY_MS = 1500;
+  /* update(fn): fn gets a copy of the newest known live state and returns the new one (or null = nothing to write).
+     A conflict (another admin saved first) re-runs fn on top of their state; a network error is retried after a pause.
+     Updates run one after the other. */
+  function createWriter({ store, server, me, wait }) {
+    const sleep = wait || (ms => new Promise(r => setTimeout(r, ms)));
+    let srv = U.normLive(U.clone(server)), count = 0, chain = Promise.resolve();
+    async function run(fn) {
+      let error = 'error';
+      for (let i = 0; i < TRIES; i++) {
+        const next = fn(U.normLive(U.clone(srv)));
+        if (!next) return { ok: true };
+        const cand = U.clone(next); cand._s = (srv._s || 0) + 1; cand._w = me;
+        const r = await store.cas('live', srv._s || 0, cand);
+        if (r.ok) { srv = U.normLive(cand); return { ok: true }; }
+        if (r.current) { srv = U.normLive(U.clone(r.current)); continue; }
+        error = r.error || error;
+        if (i < TRIES - 1) await sleep(RETRY_MS);
+      }
+      return { ok: false, error };
+    }
+    return {
+      server: () => srv,
+      adopt(live) { if ((live._s || 0) > (srv._s || 0)) srv = U.normLive(U.clone(live)); },
+      pending: () => count,
+      update(fn) {
+        count++;
+        const p = chain.then(() => run(fn)).finally(() => { count--; });
+        chain = p.catch(() => {});
+        return p;
+      }
+    };
+  }
+
+  return { HOLD_MS, BUTTONS, createWriter, sceneKey, showPatch, isOn, apply, close, nowLabel, pageInfo, setPage };
 })();
 if (typeof module !== 'undefined') module.exports = PultCore;

@@ -125,3 +125,74 @@ test('nowLabel: game when nothing is shown, a short Uzbek name otherwise', () =>
   assert.equal(PultCore.nowLabel({ scene: 'champion' }), 'Chempion');
   assert.equal(PultCore.nowLabel({ scene: 'roster' }), 'ROSTER');
 });
+
+/* ---------- createWriter (CAS writer) ---------- */
+const fakeStore = results => {
+  const calls = [];
+  return { calls, cas: async (key, expect, data) => { calls.push({ key, expect, data: JSON.parse(JSON.stringify(data)) }); return results[calls.length - 1] || { ok: true }; } };
+};
+const noWait = () => { const w = async () => { w.n++; }; w.n = 0; return w; };
+
+test('writer: one update writes version _s+1 with the writer id and keeps the result as the server state', async () => {
+  const store = fakeStore([{ ok: true }]), cfg = mkCfg();
+  const w = PultCore.createWriter({ store, server: mkLive(), me: 'me', wait: noWait() });
+  const r = await w.update(l => PultCore.apply('stats', cfg, l));
+  assert.equal(r.ok, true);
+  assert.equal(store.calls.length, 1);
+  assert.equal(store.calls[0].key, 'live');
+  assert.equal(store.calls[0].expect, 0);
+  assert.equal(store.calls[0].data._s, 1);
+  assert.equal(store.calls[0].data._w, 'me');
+  assert.equal(store.calls[0].data.show.scene, 'stats');
+  assert.equal(w.server().show.scene, 'stats');
+  assert.equal(w.server()._s, 1);
+});
+
+test('writer: a conflict re-applies the change on top of the other admin\'s newer state', async () => {
+  const other = Object.assign(mkLive({ scene: 'map', ranking: false }), { _s: 5 });
+  const store = fakeStore([{ ok: false, current: other }, { ok: true }]), cfg = mkCfg();
+  const w = PultCore.createWriter({ store, server: mkLive(), me: 'me', wait: noWait() });
+  const r = await w.update(l => PultCore.apply('stats', cfg, l));
+  assert.equal(r.ok, true);
+  assert.equal(store.calls.length, 2);
+  assert.equal(store.calls[1].expect, 5);
+  assert.equal(store.calls[1].data._s, 6);
+  assert.equal(store.calls[1].data.show.ranking, false);     // the other admin's change survives
+  assert.equal(store.calls[1].data.show.scene, 'stats');
+});
+
+test('writer: network errors are retried 5 times, then reported (nothing is pretended saved)', async () => {
+  const err = { ok: false, error: 'x' }, store = fakeStore([err, err, err, err, err, err]), wait = noWait(), cfg = mkCfg();
+  const w = PultCore.createWriter({ store, server: mkLive(), me: 'me', wait });
+  const r = await w.update(l => PultCore.apply('stats', cfg, l));
+  assert.deepEqual({ ...r }, { ok: false, error: 'x' });
+  assert.equal(store.calls.length, 5);
+  assert.equal(wait.n, 4);
+  assert.equal(w.server().show.scene, null);                 // the local copy did not move
+});
+
+test('writer: parallel updates run one after the other and each sees the previous version', async () => {
+  const store = fakeStore([]), cfg = mkCfg();
+  const w = PultCore.createWriter({ store, server: mkLive(), me: 'me', wait: noWait() });
+  const a = w.update(l => PultCore.apply('stats', cfg, l)), b = w.update(l => PultCore.apply('map', cfg, l));
+  assert.equal(w.pending(), 2);
+  await Promise.all([a, b]);
+  assert.deepEqual(store.calls.map(c => c.expect), [0, 1]);
+  assert.equal(w.server().show.scene, 'map');
+  assert.equal(w.pending(), 0);
+});
+
+test('writer: an update that returns null writes nothing', async () => {
+  const store = fakeStore([]), w = PultCore.createWriter({ store, server: mkLive(), me: 'me', wait: noWait() });
+  const r = await w.update(() => null);
+  assert.equal(r.ok, true);
+  assert.equal(store.calls.length, 0);
+});
+
+test('writer: adopt takes a newer server state and ignores an older one', async () => {
+  const w = PultCore.createWriter({ store: fakeStore([]), server: Object.assign(mkLive(), { _s: 3 }), me: 'me', wait: noWait() });
+  w.adopt(Object.assign(mkLive({ scene: 'map' }), { _s: 4 }));
+  assert.equal(w.server().show.scene, 'map');
+  w.adopt(Object.assign(mkLive({ scene: 'stats' }), { _s: 2 }));
+  assert.equal(w.server().show.scene, 'map');
+});
