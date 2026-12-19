@@ -1,6 +1,8 @@
 /* E2E for the streamer pult. Run: (cd pubg-overlay && python3 -m http.server 8123 &) ; node tests/pult.e2e.js
    Uses local mode (config.js is replaced with an empty config), so no Supabase is touched. */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://localhost:8123/';
@@ -178,6 +180,15 @@ test('pult: a save that lost the race to another admin is redone on top of their
   const l = await liveOf(page);
   assert.equal(l._s, 6); assert.equal(l.show.stinger, false);
   await page.context().close();
+});
+
+/* ---------- Task 6: the link and the docs ---------- */
+test('pult link is offered on the tournaments page and documented', async () => {
+  const admin = fs.readFileSync(path.join(__dirname, '../js/admin.js'), 'utf8');
+  assert.match(admin, /data-a="copy" data-v="\$\{esc\(base \+ 'pult\.html\?room=' \+ encodeURIComponent\(r\.room\)\)\}">Pult havolasi</);
+  const readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
+  assert.match(readme, /pult\.html\?room=/);
+  assert.match(readme, /Strimer pulti/);
 });
 
 (async () => {

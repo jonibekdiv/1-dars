@@ -1240,6 +1240,7 @@
       <div class="rooms">${list.map((r, i) => `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><code>${esc(r.room)}</code></div>
         <div class="row"><a class="btn pri" href="admin.html?room=${encodeURIComponent(r.room)}${QS.has('m') ? '&m=' + encodeURIComponent(QS.get('m')) : ''}">Boshqarish →</a>
           <button data-a="copy" data-v="${esc(base + 'overlay.html?room=' + encodeURIComponent(r.room))}">OBS havolasi</button>
+          <button data-a="copy" data-v="${esc(base + 'pult.html?room=' + encodeURIComponent(r.room))}">Pult havolasi</button>
           <button data-a="copy" data-v="${esc(base + 'table.html?room=' + encodeURIComponent(r.room))}">Jadval havolasi</button></div>
         ${ME.owner ? `<h3>Adminlar</h3>${members[i].map(e => `<div class="row"><code style="flex:1">${esc(e)}</code><button class="dng" data-a="roomDelAdmin" data-r="${esc(r.room)}" data-v="${esc(e)}">✕</button></div>`).join('') || '<p class="hint">Admin yo\'q — faqat siz boshqarasiz.</p>'}
           <div class="row"><input type="email" data-ra="${esc(r.room)}" placeholder="admin@email.com" value="${esc(ui.add[r.room] || '')}"><button data-a="roomAddAdmin" data-r="${esc(r.room)}">+ Admin</button></div>

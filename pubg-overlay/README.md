@@ -160,6 +160,17 @@ Turnirga aloqasi yo'q strimer o'z kompyuteri yoki telefonidan, hisobsiz ishlata 
 - Reyting endi yuqoridan 270 px dan boshlanadi (o'yinning minixaritasi ostida). **Sozlamalar → OBS ga ulash → Reyting joylashuvi** slayderi bilan 100–520 px oralig'ida o'zgartiriladi. Jamoa ko'p bo'lsa qatorlar o'zi ixchamlashadi, o'ng tepada kamera ramkasi bo'lsa reyting undan pastga tushadi.
 - Overlay manbasi 16:9 bo'lmasa (masalan 1920×1200), rasm kichrayib, markazga joylashadi, kesilmaydi. OBS'da manba Width 1920, Height 1080 bo'lsin; sahna (canvas) ham 1920×1080 bo'lsin.
 
+### 📱 Strimer pulti (telefon)
+
+Strimer telefondan efirdagi sahnalarni o'zi almashtirishi uchun alohida sahifa: `pult.html?room=TURNIR_KODI` (havola — **Turnirlar** sahifasidagi **Pult havolasi** tugmasi).
+
+- **Kirish:** strimerning emaili turnir adminlari ro'yxatiga qo'shilgan bo'lishi kerak (asosiy admin **Turnirlar** sahifasida qo'shadi); pult shu email bilan ochiladi. Ro'yxatda bo'lmagan hisob sahnani o'zgartira olmaydi.
+- **Tepada** — hozir efirda nima ketayotganining preview'i (ovozsiz), "EFIRDA: …" yozuvi va 🟢/🔴 OBS holati. Preview faqat overlay qatlamini ko'rsatadi, o'yin tasviri OBS da qoladi.
+- **Pastda** katta tugmalar: Kutish, Statistika, Reyting, 🏆 Chempion, Match natijasi, Top fraggers, Xarita, Highlights, Tanaffus va **✕ O'yinga qaytish**.
+- **Tugmani ~0,4 soniya bosib turing** — tasodifiy tegib ketsa sahna almashmaydi. Faol sahna tugmasini yana bosib tursangiz, sahna yopiladi. Reyting va natija sahnalarida ◀ ▶ varoqlarni almashtiradi.
+- 🏆 **Chempion** 1-o'rindagi jamoa aniqlangandan keyin yoqiladi (o'yin davomida jamoa o'rni o'zi belgilanadi; Natijalar bo'limida qo'lda ham tuzatish mumkin).
+- A vs B, tanlangan MVP va Split-screen kabi tanlov talab qiladigan sahnalar pultda yo'q — ularni admin paneldan oching.
+
 ## OBS ga ulash
 
 Sources → **+** → **Browser** → URL: `https://pubg-overlay.vercel.app/overlay.html`, Width `1920`, Height `1080`.
