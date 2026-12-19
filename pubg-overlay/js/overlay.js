@@ -31,6 +31,7 @@
   /* Liquid band behind a bar: glossy body + drips that stretch and let a drop fall now and then.
      Positions come from the key, so the same bar always drips in the same places (no flicker on re-render). */
   function drips(key, n) {
+    if (winter()) { let h = 7; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) % 997; return `<span class="ice" style="--o:${h % 160}px"></span>`; }
     let h = 2166136261;
     for (const c of String(key)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
     const rnd = () => (h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296;
