@@ -276,7 +276,7 @@
     if ((where === 'bottom') !== (B.pos === 'bottom')) return '';
     return `<div class="brand b-${esc(B.pos)} s-${esc(B.size)} ${cfg.logo ? '' : 'noimg'}">${cfg.logo ? img(cfg.logo) : ''}${name ? `<span>${esc(cfg.title)}</span>` : ''}</div>`;
   }
-  const mascot = () => cfg.mascot || winter() ? `<img class="mascot" src="${esc(cfg.mascot || 'img/winter/penguin-walk.webp')}" alt="">` + (winter() && !cfg.mascot ? '<img class="mascot m2" src="img/winter/penguin-walk.webp" alt="">' : '') : '';
+  const mascot = () => cfg.mascot || winter() ? `<img class="mascot" src="${esc(cfg.mascot || 'img/winter/penguin-real.webp')}" alt="">` + (winter() && !cfg.mascot ? '<img class="mascot m2" src="img/winter/penguin-real.webp" alt="">' : '') : '';
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
@@ -366,12 +366,12 @@
         <div class="stp lq"><h3>IF IT ENDED NOW</h3>${proj.map((r, i) => `<div class="tr"><i>${i + 1}</i>${r.t.logo ? logo(r.t) : ''}<b>${esc(r.t.tag || r.t.name)}</b><span>${r.v}</span></div>`).join('')}</div></div>`);
     }
     if (s === 'champion' && t) {
-      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `${winter() ? '<img class="pwave jump l" src="img/winter/penguin-wave.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-wave.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div></div>`, 'ch');
+      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `${winter() ? '<img class="pwave jump l" src="img/winter/penguin-real.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-real.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div></div>`, 'ch');
     }
     if (s === 'info' && live.show.info) {
       const inf = live.show.info;
       if (inf.layout === 'side') return winFrame('sd', WIN.side, `<div class="sdc"><div class="hd2"><h1>${esc(inf.h1)}</h1><h2>${esc(inf.h2)}</h2></div>${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`, '', 'wait');
-      return frame(inf.h1, inf.h2, `${winter() ? '<img class="pwave" src="img/winter/penguin-wave.webp" alt="">' : ''}<div class="info">${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`);
+      return frame(inf.h1, inf.h2, `${winter() ? '<img class="pwave" src="img/winter/penguin-real.webp" alt="">' : ''}<div class="info">${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`);
     }
     if (s === 'map') {
       const want = String(live.map || '').toUpperCase();
