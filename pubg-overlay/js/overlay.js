@@ -513,7 +513,7 @@
     const el = $('scene'), s = live.show.scene;
     if (!s) { sceneKey = ''; el.classList.remove('on'); return; }
     let html = sceneHtml();
-    if (html && winter()) html = html.replace(/<div class="sc[ "][^>]*>/, m => m + '<i class="drh"></i>');
+    if (html && winter()) html = html.replace(/<div class="sc[ "][^>]*>/, m => m + '<i class="drh"><i></i></i>');
     const key = [s, live.show.sceneTeam, live.show.sceneTeam2, (live.show.mvp || {}).scope, (live.show.info || {}).kind, (live.show.info || {}).layout, live.show.card, (live.show.split || {}).a, (live.show.split || {}).b, live.show.page || 0].join('|');
     const same = sceneKey === key;                              // same scene, only numbers changed
     sceneKey = key;
