@@ -63,7 +63,9 @@
   /* ---------- sound effects (only when the admin switched them on) ---------- */
   let ac = null;
   window.__sfx = [];
+  const MUTE = q.has('mute');                                          // the streamer's phone preview must stay silent
   function sfx(kind) {
+    if (MUTE) return;
     if (kind.startsWith('sk') ? live.show.skSound === false : !live.show.sound) return;     // streamer kill sounds have their own switch
     window.__sfx.push(kind);
     if (kind.startsWith('sk')) { SkFx.sound(kind); return; }                  // streamer kill sounds live in skfx.js
@@ -538,7 +540,7 @@
   function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); }
 
   /* ---------- music (one <audio>; the admin's state decides track, pause, volume, mode) ---------- */
-  const au = new Audio(); au.preload = 'auto';
+  const au = new Audio(); au.preload = 'auto'; au.muted = MUTE;
   let muId = null, muCmd = null, muSrc = null, fadeT = null, muLocal = null;   // muLocal: track the overlay moved on to by itself
   function fadeTo(v, ms, done) {
     clearInterval(fadeT); const from = au.volume, t0 = Date.now();
@@ -571,7 +573,7 @@
     const all = U.tracks(cfg), curId = muLocal || m.id, i = all.findIndex(x => x.id === curId), nt = all[(i + 1) % all.length];
     muLocal = nt.id; if (await loadTrack(nt)) au.play().catch(() => {});
   });
-  window.__music = () => ({ src: au.src, paused: au.paused, volume: +au.volume.toFixed(2), loop: au.loop, time: +au.currentTime.toFixed(1) });
+  window.__music = () => ({ muted: au.muted, src: au.src, paused: au.paused, volume: +au.volume.toFixed(2), loop: au.loop, time: +au.currentTime.toFixed(1) });
 
   Store.on('config', d => { cfg = U.normConfig(d); ix = U.index(cfg); applyTheme(); renderAll(); takeMusic(); });
   Store.on('history', d => { const s = JSON.stringify(d); if (s === lastHist) return; lastHist = s; hist = U.normHist(d); renderAll(); });
