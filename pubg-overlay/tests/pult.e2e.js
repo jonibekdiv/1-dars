@@ -191,6 +191,43 @@ test('pult link is offered on the tournaments page and documented', async () => 
   assert.match(readme, /Strimer pulti/);
 });
 
+/* ---------- final-review fixes ---------- */
+test('pult: a permission error is shown once, clearly, with a sign-out button (no useless retries)', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  await page.evaluate(() => { window.__casCalls = 0; Store.cas = async () => { window.__casCalls++; return { ok: false, error: 'new row violates row-level security policy', code: '42501' }; }; });
+  await hold(page, 'button[data-id=soon]', 650);
+  await page.waitForFunction(() => /ruxsat/i.test(document.querySelector('#msg').textContent));
+  assert.equal(await page.isVisible('#signout'), true);
+  assert.doesNotMatch(await page.textContent('#msg'), /qayta bosing/);
+  assert.equal(await page.evaluate(() => window.__casCalls), 1);
+  await page.context().close();
+});
+
+test('pult: turning a scene off never closes a different scene another admin put on air meanwhile', async browser => {
+  const page = await newPage(browser, seed(3, {}, { scene: 'stats' }));
+  await page.goto(pultUrl()); await ready(page);
+  await page.evaluate(room => {                              // another admin saved first: Reyting on air, version 5
+    const l = JSON.parse(localStorage.getItem(`pgo:${room}:live`) || '{}');
+    l._s = 5; l.show = Object.assign({}, l.show, { scene: 'overall', page: 0 });
+    localStorage.setItem(`pgo:${room}:live`, JSON.stringify(l));
+  }, ROOM);
+  await hold(page, 'button[data-id=stats]', 650);            // the streamer still sees Statistika lit and turns it off
+  await page.waitForTimeout(1200);
+  const l = await liveOf(page);
+  assert.equal(l.show.scene, 'overall'); assert.equal(l._s, 5);
+  await page.context().close();
+});
+
+test('pult: two quick taps on next turn two pages', async browser => {
+  const page = await newPage(browser, seed(40, {}, { scene: 'results', page: 0 }));      // 40 teams = 3 pages
+  await page.goto(pultUrl()); await ready(page);
+  await page.evaluate(() => { const b = document.querySelector('#pg-next'); b.click(); b.click(); });
+  await waitPage(page, 2);
+  assert.equal((await showOf(page)).page, 2);
+  await page.context().close();
+});
+
 (async () => {
   const browser = await chromium.launch();
   let failed = 0;

@@ -94,13 +94,13 @@ const Store = (() => {
     return (async () => {
       const upd = await sb.from(TABLE).update({ data, updated_at: new Date().toISOString() })
         .eq('room', room).eq('key', key).eq('data->>_s', String(expect || 0)).select('key');
-      if (upd.error) { setStatus('error', errText(upd.error)); return { ok: false, error: upd.error.message }; }
+      if (upd.error) { setStatus('error', errText(upd.error)); return { ok: false, error: upd.error.message, code: upd.error.code }; }
       if (upd.data && upd.data.length) { setStatus('ok'); return { ok: true }; }
       const cur = await load(key);
       if (cur && cur._s !== undefined && (cur._s || 0) !== (expect || 0)) return { ok: false, current: cur };
       // no row yet (first write ever) or a legacy row without a version: write it outright
       const ins = await sb.from(TABLE).upsert({ room, key, data, updated_at: new Date().toISOString() });
-      if (ins.error) { setStatus('error', errText(ins.error)); return { ok: false, error: ins.error.message }; }
+      if (ins.error) { setStatus('error', errText(ins.error)); return { ok: false, error: ins.error.message, code: ins.error.code }; }
       setStatus('ok'); return { ok: true };
     })();
   }

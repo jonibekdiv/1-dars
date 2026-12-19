@@ -203,3 +203,30 @@ test('show() is not a toggle: asking for a scene that is already on keeps it on 
   assert.equal(PultCore.show('stats', cfg, on).show.scene, 'stats');
   assert.equal(PultCore.show('champion', cfg, mkLive()), null);
 });
+
+/* ---------- final-review fixes ---------- */
+test('closeIf: turns a scene off only when that scene is still the one on air', () => {
+  const cfg = mkCfg(), stats = PultCore.show('stats', cfg, mkLive()), key = PultCore.sceneKey(stats.show);
+  assert.equal(PultCore.closeIf(key, cfg, stats).show.scene, null);
+  const other = PultCore.show('overall', cfg, mkLive());      // another admin put Reyting on air meanwhile
+  assert.equal(PultCore.closeIf(key, cfg, other), null);
+});
+
+test('turnPage: moves by one inside the newest state, clamped; null when already at the edge', () => {
+  const cfg = mkCfg({ teams: teams(40) }), at = p => mkLive({ scene: 'results', page: p });   // 40 teams = 3 pages
+  assert.equal(PultCore.turnPage(cfg, at(0), 1).show.page, 1);
+  assert.equal(PultCore.turnPage(cfg, at(1), 1).show.page, 2);
+  assert.equal(PultCore.turnPage(cfg, at(2), 1), null);
+  assert.equal(PultCore.turnPage(cfg, at(0), -1), null);
+  assert.equal(PultCore.turnPage(cfg, at(2), -1).show.page, 1);
+});
+
+test('writer: a permission error (42501) is not retried and keeps its code', async () => {
+  const store = fakeStore([{ ok: false, error: 'rls', code: '42501' }]), wait = noWait(), cfg = mkCfg();
+  const w = PultCore.createWriter({ store, server: mkLive(), me: 'me', wait });
+  const r = await w.update(l => PultCore.show('stats', cfg, l));
+  assert.equal(r.ok, false);
+  assert.equal(r.code, '42501');
+  assert.equal(store.calls.length, 1);
+  assert.equal(wait.n, 0);
+});

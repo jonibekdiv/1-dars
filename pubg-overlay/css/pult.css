@@ -26,3 +26,6 @@ body.pult { margin: 0; min-height: 100dvh; display: flex; flex-direction: column
 #grid button.holding::after, #close.holding::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .3); animation: pult-fill var(--hold, 400ms) linear forwards; pointer-events: none; }
 @keyframes pult-fill { from { width: 0; } to { width: 100%; } }
 #grid button.busy, #close.busy { opacity: .6; }
+
+#signout { margin: 4px 12px 8px; align-self: flex-start; }
+#signout[hidden] { display: none; }

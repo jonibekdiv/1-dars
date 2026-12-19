@@ -59,6 +59,9 @@ const PultCore = (() => {
     return out;
   }
   const close = (cfg, live) => withShow(cfg, live, { scene: null });
+  /* turning a scene OFF: only when that scene (by sceneKey at press time) is still on air; null otherwise,
+     so a change another admin made meanwhile is never closed by mistake */
+  const closeIf = (key, cfg, live) => sceneKey(live.show) === key ? close(cfg, live) : null;
   /* shows the scene (it stays on when it already is: safe to repeat); null when the button is unavailable */
   function show(id, cfg, live) {
     const patch = showPatch(id, cfg, live);
@@ -77,6 +80,11 @@ const PultCore = (() => {
   function pageInfo(cfg, show) {
     const paged = show.scene === 'results' || show.scene === 'overall';
     return { page: +show.page || 0, pages: paged ? U.pages(U.teams(cfg).length) : 1 };
+  }
+  /* one page forward (d = 1) or back (d = -1) inside the given (newest) state; null at the edge */
+  function turnPage(cfg, live, d) {
+    const pi = pageInfo(cfg, live.show), to = pi.page + d;
+    return to < 0 || to >= pi.pages ? null : setPage(live, to);
   }
   function setPage(live, page) { const out = U.clone(live); out.show.page = page; return out; }
 
@@ -98,6 +106,7 @@ const PultCore = (() => {
         if (r.ok) { srv = U.normLive(cand); return { ok: true }; }
         if (r.current) { srv = U.normLive(U.clone(r.current)); continue; }
         error = r.error || error;
+        if (r.code === '42501') return { ok: false, error, code: r.code };      // not allowed: retrying can never help
         if (i < TRIES - 1) await sleep(RETRY_MS);
       }
       return { ok: false, error };
@@ -115,6 +124,6 @@ const PultCore = (() => {
     };
   }
 
-  return { HOLD_MS, BUTTONS, createWriter, sceneKey, showPatch, isOn, show, apply, close, nowLabel, pageInfo, setPage };
+  return { HOLD_MS, BUTTONS, createWriter, sceneKey, showPatch, isOn, show, apply, close, closeIf, nowLabel, pageInfo, setPage, turnPage };
 })();
 if (typeof module !== 'undefined') module.exports = PultCore;

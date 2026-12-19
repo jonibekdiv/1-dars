@@ -64,7 +64,9 @@
     job.then(r => {
       if (el) el.classList.remove('busy');
       live = writer.server(); paint();
-      if (r.ok) { if (!writer.pending()) msg(''); } else msg('Saqlanmadi: ' + r.error + ' — qayta bosing', true);
+      if (r.ok) { if (!writer.pending()) msg(''); }
+      else if (r.code === '42501') { msg('Bu hisobda bu turnirni boshqarishga ruxsat yo\'q yoki kirish muddati tugagan. Chiqib, qayta kiring.', true); $('#signout').hidden = false; }
+      else msg('Saqlanmadi: ' + r.error + ' — qayta bosing', true);
     });
   }
   function fire(el) {
@@ -72,9 +74,11 @@
     if (navigator.vibrate) navigator.vibrate(30);
     el.classList.add('busy');
     const id = el.dataset.id;
-    // the intent is fixed by what the streamer sees now, so a retry after a conflict never flips the scene back
-    const want = id && !PultCore.isOn(id, cfg, live);
-    saved(writer.update(l => id ? (want ? PultCore.show(id, cfg, l) : PultCore.close(cfg, l)) : PultCore.close(cfg, l)), el);
+    // the intent is fixed by what the streamer sees now, so a retry after a conflict never flips a scene:
+    // "show" is repeatable, "off" only closes the very scene that was on air when the button was held
+    if (!id) return saved(writer.update(l => PultCore.close(cfg, l)), el);                // ✕ O'yinga qaytish: nothing on air, always
+    if (PultCore.isOn(id, cfg, live)) { const key = PultCore.sceneKey(live.show); saved(writer.update(l => PultCore.closeIf(key, cfg, l)), el); }
+    else saved(writer.update(l => PultCore.show(id, cfg, l)), el);
   }
   function bindHold(el) {
     let t = null;
@@ -88,9 +92,8 @@
     el.addEventListener('contextmenu', e => e.preventDefault());                                    // no long-press menu on the phone
   }
   function turn(d) {
-    const pi = PultCore.pageInfo(cfg, live.show), to = pi.page + d;
-    if (!ready || to < 0 || to >= pi.pages) return;
-    saved(writer.update(l => PultCore.setPage(l, to)));
+    if (!ready) return;
+    saved(writer.update(l => PultCore.turnPage(cfg, l, d)));
   }
   $('#pg-prev').addEventListener('click', () => turn(-1));
   $('#pg-next').addEventListener('click', () => turn(1));
@@ -136,6 +139,7 @@
 
   build(); paint();
   document.querySelectorAll('#grid button[data-id], #close').forEach(bindHold);
+  $('#signout').addEventListener('click', async () => { await Store.signOut(); location.reload(); });
   (async () => {
     if (!room) { msg('Havola noto\'g\'ri: manzilda ?room=TURNIR_KODI bo\'lishi kerak. Admin sahifadagi Turnirlar bo\'limidan "Pult havolasi"ni nusxalang.', true); return; }
     if (Store.mode === 'supabase') { Store.connect(); if (!(await Store.user())) return login(); } else await Store.init();
