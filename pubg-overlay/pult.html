@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f15">
+<title>Strimer pulti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/pult.css">
+</head>
+<body class="pult">
+<header class="ph">
+  <b id="rname">📱 Pult</b>
+  <div class="grow"></div>
+  <span id="obs" class="st">…</span>
+</header>
+<section id="preview">
+  <div class="pvbox"><iframe title="Efir preview" tabindex="-1"></iframe></div>
+  <div id="now">EFIRDA: …</div>
+</section>
+<p id="msg" role="status"></p>
+<div id="pager" hidden><button id="pg-prev" type="button" aria-label="Oldingi varoq">◀</button><span id="pg-label"></span><button id="pg-next" type="button" aria-label="Keyingi varoq">▶</button></div>
+<main id="grid"></main>
+<footer class="pf"><button id="close" type="button">✕ O'yinga qaytish</button></footer>
+<div id="login" hidden>
+  <form id="loginForm">
+    <h2>Pultga kirish</h2>
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Parol (kamida 6 belgi)" minlength="6" required>
+    <button class="pri">Kirish</button>
+    <button type="button" id="signUp">Ro'yxatdan o'tish</button>
+    <p class="hint">Email turnir adminlari ro'yxatida bo'lishi kerak.</p>
+    <p id="loginErr"></p>
+  </form>
+</div>
+<script src="vendor/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/pult-core.js"></script>
+<script src="js/pult.js"></script>
+</body>
+</html>
