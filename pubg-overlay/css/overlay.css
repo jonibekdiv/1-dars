@@ -826,3 +826,17 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 :root.winter #shatterfx { display: block; }
 :root.winter #shatterfx.go { animation: shatterfx 1.1s ease-out both; }
 @keyframes shatterfx { 0% { opacity: 0; transform: scale(.45); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+
+/* samurai penguin: layered walk cycle */
+.winter .sc > .mascot.sam { aspect-ratio: 417 / 627; height: 230px; width: auto; }
+.winter .sc > .mascot.sam.m2 { height: 160px; }
+.sam .sp { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transform-origin: 50% 50%; filter: none; }
+.sam .barm { transform-origin: 26% 54%; animation: armA .72s ease-in-out infinite alternate; }
+.sam .farm { transform-origin: 81% 51%; animation: armB .72s ease-in-out infinite alternate; }
+.sam .bfoot { transform-origin: 31% 88%; animation: legA .72s ease-in-out infinite alternate; }
+.sam .ffoot { transform-origin: 74% 87%; animation: legB .72s ease-in-out infinite alternate; }
+@keyframes legA { from { transform: rotate(-9deg) translate(-3px, 0); } to { transform: rotate(9deg) translate(5px, -9px); } }
+@keyframes legB { from { transform: rotate(9deg) translate(4px, -9px); } to { transform: rotate(-9deg) translate(-4px, 0); } }
+@keyframes armA { from { transform: rotate(10deg); } to { transform: rotate(-12deg); } }
+@keyframes armB { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+.winter .sc > .mascot.sam { z-index: 6; }

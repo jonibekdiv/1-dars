@@ -277,7 +277,9 @@
     if ((where === 'bottom') !== (B.pos === 'bottom')) return '';
     return `<div class="brand b-${esc(B.pos)} s-${esc(B.size)} ${cfg.logo ? '' : 'noimg'}">${cfg.logo ? img(cfg.logo) : ''}${name ? `<span>${esc(cfg.title)}</span>` : ''}</div>`;
   }
-  const mascot = () => cfg.mascot || winter() ? `<img class="mascot" src="${esc(cfg.mascot || 'img/winter/penguin-samurai-walk.webp')}" alt="">` + (winter() && !cfg.mascot ? '<img class="mascot m2" src="img/winter/penguin-samurai-walk.webp" alt="">' : '') : '';
+  /* winter default: the samurai penguin is built from 5 layers (body, 2 arms, 2 feet) that swing while it walks */
+  const samurai = cls => `<div class="mascot sam ${cls}">${['barm', 'bfoot', 'torso', 'ffoot', 'farm'].map(k => `<img class="sp ${k}" src="img/winter/sam-${k==='torso'?'body':k}.webp" alt="">`).join('')}</div>`;
+  const mascot = () => cfg.mascot ? `<img class="mascot" src="${esc(cfg.mascot)}" alt="">` : winter() ? samurai('') + samurai('m2') : '';
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
