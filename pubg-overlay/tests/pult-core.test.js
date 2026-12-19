@@ -1,4 +1,4 @@
-/* Unit tests for js/pult-core.js. Run: cd pubg-overlay && node --test tests/ */
+/* Unit tests for js/pult-core.js. Run: cd pubg-overlay && node --test tests/pult-core.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

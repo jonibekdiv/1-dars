@@ -12,9 +12,9 @@ body.pult { margin: 0; min-height: 100dvh; display: flex; flex-direction: column
 #pager[hidden] { display: none; }
 #pager button { min-width: 72px; min-height: 52px; font-size: 22px; }
 #pg-label { font: 700 20px ui-monospace, Menlo, monospace; min-width: 70px; text-align: center; }
-#grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; flex: 1; align-content: start; }
+#grid { margin: 0; width: 100%; max-width: none; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; flex: 1; align-content: start; }
 #grid button, #close {
-  position: relative; overflow: hidden; min-height: 84px; font-size: 21px; font-weight: 700; line-height: 1.15; border-radius: 12px; padding: 10px;
+  position: relative; overflow: hidden; min-height: 68px; font-size: 20px; font-weight: 700; line-height: 1.15; border-radius: 12px; padding: 10px;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
 }
 #grid button small { display: block; font-size: 12px; font-weight: 600; color: var(--mu); margin-top: 2px; }
