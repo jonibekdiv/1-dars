@@ -89,6 +89,97 @@ test('pult: page switcher shows only for multi-page scenes', async browser => {
   await page.context().close();
 });
 
+/* ---------- Task 5: hold to switch, close, pages ---------- */
+const hold = async (page, sel, ms) => {
+  const b = await page.locator(sel).boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down(); await page.waitForTimeout(ms); await page.mouse.up();
+};
+const showOf = async page => ((await liveOf(page)) || { show: {} }).show || {};
+const waitScene = (page, sc) => page.waitForFunction(([room, want]) => { const l = JSON.parse(localStorage.getItem(`pgo:${room}:live`) || 'null'); return !!l && !!l.show && l.show.scene === want; }, [ROOM, sc]);
+const waitPage = (page, n) => page.waitForFunction(([room, want]) => { const l = JSON.parse(localStorage.getItem(`pgo:${room}:live`) || 'null'); return !!l && !!l.show && l.show.page === want; }, [ROOM, n]);
+
+test('pult: a short tap does nothing, holding switches the scene on and the hold on again closes it', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  await hold(page, 'button[data-id=soon]', 150); await page.waitForTimeout(700);
+  assert.equal((await showOf(page)).scene || null, null);
+  await hold(page, 'button[data-id=soon]', 650); await waitScene(page, 'info');
+  assert.equal((await showOf(page)).info.kind, 'soon');
+  await page.waitForSelector('button[data-id=soon].on');
+  assert.match(await page.textContent('#now'), /Kutish/);
+  await hold(page, 'button[data-id=soon]', 650); await waitScene(page, null);
+  await page.waitForSelector('button[data-id=soon]:not(.on)');
+  await page.context().close();
+});
+
+test('pult: the close button holds to end any scene', async browser => {
+  const page = await newPage(browser, seed(3, {}, { scene: 'stats' }));
+  await page.goto(pultUrl()); await ready(page);
+  await hold(page, '#close', 650); await waitScene(page, null);
+  assert.match(await page.textContent('#now'), /EFIRDA: O'YIN/);
+  await page.context().close();
+});
+
+test('pult: scrolling (pointercancel) or leaving the button cancels the hold; the long-press menu is blocked', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  const b = await page.locator('button[data-id=soon]').boundingBox();
+  await page.mouse.move(b.x + 10, b.y + 10); await page.mouse.down();
+  await page.waitForTimeout(100);
+  await page.dispatchEvent('button[data-id=soon]', 'pointercancel');
+  await page.waitForTimeout(600); await page.mouse.up(); await page.waitForTimeout(300);
+  assert.equal((await showOf(page)).scene || null, null);
+  await page.mouse.move(b.x + 10, b.y + 10); await page.mouse.down();
+  await page.waitForTimeout(100); await page.mouse.move(b.x + 10, b.y - 60);        // finger slides off the button
+  await page.waitForTimeout(600); await page.mouse.up(); await page.waitForTimeout(300);
+  assert.equal((await showOf(page)).scene || null, null);
+  assert.equal(await page.$eval('button[data-id=soon]', el => { const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; }), true);
+  await page.context().close();
+});
+
+test('pult: Chempion shows the 1st-place team', async browser => {
+  const page = await newPage(browser, seed(3, { t1: { place: 1 } }));
+  await page.goto(pultUrl()); await ready(page);
+  await hold(page, 'button[data-id=champion]', 650); await waitScene(page, 'champion');
+  assert.equal((await showOf(page)).sceneTeam, 't1');
+  await page.context().close();
+});
+
+test('pult: page buttons turn the pages of a multi-page scene', async browser => {
+  const page = await newPage(browser, seed(20, {}, { scene: 'results', page: 0 }));
+  await page.goto(pultUrl()); await ready(page);
+  await page.click('#pg-next'); await waitPage(page, 1);
+  assert.equal((await page.textContent('#pg-label')).trim(), '2 / 2');
+  assert.equal(await page.isDisabled('#pg-next'), true);
+  await page.click('#pg-prev'); await waitPage(page, 0);
+  assert.equal((await page.textContent('#pg-label')).trim(), '1 / 2');
+  await page.context().close();
+});
+
+test('pult: other show settings survive a scene change', async browser => {
+  const page = await newPage(browser, seed(3, {}, { ranking: false, lower: false }));
+  await page.goto(pultUrl()); await ready(page);
+  await hold(page, 'button[data-id=map]', 650); await waitScene(page, 'map');
+  const sh = await showOf(page);
+  assert.equal(sh.ranking, false); assert.equal(sh.lower, false);
+  await page.context().close();
+});
+
+test('pult: a save that lost the race to another admin is redone on top of their change', async browser => {
+  const page = await newPage(browser, seed(3));
+  await page.goto(pultUrl()); await ready(page);
+  await page.evaluate(room => {                              // another admin saves first: version 5, stinger off
+    const l = JSON.parse(localStorage.getItem(`pgo:${room}:live`) || '{}');
+    l._s = 5; l.show = Object.assign({}, l.show, { stinger: false });
+    localStorage.setItem(`pgo:${room}:live`, JSON.stringify(l));
+  }, ROOM);
+  await hold(page, 'button[data-id=soon]', 650); await waitScene(page, 'info');
+  const l = await liveOf(page);
+  assert.equal(l._s, 6); assert.equal(l.show.stinger, false);
+  await page.context().close();
+});
+
 (async () => {
   const browser = await chromium.launch();
   let failed = 0;

@@ -49,12 +49,57 @@
     cfg = U.normConfig(c); live = U.normLive(l);
     writer = PultCore.createWriter({ store: Store, server: live, me });
     ready = true; msg('');
+    Store.poll(10000, ['live']);                                   // safety net when realtime drops (Supabase mode)
     Store.presence(me, 'admin', n => {
       const o = $('#obs'); o.className = 'st ' + (n.overlay ? 'ok' : 'err');
       o.textContent = n.overlay ? '🟢 OBS ulangan' + (n.overlay > 1 ? ' ×' + n.overlay : '') : '🔴 OBS ulanmagan';
     });
     paint();
   }
+
+  /* ---------- presses: a scene button fires only after being held, so a stray touch never changes the air ---------- */
+  document.documentElement.style.setProperty('--hold', PultCore.HOLD_MS + 'ms');
+  function saved(job, el) {
+    msg('Saqlanmoqda…');
+    job.then(r => {
+      if (el) el.classList.remove('busy');
+      live = writer.server(); paint();
+      if (r.ok) { if (!writer.pending()) msg(''); } else msg('Saqlanmadi: ' + r.error + ' — qayta bosing', true);
+    });
+  }
+  function fire(el) {
+    if (!ready) return;
+    if (navigator.vibrate) navigator.vibrate(30);
+    el.classList.add('busy');
+    const id = el.dataset.id;
+    // the intent is fixed by what the streamer sees now, so a retry after a conflict never flips the scene back
+    const want = id && !PultCore.isOn(id, cfg, live);
+    saved(writer.update(l => id ? (want ? PultCore.show(id, cfg, l) : PultCore.close(cfg, l)) : PultCore.close(cfg, l)), el);
+  }
+  function bindHold(el) {
+    let t = null;
+    const stop = () => { clearTimeout(t); t = null; el.classList.remove('holding'); };
+    el.addEventListener('pointerdown', e => {
+      if (el.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      stop(); el.classList.add('holding');
+      t = setTimeout(() => { stop(); fire(el); }, PultCore.HOLD_MS);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, stop));   // lifted, scrolled or slid off
+    el.addEventListener('contextmenu', e => e.preventDefault());                                    // no long-press menu on the phone
+  }
+  function turn(d) {
+    const pi = PultCore.pageInfo(cfg, live.show), to = pi.page + d;
+    if (!ready || to < 0 || to >= pi.pages) return;
+    saved(writer.update(l => PultCore.setPage(l, to)));
+  }
+  $('#pg-prev').addEventListener('click', () => turn(-1));
+  $('#pg-next').addEventListener('click', () => turn(1));
+  /* a phone that slept: take the newest state when the page is back */
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !ready) return;
+    const r = await Store.loadStrict('live');
+    if (r.ok && r.data) { writer.adopt(U.normLive(r.data)); live = writer.server(); paint(); }
+  });
 
   /* ---------- access ---------- */
   async function enter() {
@@ -90,6 +135,7 @@
   }
 
   build(); paint();
+  document.querySelectorAll('#grid button[data-id], #close').forEach(bindHold);
   (async () => {
     if (!room) { msg('Havola noto\'g\'ri: manzilda ?room=TURNIR_KODI bo\'lishi kerak. Admin sahifadagi Turnirlar bo\'limidan "Pult havolasi"ni nusxalang.', true); return; }
     if (Store.mode === 'supabase') { Store.connect(); if (!(await Store.user())) return login(); } else await Store.init();

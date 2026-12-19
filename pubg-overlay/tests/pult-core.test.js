@@ -196,3 +196,10 @@ test('writer: adopt takes a newer server state and ignores an older one', async 
   w.adopt(Object.assign(mkLive({ scene: 'stats' }), { _s: 2 }));
   assert.equal(w.server().show.scene, 'map');
 });
+
+test('show() is not a toggle: asking for a scene that is already on keeps it on (safe to retry after a conflict)', () => {
+  const cfg = mkCfg(), on = PultCore.show('stats', cfg, mkLive());
+  assert.equal(on.show.scene, 'stats');
+  assert.equal(PultCore.show('stats', cfg, on).show.scene, 'stats');
+  assert.equal(PultCore.show('champion', cfg, mkLive()), null);
+});

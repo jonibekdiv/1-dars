@@ -59,11 +59,14 @@ const PultCore = (() => {
     return out;
   }
   const close = (cfg, live) => withShow(cfg, live, { scene: null });
-  /* a press: shows the scene, or closes it when it is already on; null when the button is unavailable */
-  function apply(id, cfg, live) {
+  /* shows the scene (it stays on when it already is: safe to repeat); null when the button is unavailable */
+  function show(id, cfg, live) {
     const patch = showPatch(id, cfg, live);
-    if (!patch) return null;
-    return isOn(id, cfg, live) ? close(cfg, live) : withShow(cfg, live, patch);
+    return patch ? withShow(cfg, live, patch) : null;
+  }
+  /* a toggling press: shows the scene, or closes it when it is already on */
+  function apply(id, cfg, live) {
+    return isOn(id, cfg, live) ? close(cfg, live) : show(id, cfg, live);
   }
 
   function nowLabel(show) {
@@ -112,6 +115,6 @@ const PultCore = (() => {
     };
   }
 
-  return { HOLD_MS, BUTTONS, createWriter, sceneKey, showPatch, isOn, apply, close, nowLabel, pageInfo, setPage };
+  return { HOLD_MS, BUTTONS, createWriter, sceneKey, showPatch, isOn, show, apply, close, nowLabel, pageInfo, setPage };
 })();
 if (typeof module !== 'undefined') module.exports = PultCore;

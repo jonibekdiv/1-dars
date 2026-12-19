@@ -21,3 +21,8 @@ body.pult { margin: 0; min-height: 100dvh; display: flex; flex-direction: column
 #grid button:disabled { opacity: .4; }
 .pf { position: sticky; bottom: 0; z-index: 20; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
 #close { width: 100%; min-height: 64px; border-color: var(--bad); color: var(--bad); }
+
+/* hold-to-fire progress: a bar fills the button over HOLD_MS */
+#grid button.holding::after, #close.holding::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .3); animation: pult-fill var(--hold, 400ms) linear forwards; pointer-events: none; }
+@keyframes pult-fill { from { width: 0; } to { width: 100%; } }
+#grid button.busy, #close.busy { opacity: .6; }
