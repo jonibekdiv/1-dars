@@ -424,7 +424,9 @@
     }
     if (s === 'casters') {
       const c = cfg.casters;
-      return winFrame('cas', WIN.cas, c.map((x, i) => `<div class="cnm lq" style="left:${WIN.cas[i][0] + 90}px;width:${WIN.cas[i][2] - 180}px"><b>${esc(x.name || ('COMMENTATOR ' + (i + 1)))}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</div>`).join(''),
+      const W = winter(), mic = '<i class="mic"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></i>';
+      return winFrame('cas', WIN.cas, c.map((x, i) => (W ? `<div class="clive" style="left:${WIN.cas[i][0] + 26}px;top:${WIN.cas[i][1] + 24}px"><i></i>LIVE</div>` : '') +
+        `<div class="cnm lq" style="left:${WIN.cas[i][0] + 90}px;width:${WIN.cas[i][2] - 180}px">${W ? mic : ''}<b>${esc(x.name || ('COMMENTATOR ' + (i + 1)))}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</div>`).join(''),
         `<div class="hd"><h1 style="font-size:58px">COMMENTATORS</h1><h2>${esc(cfg.title)}</h2></div>`);
     }
     if (s === 'split' && live.show.split) {
