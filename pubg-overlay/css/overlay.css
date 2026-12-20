@@ -874,3 +874,37 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter #base.nologo .lg { width: 66px; }
 .winter #base .l { padding: 0 20px 0 22px; }
 .winter #base .sp { background: none; }
+
+/* ===== winter v6: dragon sits top-right looking at the title (variables), real animated fire; penguins cross once a minute ===== */
+.winter .sc { --k: .62; --dr: 10px; --db: 800px; }
+.winter .sc.hl { --k: 1; --dr: 20px; --db: 10px; }
+.winter .sc::before { right: var(--dr); bottom: var(--db); width: calc(700px * var(--k)); height: calc(388px * var(--k)); }
+.winter .sc::after { right: calc(var(--dr) + 24px * var(--k)); bottom: calc(var(--db) + 175px * var(--k)); width: calc(430px * var(--k)); height: calc(238px * var(--k)); }
+.winter .sc > .drh { right: var(--dr); bottom: var(--db); width: calc(700px * var(--k)); height: calc(388px * var(--k)); }
+.winter .sc > .brand, .winter .sc > .tn { z-index: 5; }
+
+/* fire breath: blobs stream out of the mouth and keep going */
+.winter .drh > s { position: absolute; left: 11%; top: 19.5%; width: 15%; aspect-ratio: 1.25; margin: -6% 0 0 -7.5%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(circle, rgba(245, 255, 255, 1) 0, rgba(130, 245, 232, .9) 30%, rgba(70, 170, 235, .35) 58%, rgba(60, 150, 230, 0) 72%);
+  filter: blur(7px); animation: firep 1.9s linear infinite; }
+.winter .drh > s:nth-of-type(1) { animation-delay: 0s; }
+.winter .drh > s:nth-of-type(2) { animation-delay: -.24s; top: 21%; }
+.winter .drh > s:nth-of-type(3) { animation-delay: -.48s; top: 18%; }
+.winter .drh > s:nth-of-type(4) { animation-delay: -.72s; top: 20.5%; }
+.winter .drh > s:nth-of-type(5) { animation-delay: -.96s; top: 19%; }
+.winter .drh > s:nth-of-type(6) { animation-delay: -1.2s; top: 21%; }
+.winter .drh > s:nth-of-type(7) { animation-delay: -1.44s; top: 18.5%; }
+.winter .drh > s:nth-of-type(8) { animation-delay: -1.68s; top: 20%; }
+@keyframes firep { 0% { opacity: 0; transform: translate(0, 0) scale(.25); } 10% { opacity: .9; } 60% { opacity: .5; } 100% { opacity: 0; transform: translate(-420%, 18%) scale(2.6); } }
+
+/* penguins: both come in from opposite sides at once, then rest; once a minute */
+.winter .sc > .mascot { animation: walkp 60s linear 1s infinite, waddle .55s ease-in-out infinite alternate; }
+.winter .sc > .mascot.m2 { animation: walkp2 60s linear 1s infinite, waddle2 .5s ease-in-out infinite alternate; }
+@keyframes walkp { 0% { left: -300px; } 32% { left: 2000px; } 100% { left: 2000px; } }
+@keyframes walkp2 { 0% { right: -300px; } 32% { right: 2000px; } 100% { right: 2000px; } }
+.winter .sc > .brand.b-tr { right: auto; left: 50px; }
+
+/* realistic icicle band (cut from the hand-made ice art) */
+.winter { --icicle: url('../img/winter/icicles2.webp'); }
+.winter .lq::after, .winter .wc::after, .winter .hb::after, .winter .stp::after, .winter .ice { background-size: auto 100%; top: calc(100% - 6px); height: 86px; }
+.winter .ice { top: calc(100% - 8px); height: 60px; }

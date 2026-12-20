@@ -286,7 +286,7 @@
     const spons = cfg.sponsors.map(s => img(s)).join(''), bb = brandHtml('bottom');
     return `<div class="sc ${plate() ? 'art' : ''} ${plate() && kind === 'rank' ? 'plate' : ''} bp-${esc(cfg.brand.pos)} ${cls || ''}">${backdrop(kind || 'clean')}${brandHtml('top')}` +
       `<div class="hd"><h1 style="font-size:${Math.min(plate() ? 74 : 82, Math.floor(fit / (Math.max(1, String(h1).length) * .8)))}px">${esc(h1)}</h1><h2>${esc(h2)}</h2></div><div class="body">${body}</div>` +
-      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean ? '' : mascot()) + '</div>';
+      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean || /\bch\b/.test(cls || '') ? '' : mascot()) + '</div>';
   }
   /* Left side: the leading team (player photos, or the logo when there are none) */
   function hero(t, label, extra) {
@@ -517,7 +517,7 @@
     const el = $('scene'), s = live.show.scene;
     if (!s) { sceneKey = ''; el.classList.remove('on'); return; }
     let html = sceneHtml();
-    if (html && winter()) html = html.replace(/<div class="sc[ "][^>]*>/, m => m + '<i class="drh"><i></i></i>');
+    if (html && winter()) html = html.replace(/<div class="sc[ "][^>]*>/, m => m + '<i class="drh"><i></i><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></i>');
     const key = [s, live.show.sceneTeam, live.show.sceneTeam2, (live.show.mvp || {}).scope, (live.show.info || {}).kind, (live.show.info || {}).layout, live.show.card, (live.show.split || {}).a, (live.show.split || {}).b, live.show.page || 0].join('|');
     const same = sceneKey === key;                              // same scene, only numbers changed
     sceneKey = key;
