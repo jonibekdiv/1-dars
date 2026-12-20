@@ -160,6 +160,14 @@
     document.querySelectorAll('#base .sp img').forEach((im, i) => im.classList.toggle('on', n > 0 && i === spIdx % n));
   }
   setInterval(() => { if (cfg.sponsors.length > 1) { spIdx++; showSponsor(); } }, 8000);
+  /* roster: with more teams than fit on one page the overlay itself flips to the next 4 teams every 10 s */
+  let rTick = 0, rKey = '', rSec = 0;
+  setInterval(() => {
+    const k = live.show.scene + ':' + (live.show.page || 0);
+    if (k !== rKey) { rKey = k; rTick = 0; rSec = 0; return; }
+    if (live.show.scene !== 'roster' || U.teams(cfg).length <= U.ROSTER_PER || ++rSec < 10) return;
+    rSec = 0; rTick++; renderScene();
+  }, 1000);
 
   function bannerHtml(b) {
     const pe = b.pid && ix.p[b.pid], t = pe ? pe.t : ix.t[b.tid];
@@ -467,7 +475,7 @@
       return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + no0 + '–' + (no0 + 4)]), `<div class="mrot">${cards.join('')}</div>`);
     }
     if (s === 'roster') {
-      const ts = U.teams(cfg), per = U.ROSTER_PER, pages = Math.max(1, Math.ceil(ts.length / per)), pg = Math.min(pages - 1, Math.max(0, +live.show.page || 0));
+      const ts = U.teams(cfg), per = U.ROSTER_PER, pages = Math.max(1, Math.ceil(ts.length / per)), pg = (Math.min(pages - 1, Math.max(0, +live.show.page || 0)) + rTick) % pages;
       const part = ts.slice(pg * per, (pg + 1) * per);
       return frame('TEAM ROSTER', sub([cfg.stage, pages > 1 ? (pg + 1) + '/' + pages : '']),
         `<div class="rost">${part.map((t, i) => `<div class="rst lq" style="animation-delay:${i * 90}ms"><div class="rh">${logo(t)}<div><b>${esc(t.name || t.tag)}</b>${flag(t)}</div></div>${t.players.slice(0, 5).map(p => `<div class="rp"><i></i>${esc(p.name)}</div>`).join('')}</div>`).join('')}</div>` +
