@@ -71,7 +71,9 @@ Yo'riqnoma noaniq bo'lsa, agentga yuborma, avval aniqlashtir.
 - Har bir tugallangan va tasdiqlangan vazifadan keyin commit qilinadi.
 - Commit xabari ingliz tilida, qisqa: `feat: ...`, `fix: ...`, `refactor: ...`, `docs: ...`, `style: ...`.
 - Ishlamaydigan yoki tekshirilmagan kod commit qilinmaydi.
-- `git push`, branch o'chirish yoki tarixni o'zgartirishdan oldin foydalanuvchidan ruxsat so'raladi.
+- Tasdiqlangan ishdan keyin o'z ish branch'iga avtomatik push qilinadi (alohida ruxsat so'ralmaydi).
+- `main`/`master` ga push, branch o'chirish yoki tarixni o'zgartirish (`force push`, `rebase`, `reset`) faqat foydalanuvchi ruxsati bilan.
+- 50 MB dan katta fayllar (video, arxiv, katta rasm) oddiy git'ga qo'shilmaydi: Git LFS ishlatiladi yoki `.gitignore` ga qo'shiladi.
 - `.env` va maxfiy fayllar hech qachon commit qilinmaydi, kerak bo'lsa `.gitignore`ga qo'shiladi.
 
 ## Ish jarayoni
@@ -89,8 +91,30 @@ Yo'riqnoma noaniq bo'lsa, agentga yuborma, avval aniqlashtir.
 ## Qoidalar
 - Bir-biriga bog'liq bo'lmagan topshiriqlarni agentlarga parallel ber.
 - Agent natijasini tekshirmasdan "tayyor" dema.
-- Fayl o'chirish, git push qilish, pul sarflanadigan ish yoki brauzerda biror narsa yuborishdan oldin foydalanuvchidan ruxsat so'ra.
+- Fayl o'chirish, `main` ga push, pul sarflanadigan ish yoki brauzerda biror narsa yuborishdan oldin foydalanuvchidan ruxsat so'ra.
 - Brauzerda parol, karta yoki shaxsiy ma'lumot kiritma, bunday joyda foydalanuvchining o'zidan so'ra.
+- Faqat joriy loyiha (repo) bilan ishla. Boshqa repo va papkalarga foydalanuvchi aytmaguncha tegma.
+
+## Pullik xizmatlar (ElevenLabs, API'lar va h.k.)
+- Sarflashdan oldin taxminiy narx yoki kreditni foydalanuvchiga ayt.
+- Bitta vazifa uchun chegara: 2 000 kredit (yoki 2 $). Undan oshsa, to'xta va ruxsat so'ra.
+- Muvaffaqiyatsiz generatsiyani avtomatik qayta yuborma (yana pul ketadi), avval foydalanuvchiga xabar ber.
+- Hisobotda qancha kredit yoki pul ishlatilganini yoz.
+
+## Halol tekshiruv
+- Hisobotda nima tekshirilgani va nima tekshirilmagani ochiq yoziladi (masalan: "kadrlar ko'rildi, musiqa eshitib ko'rilmadi, faqat grafigi tekshirildi").
+- Tekshirilmagan narsani "ishlaydi" deb yozma.
+
+## Xato bo'lganda
+- Agent, build yoki buyruq 2–3 marta muvaffaqiyatsiz bo'lsa, cheksiz urinma: to'xta.
+- Foydalanuvchiga xato sababini (1–2 qator) va 2 ta yechim variantini yoz, tanlashini kut.
+
+## Reels / video standarti
+- Format: 1080×1920 (9:16), 30 fps, 30–60 soniya, mp4 (H.264 + AAC).
+- Uslub: pikselli "how X works" tushuntirish videolari (kesim ko'rinish, qismlar nomi, pastda HUD), foydalanuvchi yuborgan namunalarga o'xshash.
+- Matnlar ingliz tilida, qisqa va hamma tushunadigan.
+- Diktor yo'q: faqat musiqa va SFX (foydalanuvchi boshqacha aytmasa). Musiqa kodda sintez qilinadi yoki litsenziyasi toza bo'ladi.
+- Tayyor video har doim foydalanuvchiga yuboriladi.
 
 ## Har bir ish oxirida hisobot
 Qisqa, shu formatda:
@@ -101,6 +125,10 @@ Qisqa, shu formatda:
 - **Keyingi qadam:** tavsiya (1 qator)
 
 ---
+
+## OBS Studio loyihasi (to'ldirilishi kerak)
+- Foydalanuvchi aytgach to'ldiriladi: OBS bilan nima qilinadi (plagin, sahna/skript yoki video yozish), papka yo'li, build buyruqlari, kod uslubi (C/C++ bo'lsa clang-format) va test tartibi.
+- Shu bo'lim to'ldirilmaguncha OBS bo'yicha ishni boshlashdan oldin foydalanuvchidan aniqlashtir.
 
 ## Loyiha haqida (1-dars)
 - **Nima:** o'zbekcha "MySite" veb-dars (`index.html`, `style/main.css`, `img/`) va Instagram Reels uchun 9:16 pikselli tushuntiruvchi videolar (`video/`).
