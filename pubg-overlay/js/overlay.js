@@ -428,6 +428,8 @@
 
     /* ----- scenes with transparent windows (game / webcams in OBS show through) ----- */
     if (s === 'highlights') {
+      if (winter()) return winFrame('hl', WIN.hl, `<div class="clive rpl" style="left:${WIN.hl[0][0] + 30}px;top:${WIN.hl[0][1] + 28}px"><i></i>REPLAY</div>` +
+        `<div class="plq lq hlw"><b>HIGHLIGHTS</b><span>${esc(sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]))}</span></div>`);
       return winFrame('hl', WIN.hl, `<div class="plq lq"><b>HIGHLIGHTS</b></div>`);
     }
     if (s === 'casters') {

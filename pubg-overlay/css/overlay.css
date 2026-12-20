@@ -1155,3 +1155,13 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
   background: radial-gradient(circle at 40% 30%, #fff3c4, #ffd24a 45%, #c98614 100%); border: 4px solid #cfefff;
   box-shadow: 0 0 0 4px rgba(10, 30, 56, .9), 0 0 34px rgba(255, 210, 74, .7); animation: pop .6s .2s both, vsglow 1.8s ease-in-out .8s infinite alternate; }
 @keyframes vsglow { to { box-shadow: 0 0 0 4px rgba(10, 30, 56, .9), 0 0 60px rgba(255, 210, 74, 1); } }
+
+/* ===== Highlights: carved ice title plaque with gold lettering + REPLAY badge ===== */
+.winter .sc.win > .plq.hlw { top: 928px; width: 640px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.winter .plq.hlw.lq::before { left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
+  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55)); }
+.winter .plq.hlw.lq::after { display: none; }
+.winter .plq.hlw b { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 50px; letter-spacing: .16em; line-height: 1;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38) drop-shadow(0 0 12px rgba(255, 210, 74, .35)); }
+.winter .plq.hlw span { font-size: 18px; font-weight: 700; letter-spacing: .3em; color: #bfe9ff; }
+.winter .clive.rpl { font-size: 24px; }
