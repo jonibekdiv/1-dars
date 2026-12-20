@@ -984,3 +984,19 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .cbig + .crw > div:nth-child(3) span::before { background: radial-gradient(circle at 35% 30%, #ffe2c4, #d68a4a 45%, #7a3e14 100%); box-shadow: 0 0 0 3px rgba(255, 255, 255, .2), 0 0 14px rgba(220, 140, 70, .5); }
 .winter .cbig + .crw > div:nth-child(1) { border-color: rgba(255, 210, 80, .6); background: linear-gradient(180deg, rgba(120, 90, 30, .45), rgba(20, 30, 56, .8)); }
 .winter .cbig + .crw > div:nth-child(n+4) span { padding-left: 46px; }
+
+/* livelier walk: bigger steps and arm swing, body sways in time with the steps, a slower stroll across */
+.sam .bfoot { animation: legA2 .7s ease-in-out infinite alternate; }
+.sam .ffoot { animation: legB2 .7s ease-in-out infinite alternate; }
+.sam .barm { animation: armA2 .7s ease-in-out infinite alternate; }
+.sam .farm { animation: armB2 .7s ease-in-out infinite alternate; }
+@keyframes legA2 { from { transform: rotate(-16deg) translate(-6px, 0); } 50% { transform: rotate(0deg) translate(0, -14px); } to { transform: rotate(16deg) translate(8px, -2px); } }
+@keyframes legB2 { from { transform: rotate(16deg) translate(7px, -2px); } 50% { transform: rotate(0deg) translate(0, -14px); } to { transform: rotate(-16deg) translate(-6px, 0); } }
+@keyframes armA2 { from { transform: rotate(22deg); } to { transform: rotate(-24deg); } }
+@keyframes armB2 { from { transform: rotate(-24deg); } to { transform: rotate(22deg); } }
+.winter .sc > .mascot.sam { animation: walkp 60s linear 1s infinite, sway .7s ease-in-out infinite alternate; }
+.winter .sc > .mascot.sam.m2 { animation: walkp2 60s linear 1s infinite, sway2 .7s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(0deg) translateY(-10px); } to { transform: rotate(4deg) translateY(0); } }
+@keyframes sway2 { from { transform: scaleX(-1) rotate(-4deg) translateY(0); } 50% { transform: scaleX(-1) rotate(0deg) translateY(-10px); } to { transform: scaleX(-1) rotate(4deg) translateY(0); } }
+@keyframes walkp { 0% { left: -300px; } 40% { left: 2000px; } 100% { left: 2000px; } }
+@keyframes walkp2 { 0% { right: -300px; } 40% { right: 2000px; } 100% { right: 2000px; } }
