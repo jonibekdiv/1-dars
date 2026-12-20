@@ -438,7 +438,14 @@
         `<div class="hd"><h1 style="font-size:58px">COMMENTATORS</h1><h2>${esc(cfg.title)}</h2></div>`);
     }
     if (s === 'split' && live.show.split) {
-      const sp = live.show.split, side = (pid, i) => { const e = ix.p[pid]; return `<div class="cnm lq sp" style="left:${WIN.sp[i][0] + 40}px;width:${WIN.sp[i][2] - 80}px">${e && e.t.logo ? img(e.t.logo) : ''}<b>${esc(e ? e.p.name : '—')}</b>${e ? `<span>${esc(e.t.tag)}</span>` : ''}</div>`; };
+      const sp = live.show.split;
+      if (winter()) {
+        const sideW = (pid, i) => { const e = ix.p[pid], st = e && live.players[pid] || {};
+          return `<div class="cnm lq sp spw" style="left:${WIN.sp[i][0] + 60}px;width:${WIN.sp[i][2] - 120}px"><i class="mic">${e && e.t.logo ? img(e.t.logo) : `<em>${esc(e ? e.t.tag : '?')}</em>`}</i>` +
+            `<div class="nm"><b>${esc(e ? e.p.name : '—')}</b><span>${esc(e ? (e.t.name || e.t.tag) : '')}</span></div>${e ? `<div class="pst"><u><b>${+st.k || 0}</b>KILLS</u><u><b>${Math.round(+st.dmg || 0)}</b>DMG</u></div>` : ''}</div>`; };
+        return winFrame('sp', WIN.sp, sideW(sp.a, 0) + sideW(sp.b, 1) + '<div class="spvs">VS</div>', `<div class="hd"><h1 style="font-size:58px">SPLIT VIEW</h1><h2>${sub([cfg.stage, 'MATCH ' + live.matchNo])}</h2></div>`);
+      }
+      const side = (pid, i) => { const e = ix.p[pid]; return `<div class="cnm lq sp" style="left:${WIN.sp[i][0] + 40}px;width:${WIN.sp[i][2] - 80}px">${e && e.t.logo ? img(e.t.logo) : ''}<b>${esc(e ? e.p.name : '—')}</b>${e ? `<span>${esc(e.t.tag)}</span>` : ''}</div>`; };
       return winFrame('sp', WIN.sp, side(sp.a, 0) + side(sp.b, 1), `<div class="hd"><h1 style="font-size:58px">SPLIT VIEW</h1><h2>${sub([cfg.stage, 'MATCH ' + live.matchNo])}</h2></div>`);
     }
     /* map of match n: the admin's rotation list; if it is empty, the current match uses the live map and

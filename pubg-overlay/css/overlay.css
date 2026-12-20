@@ -1131,3 +1131,27 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .rst .rp i { transform: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffe17a, #e3a22a); box-shadow: 0 0 10px rgba(255, 210, 74, .45); }
 .winter .rst .rp i::before { content: counter(pl); font-style: normal; font-size: 20px; font-weight: 800; color: #2a1600; }
 .winter .rst .rp::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 10px; height: 10px; border-right: 2px solid #e7b94a; border-bottom: 2px solid #e7b94a; }
+
+/* ===== Split view: nameplate art with team medallion, gold player name, kill/damage chips, VS badge ===== */
+.winter .sc.sp { --k: .45; --dr: 20px; --db: -14px; }
+.winter .sc.win.sp > .cnm.spw { top: 778px; height: 120px; padding: 0 34px 0 168px; box-sizing: border-box; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+.winter .sc.win.sp > .cnm.spw::before { inset: 0; border: 0; border-radius: 0; box-shadow: none; background: none; border-style: solid; border-color: transparent; border-width: 0 44px 0 150px;
+  border-image: url('../img/winter/plate.webp') 0 70 0 240 fill / 0 44px 0 150px stretch; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55)); }
+.winter .sc.win.sp > .cnm.spw::after { left: 150px; right: 40px; top: calc(100% - 14px); height: 60px; }
+.winter .spw .mic { position: absolute; left: 34px; top: 50%; width: 84px; height: 84px; margin-top: -42px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; z-index: 1;
+  background: radial-gradient(circle at 40% 35%, #3a83c9, #0b2547 75%); box-shadow: inset 0 0 14px rgba(0, 0, 0, .6); }
+.winter .spw .mic img { width: 62px; height: 62px; object-fit: contain; }
+.winter .spw .mic em { font-style: normal; font-size: 24px; font-weight: 800; color: #eaf8ff; }
+.winter .spw .nm { display: flex; flex-direction: column; min-width: 0; margin-top: -6px; }
+.winter .spw .nm b { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 42px; line-height: 1; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38); }
+.winter .spw .nm span { color: #bfe9ff; font-size: 19px; letter-spacing: .24em; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.winter .spw .pst { display: flex; gap: 10px; flex: none; margin-top: -6px; }
+.winter .spw .pst u { text-decoration: none; display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 800; letter-spacing: .18em; color: #bfe9ff;
+  background: linear-gradient(180deg, rgba(29, 79, 134, .9), rgba(8, 26, 52, .95)); border: 1px solid rgba(190, 235, 255, .45); }
+.winter .spw .pst u b { font-size: 30px; line-height: 1; color: #fff; letter-spacing: 0; }
+.winter .sc.win > .spvs { position: absolute; left: 960px; top: 503px; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; display: grid; place-items: center; z-index: 4;
+  font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 44px; color: #2a1600;
+  background: radial-gradient(circle at 40% 30%, #fff3c4, #ffd24a 45%, #c98614 100%); border: 4px solid #cfefff;
+  box-shadow: 0 0 0 4px rgba(10, 30, 56, .9), 0 0 34px rgba(255, 210, 74, .7); animation: pop .6s .2s both, vsglow 1.8s ease-in-out .8s infinite alternate; }
+@keyframes vsglow { to { box-shadow: 0 0 0 4px rgba(10, 30, 56, .9), 0 0 60px rgba(255, 210, 74, 1); } }
