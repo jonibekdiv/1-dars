@@ -1217,3 +1217,18 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .mv1 .sts > .lq { position: relative; padding: 26px 6px 22px; }
 .winter .mv1 .sts b { color: #fff; text-shadow: 0 0 14px rgba(120, 210, 255, .5); }
 .winter .mv1 .sts span { color: #bfe9ff; }
+
+/* ===== Drop locations ===== */
+.winter .mapsc { gap: 60px; padding-top: 30px; }
+.winter .mbox, .winter .mleg { position: relative; }
+.winter .mbox { padding: 22px; }
+.winter .mbox.lq::before, .winter .mleg.lq::before { left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
+  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+.winter .mbox.lq::after, .winter .mleg.lq::after { left: 30px; right: 30px; top: calc(100% - 4px); height: 60px; }
+.winter .mimg { border-radius: 8px; border: 2px solid rgba(190, 235, 255, .7); box-shadow: 0 0 0 3px rgba(10, 30, 56, .8), inset 0 0 30px rgba(0, 0, 0, .5); }
+.winter .mimg .pin .lg, .winter .mimg .pin .nolg { background: radial-gradient(circle at 40% 35%, #3a83c9, #0b2547 75%); border: 2px solid #ffd24a; box-shadow: 0 0 0 2px rgba(10, 30, 56, .9), 0 0 12px rgba(255, 210, 74, .6); color: #fff; }
+.winter .mimg .pin span { background: rgba(8, 26, 52, .9); border: 1px solid rgba(190, 235, 255, .6); color: #fff; }
+.winter .mleg { padding: 34px 28px; gap: 10px; }
+.winter .mleg div { padding: 6px 10px; border: 1px solid rgba(160, 220, 255, .3); border-radius: 6px; background: linear-gradient(180deg, rgba(29, 79, 134, .75), rgba(8, 26, 52, .85)); font-size: 22px; color: #eaf8ff; }
+.winter .mleg .lg, .winter .mleg .nolg { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a83c9, #0b2547 75%); box-shadow: 0 0 0 2px #ffd24a; color: #fff; font-size: 12px; }
+.winter .sc:not(.wt) .info > .ttl:only-child { padding: 40px 80px; border: 2px solid rgba(190, 235, 255, .6); border-radius: 10px; background: rgba(8, 26, 52, .8); }
