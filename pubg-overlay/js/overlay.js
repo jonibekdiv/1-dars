@@ -427,23 +427,33 @@
       const sp = live.show.split, side = (pid, i) => { const e = ix.p[pid]; return `<div class="cnm lq sp" style="left:${WIN.sp[i][0] + 40}px;width:${WIN.sp[i][2] - 80}px">${e && e.t.logo ? img(e.t.logo) : ''}<b>${esc(e ? e.p.name : '—')}</b>${e ? `<span>${esc(e.t.tag)}</span>` : ''}</div>`; };
       return winFrame('sp', WIN.sp, side(sp.a, 0) + side(sp.b, 1), `<div class="hd"><h1 style="font-size:58px">SPLIT VIEW</h1><h2>${sub([cfg.stage, 'MATCH ' + live.matchNo])}</h2></div>`);
     }
+    /* map of match n: the admin's rotation list; if it is empty, the current match uses the live map and
+       the others cycle through the uploaded maps in order (so every card gets its own picture) */
+    const rotName = n => {
+      const rot = String(cfg.rot || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (rot[n - 1]) return rot[n - 1];
+      if (n === live.matchNo && live.map) return String(live.map).trim().toUpperCase();
+      const ml = maps.list.filter(x => x.img);
+      return ml.length && !rot.length ? String(ml[(n - 1) % ml.length].name || '').trim().toUpperCase() : '';
+    };
+    const mapOf = name => maps.list.find(x => String(x.name || '').trim().toUpperCase() === name && x.img);
     if (s === 'flight') {
       /* waiting screen = map-rotation cards: the match being started (raised) + the next ones; no drop route (unknown beforehand) */
-      const rot = String(cfg.rot || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean), cards = [];
+      const cards = [];
       for (let n = live.matchNo; n < live.matchNo + 5; n++) {
-        const name = String(rot[n - 1] || (n === live.matchNo ? live.map : '') || '').toUpperCase();
+        const name = rotName(n);
         if (!name && n > live.matchNo) break;
-        const mp = maps.list.find(x => x.name === name && x.img);
+        const mp = mapOf(name);
         cards.push(`<div class="mrc lq ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(name || 'TBA')}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}></div><div class="mm">${n === live.matchNo ? 'HOZIR · ' : ''}MATCH ${n}</div></div>`);
       }
       return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + live.matchNo]), `<div class="mrot">${cards.join('')}</div>`);
     }
     if (s === 'maprot') {
-      const rot = String(cfg.rot || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean), hm = H().matches;
+      const hm = H().matches;
       const no0 = Math.max(1, live.matchNo - 1), cards = [];
       for (let n = no0; n < no0 + 5; n++) {
-        const done = hm.find(m => m.no === n), name = done ? done.map : (rot[n - 1] || live.map);
-        const mp = maps.list.find(x => x.name === String(name || '').toUpperCase() && x.img) || maps.list.find(x => x.img);
+        const done = hm.find(m => m.no === n), name = done && done.map ? String(done.map).toUpperCase() : rotName(n);
+        const mp = mapOf(name);
         const win = done && U.matchRows(cfg, done).find(r => r.place === 1), wp = win && win.t.players[0];
         cards.push(`<div class="mrc lq ${done ? 'done' : ''} ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(String(name || '').toUpperCase())}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}></div>` +
           (win ? `<div class="mw">${wp ? img(U.photo(win.t, wp).src, 'wph') : logo(win.t)}<b>${esc(win.t.tag)}</b><span>WINNER</span></div>` : '') + `<div class="mm">MATCH ${n}</div></div>`);
