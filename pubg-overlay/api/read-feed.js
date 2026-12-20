@@ -8,13 +8,17 @@ const FAST = process.env.AI_MODEL || 'claude-haiku-5-5', STRONG = process.env.AI
 const CAP = +process.env.AI_DAILY_CAP || 3000;                 // rows per admin per day
 const used = new Map();                                        // userId -> { day, n }   (per server instance: a soft limit)
 
-const PROMPT = roster => `Each image is ONE row of the kill feed of a PUBG Mobile esports broadcast (names are often Cyrillic or Latin with symbols).
-A row looks like: [attacker name] [weapon icon] [optional icon] [victim name]. Icons: a crawling-person icon means KNOCK (the victim is down), no such icon means KILL, a car icon means VEHICLE kill, a lone victim name with a lightning/zone icon and no attacker means ZONE.
-Known players (spell names exactly like this when a name matches one of them, otherwise copy what you read):
-${roster.map(n => '- ' + n).join('\n')}
+const PROMPT = roster => `Each image is ONE row of the kill feed of a PUBG Mobile esports broadcast, cut from the observer screen and enlarged.
+A row reads left to right: [attacker team tag + name] [weapon icon] [optional small icon] [victim team tag + name].
+- A crawling / kneeling person icon after the weapon means KNOCK (victim is down, not dead).
+- No such icon means KILL. A car icon means VEHICLE kill.
+- Only a victim name with a zone / lightning / fall / bomb icon and NO attacker name means ZONE (no attacker).
+- Team tags are usually short (2-5 characters) and written right before the player name; the attacker and the victim are always in DIFFERENT teams.
+Players in this match, as "TAG | name" (when what you read matches one of them, answer with the name spelled EXACTLY like in this list; prefer the closest list entry over your own spelling):
+${roster.map(r => '- ' + (r.tag ? r.tag + ' | ' : '') + r.name).join('\n')}
 Answer with ONLY a JSON array, one object per image in the same order:
-[{"i":0,"attacker":"name or null","victim":"name","type":"knock|kill|vehicle|zone","conf":0.0-1.0}]
-Use "?" for a name you cannot read, and lower "conf" when unsure. Never invent names.`;
+[{"i":0,"attacker":"name or null","attacker_tag":"tag or null","victim":"name","victim_tag":"tag or null","type":"knock|kill|vehicle|zone","conf":0.0-1.0}]
+Use "?" for a name you cannot read and lower "conf" when unsure. If an image is not a kill-feed row at all, return {"i":n,"victim":"?","conf":0}. Never invent names.`;
 
 async function ask(model, images, roster) {
   const content = images.map(d => { const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(d); return m && { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }; }).filter(Boolean);
@@ -23,7 +27,7 @@ async function ask(model, images, roster) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 120 * images.length + 60, messages: [{ role: 'user', content }] })
+    body: JSON.stringify({ model, max_tokens: 160 * images.length + 80, temperature: 0, messages: [{ role: 'user', content }] })
   });
   const j = await r.json();
   if (!r.ok) throw new Error((j.error && j.error.message) || 'AI error ' + r.status);
@@ -47,8 +51,8 @@ module.exports = async (req, res) => {
     user = await u.json();
   } catch (e) { return res.status(502).json({ error: 'auth_unreachable' }); }
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
-  const images = (Array.isArray(body.images) ? body.images : []).filter(x => typeof x === 'string' && x.length < 400000).slice(0, 6);
-  const roster = (Array.isArray(body.roster) ? body.roster : []).map(x => String(x).slice(0, 40)).slice(0, 240);
+  const images = (Array.isArray(body.images) ? body.images : []).filter(x => typeof x === 'string' && x.length < 600000).slice(0, 8);
+  const roster = (Array.isArray(body.roster) ? body.roster : []).map(x => typeof x === 'object' && x ? { name: String(x.name || '').slice(0, 40), tag: String(x.tag || '').slice(0, 12) } : { name: String(x).slice(0, 40), tag: '' }).filter(r => r.name).slice(0, 240);
   if (!images.length) return res.status(400).json({ error: 'no_images' });
   const day = new Date().toISOString().slice(0, 10), u = used.get(user.id) || { day, n: 0 };
   if (u.day !== day) { u.day = day; u.n = 0; }
@@ -57,7 +61,9 @@ module.exports = async (req, res) => {
   try {
     let { rows, usage } = await ask(FAST, images, roster);
     // doubtful rows are asked again with the stronger model
-    const weak = images.map((_, i) => i).filter(i => { const r = rows.find(x => x.i === i); return !r || (r.conf || 0) < .7 || r.victim === '?' || r.attacker === '?'; });
+    const known = new Set(roster.map(r => r.name.toLowerCase()));
+    const off = n => n && n !== '?' && n !== 'null' && known.size && !known.has(String(n).toLowerCase());   // a name that is not on the list = probably misread
+    const weak = images.map((_, i) => i).filter(i => { const r = rows.find(x => x.i === i); return !r || (r.conf || 0) < .8 || r.victim === '?' || r.attacker === '?' || off(r.victim) || off(r.attacker); });
     if (weak.length && STRONG && STRONG !== FAST) {
       const again = await ask(STRONG, weak.map(i => images[i]), roster);
       again.rows.forEach((r, k) => { const i = weak[k]; rows = rows.filter(x => x.i !== i).concat(Object.assign({}, r, { i, strong: true })); });

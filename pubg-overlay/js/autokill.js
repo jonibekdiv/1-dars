@@ -10,7 +10,8 @@ const AutoKill = (() => {
   const LS = k => 'pgo:ak:' + k;
   const get = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch (e) { /* private mode */ } };
-  st.mode = get('mode', 'confirm'); st.ai = get('ai', false); st.aiN = 0; st.aiBusy = 0; st.aiErr = '';
+  st.mode = get('mode', 'confirm'); st.ai = get('ai', false); if (st.ai === true) st.ai = 'help';      // false | 'help' (only unsure rows) | 'main' (every new row)
+  st.aiN = 0; st.aiBusy = 0; st.aiErr = '';
   // kill-feed area as fractions of the frame (left side, under the team list) — the admin can redraw it
   let area = get('area', { x: 0, y: .3, w: .5, h: .16 });
 
@@ -201,7 +202,11 @@ const AutoKill = (() => {
   }
   const pw = [];                                                      // widths of recent attacker->victim rows
   const SURE = .78;                                                   // average similarity needed for a fully automatic entry
+  const taken = {};                                                  // "a>v" -> {t, ai}: the same line read by the local reader AND the AI counts once
   function take(e) {
+    const key = (e.a || '-') + '>' + e.v, now = Date.now(), prev = taken[key];
+    if (prev && now - prev.t < 7000 && prev.ai !== !!e.ai) return;
+    taken[key] = { t: now, ai: !!e.ai };
     const lbl = AdminAPI.label, doubtful = e.ambig || e.conf < SURE || (e.a && !AdminAPI.alive(e.a));
     if (st.mode === 'auto' && e.a && !doubtful) {
       const kind = AdminAPI.event(e.a, e.v);
@@ -237,12 +242,13 @@ const AutoKill = (() => {
      The server function /api/read-feed keeps the API key secret. Only NEW unread rows are sent (a row that looks
      like one already sent is skipped), so the cost stays small; the answer goes through the same checks as the
      local reader (names must match the roster) and the same game rules decide knock or kill. */
-  const aiSeen = {}, aiRecent = {};
+  const aiSeen = {}, aiRecent = {}, localSaw = {};
   function colorRow(b) {                                              // the row as it is on the screen (icons included), not the black/white mask
     const pad = 4, y0 = Math.max(0, b[0] - pad), y1 = Math.min(ih, b[1] + pad);
-    const sy = geo.sy + y0 / geo.k, sh = Math.max(8, (y1 - y0) / geo.k), sc = Math.min(1, 900 / geo.sw);
+    const sy = geo.sy + y0 / geo.k, sh = Math.max(8, (y1 - y0) / geo.k);
+    const sc = Math.max(.5, Math.min(3, 56 / sh, 1500 / geo.sw));   // letters ~40 px tall: small feeds are enlarged, the picture stays under ~1500 px
     const c = document.createElement('canvas'); c.width = Math.round(geo.sw * sc); c.height = Math.round(sh * sc);
-    c.getContext('2d').drawImage(video, geo.sx, sy, geo.sw, sh, 0, 0, c.width, c.height); return c;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(video, geo.sx, sy, geo.sw, sh, 0, 0, c.width, c.height); return c;
   }
   function sigOf(b) {                                                 // position-independent fingerprint of the ink of a row
     let xa = iw, xb = 0; const y0 = b[0], y1 = b[1];
@@ -260,32 +266,43 @@ const AutoKill = (() => {
     if (!row || !row.victim || row.victim === '?') return false;
     const v = best(row.victim), zone = row.type === 'zone' || !row.attacker || row.attacker === 'null';
     if (!v || v.s < .75) return false;
-    const key = (zone ? '-' : row.attacker) + '>' + v.pid, now = Date.now();
+    const key = (zone ? '-' : row.attacker) + '>' + v.pid + ':' + (row.type === 'knock' ? 'n' : 'k'), now = Date.now();     // knock, then finish of the same victim = two rows
     if (aiRecent[key] && now - aiRecent[key] < 8000) return false; aiRecent[key] = now;
     const conf = Math.max(0, Math.min(1, +row.conf || .8));
     if (zone) { take({ a: null, v: v.pid, one: true, clean: true, narrow: true, sa: 1, sv: v.s, conf: Math.min(conf, v.s), ambig: false, alts: [], ai: true }); return true; }
     const a = row.attacker === '?' ? null : best(row.attacker);
     if (!a || a.s < .75 || a.tid === v.tid) return false;             // attacker unreadable / same team: never guess
-    take({ a: a.pid, v: v.pid, sa: a.s, sv: v.s, conf: Math.min(conf, a.s, v.s), ambig: false, alts: [], ai: true });
+    const both = localSaw[a.pid + '>' + v.pid] && now - localSaw[a.pid + '>' + v.pid] < 6000;      // the local reader read the same pair: sure
+    take({ a: a.pid, v: v.pid, sa: a.s, sv: v.s, conf: both ? Math.max(.95, Math.min(a.s, v.s)) : Math.min(conf, a.s, v.s), ambig: false, alts: [], ai: true });
     return true;
   }
-  async function aiRead(b) {
-    if (st.aiBusy >= 2) return;
+  /* rows wait a moment and go together (up to 6 per request, 2 requests at a time): fewer, faster calls */
+  let aiQ = [], aiT = null;
+  function aiRead(b) {
     const sg = sigOf(b), now = Date.now();
     for (const k of Object.keys(aiSeen)) if (now - aiSeen[k].t > 25000) delete aiSeen[k];
     if (Object.values(aiSeen).some(x => sameSig(x.sg, sg))) return;
     aiSeen[sg + now] = { sg, t: now };
+    aiQ.push(colorRow(b).toDataURL('image/jpeg', .9));
+    if (aiQ.length >= 6) aiFlush(); else if (!aiT) aiT = setTimeout(aiFlush, 350);
+  }
+  async function aiFlush() {
+    clearTimeout(aiT); aiT = null;
+    if (!aiQ.length) return;
+    if (st.aiBusy >= 2) { aiT = setTimeout(aiFlush, 250); return; }
+    const imgs = aiQ.splice(0, 6);
     st.aiBusy++;
     try {
       if (Store.mode !== 'supabase') throw Object.assign(new Error('AI faqat internet (Supabase) rejimida ishlaydi'), { off: 1 });
-      const names = [...new Set(AdminAPI.roster().map(r => r.name))];
-      const r = await fetch('/api/read-feed', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (await Store.token()) }, body: JSON.stringify({ images: [colorRow(b).toDataURL('image/jpeg', .85)], roster: names }) });
+      const ros = AdminAPI.roster(), names = [...new Map(ros.map(r => [r.name, { name: r.name, tag: r.tag }])).values()];
+      const r = await fetch('/api/read-feed', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (await Store.token()) }, body: JSON.stringify({ images: imgs, roster: names }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw Object.assign(new Error(j.error === 'no_key' ? 'AI kaliti Vercel\'da sozlanmagan (ANTHROPIC_API_KEY)' : j.error === 'daily_cap' ? 'AI kunlik limiti tugadi' : j.error === 'login' ? 'Admin sifatida qayta kiring' : 'AI xatosi: ' + (j.error || r.status)), { off: r.status === 503 || r.status === 429 || r.status === 401 });
-      st.aiN = j.used || (st.aiN + 1); st.aiErr = '';
+      st.aiN = j.used || (st.aiN + imgs.length); st.aiErr = ''; st.aiOk = Date.now();
       (j.rows || []).forEach(aiApply);
     } catch (e) { st.aiErr = e.message; if (e.off) { st.ai = false; put('ai', false); } }
     st.aiBusy--; AdminAPI.render();
+    if (aiQ.length) aiFlush();
   }
 
   async function tick() {
@@ -310,8 +327,12 @@ const AutoKill = (() => {
         if (texty) { st.q.push(hit / texty); st.q = st.q.slice(-40); }
         st.rowH = bs.length ? Math.round(bs.map(b => b[1] - b[0]).sort((a, c) => a - c)[Math.floor(bs.length / 2)] / Math.min(1, 1400 / Math.max(16, Math.round(area.w * video.videoWidth)))) : st.rowH;
         st.ms.total = Math.round(performance.now() - t0);
-        track(evs).forEach(take);
-        if (st.ai) rs.forEach(r => { const sure = r.ev && r.ev.a && !r.ev.amb && Math.min(r.ev.sa, r.ev.sv) >= SURE; if (!sure && norm(r.text).length >= 5 && r.b) aiRead(r.b); });      // only rows the local reader is not sure about
+        const nowT = Date.now(); evs.forEach(e => { if (e.a) localSaw[e.a + '>' + e.v] = nowT; });
+        // AI as the main reader: the local reader only confirms what the AI says, unless the AI has stopped answering
+        const aiMain = st.ai === 'main' && !st.aiErr && (!st.aiOk || nowT - st.aiOk < 15000 || st.aiBusy);
+        track(evs).forEach(e => { if (!aiMain) take(e); });
+        if (st.ai === 'main') rs.forEach(r => { if (r.b && (r.ev || norm(r.text).length >= 4)) aiRead(r.b); });   // every new row (the same row is sent once)
+        else if (st.ai) rs.forEach(r => { const sure = r.ev && r.ev.a && !r.ev.amb && Math.min(r.ev.sa, r.ev.sv) >= SURE; if (!sure && norm(r.text).length >= 5 && r.b) aiRead(r.b); });      // only rows the local reader is not sure about
         const pv = document.createElement('canvas'); pv.width = iw; pv.height = ih; const px = pv.getContext('2d'), im = px.createImageData(iw, ih);
         for (let j = 0; j < iw * ih; j++) { im.data[j * 4] = im.data[j * 4 + 1] = im.data[j * 4 + 2] = 255 - ink[j]; im.data[j * 4 + 3] = 255; }
         px.putImageData(im, 0, 0); st.prev = pv.toDataURL('image/png'); st.frames++;
@@ -400,7 +421,8 @@ const AutoKill = (() => {
     return `<div class="box ak"><h3>🤖 Avto-kill (ekrandan o'qish)</h3>
       <div class="row">${st.on ? '<button data-ak="stop">⏹ To\'xtatish</button>' : '<button class="pri" data-ak="start" style="flex:1">🖥 Ekranni ulash</button>'}<button data-ak="area" ${st.on ? '' : 'disabled'}>▭ Joyni belgilash</button></div>
       <div class="row"><button class="${st.mode === 'confirm' ? 'on' : ''}" data-ak="mode" data-v="confirm">✋ Tasdiqlab</button><button class="${st.mode === 'auto' ? 'on' : ''}" data-ak="mode" data-v="auto">⚡ To'liq avto</button></div>
-      <div class="row"><button class="${st.ai ? 'on' : ''}" data-ak="ai" style="flex:1" title="Local o'quvchi tushunmagan qatorlarni Claude ko'rib o'qiydi">${st.ai ? '🧠 AI yordami: YOQILGAN' + (st.aiN ? ' · ' + st.aiN + ' qator' : '') : '🧠 AI yordami: o\'chiq'}</button></div>
+      <div class="row"><button class="${!st.ai ? 'on' : ''}" data-ak="ai" data-v="" title="Faqat kompyuterdagi o'quvchi">AI o'chiq</button><button class="${st.ai === 'help' ? 'on' : ''}" data-ak="ai" data-v="help" title="Kompyuter tushunmagan qatorlarni Claude o'qiydi (arzon)">🧠 Yordamchi</button><button class="${st.ai === 'main' ? 'on' : ''}" data-ak="ai" data-v="main" title="Har bir yangi qatorni Claude o'qiydi, kompyuter tasdiqlaydi (eng aniq)">🧠 Asosiy (aniq)</button></div>
+      ${st.ai && st.aiN ? `<p class="hint" style="margin:2px 0">AI bugun ${st.aiN} qator o'qidi</p>` : ''}
       ${st.aiErr ? `<p class="hint bad" style="margin:2px 0">⚠ ${esc(st.aiErr)}</p>` : ''}
       <div id="akStat" class="hint" style="margin:4px 0">${statHtml()}</div>
       ${st.on ? `<img id="akPrev" class="akprev" src="${st.prev || ''}" alt="">` : ''}
@@ -414,7 +436,7 @@ const AutoKill = (() => {
     if (k === 'start') start();
     else if (k === 'stop') stop();
     else if (k === 'area') pickArea();
-    else if (k === 'ai') { st.ai = !st.ai; st.aiErr = ''; put('ai', st.ai); AdminAPI.render(); }
+    else if (k === 'ai') { st.ai = b.dataset.v || false; st.aiErr = ''; put('ai', st.ai); AdminAPI.render(); }
     else if (k === 'mode') { st.mode = b.dataset.v; put('mode', st.mode); AdminAPI.render(); }
     else if (k === 'oka') { const p = st.pend.find(x => x.id === id), x = p && p.alts[+b.dataset.i]; st.pend = st.pend.filter(y => y.id !== id); if (x) AdminAPI.event(x.a, x.v); AdminAPI.render(); }
     else if (k === 'ok' || k === 'no') { const p = st.pend.find(x => x.id === id); st.pend = st.pend.filter(x => x.id !== id); if (k === 'ok' && p) AdminAPI.event(p.a, p.v); AdminAPI.render(); }
