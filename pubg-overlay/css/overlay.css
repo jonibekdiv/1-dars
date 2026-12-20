@@ -1000,3 +1000,22 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 @keyframes sway2 { from { transform: scaleX(-1) rotate(-4deg) translateY(0); } 50% { transform: scaleX(-1) rotate(0deg) translateY(-10px); } to { transform: scaleX(-1) rotate(4deg) translateY(0); } }
 @keyframes walkp { 0% { left: -300px; } 40% { left: 2000px; } 100% { left: 2000px; } }
 @keyframes walkp2 { 0% { right: -300px; } 40% { right: 2000px; } 100% { right: 2000px; } }
+
+/* ===== Human-like walk: steps forward/back, cuff-pivot arm swing ===== */
+.sam .bfoot, .sam .ffoot { transform-origin: 50% 92%; animation: step 1.3s linear infinite; }
+.sam .ffoot { animation-delay: -.65s; }
+.sam .barm { transform-origin: 15% 55%; animation: swingA 1.3s ease-in-out infinite; animation-delay: -.65s; }
+.sam .farm { transform-origin: 85% 51%; animation: swingA 1.3s ease-in-out infinite; }
+@keyframes step {
+  0%   { transform: translate(17px, 0) rotate(0deg); }
+  50%  { transform: translate(-17px, 0) rotate(0deg); }
+  62%  { transform: translate(-9px, -9px) rotate(9deg); }
+  80%  { transform: translate(8px, -10px) rotate(-6deg); }
+  92%  { transform: translate(16px, -2px) rotate(-3deg); }
+  100% { transform: translate(17px, 0) rotate(0deg); }
+}
+@keyframes swingA { 0%,100% { transform: rotate(-17deg); } 50% { transform: rotate(17deg); } }
+.winter .sc > .mascot.sam { animation: walkp 60s linear 1s infinite, sway .65s ease-in-out infinite alternate; }
+.winter .sc > .mascot.sam.m2 { animation: walkp2 60s linear 1s infinite, sway2 .65s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.5deg) translateY(0); } to { transform: rotate(1.5deg) translateY(-6px); } }
+@keyframes sway2 { from { transform: scaleX(-1) rotate(-1.5deg) translateY(0); } to { transform: scaleX(-1) rotate(1.5deg) translateY(-6px); } }
