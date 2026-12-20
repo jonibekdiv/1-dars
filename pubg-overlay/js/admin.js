@@ -153,7 +153,7 @@
     act(() => {
       const v = P(pid), vt = teamOf(pid);
       if (!live.startedAt) live.startedAt = Date.now();
-      if (v.st === 'd') return;
+      if (v.st === 'd') { doRespawn(pid); return; }   // respawn map (Rondo): back in, the kill stays
       if (v.st === 'k') { v.st = 'a'; delete v.by; log({ k: 'rev', v: pid }); return; }     // revived by a teammate
       v.st = 'k';
       const a = attackerFor(atk, vt);
@@ -164,6 +164,12 @@
     });
     dropAtk(atk);
   }
+  /* Respawn maps (Rondo …): a dead player comes back, the kill he gave away stays with the killer */
+  function respawn(pid) {
+    if (!ix.p[pid]) return;
+    act(() => doRespawn(pid));
+  }
+  function doRespawn(pid) { const v = P(pid); if (v.st !== 'd') return; v.st = 'a'; delete v.dt; delete v.by; log({ k: 'resp', v: pid }); }
   function kill(pid) {
     const atk = sel; if (!ix.p[pid]) return;
     act(() => {
@@ -254,12 +260,13 @@
   function logDel(id) {
     act(() => {
       const e = live.log.find(x => x.id === id); if (!e) return;
-      if (e.k === 'kill') { if (P(e.v).st === 'd') unkill(e.v, id); else live.log = live.log.filter(x => x !== e); return; }
+      if (e.k === 'kill') { if (P(e.v).st === 'd') unkill(e.v, id); else { if (e.a && live.players[e.a]) P(e.a).k = Math.max(0, (P(e.a).k || 0) - 1); live.log = live.log.filter(x => x !== e); } return; }
       if (e.k === 'knock') {
         if (e.a && live.players[e.a]) P(e.a).kn = Math.max(0, (P(e.a).kn || 0) - 1);
         const v = P(e.v); if (v.st === 'k') { v.st = 'a'; delete v.by; }
       }
       if (e.k === 'rev') { const v = P(e.v); if (v.st === 'a') v.st = 'k'; }
+      if (e.k === 'resp') { const v = P(e.v); if (v.st === 'a') { v.st = 'd'; v.dt = elapsed(); } }
       live.log = live.log.filter(x => x !== e);
     });
   }
@@ -292,7 +299,7 @@
         (tl.place ? `<span class="pl ${tl.place === 1 ? 'w' : ''}">#${tl.place}</span>` : '') + `<span class="el">${tl.elims}</span>${tl.out ? '' : `<button class="wipe" data-a="wipe" data-id="${t.id}" title="Butun jamoa yopildi (zona / chiqib ketdi)">☠ Hammasi</button>`}</div>` +
         tl.pl.map((p, i) => `<div class="pr ${p.st} ${cur === p.id ? 'cur' : ''}"><button class="nm ${sel === p.id ? 'sel' : ''}" data-a="sel" data-id="${p.id}"><i>${i + 1}</i>${esc(p.name)}</button>` +
           `<button class="mini" data-a="km" data-id="${p.id}">−</button><span class="k">${p.k || 0}</span><button class="mini" data-a="kp" data-id="${p.id}">+</button>` +
-          `<button class="bk ${p.st === 'k' ? 'on' : ''}" data-a="knock" data-id="${p.id}" title="${p.st === 'k' ? 'Turg\'izildi (revive)' : 'Nok'}">${p.st === 'k' ? '⤴' : 'N'}</button><button class="bd ${p.st === 'd' ? 'on' : ''}" data-a="kill" data-id="${p.id}" title="O'ldi">☠</button></div>`).join('') + '</div>';
+          `<button class="bk ${p.st === 'k' ? 'on' : ''}" data-a="knock" data-id="${p.id}" title="${p.st === 'k' ? 'Turg\'izildi (revive)' : p.st === 'd' ? 'Qayta tirildi (Rondo) — kill o\'ldirganda qoladi' : 'Nok'}">${p.st === 'k' ? '⤴' : p.st === 'd' ? '↺' : 'N'}</button><button class="bd ${p.st === 'd' ? 'on' : ''}" data-a="kill" data-id="${p.id}" title="${p.st === 'd' ? 'Xato bosilgan — kill bekor qilinadi' : 'O\'ldi'}">☠</button></div>`).join('') + '</div>';
     }).join('') || '<div class="box">Jamoalar yo\'q. "Jamoalar" bo\'limida qo\'shing.</div>';
   }
   function atkHtml() {
@@ -315,13 +322,14 @@
     if (!L.length) return '<p class="hint">Hali harakat yo\'q.</p>';
     const line = e => e.k === 'out' ? `<b>${esc((ix.t[e.tid] || {}).tag || '?')}</b> yopildi · #${e.place}`
       : e.k === 'rev' ? `<b>⤴</b> ${nm(e.v)} turg'izildi`
+      : e.k === 'resp' ? `<b>↺</b> ${nm(e.v)} qayta tirildi`
       : e.k === 'knock' ? `${e.a ? nm(e.a) : 'Zona'} <b>N</b> ${nm(e.v)}` : `${e.a ? nm(e.a) : 'Zona'} <b>☠</b> ${nm(e.v)}`;
     return L.map(e => {
       const can = e.id && e.k !== 'out', open = can && ui.logEd === e.id;
       const vt = ix.p[e.v] && ix.p[e.v].t;
-      const opts = open && e.k !== 'rev' ? `<option value="">Zona / hech kim</option>` + gridTeams().filter(t => !vt || t.id !== vt.id).map(t => `<optgroup label="${esc(t.tag)}">${t.players.map(p => `<option value="${p.id}" ${e.a === p.id ? 'selected' : ''}>${esc(t.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('') : '';
+      const opts = open && e.k !== 'rev' && e.k !== 'resp' ? `<option value="">Zona / hech kim</option>` + gridTeams().filter(t => !vt || t.id !== vt.id).map(t => `<optgroup label="${esc(t.tag)}">${t.players.map(p => `<option value="${p.id}" ${e.a === p.id ? 'selected' : ''}>${esc(t.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('') : '';
       return `<div class="lg ${e.k} ${can ? 'ed' : ''} ${open ? 'open' : ''}" ${can ? `data-a="logEd" data-id="${e.id}"` : ''}><i>${U.mmss(e.t)}</i>${line(e)}${can ? '<s>✎</s>' : ''}</div>` +
-        (open ? `<div class="lged">${e.k !== 'rev' ? `<label>Kim ${e.k === 'kill' ? 'o\'ldirdi' : 'nok qildi'}?<select data-le="${e.id}">${opts}</select></label>` : ''}<div class="row"><button class="dng" data-a="logDel" data-id="${e.id}">🗑 O'chirish${e.k === 'kill' ? ' (o\'yinchi tiriladi)' : e.k === 'knock' ? ' (nok bekor)' : ''}</button><button data-a="logEd" data-id="">Yopish</button></div></div>` : '');
+        (open ? `<div class="lged">${e.k !== 'rev' && e.k !== 'resp' ? `<label>Kim ${e.k === 'kill' ? 'o\'ldirdi' : 'nok qildi'}?<select data-le="${e.id}">${opts}</select></label>` : ''}<div class="row"><button class="dng" data-a="logDel" data-id="${e.id}">🗑 O'chirish${e.k === 'kill' ? ' (o\'yinchi tiriladi)' : e.k === 'knock' ? ' (nok bekor)' : ''}</button><button data-a="logEd" data-id="">Yopish</button></div></div>` : '');
     }).join('');
   }
   const sceneKey = sh => !sh.scene ? '' : sh.scene + (sh.scene === 'mvp1' ? ':' + ((sh.mvp || {}).scope || '') : sh.scene === 'info' ? ':' + ((sh.info || {}).kind || '') : sh.scene === 'card' ? ':' + (sh.card || '') : '');
@@ -1177,7 +1185,7 @@
   setInterval(() => {
     const r = U.liveRanking(cfg, live);
     const pl = r.reduce((n, x) => n + x.alive, 0), tm = r.filter(x => !x.out).length;
-    const dead = Object.values(live.players).filter(p => p.st === 'd').length, sk = Object.values(live.players).reduce((n, p) => n + (p.k || 0), 0), w = $('#warn');
+    const dead = Object.values(live.players).filter(p => p.st === 'd').length + live.log.filter(e => e.k === 'resp').length, sk = Object.values(live.players).reduce((n, p) => n + (p.k || 0), 0), w = $('#warn');
     if (w) { w.hidden = sk <= dead; w.textContent = `⚠ Kill (${sk}) o'limdan (${dead}) ko'p — qayta sanang`; }
     $('#clock').innerHTML = `<small>Tirik</small> ${pl} <small>Jamoa</small> ${tm} <small>Vaqt</small> ${U.mmss(elapsed())}`;
   }, 500);
