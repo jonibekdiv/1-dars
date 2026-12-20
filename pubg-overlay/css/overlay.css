@@ -958,3 +958,29 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .sc > .spons.p-lv img { height: auto; max-height: 64px; max-width: 100px; }
 .winter .sc > .spons .brand { border-right: 0; padding-right: 0; margin-right: 0; }
 .winter .sc { --k: .55; --db: 857px; }
+
+/* ===== winter: Prize Pool / info cards ===== */
+.winter .crd { gap: 64px; }
+.winter .cbig.lq::before, .winter .crw.lq::before { left: -18px; right: -18px; top: -20px; bottom: -22px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
+  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .5)); }
+.winter .cbig.lq::after { display: none; }
+.winter .cbig { padding: 30px 130px 26px; position: relative; overflow: visible; }
+.winter .cbig b { display: block; font-size: 180px; background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 42%, #e09a1c 70%, #fff0b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 6px 0 rgba(90, 50, 0, .55)) drop-shadow(0 0 26px rgba(255, 200, 80, .45)); }
+.winter .cbig::after { content: ''; display: block !important; position: absolute; inset: 22px 40px; height: auto; top: 22px; z-index: 2; pointer-events: none; animation: cshine 3.4s ease-in-out 1s infinite; filter: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .55) 48%, transparent 58%) no-repeat -200% 0 / 60% 100%; mix-blend-mode: overlay; }
+@keyframes cshine { 0% { background-position: -120% 0; } 45%, 100% { background-position: 260% 0; } }
+.winter .crw { width: 1060px; padding: 24px 34px 22px; }
+.winter .crw > div { height: 64px; margin: 8px 0; padding: 0 26px 0 22px; border: 1px solid rgba(160, 220, 255, .28); border-radius: 6px; position: relative;
+  background: linear-gradient(180deg, rgba(40, 80, 130, .55), rgba(10, 28, 56, .75)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 8px rgba(0, 0, 0, .3); font-size: 36px; }
+.winter .crw > div:last-child { border: 1px solid rgba(160, 220, 255, .28); }
+.winter .crw > div::before { content: ''; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-left: 3px solid #e7b94a; border-top: 3px solid #e7b94a; }
+.winter .crw > div::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; border-right: 3px solid #e7b94a; border-bottom: 3px solid #e7b94a; }
+.winter .crw > div b { font-size: 42px; background: linear-gradient(180deg, #fff3c4, #ffd24a 55%, #e3a22a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* medals for the first three places (only on cards with a big total, i.e. prize pools) */
+.winter .cbig + .crw > div:nth-child(-n+3) span::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 16px; vertical-align: -3px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8d8, #ffd24a 45%, #a86a10 100%); box-shadow: 0 0 0 3px rgba(255, 255, 255, .25), 0 0 14px rgba(255, 210, 80, .6); }
+.winter .cbig + .crw > div:nth-child(2) span::before { background: radial-gradient(circle at 35% 30%, #ffffff, #c9d6e2 45%, #6f7f90 100%); box-shadow: 0 0 0 3px rgba(255, 255, 255, .25), 0 0 14px rgba(200, 220, 240, .5); }
+.winter .cbig + .crw > div:nth-child(3) span::before { background: radial-gradient(circle at 35% 30%, #ffe2c4, #d68a4a 45%, #7a3e14 100%); box-shadow: 0 0 0 3px rgba(255, 255, 255, .2), 0 0 14px rgba(220, 140, 70, .5); }
+.winter .cbig + .crw > div:nth-child(1) { border-color: rgba(255, 210, 80, .6); background: linear-gradient(180deg, rgba(120, 90, 30, .45), rgba(20, 30, 56, .8)); }
+.winter .cbig + .crw > div:nth-child(n+4) span { padding-left: 46px; }
