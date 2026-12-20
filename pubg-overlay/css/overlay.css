@@ -908,3 +908,11 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter { --icicle: url('../img/winter/icicles2.webp'); }
 .winter .lq::after, .winter .wc::after, .winter .hb::after, .winter .stp::after, .winter .ice { background-size: auto 100%; top: calc(100% - 6px); height: 86px; }
 .winter .ice { top: calc(100% - 8px); height: 60px; }
+
+/* "IF IT ENDED NOW": hand-made ice panel with 8 slots */
+.winter .stp.lq { width: 520px; height: 668px; box-sizing: border-box; padding: 146px 44px 0 44px; align-self: start; }
+.winter .stp.lq::before { left: 0; right: 0; top: 0; bottom: 0; border: 0; border-radius: 0; box-shadow: none; background: url('../img/winter/stp.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+.winter .stp.lq::after { display: none; }
+.winter .stp h3 { position: absolute; left: 58px; top: 43px; height: 52px; line-height: 52px; margin: 0; font-size: 26px; }
+.winter .stp .tr { height: 49.3px; padding: 0 16px; gap: 12px; border-top: 0; font-size: 30px; box-sizing: border-box; }
+.winter .stp .tr img { height: 30px; width: 30px; }
