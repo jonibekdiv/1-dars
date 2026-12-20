@@ -372,9 +372,13 @@
       return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `${winter() ? '<img class="pwave jump l" src="img/winter/penguin-samurai-cheer.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-samurai-cheer.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div></div>`, 'ch');
     }
     if (s === 'info' && live.show.info) {
-      const inf = live.show.info;
-      if (inf.layout === 'side') return winFrame('sd', WIN.side, `<div class="sdc"><div class="hd2"><h1>${esc(inf.h1)}</h1><h2>${esc(inf.h2)}</h2></div>${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`, '', 'wait');
-      return frame(inf.h1, inf.h2, `${winter() ? '<img class="pwave" src="img/winter/penguin-samurai-salute.webp" alt="">' : ''}<div class="info">${inf.cd ? '<div class="cd lq"><b id="cd">--:--</b></div>' : (cfg.logo ? img(cfg.logo, 'biglogo') : '')}<div class="ttl">${esc(cfg.title)}</div></div>`);
+      const inf = live.show.info, W = winter();
+      /* winter: countdown gets a label, the logo sits in an ice medallion, and a shimmering loading bar runs underneath */
+      const mid = inf.cd ? `<div class="cd lq">${W ? `<span class="cdl">${inf.kind === 'break' ? 'BACK IN' : 'STARTS IN'}</span>` : ''}<b id="cd">--:--</b></div>`
+        : (cfg.logo ? (W ? `<div class="medal">${img(cfg.logo, 'biglogo')}</div>` : img(cfg.logo, 'biglogo')) : '');
+      const tail = `<div class="ttl">${esc(cfg.title)}</div>` + (W ? '<div class="wbar"><i></i></div>' : '');
+      if (inf.layout === 'side') return winFrame('sd', WIN.side, `<div class="sdc"><div class="hd2"><h1>${esc(inf.h1)}</h1><h2>${esc(inf.h2)}</h2></div>${mid}${tail}</div>`, '', 'wait');
+      return frame(inf.h1, inf.h2, `${W ? '<img class="pwave" src="img/winter/penguin-samurai-salute.webp" alt="">' : ''}<div class="info">${mid}${tail}</div>`, W ? 'wt' : '', W ? 'wait' : undefined);
     }
     if (s === 'map') {
       const want = String(live.map || '').toUpperCase();
