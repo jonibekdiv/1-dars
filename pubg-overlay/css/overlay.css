@@ -840,3 +840,37 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 @keyframes armA { from { transform: rotate(10deg); } to { transform: rotate(-12deg); } }
 @keyframes armB { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
 .winter .sc > .mascot.sam { z-index: 6; }
+
+/* ===== winter v5: hand-made ice panels (Gemini art) for ranking, stat tiles and the lower third ===== */
+/* ranking: top cap + tiled middle + bottom cap, so any number of rows fits */
+.winter #rank::before { left: -31px; right: -31px; top: 20px; bottom: -9px; border: 0; border-radius: 0; box-shadow: none;
+  background: url('../img/winter/rank-mid.webp') 0 0 / 100% auto repeat-y; filter: none; }
+.winter #rank::after { content: ''; display: block; position: absolute; z-index: -1; left: -31px; right: -31px; top: -62px; bottom: -99px; height: auto; pointer-events: none; animation: none;
+  background: url('../img/winter/rank-top.webp') top / 100% auto no-repeat, url('../img/winter/rank-bot.webp') bottom / 100% auto no-repeat; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .5)); }
+.winter .rk-lead::after, .winter .rk-lead .ice { display: none; }
+.winter .rk-lead { background: none; box-shadow: none; border: 0; border-radius: 0; height: 84px; margin: 0 46px 50px; grid-template-columns: 62px 1fr auto; }
+.winter .rk-lead .bdg { left: -4px; top: -2px; }
+.winter .rk-lead .lg, .winter .rk-lead .nolg { width: 56px; height: 56px; margin-left: 4px; }
+.winter .rk-lead .tg { font-size: 30px; }
+.winter .rk-lead .el { padding: 0 2px 0 4px; }
+.winter .rk-lead .el b { font-size: 40px; }
+.winter .rk-lead .pips { margin-top: 6px; }
+.winter .rk-foot { padding: 4px 0 5px; }
+.winter .rk-head { margin: 0 6px; }
+.winter .rk-rows { margin: 0 6px; }
+
+/* stat tiles */
+.winter .stt.lq::before { left: -10px; right: -10px; top: -14px; bottom: -20px; border: 0; border-radius: 0; box-shadow: none;
+  background: url('../img/winter/tile.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+.winter .stt::after { display: none; }
+.winter .stt { padding: 40px 48px 34px; }
+.winter .stg { row-gap: 70px; }
+
+/* lower third */
+.winter #base::before { left: -8px; right: -8px; top: -5px; bottom: -5px; border: 0; border-radius: 0; box-shadow: none;
+  background: url('../img/winter/plate.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+.winter #base .lg { background: none; box-shadow: none; border-radius: 50%; width: 66px; min-width: 66px; height: 66px; margin: 10px 0 0 34px; padding: 0; align-self: flex-start; }
+.winter #base .lg img { max-height: 54px; max-width: 54px; }
+.winter #base.nologo .lg { width: 66px; }
+.winter #base .l { padding: 0 20px 0 22px; }
+.winter #base .sp { background: none; }
