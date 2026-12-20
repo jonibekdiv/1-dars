@@ -469,7 +469,7 @@
         const mp = mapOf(name);
         cards.push(`<div class="mrc lq ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(name || 'TBA')}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}></div><div class="mm">${n === live.matchNo ? 'HOZIR · ' : ''}MATCH ${n}</div></div>`);
       }
-      return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + live.matchNo]), `<div class="mrot">${cards.join('')}</div>`);
+      return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + live.matchNo]), `<div class="mrot">${cards.join('')}</div>`, 'flt');
     }
     if (s === 'maprot') {
       const hm = H().matches;

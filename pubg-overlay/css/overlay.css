@@ -1273,3 +1273,4 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .bn::before { filter: none; }
 .winter .bn::before { bottom: -18px; }
 .winter #telim { top: 250px; }
+.winter .sc.flt > .mascot { display: none; }
