@@ -188,16 +188,22 @@
        - victim standing, a teammate still up -> knocked (by the attacker, or by the zone: nobody)
        - victim standing and alone (last one) -> killed outright
      Weapon, vehicle, grenade, fire, knife: all the same, only the names matter. */
+  /* Respawn maps (Rondo …): on by the map name, or switched by hand in "Match" */
+  const respOn = () => live.resp !== undefined ? !!live.resp : /RONDO/i.test(live.map || '');
+  /* a dead player seen again in the kill feed on a respawn map is back in the game — but not the same feed line read twice */
+  const back = pid => respOn() && P(pid).st === 'd' && elapsed() - (P(pid).dt || 0) >= 8;
   function autoKind(a, v) {
     if (!ix.p[v]) return null;
     if (a && (!ix.p[a] || teamOf(a).id === teamOf(v).id)) return null;
-    const vs = P(v).st, vt = teamOf(v); if (vs === 'd') return null;
-    return vs === 'k' || !vt.players.some(p => p.id !== v && P(p.id).st === 'a') ? 'kill' : 'knock';
+    const vt = teamOf(v), st = id => back(id) ? 'a' : P(id).st, vs = st(v); if (vs === 'd') return null;
+    return vs === 'k' || !vt.players.some(p => p.id !== v && st(p.id) === 'a') ? 'kill' : 'knock';
   }
   function autoEvent(a, v) {
     const kind = autoKind(a, v); if (!kind) return null;
     const vt = teamOf(v);
     act(() => {
+      if (a && back(a)) doRespawn(a);
+      if (back(v)) doRespawn(v);
       const x = P(v); if (!live.startedAt) live.startedAt = Date.now();
       if (x.st === 'd') return;
       if (x.st === 'k' || kind === 'kill') {
@@ -217,7 +223,7 @@
     roster: () => gridTeams().flatMap(t => t.players.map(p => ({ pid: p.id, tid: t.id, tag: t.tag, name: p.name, nick: p.nick || '', st: (live.players[p.id] || {}).st || 'a' }))),
     label: pid => ix.p[pid] ? ix.p[pid].t.tag + ' · ' + ix.p[pid].p.name : '?',
     kind: autoKind, event: autoEvent, render: () => render(), room: () => Store.room,
-    alive: pid => (live.players[pid] || {}).st !== 'd',
+    alive: pid => (live.players[pid] || {}).st !== 'd' || back(pid),
     streamer: () => cfg.streamers.find(s => s.id === cfg.streamerId) || null,
     skSound: () => live.show.skSound !== false,
     skToggleSound: () => { const on = !(live.show.skSound !== false); act(() => { live.show.skSound = on; }); },
@@ -404,6 +410,7 @@
     <div class="box"><h3>Oxirgi harakatlar</h3><div class="log">${logHtml()}</div></div>
     <div class="box"><h3>Match</h3>
       <div class="row"><label>№<input type="number" data-l="matchNo" value="${live.matchNo}" style="width:60px"></label><label style="flex:1">Xarita<input data-l="map" value="${esc(live.map)}" list="maplist"><datalist id="maplist">${maps.list.map(m => `<option value="${esc(m.name)}">`).join('')}</datalist></label></div>
+      <button data-a="respTog" class="${respOn() ? 'on' : ''}" style="width:100%;margin-bottom:8px" title="Yoqilgan: o'lgan o'yinchi ↺ bilan yoki kill-feedda yana ko'rinsa o'zi qayta tiriladi, kill o'ldirganda qoladi. RONDO xaritasida o'zi yoqiladi.">↺ Qayta tirilish (Rondo): <b>${respOn() ? 'yoqilgan' : 'o\'chiq'}</b></button>
       <div class="g2"><button data-a="timer" class="${live.startedAt ? '' : 'pri'}">${live.startedAt ? 'Taymerni qayta boshlash' : '▶ Match boshlandi'}</button><button data-a="finish" class="pri">✔ Matchni yakunlash</button></div>
       <p class="hint">Bosqich: <b>${esc(cfg.stage)}</b>. Yakunlashda natija saqlanadi va yangi match ochiladi.</p></div>
     <details class="box"><summary>⌨ Klaviatura tugmalari</summary><p class="hint"><b>2 raqam</b> — jamoa (kartadagi son), <b>1 raqam</b> — o'yinchi. Masalan <b>032</b> = 3-jamoa 2-o'yinchi.<br>
@@ -651,7 +658,7 @@
     const mus = live.show.scene === 'champion' ? sceneMusic(null) : null;     // the fanfare ends with the champion scene
     act(() => {
       const n = U.defLive(no);
-      n.map = live.map; n.show = Object.assign({}, live.show, { scene: live.show.scene === 'champion' ? null : live.show.scene, wwcd: false });
+      n.map = live.map; if (live.resp !== undefined) n.resp = live.resp; n.show = Object.assign({}, live.show, { scene: live.show.scene === 'champion' ? null : live.show.scene, wwcd: false });
       if (mus) n.show.music = U.clone(mus);
       live = n;
     }, true);
@@ -955,6 +962,7 @@
       if (d.v === 'custom') { if (!ui.c1 && !ui.c2) return; b.l1 = ui.c1; b.l2 = ui.c2; }
       act(() => banner(b));
     },
+    respTog() { const on = !respOn(); act(() => { live.resp = on; }); },
     timer() { if (live.startedAt && !confirm('Taymer qayta boshlansinmi?')) return; act(() => { live.startedAt = Date.now(); }); },
     finish,
     addTeam() { cfg.teams.push(newTeam('', '', '', null)); saveCfg(); render(); },
