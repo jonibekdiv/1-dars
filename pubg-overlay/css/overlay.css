@@ -1111,3 +1111,23 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .cas .cnm b { font-size: 44px; line-height: 1; margin-top: -8px; }
 .winter .cas .cnm span { font-size: 20px; margin-top: 6px; }
 .winter .sc.wt > .mascot { display: none; }
+
+/* ===== Team roster: carved ice cards, logo medallion, gold team name, numbered player slots ===== */
+.winter .rost { gap: 40px; padding-top: 20px; }
+.winter .rst { width: 372px; padding: 30px 26px 30px; gap: 10px; position: relative; counter-reset: pl; }
+.winter .rst.lq::before { left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
+  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+.winter .rst.lq::after { left: 30px; right: 30px; top: calc(100% - 4px); height: 60px; }
+.winter .rst .rh .lg, .winter .rst .rh .nolg { width: 160px; height: 160px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 46px; font-weight: 800; color: #eaf8ff; filter: none;
+  background: radial-gradient(circle at 50% 38%, rgba(60, 130, 200, .7), rgba(8, 26, 52, .95) 70%); border: 4px solid #cfefff;
+  box-shadow: 0 0 0 3px rgba(10, 30, 56, .9), 0 0 0 7px rgba(231, 185, 74, .9), 0 0 30px rgba(120, 210, 255, .45), inset 0 0 26px rgba(0, 0, 0, .6); }
+.winter .rst .rh .lg img { width: 78%; height: 78%; object-fit: contain; }
+.winter .rst .rh b { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 34px; letter-spacing: .04em; margin-top: 6px;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38); }
+.winter .rst .rh .fl { width: 44px; height: 30px; border-radius: 4px; box-shadow: 0 0 0 2px rgba(190, 235, 255, .7), 0 3px 8px rgba(0, 0, 0, .5); }
+.winter .rst .rp { position: relative; height: 56px; padding: 0 18px 0 14px; border: 1px solid rgba(160, 220, 255, .3); border-left: 1px solid rgba(160, 220, 255, .3); border-radius: 6px; font-size: 28px; color: #eaf8ff;
+  background: linear-gradient(180deg, rgba(29, 79, 134, .75), rgba(8, 26, 52, .85)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15); counter-increment: pl; animation: rowin .5s both; }
+.winter .rst .rp:nth-of-type(2) { animation-delay: .1s; } .winter .rst .rp:nth-of-type(3) { animation-delay: .2s; } .winter .rst .rp:nth-of-type(4) { animation-delay: .3s; } .winter .rst .rp:nth-of-type(5) { animation-delay: .4s; }
+.winter .rst .rp i { transform: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffe17a, #e3a22a); box-shadow: 0 0 10px rgba(255, 210, 74, .45); }
+.winter .rst .rp i::before { content: counter(pl); font-style: normal; font-size: 20px; font-weight: 800; color: #2a1600; }
+.winter .rst .rp::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 10px; height: 10px; border-right: 2px solid #e7b94a; border-bottom: 2px solid #e7b94a; }
