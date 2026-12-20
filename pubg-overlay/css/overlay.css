@@ -1165,3 +1165,55 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
   background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38) drop-shadow(0 0 12px rgba(255, 210, 74, .35)); }
 .winter .plq.hlw span { font-size: 18px; font-weight: 700; letter-spacing: .3em; color: #bfe9ff; }
 .winter .clive.rpl { font-size: 24px; }
+
+/* ===== Shared winter card frame (player cards, head-to-head panel, MVP photo) ===== */
+.winter .pc.lq::before, .winter .vm.lq::before, .winter .mv1 .ph.lq::before, .winter .mv1 .sts > .lq::before {
+  left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
+  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+.winter .pc.lq::after, .winter .vm.lq::after, .winter .mv1 .ph.lq::after { left: 30px; right: 30px; top: calc(100% - 4px); height: 60px; }
+.winter .mv1 .sts > .lq::after { display: none; }
+.winter .gold { background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* medallion for team logos */
+.winter .cards .side .lg, .winter .cards .side .nolg, .winter .vt .lg, .winter .vt .nolg { border-radius: 50%; overflow: hidden; display: grid; place-items: center; filter: none; color: #eaf8ff;
+  background: radial-gradient(circle at 50% 38%, rgba(60, 130, 200, .7), rgba(8, 26, 52, .95) 70%); border: 5px solid #cfefff;
+  box-shadow: 0 0 0 4px rgba(10, 30, 56, .9), 0 0 0 9px rgba(231, 185, 74, .9), 0 0 40px rgba(120, 210, 255, .5), inset 0 0 30px rgba(0, 0, 0, .6); }
+.winter .cards .side .lg img, .winter .vt .lg img { width: 76%; height: 76%; object-fit: contain; }
+.winter .cards .side .fl, .winter .vt .fl, .winter .mv1 .tm .fl { box-shadow: 0 0 0 2px rgba(190, 235, 255, .7), 0 3px 8px rgba(0, 0, 0, .5); border-radius: 4px; }
+
+/* ===== Player cards (Top fraggers / Team performance) ===== */
+.winter .cards { gap: 40px; }
+.winter .pc { max-width: 290px; padding: 18px 16px 14px; position: relative; }
+.winter .pc .ph { border-radius: 8px; border: 2px solid rgba(190, 235, 255, .6); background: radial-gradient(ellipse at 50% 30%, #2a6aa8, #0b2547 75%); box-shadow: inset 0 0 24px rgba(0, 0, 0, .55); height: 236px; }
+.winter .pc .ph .rkn { left: 8px; top: 8px; border-radius: 50%; width: 52px; height: 52px; padding: 0; display: grid; place-items: center; font-size: 24px; color: #2a1600;
+  background: linear-gradient(180deg, #ffe17a, #e3a22a); box-shadow: 0 0 0 3px rgba(10, 30, 56, .85), 0 0 14px rgba(255, 210, 74, .6); }
+.winter .pc:nth-child(2) .ph .rkn { background: linear-gradient(180deg, #ffffff, #9fb2c4); }
+.winter .pc:nth-child(3) .ph .rkn { background: linear-gradient(180deg, #ffcf9a, #b26a2a); }
+.winter .pc .nm.lqb { background: none !important; padding: 12px 4px 2px; margin: 0; font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 30px; letter-spacing: .03em;
+  background-image: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38); }
+.winter .pc .nm > .lb, .winter .pc .nm .ice, .winter .pc .nm::after { display: none !important; }
+.winter .pc .tm { color: #bfe9ff; letter-spacing: .2em; padding-top: 2px; font-size: 18px; }
+.winter .pc dl { padding: 8px 4px 4px; }
+.winter .pc dl div { height: 46px; margin: 6px 0; padding: 0 14px; border: 1px solid rgba(160, 220, 255, .3); border-radius: 6px; font-size: 17px; color: #bfe9ff;
+  background: linear-gradient(180deg, rgba(29, 79, 134, .75), rgba(8, 26, 52, .85)); }
+.winter .pc dl div:last-child { border: 1px solid rgba(160, 220, 255, .3); }
+.winter .pc dd { font-size: 30px; }
+
+/* ===== Head to head ===== */
+.winter .vt b { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 48px; letter-spacing: .03em;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 3px 0 #0a1e38); }
+.winter .vm { width: 680px; padding: 26px 30px 22px; position: relative; }
+.winter .vr { height: 64px; margin: 7px 0; border: 1px solid rgba(160, 220, 255, .3); border-radius: 6px; background: linear-gradient(180deg, rgba(29, 79, 134, .75), rgba(8, 26, 52, .85)); }
+.winter .vr:last-child { border: 1px solid rgba(160, 220, 255, .3); }
+.winter .vr span { color: #bfe9ff; font-size: 20px; }
+.winter .vr b { font-size: 42px; }
+.winter .vr b.win { color: transparent; background: linear-gradient(180deg, #fff6cf, #ffd24a 55%, #e3a22a); -webkit-background-clip: text; background-clip: text; text-shadow: none; filter: drop-shadow(0 0 10px rgba(255, 210, 74, .45)); }
+
+/* ===== Single MVP ===== */
+.winter .mv1 .ph { position: relative; padding: 20px; box-sizing: border-box; }
+.winter .mv1 .ph img { border-radius: 8px; border: 2px solid rgba(190, 235, 255, .6); background: radial-gradient(ellipse at 50% 30%, #2a6aa8, #0b2547 75%); }
+.winter .mv1 .nm { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 104px; letter-spacing: .02em;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 0 #0a1e38) drop-shadow(0 0 20px rgba(255, 210, 74, .3)); padding-bottom: 8px; }
+.winter .mv1 .tm { color: #bfe9ff; letter-spacing: .08em; }
+.winter .mv1 .sts > .lq { position: relative; padding: 26px 6px 22px; }
+.winter .mv1 .sts b { color: #fff; text-shadow: 0 0 14px rgba(120, 210, 255, .5); }
+.winter .mv1 .sts span { color: #bfe9ff; }

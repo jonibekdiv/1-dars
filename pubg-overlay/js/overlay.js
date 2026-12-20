@@ -275,7 +275,7 @@
   let forceClean = false;
   const plate = () => !cfg.bg && !forceClean && !winter();
   function backdrop(kind) {
-    const w = winter(), file = w ? 'img/winter/bg-wait.webp' : 'img/bg-' + (kind === 'wait' ? 'clean' : kind) + '.webp';
+    const w = winter(), file = w ? (kind === 'wait' ? 'img/winter/bg-wait.webp' : 'img/winter/bg-blur.webp') : 'img/bg-' + (kind === 'wait' ? 'clean' : kind) + '.webp';
     return `<div class="bg${w && kind !== 'wait' ? ' wblur' : ''}" style="background-image:url('${cfg.bg && !w ? esc(cfg.bg) : file}')"></div>`;
   }
   /* Tournament logo + name: position, size and name visibility are chosen in the admin settings */
