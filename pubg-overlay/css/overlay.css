@@ -1110,3 +1110,4 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 @keyframes livep { 50% { opacity: .25; } }
 .winter .cas .cnm b { font-size: 44px; line-height: 1; margin-top: -8px; }
 .winter .cas .cnm span { font-size: 20px; margin-top: 6px; }
+.winter .sc.wt > .mascot { display: none; }
