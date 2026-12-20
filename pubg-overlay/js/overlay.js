@@ -525,6 +525,21 @@
     if (setHtml(el, html) && same) el.querySelectorAll('.tr,.pc,.champ *,.pin,.hb').forEach(n => { n.style.animation = 'none'; });
     el.classList.toggle('on', !!html);
     snowOn(winter() && !!html);
+    if (!same && html && winter()) placeSpons(el, s);
+  }
+  /* winter: the sponsor plaque moves around (top-left under the title, or a column on the left edge),
+     never on the penguins' walking line at the bottom; the left column is used only where nothing is in its way */
+  function placeSpons(el, s) {
+    const sp = el.querySelector('.sc > .spons'); if (!sp || el.querySelector('.sc.win')) return;
+    let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const set = p => { sp.classList.remove('p-tl', 'p-lv'); sp.classList.add('p-' + p); };
+    set(h % 2 ? 'lv' : 'tl');
+    if (h % 2) {
+      const r = sp.getBoundingClientRect();
+      const hit = [...el.querySelectorAll('.sc .body *')].some(n => { const q = n.getBoundingClientRect();
+        return q.width > 0 && q.left < r.right + 12 && q.right > r.left - 12 && q.top < r.bottom + 12 && q.bottom > r.top - 12; });
+      if (hit) set('tl');
+    }
   }
 
   /* commentator camera: a liquid frame with an empty middle — the camera source sits under the overlay in OBS */

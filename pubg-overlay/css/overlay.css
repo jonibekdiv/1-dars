@@ -918,9 +918,43 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .stp .tr img { height: 30px; width: 30px; }
 
 /* wide ice panel for the two-column results table */
-.winter .tb.two.lq::before { left: -22px; right: -22px; top: -59px; bottom: -11px; border-style: solid; border-color: transparent; border-width: 75px 40px 35px 40px;
+.winter .tb.lq::before { left: -22px; right: -22px; top: -59px; bottom: -11px; border-style: solid; border-color: transparent; border-width: 75px 40px 35px 40px;
   border-image: url('../img/winter/stpw.webp') 150 80 70 80 fill / 75px 40px 35px 40px stretch; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
-.winter .tb.two.lq::after { top: calc(100% + 4px); left: -4px; right: -4px; }
+.winter .tb.lq::after { top: calc(100% + 4px); left: -4px; right: -4px; }
 .winter .tb.two { padding-top: 34px; }
 .winter .tr > .ice { position: absolute !important; }
 .winter .tb .tr > .ice { height: 26px; top: calc(100% - 6px); }
+
+/* results: column headers sit inside the ice title bar */
+.winter .tb { padding-top: 24px; }
+.winter .tb.lq::before { top: 7px; }
+.winter .tb .tr.h { border-bottom: 0; margin-bottom: 22px; color: #ffd24a; }
+
+/* #1 hero card: same ice frame, player tags in the title bar, name on the ice plate */
+.winter .hero::before { content: ''; position: absolute; z-index: 0; left: -14px; right: -14px; top: -20px; bottom: 60px; pointer-events: none;
+  border-style: solid; border-color: transparent; border-width: 75px 40px 35px 40px;
+  border-image: url('../img/winter/stpw.webp') 150 80 70 80 fill / 75px 40px 35px 40px stretch; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+.winter .hero .ppl { background: none; border-radius: 0; top: 58px; left: 24px; right: 24px; bottom: 82px; }
+.winter .hero .t1n { top: 4px; gap: 6px; }
+.winter .hero .t1n span { font-size: 19px; padding: 1px 9px 2px; background: rgba(6, 22, 46, .85); border: 1px solid #9fdcff; border-left: 4px solid #ffd24a; border-radius: 4px; }
+.winter .hero .hb.lq::before { left: -10px; right: -10px; top: -8px; bottom: -8px; border-style: solid; border-color: transparent; border-width: 0 44px 0 150px; border-radius: 0; box-shadow: none; background: none;
+  border-image: url('../img/winter/plate.webp') 0 70 0 240 fill / 0 44px 0 150px stretch; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .5)); }
+.winter .hero .hb.lq::after { display: none; }
+.winter .hero .hb { padding: 0 40px 0 39px; gap: 26px; }
+.winter .hero .hb b { width: 80px; flex: none; text-align: center; font-size: 46px; padding: 0; border: 0; color: #ffd24a; }
+.winter .hero .hb span { font-size: 54px; color: #fff; }
+.winter .sc .body > .tb { align-self: flex-start; }
+.winter .hero::before { top: 7px; }
+.winter .hero .t1n { top: 31px; }
+.winter .hero .ppl { top: 85px; }
+
+/* winter sponsor plaque: a small ice panel, placed top-left or as a column on the left edge (never on the penguins' path) */
+.winter .sc > .spons { position: absolute; z-index: 7; margin: 0; height: auto; min-height: 0; padding: 18px 26px 16px; gap: 22px; background: none; border: 0; box-shadow: none; border-radius: 0; animation: rowin .6s .35s both; }
+.winter .sc > .spons::before { content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-color: transparent; border-width: 16px;
+  border-image: url('../img/winter/tile.webp') 64 fill / 16px stretch; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+.winter .sc > .spons img { height: 40px; max-width: 170px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
+.winter .sc > .spons.p-tl { left: 40px; top: 74px; max-width: 360px; flex-wrap: wrap; justify-content: center; }
+.winter .sc > .spons.p-lv { left: 26px; top: 50%; transform: translateY(-50%); width: 130px; flex-direction: column; padding: 24px 14px; animation: none; }
+.winter .sc > .spons.p-lv img { height: auto; max-height: 64px; max-width: 100px; }
+.winter .sc > .spons .brand { border-right: 0; padding-right: 0; margin-right: 0; }
+.winter .sc { --k: .55; --db: 857px; }
