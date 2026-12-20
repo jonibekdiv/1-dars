@@ -916,3 +916,11 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .stp h3 { position: absolute; left: 58px; top: 43px; height: 52px; line-height: 52px; margin: 0; font-size: 26px; }
 .winter .stp .tr { height: 49.3px; padding: 0 16px; gap: 12px; border-top: 0; font-size: 30px; box-sizing: border-box; }
 .winter .stp .tr img { height: 30px; width: 30px; }
+
+/* wide ice panel for the two-column results table */
+.winter .tb.two.lq::before { left: -22px; right: -22px; top: -59px; bottom: -11px; border-style: solid; border-color: transparent; border-width: 75px 40px 35px 40px;
+  border-image: url('../img/winter/stpw.webp') 150 80 70 80 fill / 75px 40px 35px 40px stretch; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+.winter .tb.two.lq::after { top: calc(100% + 4px); left: -4px; right: -4px; }
+.winter .tb.two { padding-top: 34px; }
+.winter .tr > .ice { position: absolute !important; }
+.winter .tb .tr > .ice { height: 26px; top: calc(100% - 6px); }
