@@ -912,7 +912,8 @@
     const nxtK = st[(fi + 1) % st.length], nxt = nxtK ? (nxtK === 'finish' ? U.FLOW_LABELS.finish : U.flowLabel(cfg, nxtK)) : '—';
     const label = now ? (sh.scene === 'info' ? ((sh.info || {}).h1 || 'Info') : sh.scene === 'card' ? ((cfg.cards.find(c => c.id === sh.card) || {}).h1 || 'Karta') : (PT.find(x => (x[3] || x[0]) === now) || [0, 0, now])[2]) : "O'yin (sahna yo'q)";
     // the scene on air: counts down when it closes by itself (its own time, or "avto"), otherwise shows how long it has been on screen
-    const auto = sh.sceneEnd || (cfg.autoFlow && sh.flowAt && st[fi] && AUTO_SEC[st[fi]] && sh.scene === st[fi] ? sh.flowAt + AUTO_SEC[st[fi]] * 1000 : 0);
+    const icd = sh.scene === 'info' && sh.info && sh.info.cd, iEnd = icd ? icd.at + icd.sec * 1000 : 0;   // break countdown: shown, never closes
+    const auto = sh.sceneEnd || iEnd || (cfg.autoFlow && sh.flowAt && st[fi] && AUTO_SEC[st[fi]] && sh.scene === st[fi] ? sh.flowAt + AUTO_SEC[st[fi]] * 1000 : 0);
     const timer = auto ? `<b class="ptm" data-end="${auto}"></b>` : `<b class="ptm el" data-since="${pu.since}"></b>`;
     const ed = !!ui.pEdit;
     const tile = ([k, ic, l, key, ex]) => { const kk = key || k, on = now === kk, sec = +cfg.sceneSec[kk] || 0;
@@ -1020,7 +1021,7 @@
       const key = sceneKey(Object.assign({}, live.show, o));
       const closing = !v || sceneKey(live.show) === key;
       const mus = sceneMusic(closing ? null : Object.assign({}, live.show, o));    // computed once: act() may run twice
-      const sec = closing ? 0 : +cfg.sceneSec[key] || 0, end = sec ? Date.now() + sec * 1000 : null;   // a timed scene closes by itself
+      const sec = closing || v === 'info' ? 0 : +cfg.sceneSec[key] || 0, end = sec ? Date.now() + sec * 1000 : null;   // a timed scene closes by itself; break scenes only count down and stay at 00:00
       act(() => { if (closing) live.show.scene = null; else Object.assign(live.show, o); live.show.sceneEnd = end; if (mus) live.show.music = U.clone(mus); });
     },
     pEdit() { ui.pEdit = !ui.pEdit; render(); },
