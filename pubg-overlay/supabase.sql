@@ -144,3 +144,26 @@ create policy "overlay media upload" on storage.objects for insert to authentica
   with check (bucket_id = 'overlay-media' and public.can_edit_room((storage.foldername(name))[1]));
 create policy "overlay media remove" on storage.objects for delete to authenticated
   using (bucket_id = 'overlay-media' and public.can_edit_room((storage.foldername(name))[1]));
+
+-- =====================================================================
+-- Rollar: turnir a'zosi "admin" yoki "streamer" (strimer faqat pult + OBS havolasini ko'radi).
+-- Turnir adminlari o'z turniriga strimer qo'sha oladi; adminlarni faqat egasi qo'shadi.
+-- =====================================================================
+alter table public.overlay_room_admins add column if not exists role text not null default 'admin';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'overlay_room_admins_role_chk') then
+    alter table public.overlay_room_admins add constraint overlay_room_admins_role_chk check (role in ('admin','streamer'));
+  end if;
+end $$;
+create or replace function public.is_room_admin(r text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.is_overlay_owner() or exists (
+    select 1 from public.overlay_room_admins m
+    where m.room = r and m.role = 'admin' and m.email = lower(auth.jwt() ->> 'email'));
+$$;
+revoke execute on function public.is_room_admin(text) from public, anon;
+grant execute on function public.is_room_admin(text) to authenticated;
+alter policy "members add" on public.overlay_room_admins
+  with check (public.is_overlay_owner() or (role = 'streamer' and public.is_room_admin(room)));
+alter policy "members remove" on public.overlay_room_admins
+  using (public.is_overlay_owner() or (role = 'streamer' and public.is_room_admin(room)));

@@ -241,16 +241,17 @@ const Store = (() => {
       const a = await sb.from('overlay_state').delete().eq('room', r); if (a.error) return a.error.message;
       const b = await sb.from('overlay_rooms').delete().eq('room', r); return b.error ? b.error.message : null;
     },
+    /* members of a tournament: [{email, role: 'admin' | 'streamer'}] */
     async roomAdmins(r) {
       if (!useSb) return [];
-      const { data } = await sb.from('overlay_room_admins').select('email').eq('room', r).order('added_at');
-      return (data || []).map(x => x.email);
+      const { data } = await sb.from('overlay_room_admins').select('email,role').eq('room', r).order('added_at');
+      return (data || []).map(x => ({ email: x.email, role: x.role || 'admin' }));
     },
-    async addRoomAdmin(r, email) {
+    async addRoomAdmin(r, email, role) {
       const e = email.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return 'Email noto\'g\'ri';
-      const { error } = await sb.from('overlay_room_admins').insert({ room: r, email: e });
-      return error ? (error.code === '23505' ? 'Bu admin allaqachon qo\'shilgan' : error.message) : null;
+      const { error } = await sb.from('overlay_room_admins').insert({ room: r, email: e, role: role === 'streamer' ? 'streamer' : 'admin' });
+      return error ? (error.code === '23505' ? 'Bu email bu turnirga allaqachon qo\'shilgan' : /row-level security/i.test(error.message) ? 'Ruxsat yo\'q: adminni faqat turnir egasi qo\'shadi' : error.message) : null;
     },
     async delRoomAdmin(r, email) { const { error } = await sb.from('overlay_room_admins').delete().eq('room', r).eq('email', email); return error ? error.message : null; }
   };

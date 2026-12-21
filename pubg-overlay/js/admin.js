@@ -19,7 +19,7 @@
   const pref = (k, d) => { try { const v = localStorage.getItem('pgo:pref:' + k); return v === null ? d : v === '1'; } catch (e) { return d; } };
   let keepAtk = pref('keepAtk', true);             // the attacker stays selected after a kill (for multi-kills)
   const ui = { ilay: 'full', flowAdd: '', logEd: '', zone: 30, dist: 300, dmg: 500, c1: '', c2: '', team: '', team2: '', imin: 5, ih1: '', mapId: '', mapTeam: '', newAdmin: '', admins: null, newRoom: '', add: {} };
-  let ME = null, ROOMS = [], started = false;     // nothing is drawn or saved before a tournament is opened
+  let ME = null, ROOMS = [], started = false, ROLE = 'admin';   // ROLE in the open tournament: owner | admin | streamer     // nothing is drawn or saved before a tournament is opened
 
   /* ---------- persistence ---------- */
   let pubT = 0;
@@ -574,9 +574,8 @@
       <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}">Havolani nusxalash</button></div>
       <p class="hint">Faqat "Jonli" va "Efir" bo'limlari ochiladi — jamoalar, sozlamalar va natijalarga tegib bo'lmaydi. Bu qulaylik uchun (xavfsizlik emas): yordamchi baribir admin hisobi bilan kirishi kerak.</p>
       <p class="hint">Faqat kill / nok / turg'izish uchun katta tugmali sahifa. Ikkinchi admin telefondan shu havola bilan kirib kill yozadi, siz kompyuterda banner va sahnalarni boshqarasiz. Oddiy havola avvalgidek to'liq panelni ochadi.</p></div></div>
-    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Bu turnir adminlari</h3><p class="hint">Ular faqat shu turnirni ko'radi va boshqaradi, bir vaqtda birga ishlashi mumkin. ${ME && ME.owner ? 'Yangi admin emailini qo\'shing — u admin sahifasida o\'sha email bilan ro\'yxatdan o\'tadi.' : 'Admin qo\'shish va o\'chirishni turnir egasi qiladi.'}</p>
-      ${ui.admins === null ? '<p class="hint">Yuklanmoqda…</p>' : ui.admins.map(e => `<div class="row"><code style="flex:1">${esc(e)}</code>${ME && ME.owner ? `<button class="dng" data-a="delAdmin" data-v="${esc(e)}">✕</button>` : ''}</div>`).join('') || '<p class="hint">Hali admin qo\'shilmagan — hozircha faqat egasi boshqaradi.</p>'}
-      ${ME && ME.owner ? `<div class="row"><input type="email" data-u="newAdmin" placeholder="admin@email.com" value="${esc(ui.newAdmin)}"><button class="pri" data-a="addAdmin">Qo'shish</button></div>` : ''}</div>` : ''}
+    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — kirganda faqat telefon pulti (sahnalar, bannerlar, o'z kill banneri) va OBS havolasini ko'radi. Emailni qo'shing — u admin sahifasida shu email bilan ro'yxatdan o'tadi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
+      ${ui.admins === null ? '<p class="hint">Yuklanmoqda…</p>' : membersHtml(Store.room, ui.admins)}</div>` : ''}
     <div class="box"><h3>Zaxira nusxa</h3><p class="hint">Barcha jamoalar, rasmlar, xaritalar va natijalar bitta faylda. Turnirdan oldin va keyin saqlab qo'ying.</p>
       <div class="row"><button class="pri" data-a="backup">⬇ Zaxira faylini yuklab olish</button><label class="filebtn">⬆ Fayldan tiklash<input type="file" accept=".json,application/json" data-c="restore"></label></div>
       <h3 style="margin-top:12px">Avto-zaxira (har daqiqada, oxirgi 10 ta)</h3>
@@ -906,6 +905,22 @@
   const pu = { key: null, since: 0, bn: {} };          // when the scene on air started (seen from here), banners shown from here
   const minLbl = sec => sec >= 3600 ? Math.floor(sec / 3600) + ' soat' + (sec % 3600 ? ' ' + Math.round(sec % 3600 / 60) + ' min' : '') : +(sec / 60).toFixed(2) + ' min';
   const mmss = sec => sec >= 3600 ? U.hms(sec) : sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
+  /* the OBS address of this tournament, on top of the streamer's remote */
+  function pObsHtml() {
+    const u = location.href.replace(/admin\.html.*$/, '') + 'overlay.html?room=' + encodeURIComponent(Store.room);
+    return `<div class="pobs"><b>📺 OBS havolasi</b><div class="row"><input readonly onclick="this.select()" value="${esc(u)}"><button class="pri" data-a="copy" data-v="${esc(u)}">📋 Nusxa</button></div>
+      <small>OBS → Sources → + → <b>Browser</b> → URL ga qo'ying · 1920 × 1080</small></div>`;
+  }
+  /* streamer kill banners: pick whose banner, set the name / logo, then +1 kill on every kill */
+  function pStrmHtml() {
+    const ss = cfg.streamers, cur = ss.find(x => x.id === cfg.streamerId);
+    const head = `<h4>Strimer banneri <em>kill qilganda bosing</em></h4>`;
+    if (!ss.length) return head + `<div class="pg2"><button class="pri" data-a="pSkNew">+ Strimer profilini yaratish</button></div><p class="pnote">Nom va logo qo'yiladi — kill qilganda overlay'da shu logo bilan "×N KILL" banneri chiqadi.</p>`;
+    return head + `${ss.length > 1 ? `<select class="psel" data-pstrm="1">${ss.map(x => `<option value="${x.id}" ${x === cur ? 'selected' : ''}>${esc(x.name || 'Strimer')}</option>`).join('')}</select>` : ''}
+      ${cur ? `<div class="pskp"><span style="width:64px">${up(cur.logo, 'slogo', cur.id, 'Logo')}</span><span style="width:64px">${up(cur.logo2, 'slogo2', cur.id, 'Ikkinchi logo')}</span><input data-sk="name" data-id="${cur.id}" value="${esc(cur.name)}" placeholder="Strimer nomi"></div>` : ''}
+      ${typeof Streamer !== 'undefined' ? Streamer.mini() : ''}
+      <div class="pg2"><button data-a="pSkNew">+ Yana strimer</button><button data-a="pSkDel">✕ Shu profilni o'chirish</button></div>`;
+  }
   function pultHtml() {
     const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1);
     if (now !== pu.key) { pu.key = now; pu.since = Date.now(); }
@@ -927,6 +942,7 @@
     const z = live.zone, zEnd = z ? z.at + z.sec * 1000 : 0, zOn = zEnd > t, obs = $('#obs');
     return `<div class="pbar ${now ? 'live' : ''}"><div><small>${obs && !obs.hidden ? esc(obs.textContent) : 'EKRANDA'}</small><b>${esc(label)}</b></div>${now ? timer.replace('class="ptm', 'class="ptm big') + '<button class="px" data-a="scene" data-v="">✕</button>' : ''}</div>
       <div class="pu">
+      ${ROLE === 'streamer' ? pObsHtml() : ''}
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
       <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${ed ? 'on' : ''}" data-a="pEdit">${ed ? '✔ Tayyor' : '⏱ Vaqtlarni sozlash'}</button></div>
       ${ed ? '<p class="pnote">Sahnani bosing va necha minut turishini yozing. Bir marta yoziladi — eslab qolinadi. ∞ — o\'zingiz yopasiz.</p>' : ''}
@@ -940,7 +956,8 @@
       <h4>Zona va musiqa</h4>
       <div class="pgrid"><button class="pt ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
         <button class="pt ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
-      <p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p></div>`;
+      ${pStrmHtml()}
+      ${ROLE === 'streamer' ? '<div class="pg2" style="margin-top:18px;grid-template-columns:1fr"><button data-a="logout">Chiqish</button></div>' : `<p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p>`}</div>`;
   }
   /* a timed scene closes by itself (whichever admin page is open sees the time first; closing twice does nothing) */
   let endDone = 0;
@@ -998,8 +1015,10 @@
     kill(d) { kill(d.id); },
     wipe(d) { const t = ix.t[d.id]; if (t && confirm(`${t.tag} jamoasi to'liq yopilsinmi? (zona yoki o'yindan chiqib ketdi — kill hech kimga yozilmaydi)`)) wipe(d.id); },
     skAdd() { const s = { id: U.uid(), name: '', nicks: '', logo: '', logo2: '' }; cfg.streamers.push(s); if (!cfg.streamerId) cfg.streamerId = s.id; saveCfg(); render(); },
-    skDel(d) { const s = cfg.streamers.find(x => x.id === d.id); if (!s || !confirm(`"${s.name || 'Strimer'}" o'chirilsinmi?`)) return; cfg.streamers = cfg.streamers.filter(x => x !== s); saveCfg(); render(); },
+    skDel(d) { const s = cfg.streamers.find(x => x.id === d.id); if (!s || !confirm(`"${s.name || 'Strimer'}" o'chirilsinmi?`)) return; cfg.streamers = cfg.streamers.filter(x => x !== s); if (cfg.streamerId === s.id) cfg.streamerId = (cfg.streamers[0] || {}).id || null; saveCfg(); render(); },
     skUse(d) { cfg.streamerId = d.id; saveCfg(); render(); },
+    pSkNew() { const n = prompt('Strimer nomi (bannerda chiqadi):', ''); if (n === null) return; const s = { id: U.uid(), name: n.trim(), nicks: '', logo: '', logo2: '' }; cfg.streamers.push(s); cfg.streamerId = s.id; saveCfg(); render(); },
+    pSkDel() { const s = cfg.streamers.find(x => x.id === cfg.streamerId); if (s) A.skDel({ id: s.id }); },
     keepAtk() { keepAtk = !keepAtk; try { localStorage.setItem('pgo:pref:keepAtk', keepAtk ? '1' : '0'); } catch (e) { /* private mode */ } render(); },
     logEd(d) { ui.logEd = ui.logEd === d.id ? '' : d.id; render(); },
     logDel(d) { const id = d.id; ui.logEd = ''; logDel(id); },
@@ -1242,6 +1261,7 @@
   document.addEventListener('change', async e => {
     const el = e.target, d = el.dataset;
     if (d.psel) { sel = el.value || null; render(); return; }
+    if (d.pstrm) { cfg.streamerId = el.value; saveCfg(); render(); return; }
     if (d.c === 'music') { const fs = [...el.files]; el.value = ''; if (fs.length) uploadMusic(fs); return; }
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
     if (d.c) { // image uploads
@@ -1373,24 +1393,37 @@
   }
   /* ---------- tournaments page (owner: all tournaments + their admins; admin: own tournaments) ---------- */
   const base = location.href.replace(/admin\.html.*$/, '');
+  const RL = { admin: '🛠 Admin', streamer: '🎮 Strimer' };
+  /* who is in a tournament; the owner adds admins and streamers, a tournament admin adds / removes streamers */
+  function membersHtml(r, list) {
+    const owner = !!(ME && ME.owner), adm = owner || (list || []).some(m => m.email === (ME && ME.email) && m.role === 'admin');
+    const rows = (list || []).map(m => `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(m.email)}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${owner || (adm && m.role === 'streamer') ? `<button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
+    return rows + (adm ? `<div class="row"><input type="email" data-ra="${esc(r)}" placeholder="email@gmail.com" value="${esc(ui.add[r] || '')}" style="flex:1">${owner ? `<button data-a="roomAddAdmin" data-r="${esc(r)}" data-role="admin">+ Admin</button>` : ''}<button class="pri" data-a="roomAddAdmin" data-r="${esc(r)}" data-role="streamer">+ Strimer</button></div>` : '');
+  }
   async function picker(msg) {
     document.body.classList.add('picking');
     $('#status').className = 'st ok'; $('#status').textContent = '● Ulangan';
     let list = [];
     try { list = ROOMS = await Store.rooms(); } catch (e) { msg = 'Turnirlar yuklanmadi: ' + e.message; }
-    const members = ME.owner ? await Promise.all(list.map(r => Store.roomAdmins(r.room))) : [];
-    $('#main').innerHTML = `<div class="pick"><div class="phd"><h2>Turnirlar</h2><span class="hint">${esc(ME.email)} · ${ME.owner ? '<b>asosiy admin</b>' : 'turnir admini'}</span><button data-a="logout">Chiqish</button></div>
+    const members = await Promise.all(list.map(r => Store.roomAdmins(r.room)));
+    const roleOf = i => ME.owner ? 'owner' : ((members[i] || []).find(m => m.email === ME.email) || {}).role || 'admin';
+    $('#main').innerHTML = `<div class="pick"><div class="phd"><h2>Turnirlar</h2><span class="hint">${esc(ME.email)} · ${ME.owner ? '<b>asosiy admin</b>' : list.length && list.every((r, i) => roleOf(i) === 'streamer') ? 'strimer' : 'turnir admini'}</span><button data-a="logout">Chiqish</button></div>
       ${msg ? `<div class="box warn">${esc(msg)}</div>` : ''}
       ${ME.owner ? `<div class="box"><h3>Yangi turnir</h3><div class="row"><input data-u="newRoom" placeholder="Turnir nomi, masalan: ASADBEK SCRIMS" value="${esc(ui.newRoom)}"><button class="pri" data-a="roomNew">+ Ochish</button></div>
         <p class="hint">Har bir turnirning jamoalari, natijalari, OBS havolasi va jadval sahifasi alohida — boshqa turnirlar bilan aralashmaydi.</p></div>` : ''}
       ${!list.length ? `<div class="box"><p>${ME.owner ? 'Hali turnir yo\'q — yuqorida yangisini oching.' : 'Sizga hali turnir biriktirilmagan. Asosiy admin sizning emailingizni (<b>' + esc(ME.email) + '</b>) turnirga qo\'shishi kerak, keyin sahifani yangilang.'}</p></div>` : ''}
-      <div class="rooms">${list.map((r, i) => `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><code>${esc(r.room)}</code></div>
-        <div class="row"><a class="btn pri" href="admin.html?room=${encodeURIComponent(r.room)}${QS.has('m') ? '&m=' + encodeURIComponent(QS.get('m')) : ''}">Boshqarish →</a>
-          <button data-a="copy" data-v="${esc(base + 'overlay.html?room=' + encodeURIComponent(r.room))}">OBS havolasi</button>
+      <div class="rooms">${list.map((r, i) => { const role = roleOf(i), obsUrl = base + 'overlay.html?room=' + encodeURIComponent(r.room), href = 'admin.html?room=' + encodeURIComponent(r.room);
+        if (role === 'streamer') return `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><span class="rtag streamer">🎮 Strimer</span></div>
+          <div class="row"><a class="btn pri" href="${href}&p=1" style="flex:1;text-align:center">🎮 Pultni ochish →</a></div>
+          <h3>📺 OBS havolasi</h3><div class="row"><input readonly onclick="this.select()" style="flex:1" value="${esc(obsUrl)}"><button data-a="copy" data-v="${esc(obsUrl)}">📋</button></div>
+          <p class="hint">OBS → Sources → + → <b>Browser</b>. URL ga shu havolani qo'ying, o'lchami <b>1920 × 1080</b>.</p></div>`;
+        return `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><code>${esc(r.room)}</code></div>
+        <div class="row"><a class="btn pri" href="${href}${QS.has('m') ? '&m=' + encodeURIComponent(QS.get('m')) : ''}">Boshqarish →</a>
+          <a class="btn" href="${href}&p=1">🎮 Pult</a>
+          <button data-a="copy" data-v="${esc(obsUrl)}">OBS havolasi</button>
           <button data-a="copy" data-v="${esc(base + 'table.html?room=' + encodeURIComponent(r.room))}">Jadval havolasi</button></div>
-        ${ME.owner ? `<h3>Adminlar</h3>${members[i].map(e => `<div class="row"><code style="flex:1">${esc(e)}</code><button class="dng" data-a="roomDelAdmin" data-r="${esc(r.room)}" data-v="${esc(e)}">✕</button></div>`).join('') || '<p class="hint">Admin yo\'q — faqat siz boshqarasiz.</p>'}
-          <div class="row"><input type="email" data-ra="${esc(r.room)}" placeholder="admin@email.com" value="${esc(ui.add[r.room] || '')}"><button data-a="roomAddAdmin" data-r="${esc(r.room)}">+ Admin</button></div>
-          <div class="row"><button data-a="roomRename" data-r="${esc(r.room)}" data-v="${esc(r.name)}">Nomini o'zgartirish</button><button class="dng" data-a="roomDel" data-r="${esc(r.room)}" data-v="${esc(r.name)}">Turnirni o'chirish</button></div>` : ''}</div>`).join('')}</div></div>`;
+        <h3>Jamoa (admin va strimerlar)</h3>${membersHtml(r.room, members[i])}
+        ${ME.owner ? `<div class="row"><button data-a="roomRename" data-r="${esc(r.room)}" data-v="${esc(r.name)}">Nomini o'zgartirish</button><button class="dng" data-a="roomDel" data-r="${esc(r.room)}" data-v="${esc(r.name)}">Turnirni o'chirish</button></div>` : ''}</div>`; }).join('')}</div></div>`;
   }
   Object.assign(A, {
     async roomNew() { const n = ui.newRoom.trim(); if (!n) return; const r = await Store.createRoom(n); if (r.error) return alert(r.error); ui.newRoom = ''; picker(); },
@@ -1399,10 +1432,16 @@
       if (prompt(`"${d.v}" turniri va uning BARCHA ma'lumotlari (jamoalar, natijalar, xaritalar) o'chiriladi.\nTasdiqlash uchun turnir nomini yozing:`) !== d.v) return;
       const err = await Store.deleteRoom(d.r); if (err) return alert(err); picker();
     },
-    async roomAddAdmin(d) { const e = (ui.add[d.r] || '').trim(); if (!e) return; const err = await Store.addRoomAdmin(d.r, e); if (err) return alert(err); ui.add[d.r] = ''; picker(); },
-    async roomDelAdmin(d) { if (!confirm(d.v + ' bu turnirdan olib tashlansinmi?')) return; const err = await Store.delRoomAdmin(d.r, d.v); if (err) return alert(err); picker(); }
+    async roomAddAdmin(d) {
+      const e = (ui.add[d.r] || '').trim(); if (!e) return alert('Avval emailni yozing');
+      const err = await Store.addRoomAdmin(d.r, e, d.role); if (err) return alert(err);
+      ui.add[d.r] = ''; alert(`${e} — ${d.role === 'streamer' ? 'strimer' : 'admin'} sifatida qo'shildi.\n\nU shu saytning admin sahifasini ochib, shu email bilan "Ro'yxatdan o'tish" ni bossin (parolni o'zi tanlaydi).${d.role === 'streamer' ? ' Kirgach unga faqat pult va OBS havolasi ochiladi.' : ''}`);
+      membersChanged();
+    },
+    async roomDelAdmin(d) { if (!confirm(d.v + ' bu turnirdan olib tashlansinmi?')) return; const err = await Store.delRoomAdmin(d.r, d.v); if (err) return alert(err); membersChanged(); }
   });
   document.addEventListener('input', e => { if (e.target.dataset.ra) ui.add[e.target.dataset.ra] = e.target.value; });
+  async function membersChanged() { if (started) { ui.admins = await Store.roomAdmins(Store.room); render(); } else picker(); }
 
   /* after signing in: pick a tournament, or open the one in the address */
   async function enter() {
@@ -1414,6 +1453,11 @@
     if (!Store.roomParam) return picker();
     const r = list.find(x => x.room === Store.roomParam);
     if (!r) return picker('Bu turnirga ruxsatingiz yo\'q yoki u o\'chirilgan: ' + Store.roomParam);
+    ROLE = ME.owner ? 'owner' : ((await Store.roomAdmins(r.room)).find(m => m.email === ME.email) || {}).role || 'admin';
+    if (ROLE === 'streamer') {
+      if (!PULT) return location.replace('admin.html?room=' + encodeURIComponent(r.room) + '&p=1');   // a streamer only gets the remote
+      document.body.classList.add('strm');
+    }
     $('#roomsBtn').hidden = false; $('#roomName').textContent = r.name; document.title = r.name + ' — Admin';
     await Store.init();
     start();

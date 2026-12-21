@@ -360,3 +360,17 @@ body.pult main { padding: 0; }
 .pt.sw.on u { background: rgba(255, 255, 255, .22); color: #fff; }
 .psel { width: 100%; min-height: 52px; margin-bottom: 10px; border-radius: 14px; font-size: 15px; }
 @media (max-width: 340px) { .pt i { font-size: 22px; } .pt { gap: 8px; font-size: 14px !important; } }
+
+/* ---------- tournament members: admin / streamer ---------- */
+.rtag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap; background: rgba(255,255,255,.08); }
+.rtag.streamer { background: rgba(140, 90, 255, .22); color: #cbb6ff; }
+.rtag.admin { background: rgba(60, 170, 255, .18); color: #9fd6ff; }
+.pu .pobs { background: rgba(140, 90, 255, .12); border: 1px solid rgba(140, 90, 255, .4); border-radius: 14px; padding: 12px; margin-bottom: 12px; display: grid; gap: 8px; }
+.pu .pobs .row { display: flex; gap: 6px; margin: 0; }
+.pu .pobs input { flex: 1; min-width: 0; font-size: 13px; }
+.pu .pobs small { opacity: .75; }
+.pu .pskp { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; }
+.pu .pskp input { flex: 1; min-width: 0; }
+.pu .box.sk { margin: 0 0 8px; }
+.pu .sk .g3 button { min-height: 52px; font-size: 16px; }
+.pu .sk .g3 button.pri { font-size: 20px; }
