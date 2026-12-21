@@ -904,6 +904,7 @@
   }, 1000);
   /* ---------- phone remote ---------- */
   const pu = { key: null, since: 0, bn: {} };          // when the scene on air started (seen from here), banners shown from here
+  const minLbl = sec => +(sec / 60).toFixed(2) + ' min';
   const mmss = sec => sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
   function pultHtml() {
     const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1);
@@ -915,8 +916,8 @@
     const timer = auto ? `<b class="ptm" data-end="${auto}"></b>` : `<b class="ptm el" data-since="${pu.since}"></b>`;
     const ed = !!ui.pEdit;
     const tile = ([k, ic, l, key, ex]) => { const kk = key || k, on = now === kk, sec = +cfg.sceneSec[kk] || 0;
-      if (ed) return `<button class="pt ed" data-a="pSec" data-k="${esc(kk)}" data-l="${l}"><i>${ic}</i><span>${l}</span><b class="psec">${sec ? sec + 's' : '∞'}</b></button>`;
-      return `<button class="pt ${on ? 'on' : ''}" data-a="scene" data-v="${on ? '' : k}" ${ex || ''}><i>${ic}</i><span>${l}</span>${on ? timer : sec ? `<b class="psec">${sec}s</b>` : ''}</button>`; };
+      if (ed) return `<button class="pt ed" data-a="pSec" data-k="${esc(kk)}" data-l="${l}"><i>${ic}</i><span>${l}</span><b class="psec">${sec ? minLbl(sec) : '∞'}</b></button>`;
+      return `<button class="pt ${on ? 'on' : ''}" data-a="scene" data-v="${on ? '' : k}" ${ex || ''}><i>${ic}</i><span>${l}</span>${on ? timer : sec ? `<b class="psec">${minLbl(sec)}</b>` : ''}</button>`; };
     const tg = (k, ic, l) => `<button class="pt sw ${sh[k] ? 'on' : ''}" data-a="show" data-v="${k}"><i>${ic}</i><span>${l}<u>${sh[k] ? 'YONIQ' : "O'CHIQ"}</u></span></button>`;
     const m = MU(), tr = U.track(cfg, m.id), se = sel && ix.p[sel], t = Date.now();
     const players = gridTeams().map(tm => `<optgroup label="${esc(tm.tag)}">${tm.players.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(tm.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
@@ -927,7 +928,7 @@
       <div class="pu">
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
       <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${ed ? 'on' : ''}" data-a="pEdit">${ed ? '✔ Tayyor' : '⏱ Vaqtlarni sozlash'}</button></div>
-      ${ed ? '<p class="pnote">Sahnani bosing va necha soniya turishini yozing. Bir marta yoziladi — eslab qolinadi. ∞ — o\'zingiz yopasiz.</p>' : ''}
+      ${ed ? '<p class="pnote">Sahnani bosing va necha minut turishini yozing. Bir marta yoziladi — eslab qolinadi. ∞ — o\'zingiz yopasiz.</p>' : ''}
       <h4>Sahnalar <em>${ed ? 'vaqtni o\'zgartirish' : 'qayta bossangiz yopiladi'}</em></h4>
       <div class="pgrid">${PT.map(tile).join('')}${cfg.cards.map(x => tile(['card', '🧾', esc(x.h1 || 'Karta'), 'card:' + x.id, `data-id="${x.id}"`])).join('')}</div>
       <h4>O'yin ustida</h4>
@@ -952,7 +953,7 @@
     if (!PULT || !ready) return;
     const t = Date.now(); let stale = false;
     document.querySelectorAll('#main .ptm').forEach(el => {
-      if (el.dataset.end) { const left = Math.ceil((+el.dataset.end - t) / 1000); if (left <= 0) stale = true; el.textContent = Math.max(0, left) + 's'; }
+      if (el.dataset.end) { const left = Math.ceil((+el.dataset.end - t) / 1000); if (left <= 0) stale = true; el.textContent = mmss(Math.max(0, left)); }
       else el.textContent = mmss(Math.floor((t - +el.dataset.since) / 1000));
     });
     const a = document.activeElement;
@@ -1023,9 +1024,9 @@
     pEdit() { ui.pEdit = !ui.pEdit; render(); },
     pSec(d) {
       const k = d.k, cur = +cfg.sceneSec[k] || 0;
-      const v = prompt(`"${d.l}" ekranda necha soniya tursin?\n0 yoki bo'sh — o'zim yopaman.`, cur ? String(cur) : '');
+      const v = prompt(`"${d.l}" ekranda necha MINUT tursin?\nMasalan: 1, 2, 0.5 (yarim minut).\n0 yoki bo'sh — o'zim yopaman.`, cur ? String(+(cur / 60).toFixed(2)) : '');
       if (v === null) return;
-      const n = Math.max(0, Math.min(3600, Math.round(+v.replace(',', '.') || 0)));
+      const n = Math.max(0, Math.min(3600, Math.round((+v.replace(',', '.') || 0) * 60)));   // kept in seconds
       if (n) cfg.sceneSec[k] = n; else delete cfg.sceneSec[k];
       saveCfg(); render();
     },
