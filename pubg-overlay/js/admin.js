@@ -13,6 +13,9 @@
   /* phone mode (admin.html?m=1): only kills / knocks with big buttons — the normal panel is unchanged */
   const QS = new URLSearchParams(location.search), MOB = QS.get('m') === '1', OP = QS.get('op') === '1';
   if (MOB) document.body.classList.add('mob');
+  /* phone remote (admin.html?p=1): scenes, banners, music, camera with big buttons — for the streamer / director */
+  const PULT = QS.get('p') === '1';
+  if (PULT) document.body.classList.add('pult');
   const pref = (k, d) => { try { const v = localStorage.getItem('pgo:pref:' + k); return v === null ? d : v === '1'; } catch (e) { return d; } };
   let keepAtk = pref('keepAtk', true);             // the attacker stays selected after a kill (for multi-kills)
   const ui = { ilay: 'full', flowAdd: '', logEd: '', zone: 30, dist: 300, dmg: 500, c1: '', c2: '', team: '', team2: '', imin: 5, ih1: '', mapId: '', mapTeam: '', newAdmin: '', admins: null, newRoom: '', add: {} };
@@ -564,6 +567,9 @@
       <p class="hint">Telefonda ochiladi: umumiy reyting, jonli match va natijalar. Har 10 soniyada o'zi yangilanadi.</p></div></div>
     <div class="cols"><div class="box"><h3>📱 Telefon / planshetdan kill kiritish</h3><p>Havola: <code>${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'm=1')}</code></p>
       <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'm=1')}">Havolani nusxalash</button></div>
+      <h3 style="margin-top:12px">🎮 Telefon pulti (sahna, banner, musiqa)</h3><p>Havola: <code>${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'p=1')}</code></p>
+      <div class="row"><button class="pri" data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'p=1')}">Havolani nusxalash</button></div>
+      <p class="hint">Telefonda oching (admin hisobi bilan kiriladi). Sahnalar, bannerlar, musiqa va kamerani katta tugmalar bilan boshqaradi.</p>
       <h3 style="margin-top:12px">🎛 Operator havolasi (yordamchi admin)</h3><p>Havola: <code>${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}</code></p>
       <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}">Havolani nusxalash</button></div>
       <p class="hint">Faqat "Jonli" va "Efir" bo'limlari ochiladi — jamoalar, sozlamalar va natijalarga tegib bo'lmaydi. Bu qulaylik uchun (xavfsizlik emas): yordamchi baribir admin hisobi bilan kirishi kerak.</p>
@@ -606,6 +612,7 @@
   let ready = false;                                 // nothing is drawn before the tournament's data has really been read
   function render() {
     if (!ready) return;
+    if (PULT) { $('#main').innerHTML = pultHtml(); return; }
     document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === tab); if (OP) b.hidden = !/^(live|efir)$/.test(b.dataset.v); });
     if (OP && !/^(live|efir)$/.test(tab)) tab = 'live';
     $('#undo').disabled = !undo.length;
@@ -895,6 +902,40 @@
     if (!id || !sec || Date.now() - live.show.flowAt < sec * 1000) return;
     flowNext();
   }, 1000);
+  /* ---------- phone remote ---------- */
+  function pultHtml() {
+    const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1), cur = fi >= 0 ? st[fi] : null;
+    const nxtK = st[(fi + 1) % st.length], nxt = nxtK ? (nxtK === 'finish' ? U.FLOW_LABELS.finish : U.flowLabel(cfg, nxtK)) : '—';
+    const label = now ? (sh.scene === 'info' ? ((sh.info || {}).h1 || 'Info') : sh.scene === 'card' ? ((cfg.cards.find(c => c.id === sh.card) || {}).h1 || 'Karta') : (PT.find(x => (x[3] || x[0]) === now) || [0, 0, now])[2]) : "O'yin (sahna yo'q)";
+    const tile = ([k, ic, l, key, ex]) => `<button class="pt ${now === (key || k) ? 'on' : ''}" data-a="scene" data-v="${k}" ${ex || ''}><i>${ic}</i><span>${l}</span></button>`;
+    const tg = (k, ic, l) => `<button class="pt sw ${sh[k] ? 'on' : ''}" data-a="show" data-v="${k}"><i>${ic}</i><span>${l}</span><u>${sh[k] ? 'YONIQ' : "O'CHIQ"}</u></button>`;
+    const m = MU(), tr = U.track(cfg, m.id), c = sh.cam, se = sel && ix.p[sel];
+    const players = gridTeams().map(t => `<optgroup label="${esc(t.tag)}">${t.players.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(t.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+    const bn = (v, ic, l) => `<button class="pt sm" ${se ? '' : 'disabled'} data-a="bn" data-v="${v}"><i>${ic}</i><span>${l}</span></button>`;
+    return `<div class="pu">
+      <div class="pnow"><small>HOZIR EKRANDA</small><b>${esc(label)}</b>${now ? '<button class="px" data-a="scene" data-v="">✕ Yopish</button>' : ''}</div>
+      <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
+      <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${cfg.autoFlow ? 'on' : ''}" data-a="flowAuto">⏱ Avto: ${cfg.autoFlow ? 'ha' : "yo'q"}</button></div>
+      <h4>O'yin ustida</h4>
+      <div class="pgrid two">${tg('ranking', '📊', 'Reyting')}${tg('lower', '▭', 'Pastki banner')}${tg('wwcd', '🏁', 'Final jamoalar')}${tg('sound', '🔊', 'Ovoz')}</div>
+      <h4>Sahnalar</h4>
+      <div class="pgrid">${PT.map(tile).join('')}${cfg.cards.map(x => tile(['card', '🧾', esc(x.h1 || 'Karta'), 'card:' + x.id, `data-id="${x.id}"`])).join('')}</div>
+      <h4>Bannerlar</h4>
+      <select class="psel" data-psel="1"><option value="">— o'yinchini tanlang —</option>${players}</select>
+      <div class="pgrid two">${bn('airdrop', '🪂', 'Airdrop')}${bn('stealer', '🥷', 'Elim stealer')}${bn('rampage', '🔥', 'Rampage')}${bn('domination', '👑', 'Domination')}</div>
+      <h4>Zona</h4>
+      <div class="pg2"><button class="on" data-a="zone">⭕ Zona ${esc(String(ui.zone))} s</button><button data-a="zoneOff">⏹ To'xtatish</button></div>
+      <h4>Musiqa</h4>
+      <div class="pmu"><span>${tr ? esc(tr.name) : 'Tanlanmagan'}</span><div class="pg3"><button data-a="muPrev">⏮</button><button class="${m.playing ? 'on' : ''}" data-a="muToggle">${m.playing ? '⏸' : '▶'}</button><button data-a="muNext">⏭</button></div></div>
+      <h4>Kamera</h4>
+      <div class="pg2"><button class="${c.on ? 'on' : ''}" data-a="cam" data-k="on" data-v="${c.on ? '' : '1'}">🎥 ${c.on ? 'Ekranda — yashirish' : 'Kamerani chiqarish'}</button></div>
+      <p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p></div>`;
+  }
+  /* key, icon, label, active key, extra attributes */
+  const PT = [['info', '⏳', 'Tez orada', 'info:soon', 'data-k="soon"'], ['info', '☕', 'Tanaffus', 'info:break', 'data-k="break"'], ['info', '⏭', 'Keyingi match', 'info:next', 'data-k="next"'],
+    ['flight', '✈', "Uchish yo'li"], ['map', '📍', 'Xarita (drop)'], ['results', '📋', 'Match natijasi'], ['overall', '🏆', 'Umumiy reyting'],
+    ['mvp', '🎯', 'Top fraggers'], ['mvp1', '⭐', 'Match MVP', 'mvp1:match', 'data-s="match"'], ['champion', '🥇', 'Chempion'], ['highlights', '🎞', 'Highlights'],
+    ['maprot', '🗺', 'Map Rotation'], ['roster', '👥', 'Roster'], ['casters', '🎙', 'Sharhlovchilar'], ['split', '↔', 'Split-screen']];
   function flowHtml() {
     const st = flowSteps(), i = Math.min(live.show.flowI, st.length - 1), cur = i >= 0 ? st[i] : null;
     const pages = cur ? U.flowPages(cfg, cur) : 1, pg = +live.show.page || 0;
@@ -1158,6 +1199,7 @@
   }
   document.addEventListener('change', async e => {
     const el = e.target, d = el.dataset;
+    if (d.psel) { sel = el.value || null; render(); return; }
     if (d.c === 'music') { const fs = [...el.files]; el.value = ''; if (fs.length) uploadMusic(fs); return; }
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
     if (d.c) { // image uploads
