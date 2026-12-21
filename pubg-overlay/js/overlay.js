@@ -602,6 +602,29 @@
     clearInterval(fadeT); const from = au.volume, t0 = Date.now();
     fadeT = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); au.volume = Math.max(0, Math.min(1, from + (v - from) * k)); if (k >= 1) { clearInterval(fadeT); done && done(); } }, 40);
   }
+  /* browsers (not OBS) refuse to start sound before the page is tapped: show a button and retry on the first tap */
+  let auWant = false;
+  function auPlay(then) {
+    auWant = true;
+    return au.play().then(() => { lockBtn(false); then && then(); }).catch(e => { if (e && e.name === 'NotAllowedError') lockBtn(true); });
+  }
+  function lockBtn(on) {
+    let b = document.getElementById('auLock');
+    if (!on) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button'); b.id = 'auLock'; b.type = 'button';
+    b.textContent = '🔇 Musiqa bloklangan — ovozni yoqish uchun bosing';
+    b.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:99999;padding:18px 30px;font:700 26px/1.2 system-ui,sans-serif;color:#fff;background:#d0142c;border:0;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer';
+    document.body.appendChild(b);
+  }
+  const unlock = () => {
+    try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) { /* ignore */ }
+    const m = live.show.music || {};
+    if (auWant && m.playing && au.src && au.paused) auPlay(() => fadeTo(Math.max(0, Math.min(1, (+m.vol || 0) / 100)), 500));
+    else lockBtn(false);
+  };
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('keydown', unlock, true);
   async function loadTrack(t) {
     const src = await Store.mediaUrl(t.url); if (!src) return false;
     if (muSrc && muSrc.startsWith('blob:')) URL.revokeObjectURL(muSrc);
@@ -612,24 +635,23 @@
     const vol = Math.max(0, Math.min(1, (+m.vol || 0) / 100));
     au.loop = m.auto ? m.auto === 'loop' : m.mode === 'one';      // scene music: loops, the champion fanfare plays once
     const t = U.track(cfg, m.id === muId && muLocal ? muLocal : m.id);
-    if (!m.id || !t) { if (!au.paused) fadeTo(0, 600, () => au.pause()); muId = m.id; muLocal = null; return; }
+    if (!m.id || !t) { auWant = false; lockBtn(false); if (!au.paused) fadeTo(0, 600, () => au.pause()); muId = m.id; muLocal = null; return; }
     if (m.id !== muId || m.cmd !== muCmd) {                       // another track, or "play from the start"
       muId = m.id; muCmd = m.cmd; muLocal = null;
       const nt = U.track(cfg, m.id);
       if (!(await loadTrack(nt))) return;
       au.volume = 0;
     }
-    if (m.playing) { au.play().then(() => fadeTo(vol, 700)).catch(() => {}); }
-    else if (!au.paused) fadeTo(0, 500, () => au.pause());
-    else au.volume = vol;
+    if (m.playing) auPlay(() => fadeTo(vol, 700));
+    else { auWant = false; lockBtn(false); if (!au.paused) fadeTo(0, 500, () => au.pause()); else au.volume = vol; }
     if (m.playing && !au.paused) fadeTo(vol, 300);
   }
   au.addEventListener('ended', async () => {                       // playlist mode: go on with the next track
     const m = live.show.music || {}; if (!m.playing || m.auto || m.mode === 'one') return;
     const all = U.tracks(cfg), curId = muLocal || m.id, i = all.findIndex(x => x.id === curId), nt = all[(i + 1) % all.length];
-    muLocal = nt.id; if (await loadTrack(nt)) au.play().catch(() => {});
+    muLocal = nt.id; if (await loadTrack(nt)) auPlay();
   });
-  window.__music = () => ({ src: au.src, paused: au.paused, volume: +au.volume.toFixed(2), loop: au.loop, time: +au.currentTime.toFixed(1) });
+  window.__music = () => ({ locked: !!document.getElementById('auLock'), src: au.src, paused: au.paused, volume: +au.volume.toFixed(2), loop: au.loop, time: +au.currentTime.toFixed(1) });
 
   Store.on('config', d => { cfg = U.normConfig(d); ix = U.index(cfg); applyTheme(); renderAll(); takeMusic(); });
   Store.on('history', d => { const s = JSON.stringify(d); if (s === lastHist) return; lastHist = s; hist = U.normHist(d); renderAll(); });
