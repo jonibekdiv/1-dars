@@ -369,3 +369,6 @@ body.pult main { padding: 0; }
 .pu .pobs .row { display: flex; gap: 6px; margin: 0; }
 .pu .pobs input { flex: 1; min-width: 0; font-size: 13px; }
 .pu .pobs small { opacity: .75; }
+.madd { display: grid; gap: 6px; margin-top: 8px; }
+.madd .row { margin: 0; }
+.madd .row button { flex: 1; }

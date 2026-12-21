@@ -176,14 +176,6 @@ const Store = (() => {
     async user() { if (!useSb) return { email: 'local' }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
     async token() { if (!useSb) return ''; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : ''; },
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); return error ? error.message : null; },
-    /* Returns {error} or {needConfirm:true} when the email must be confirmed first */
-    async signUp(email, password) {
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) return { error: error.message };
-      if (data.session) return {};
-      const err = await this.signIn(email, password);
-      return err ? { needConfirm: true } : {};
-    },
     async signOut() { if (useSb) await sb.auth.signOut(); },
     /* ---------- tournaments and their admins ---------- */
     /* {email, owner}: the owner manages every tournament and its admins */
@@ -247,11 +239,14 @@ const Store = (() => {
       const { data } = await sb.from('overlay_room_admins').select('email,role').eq('room', r).order('added_at');
       return (data || []).map(x => ({ email: x.email, role: x.role || 'admin' }));
     },
-    async addRoomAdmin(r, email, role) {
-      const e = email.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return 'Email noto\'g\'ri';
-      const { error } = await sb.from('overlay_room_admins').insert({ room: r, email: e, role: role === 'streamer' ? 'streamer' : 'admin' });
-      return error ? (error.code === '23505' ? 'Bu email bu turnirga allaqachon qo\'shilgan' : /row-level security/i.test(error.message) ? 'Ruxsat yo\'q: adminni faqat turnir egasi qo\'shadi' : error.message) : null;
+    /* the account is made right away with the password the admin gives (nobody signs up by themselves) */
+    async addRoomAdmin(r, email, role, password) {
+      const { data, error } = await sb.rpc('overlay_member_add', { r, em: email, pw: password || '', rl: role === 'streamer' ? 'streamer' : 'admin' });
+      return error ? error.message : data || null;
+    },
+    async setMemberPassword(r, email, password) {
+      const { data, error } = await sb.rpc('overlay_member_password', { r, em: email, pw: password || '' });
+      return error ? error.message : data || null;
     },
     async delRoomAdmin(r, email) { const { error } = await sb.from('overlay_room_admins').delete().eq('room', r).eq('email', email); return error ? error.message : null; }
   };

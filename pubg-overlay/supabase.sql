@@ -167,3 +167,88 @@ alter policy "members add" on public.overlay_room_admins
   with check (public.is_overlay_owner() or (role = 'streamer' and public.is_room_admin(room)));
 alter policy "members remove" on public.overlay_room_admins
   using (public.is_overlay_owner() or (role = 'streamer' and public.is_room_admin(room)));
+
+-- =====================================================================
+-- Hisoblarni admin yaratadi (har kimga o'z paroli). O'zi ro'yxatdan o'tish yopiq.
+-- =====================================================================
+alter policy "members add" on public.overlay_room_admins with check (false);   -- faqat overlay_member_add orqali
+create or replace function public.overlay_may_set_pw(r text, e text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.is_overlay_owner() or (
+    public.is_room_admin(r)
+    and not exists (select 1 from public.overlay_owners o where o.email = e)
+    and not exists (select 1 from public.overlay_room_admins m
+                    where m.email = e and (m.role <> 'streamer' or not public.is_room_admin(m.room))));
+$$;
+revoke execute on function public.overlay_may_set_pw(text, text) from public, anon;
+create or replace function public.overlay_set_account(e text, pw text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid;
+begin
+  select id into uid from auth.users where lower(email) = e;
+  if uid is null then
+    uid := gen_random_uuid();
+    perform set_config('overlay.creating', '1', true);
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change, email_change_token_new, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
+    values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', e,
+      extensions.crypt(pw, extensions.gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now(), '', '', '', '', '', '', '', '');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (gen_random_uuid(), uid, uid::text, jsonb_build_object('sub', uid::text, 'email', e, 'email_verified', true), 'email', now(), now(), now());
+  else
+    update auth.users set encrypted_password = extensions.crypt(pw, extensions.gen_salt('bf')),
+      email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now() where id = uid;
+  end if;
+end;
+$$;
+revoke execute on function public.overlay_set_account(text, text) from public, anon, authenticated;
+create or replace function public.overlay_member_add(r text, em text, pw text, rl text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare e text := lower(trim(em));
+begin
+  if rl not in ('admin', 'streamer') then return 'Rol noto''g''ri'; end if;
+  if not (public.is_overlay_owner() or (rl = 'streamer' and public.is_room_admin(r))) then return 'Ruxsat yo''q: adminni faqat turnir egasi qo''shadi'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return 'Email noto''g''ri'; end if;
+  if length(coalesce(pw, '')) < 6 then return 'Parol kamida 6 belgi bo''lsin'; end if;
+  if exists (select 1 from public.overlay_room_admins where room = r and email = e) then return 'Bu email bu turnirga allaqachon qo''shilgan'; end if;
+  if exists (select 1 from auth.users where lower(email) = e) and not public.overlay_may_set_pw(r, e) then
+    return 'Bu email boshqa joyda ishlatilgan — uning parolini faqat turnir egasi o''zgartira oladi';
+  end if;
+  insert into public.overlay_room_admins (room, email, role) values (r, e, rl);
+  perform public.overlay_set_account(e, pw);
+  return null;
+end;
+$$;
+revoke execute on function public.overlay_member_add(text, text, text, text) from public, anon;
+grant execute on function public.overlay_member_add(text, text, text, text) to authenticated;
+create or replace function public.overlay_member_password(r text, em text, pw text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare e text := lower(trim(em));
+begin
+  if not exists (select 1 from public.overlay_room_admins where room = r and email = e) then return 'Bu email bu turnirda yo''q'; end if;
+  if not public.overlay_may_set_pw(r, e) then return 'Ruxsat yo''q: bu foydalanuvchi parolini faqat turnir egasi o''zgartira oladi'; end if;
+  if length(coalesce(pw, '')) < 6 then return 'Parol kamida 6 belgi bo''lsin'; end if;
+  perform public.overlay_set_account(e, pw);
+  return null;
+end;
+$$;
+revoke execute on function public.overlay_member_password(text, text, text) from public, anon;
+grant execute on function public.overlay_member_password(text, text, text) to authenticated;
+create or replace function public.overlay_first_admin() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.email is null then return new; end if;
+  if not exists (select 1 from public.overlay_owners) then
+    insert into public.overlay_owners (email) values (lower(new.email));
+    new.email_confirmed_at := coalesce(new.email_confirmed_at, now());
+    return new;
+  end if;
+  if coalesce(current_setting('overlay.creating', true), '') <> '1' then
+    raise exception 'Ro''yxatdan o''tish yopiq — login va parolni admin beradi';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.overlay_first_admin() from public, anon, authenticated;

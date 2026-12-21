@@ -574,7 +574,7 @@
       <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}">Havolani nusxalash</button></div>
       <p class="hint">Faqat "Jonli" va "Efir" bo'limlari ochiladi — jamoalar, sozlamalar va natijalarga tegib bo'lmaydi. Bu qulaylik uchun (xavfsizlik emas): yordamchi baribir admin hisobi bilan kirishi kerak.</p>
       <p class="hint">Faqat kill / nok / turg'izish uchun katta tugmali sahifa. Ikkinchi admin telefondan shu havola bilan kirib kill yozadi, siz kompyuterda banner va sahnalarni boshqarasiz. Oddiy havola avvalgidek to'liq panelni ochadi.</p></div></div>
-    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — turnirni sharhlab, YouTube / Twitch / TikTok'da strim qiladi. Kirganda OBS havolasi va pult (sahnalar, bannerlar, musiqa) ochiladi — pultni siz bilan birga boshqaradi. Killlarni admin yozadi. Emailni qo'shing — u admin sahifasida shu email bilan ro'yxatdan o'tadi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
+    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — turnirni sharhlab, YouTube / Twitch / TikTok'da strim qiladi. Kirganda OBS havolasi va pult (sahnalar, bannerlar, musiqa) ochiladi — pultni siz bilan birga boshqaradi. Killlarni admin yozadi. Login (email) va parol bering — u shu bilan admin sahifasidan kiradi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
       ${ui.admins === null ? '<p class="hint">Yuklanmoqda…</p>' : membersHtml(Store.room, ui.admins)}</div>` : ''}
     <div class="box"><h3>Zaxira nusxa</h3><p class="hint">Barcha jamoalar, rasmlar, xaritalar va natijalar bitta faylda. Turnirdan oldin va keyin saqlab qo'ying.</p>
       <div class="row"><button class="pri" data-a="backup">⬇ Zaxira faylini yuklab olish</button><label class="filebtn">⬆ Fayldan tiklash<input type="file" accept=".json,application/json" data-c="restore"></label></div>
@@ -1384,8 +1384,11 @@
   /* who is in a tournament; the owner adds admins and streamers, a tournament admin adds / removes streamers */
   function membersHtml(r, list) {
     const owner = !!(ME && ME.owner), adm = owner || (list || []).some(m => m.email === (ME && ME.email) && m.role === 'admin');
-    const rows = (list || []).map(m => `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(m.email)}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${owner || (adm && m.role === 'streamer') ? `<button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
-    return rows + (adm ? `<div class="row"><input type="email" data-ra="${esc(r)}" placeholder="email@gmail.com" value="${esc(ui.add[r] || '')}" style="flex:1">${owner ? `<button data-a="roomAddAdmin" data-r="${esc(r)}" data-role="admin">+ Admin</button>` : ''}<button class="pri" data-a="roomAddAdmin" data-r="${esc(r)}" data-role="streamer">+ Strimer</button></div>` : '');
+    const rows = (list || []).map(m => { const may = owner || (adm && m.role === 'streamer');
+      return `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(m.email)}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${may ? `<button data-a="roomPw" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Yangi parol berish">🔑 Parol</button><button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`; }).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
+    return rows + (adm ? `<div class="madd"><input type="email" data-ra="${esc(r)}" placeholder="Login (email)" value="${esc(ui.add[r] || '')}" autocomplete="off"><input type="text" data-rp="${esc(r)}" placeholder="Parol (kamida 6 belgi)" value="${esc((ui.pw || {})[r] || '')}" autocomplete="off">
+      <div class="row">${owner ? `<button data-a="roomAddAdmin" data-r="${esc(r)}" data-role="admin">+ Admin</button>` : ''}<button class="pri" data-a="roomAddAdmin" data-r="${esc(r)}" data-role="streamer">+ Strimer</button></div></div>
+      <p class="hint">Har bir foydalanuvchiga o'z paroli. Login va parolni unga o'zingiz yuborasiz — u shu bilan admin sahifasidan kiradi.</p>` : '');
   }
   async function picker(msg) {
     document.body.classList.add('picking');
@@ -1420,14 +1423,26 @@
       const err = await Store.deleteRoom(d.r); if (err) return alert(err); picker();
     },
     async roomAddAdmin(d) {
-      const e = (ui.add[d.r] || '').trim(); if (!e) return alert('Avval emailni yozing');
-      const err = await Store.addRoomAdmin(d.r, e, d.role); if (err) return alert(err);
-      ui.add[d.r] = ''; alert(`${e} — ${d.role === 'streamer' ? 'strimer' : 'admin'} sifatida qo'shildi.\n\nU shu saytning admin sahifasini ochib, shu email bilan "Ro'yxatdan o'tish" ni bossin (parolni o'zi tanlaydi).${d.role === 'streamer' ? ' Kirgach unga faqat pult va OBS havolasi ochiladi.' : ''}`);
+      ui.pw = ui.pw || {};
+      const e = (ui.add[d.r] || '').trim(), pw = (ui.pw[d.r] || '').trim();
+      if (!e) return alert('Avval login (email) ni yozing'); if (pw.length < 6) return alert('Parol kamida 6 belgi bo\'lsin');
+      const err = await Store.addRoomAdmin(d.r, e, d.role, pw); if (err) return alert(err);
+      ui.add[d.r] = ''; ui.pw[d.r] = '';
+      const link = location.href.replace(/admin\.html.*$/, '') + 'admin.html';
+      const msg = `Kirish: ${link}\nLogin: ${e.toLowerCase()}\nParol: ${pw}`;
+      try { await navigator.clipboard.writeText(msg); } catch (x) { /* not allowed: shown below */ }
+      alert(`${d.role === 'streamer' ? 'Strimer' : 'Admin'} qo'shildi. Unga yuboring (nusxalandi):\n\n${msg}`);
       membersChanged();
+    },
+    async roomPw(d) {
+      const pw = prompt(`${d.v} uchun yangi parol (kamida 6 belgi):`, ''); if (pw === null) return;
+      if (pw.trim().length < 6) return alert('Parol kamida 6 belgi bo\'lsin');
+      const err = await Store.setMemberPassword(d.r, d.v, pw.trim()); if (err) return alert(err);
+      alert(`Parol o'zgardi.\nLogin: ${d.v}\nParol: ${pw.trim()}`);
     },
     async roomDelAdmin(d) { if (!confirm(d.v + ' bu turnirdan olib tashlansinmi?')) return; const err = await Store.delRoomAdmin(d.r, d.v); if (err) return alert(err); membersChanged(); }
   });
-  document.addEventListener('input', e => { if (e.target.dataset.ra) ui.add[e.target.dataset.ra] = e.target.value; });
+  document.addEventListener('input', e => { if (e.target.dataset.ra) ui.add[e.target.dataset.ra] = e.target.value; if (e.target.dataset.rp) (ui.pw = ui.pw || {})[e.target.dataset.rp] = e.target.value; });
   async function membersChanged() { if (started) { ui.admins = await Store.roomAdmins(Store.room); render(); } else picker(); }
 
   /* after signing in: pick a tournament, or open the one in the address */
@@ -1453,18 +1468,10 @@
     if (Store.mode === 'supabase') Store.connect(); else await Store.init();   // realtime only after access to the tournament is confirmed
     if (!(await Store.user())) {
       $('#login').hidden = false;
-      $('#signUp').addEventListener('click', async () => {
-        const f = $('#loginForm');
-        if (!f.reportValidity()) return;
-        const r = await Store.signUp(f.email.value, f.password.value);
-        if (r.error) { $('#loginErr').textContent = r.error; return; }
-        if (r.needConfirm) { $('#loginErr').textContent = 'Bu email hali hech qaysi turnirga qo\'shilmagan. Asosiy admin sizni qo\'shgach, qayta ro\'yxatdan o\'ting yoki "Kirish" ni bosing.'; return; }
-        $('#login').hidden = true; enter();
-      });
       $('#loginForm').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.target, err = await Store.signIn(f.email.value, f.password.value);
-        if (err) { $('#loginErr').textContent = err === 'Email not confirmed' ? 'Bu email hali tasdiqlanmagan yoki turnirga qo\'shilmagan.' : err; return; }
+        if (err) { $('#loginErr').textContent = /invalid login/i.test(err) ? 'Email yoki parol noto\'g\'ri. Parolni turnir admini beradi.' : err; return; }
         $('#login').hidden = true; enter();
       });
     } else enter();
