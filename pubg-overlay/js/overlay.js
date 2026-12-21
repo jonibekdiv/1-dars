@@ -312,7 +312,7 @@
     const mark = r => !mp ? '' : mp.champ === r.t.id ? 'champ' : mp.mp[r.t.id] ? 'mp' : '';
     const mv = r => !moves ? '' : moves[r.t.id] > 0 ? '<i class="up"></i>' : moves[r.t.id] < 0 ? '<i class="dn"></i>' : '<i class="eq"></i>';
     const hd = `<div class="tr h"><span></span><span>RANK</span><span></span><span></span><span class="nm">TEAMS</span>${cols.map(c => `<span>${c[0]}</span>`).join('')}</div>`;
-    const row = (r, i) => `<div class="tr ${i === 0 && !off ? 'top1 lqb' : ''} ${mark(r)}" style="animation-delay:${i * 35}ms">${i === 0 && !off ? drips('row' + r.t.id, 6) : ''}<span class="mv">${mv(r)}</span><span class="rk">#${i + 1 + off}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="nm">${esc(r.t.tag || r.t.name)}</span>${cols.map(c => `<span class="${c[2] || ''}">${c[1](r)}</span>`).join('')}</div>`;
+    const row = (r, i) => `<div class="tr ${i === 0 && !off ? 'top1 lqb' : ''} ${mark(r)}" style="animation-delay:${i * 35}ms">${i === 0 && !off ? drips('row' + r.t.id, 6) : ''}<span class="mv">${mv(r)}</span><span class="rk">#${i + 1 + off}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="nm" title="${esc(r.t.tag)}">${esc(r.t.name || r.t.tag)}</span>${cols.map(c => `<span class="${c[2] || ''}">${c[1](r)}</span>`).join('')}</div>`;
     const colHtml = part => `<div>${hd}${note}${part.map(x => row(x.r, x.i)).join('')}</div>`;
     const items = list.map((r, i) => ({ r, i }));
     return `<div class="tb lq ${two ? 'two' : ''}" style="--th:${th}px">${colHtml(items.slice(0, per))}${two ? colHtml(items.slice(per)) : ''}</div>`;
@@ -563,8 +563,23 @@
     if (!same && html && booted) sfx(s === 'champion' ? 'champ' : 'scene');
     if (setHtml(el, html) && same) el.querySelectorAll('.tr,.pc,.champ *,.pin,.hb').forEach(n => { n.style.animation = 'none'; });
     el.classList.toggle('on', !!html);
+    fitNames(el);
     snowOn(winter() && !!html);
     if (!same && html && winter()) placeSpons(el, s);
+  }
+  /* team names in the tables: a long name gets a smaller font (down to 55%) before it is cut with "…" */
+  function fitNames(el) {
+    el.querySelectorAll('.tr:not(.h) .nm').forEach(n => {
+      if (n.__fit === n.textContent) return; n.__fit = n.textContent;
+      n.style.fontSize = ''; n.classList.remove('l2');
+      if (n.scrollWidth <= n.clientWidth + 1) return;
+      const base = parseFloat(getComputedStyle(n).fontSize), row = n.parentNode.clientHeight || 60;
+      for (let k = .94; k >= .82; k -= .06) { n.style.fontSize = (base * k).toFixed(1) + 'px'; if (n.scrollWidth <= n.clientWidth + 1) return; }
+      if (/\s/.test(n.textContent.trim())) {                    // two lines, as big as still fits the row
+        n.classList.add('l2');
+        for (let k = .8; k >= .42; k -= .04) { n.style.fontSize = (base * k).toFixed(1) + 'px'; if (n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= row - 4) return; }
+      } else for (let k = .76; k >= .5; k -= .06) { n.style.fontSize = (base * k).toFixed(1) + 'px'; if (n.scrollWidth <= n.clientWidth + 1) return; }
+    });
   }
   /* winter: the sponsor plaque moves around (top-left under the title, or a column on the left edge),
      never on the penguins' walking line at the bottom; the left column is used only where nothing is in its way */
