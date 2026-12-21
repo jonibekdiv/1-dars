@@ -209,6 +209,12 @@ const U = {
   musicKey(sh) { return !sh || !sh.scene ? null : sh.scene === 'info' ? (sh.info || {}).kind : sh.scene === 'mvp1' ? 'mvp' : sh.scene; },
   PER_PAGE: 16,                                    // teams per page of a standings scene / picture
   pages(n) { return Math.max(1, Math.ceil(n / U.PER_PAGE)); },
+  /* countdowns: 1:05:30 from one hour up, 05:30 below */
+  hms(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = String(sec % 60).padStart(2, '0');
+    return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : String(m).padStart(2, '0') + ':' + s;
+  },
   mmss(sec) {
     sec = Math.max(0, Math.round(sec || 0));
     return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');

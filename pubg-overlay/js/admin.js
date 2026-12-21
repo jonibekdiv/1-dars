@@ -838,7 +838,7 @@
   const flowSteps = () => cfg.flow.filter(id => id === 'finish' || U.flowLabel(cfg, id));
   const AUTO_SEC = { champion: 12, mvp: 10, results: 14, overall: 14, maprot: 12, roster: 10, top: 10, map: 10 };   // seconds per page when "avto" is on
   function flowPatch(id) {
-    const info = k => { const p = INFO[k](), min = +ui.imin || 0; return { scene: 'info', info: { kind: k, h1: p.h1, h2: p.h2, layout: ui.ilay === 'side' ? 'side' : 'full', cd: min > 0 ? { id: U.uid(), sec: Math.round(min * 60), at: Date.now() } : null } }; };
+    const info = k => { const p = INFO[k](), min = infoMin(k); return { scene: 'info', info: { kind: k, h1: p.h1, h2: p.h2, layout: ui.ilay === 'side' ? 'side' : 'full', cd: min > 0 ? { id: U.uid(), sec: Math.round(min * 60), at: Date.now() } : null } }; };
     switch (id) {
       case 'game': return { scene: null };
       case 'champion': {
@@ -904,8 +904,8 @@
   }, 1000);
   /* ---------- phone remote ---------- */
   const pu = { key: null, since: 0, bn: {} };          // when the scene on air started (seen from here), banners shown from here
-  const minLbl = sec => +(sec / 60).toFixed(2) + ' min';
-  const mmss = sec => sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
+  const minLbl = sec => sec >= 3600 ? Math.floor(sec / 3600) + ' soat' + (sec % 3600 ? ' ' + Math.round(sec % 3600 / 60) + ' min' : '') : +(sec / 60).toFixed(2) + ' min';
+  const mmss = sec => sec >= 3600 ? U.hms(sec) : sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
   function pultHtml() {
     const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1);
     if (now !== pu.key) { pu.key = now; pu.since = Date.now(); }
@@ -978,6 +978,8 @@
       <button data-a="selfTest" class="${ui.testing ? 'on' : ''}" title="Barcha sahnalarni 3 soniyadan ko'rsatib chiqadi">${ui.testing ? '⏹ Sinovni to\'xtatish' : '🧪 Sinov: hamma sahnalar'}</button></div>`;
   }
 
+  /* break countdown: the time saved for that scene (pult "Vaqtlarni sozlash"), else the minutes typed on the panel */
+  const infoMin = k => { const s = +cfg.sceneSec['info:' + k] || 0; return s ? s / 60 : +ui.imin || 0; };
   const INFO = {
     soon: () => ({ h1: 'STARTING SOON', h2: cfg.stage }),
     next: () => ({ h1: 'NEXT MATCH', h2: 'MATCH ' + live.matchNo + ' ▪ ' + live.map }),
@@ -1009,7 +1011,7 @@
       if (v === 'vs') { if (!ui.team || !ui.team2 || ui.team === ui.team2) return alert('Ikki xil jamoani tanlang (A va B)'); o.sceneTeam = ui.team; o.sceneTeam2 = ui.team2; }
       if (v === 'mvp1') { if (d.s === 'pick' && !(sel && ix.p[sel])) return; o.mvp = { scope: d.s, pid: d.s === 'pick' ? sel : null }; }
       if (v === 'info') {
-        const p = INFO[d.k](), min = +ui.imin || 0;
+        const p = INFO[d.k](), min = infoMin(d.k);
         o.info = { kind: d.k, h1: ui.ih1.trim() || p.h1, h2: p.h2, layout: ui.ilay === 'side' ? 'side' : 'full', cd: min > 0 ? { id: U.uid(), sec: Math.round(min * 60), at: Date.now() } : null };
       }
       if (v === 'card') o.card = d.id;
@@ -1024,9 +1026,9 @@
     pEdit() { ui.pEdit = !ui.pEdit; render(); },
     pSec(d) {
       const k = d.k, cur = +cfg.sceneSec[k] || 0;
-      const v = prompt(`"${d.l}" ekranda necha MINUT tursin?\nMasalan: 1, 2, 0.5 (yarim minut).\n0 yoki bo'sh — o'zim yopaman.`, cur ? String(+(cur / 60).toFixed(2)) : '');
+      const v = prompt(`"${d.l}" ekranda necha MINUT tursin?\nMasalan: 1, 5, 0.5 (yarim minut), 90 (1,5 soat).\n0 yoki bo'sh — o'zim yopaman.`, cur ? String(+(cur / 60).toFixed(2)) : '');
       if (v === null) return;
-      const n = Math.max(0, Math.min(3600, Math.round((+v.replace(',', '.') || 0) * 60)));   // kept in seconds
+      const n = Math.max(0, Math.min(86400, Math.round((+v.replace(',', '.') || 0) * 60)));   // kept in seconds
       if (n) cfg.sceneSec[k] = n; else delete cfg.sceneSec[k];
       saveCfg(); render();
     },
