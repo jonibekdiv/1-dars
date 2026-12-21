@@ -369,8 +369,3 @@ body.pult main { padding: 0; }
 .pu .pobs .row { display: flex; gap: 6px; margin: 0; }
 .pu .pobs input { flex: 1; min-width: 0; font-size: 13px; }
 .pu .pobs small { opacity: .75; }
-.pu .pskp { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; }
-.pu .pskp input { flex: 1; min-width: 0; }
-.pu .box.sk { margin: 0 0 8px; }
-.pu .sk .g3 button { min-height: 52px; font-size: 16px; }
-.pu .sk .g3 button.pri { font-size: 20px; }

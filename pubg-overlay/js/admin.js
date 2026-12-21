@@ -574,7 +574,7 @@
       <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}">Havolani nusxalash</button></div>
       <p class="hint">Faqat "Jonli" va "Efir" bo'limlari ochiladi — jamoalar, sozlamalar va natijalarga tegib bo'lmaydi. Bu qulaylik uchun (xavfsizlik emas): yordamchi baribir admin hisobi bilan kirishi kerak.</p>
       <p class="hint">Faqat kill / nok / turg'izish uchun katta tugmali sahifa. Ikkinchi admin telefondan shu havola bilan kirib kill yozadi, siz kompyuterda banner va sahnalarni boshqarasiz. Oddiy havola avvalgidek to'liq panelni ochadi.</p></div></div>
-    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — kirganda faqat telefon pulti (sahnalar, bannerlar, o'z kill banneri) va OBS havolasini ko'radi. Emailni qo'shing — u admin sahifasida shu email bilan ro'yxatdan o'tadi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
+    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — turnirni sharhlab, YouTube / Twitch / TikTok'da strim qiladi. Kirganda OBS havolasi va pult (sahnalar, bannerlar, musiqa) ochiladi — pultni siz bilan birga boshqaradi. Killlarni admin yozadi. Emailni qo'shing — u admin sahifasida shu email bilan ro'yxatdan o'tadi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
       ${ui.admins === null ? '<p class="hint">Yuklanmoqda…</p>' : membersHtml(Store.room, ui.admins)}</div>` : ''}
     <div class="box"><h3>Zaxira nusxa</h3><p class="hint">Barcha jamoalar, rasmlar, xaritalar va natijalar bitta faylda. Turnirdan oldin va keyin saqlab qo'ying.</p>
       <div class="row"><button class="pri" data-a="backup">⬇ Zaxira faylini yuklab olish</button><label class="filebtn">⬆ Fayldan tiklash<input type="file" accept=".json,application/json" data-c="restore"></label></div>
@@ -909,17 +909,8 @@
   function pObsHtml() {
     const u = location.href.replace(/admin\.html.*$/, '') + 'overlay.html?room=' + encodeURIComponent(Store.room);
     return `<div class="pobs"><b>📺 OBS havolasi</b><div class="row"><input readonly onclick="this.select()" value="${esc(u)}"><button class="pri" data-a="copy" data-v="${esc(u)}">📋 Nusxa</button></div>
-      <small>OBS → Sources → + → <b>Browser</b> → URL ga qo'ying · 1920 × 1080</small></div>`;
-  }
-  /* streamer kill banners: pick whose banner, set the name / logo, then +1 kill on every kill */
-  function pStrmHtml() {
-    const ss = cfg.streamers, cur = ss.find(x => x.id === cfg.streamerId);
-    const head = `<h4>Strimer banneri <em>kill qilganda bosing</em></h4>`;
-    if (!ss.length) return head + `<div class="pg2"><button class="pri" data-a="pSkNew">+ Strimer profilini yaratish</button></div><p class="pnote">Nom va logo qo'yiladi — kill qilganda overlay'da shu logo bilan "×N KILL" banneri chiqadi.</p>`;
-    return head + `${ss.length > 1 ? `<select class="psel" data-pstrm="1">${ss.map(x => `<option value="${x.id}" ${x === cur ? 'selected' : ''}>${esc(x.name || 'Strimer')}</option>`).join('')}</select>` : ''}
-      ${cur ? `<div class="pskp"><span style="width:64px">${up(cur.logo, 'slogo', cur.id, 'Logo')}</span><span style="width:64px">${up(cur.logo2, 'slogo2', cur.id, 'Ikkinchi logo')}</span><input data-sk="name" data-id="${cur.id}" value="${esc(cur.name)}" placeholder="Strimer nomi"></div>` : ''}
-      ${typeof Streamer !== 'undefined' ? Streamer.mini() : ''}
-      <div class="pg2"><button data-a="pSkNew">+ Yana strimer</button><button data-a="pSkDel">✕ Shu profilni o'chirish</button></div>`;
+      <small>OBS → Sources → + → <b>Browser</b> → URL ga qo'ying · 1920 × 1080. YouTube, Twitch, TikTok — qaysi biriga strim qilsangiz ham shu overlay chiqadi.</small>
+      <small>Killlarni admin yozadi. Sahna va bannerlarni siz ham, admin ham boshqaradi — ikkalangizda bir xil ko'rinadi.</small></div>`;
   }
   function pultHtml() {
     const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1);
@@ -956,7 +947,6 @@
       <h4>Zona va musiqa</h4>
       <div class="pgrid"><button class="pt ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
         <button class="pt ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
-      ${pStrmHtml()}
       ${ROLE === 'streamer' ? '<div class="pg2" style="margin-top:18px;grid-template-columns:1fr"><button data-a="logout">Chiqish</button></div>' : `<p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p>`}</div>`;
   }
   /* a timed scene closes by itself (whichever admin page is open sees the time first; closing twice does nothing) */
@@ -1017,8 +1007,6 @@
     skAdd() { const s = { id: U.uid(), name: '', nicks: '', logo: '', logo2: '' }; cfg.streamers.push(s); if (!cfg.streamerId) cfg.streamerId = s.id; saveCfg(); render(); },
     skDel(d) { const s = cfg.streamers.find(x => x.id === d.id); if (!s || !confirm(`"${s.name || 'Strimer'}" o'chirilsinmi?`)) return; cfg.streamers = cfg.streamers.filter(x => x !== s); if (cfg.streamerId === s.id) cfg.streamerId = (cfg.streamers[0] || {}).id || null; saveCfg(); render(); },
     skUse(d) { cfg.streamerId = d.id; saveCfg(); render(); },
-    pSkNew() { const n = prompt('Strimer nomi (bannerda chiqadi):', ''); if (n === null) return; const s = { id: U.uid(), name: n.trim(), nicks: '', logo: '', logo2: '' }; cfg.streamers.push(s); cfg.streamerId = s.id; saveCfg(); render(); },
-    pSkDel() { const s = cfg.streamers.find(x => x.id === cfg.streamerId); if (s) A.skDel({ id: s.id }); },
     keepAtk() { keepAtk = !keepAtk; try { localStorage.setItem('pgo:pref:keepAtk', keepAtk ? '1' : '0'); } catch (e) { /* private mode */ } render(); },
     logEd(d) { ui.logEd = ui.logEd === d.id ? '' : d.id; render(); },
     logDel(d) { const id = d.id; ui.logEd = ''; logDel(id); },
@@ -1261,7 +1249,6 @@
   document.addEventListener('change', async e => {
     const el = e.target, d = el.dataset;
     if (d.psel) { sel = el.value || null; render(); return; }
-    if (d.pstrm) { cfg.streamerId = el.value; saveCfg(); render(); return; }
     if (d.c === 'music') { const fs = [...el.files]; el.value = ''; if (fs.length) uploadMusic(fs); return; }
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
     if (d.c) { // image uploads
