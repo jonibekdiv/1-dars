@@ -1307,3 +1307,12 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .pc .tm span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc .tm { max-width: 100%; box-sizing: border-box; padding-left: 8px; padding-right: 8px; }
 .winter .pc .tm { letter-spacing: .08em; }
+
+/* ranking tables: team names in a narrower font so full names fit; the flag keeps clear of the rank number */
+.tr:not(.h) .nm { font-family: 'Saira Extra Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: .02em; }
+.tr .rk { white-space: nowrap; text-align: right; padding-right: 6px; }
+.tr .fl { margin: 0 auto 0 4px; }
+.tb.two .tr { grid-template-columns: 14px 70px 40px 34px 1fr 48px 66px 52px 72px; }
+.tb.two .tr.h span { font-size: 13px; letter-spacing: 0; }
+.tb.two .tr:not(.h) .rk { font-size: .86em; }
+.tr:not(.h) .nm { padding-right: 8px; box-sizing: border-box; }

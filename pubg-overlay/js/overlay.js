@@ -568,17 +568,27 @@
     if (!same && html && winter()) placeSpons(el, s);
   }
   /* team names in the tables: a long name gets a smaller font (down to 55%) before it is cut with "…" */
+  const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb').forEach(n => { n.__fit = null; }); fitNames(el); } };
+  if (document.fonts) { document.fonts.addEventListener('loadingdone', refit); if (document.fonts.ready) document.fonts.ready.then(refit); }
   function fitNames(el) {
-    el.querySelectorAll('.tr:not(.h) .nm').forEach(n => {
-      if (n.__fit === n.textContent) return; n.__fit = n.textContent;
-      n.style.fontSize = ''; n.classList.remove('l2');
-      if (n.scrollWidth <= n.clientWidth + 1) return;
-      const base = parseFloat(getComputedStyle(n).fontSize), row = n.parentNode.clientHeight || 60;
-      for (let k = .94; k >= .82; k -= .06) { n.style.fontSize = (base * k).toFixed(1) + 'px'; if (n.scrollWidth <= n.clientWidth + 1) return; }
-      if (/\s/.test(n.textContent.trim())) {                    // two lines, as big as still fits the row
-        n.classList.add('l2');
-        for (let k = .8; k >= .42; k -= .04) { n.style.fontSize = (base * k).toFixed(1) + 'px'; if (n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= row - 4) return; }
-      } else for (let k = .76; k >= .5; k -= .06) { n.style.fontSize = (base * k).toFixed(1) + 'px'; if (n.scrollWidth <= n.clientWidth + 1) return; }
+    el.querySelectorAll('.tb').forEach(tb => {
+      const ns = [...tb.querySelectorAll('.tr:not(.h) .nm')], sig = ns.map(n => n.textContent).join('|');
+      if (tb.__fit === sig) return; tb.__fit = sig;
+      ns.forEach(n => { n.style.fontSize = ''; n.classList.remove('l2'); });
+      if (!ns.length) return;
+      const base = parseFloat(getComputedStyle(ns[0]).fontSize), fits = n => n.scrollWidth <= n.clientWidth + 1;
+      // one size for every name of the table (so the column looks even), never below 80%
+      let k = 1;
+      for (const n of ns) { while (k > .8 && !fits(n)) { k = Math.max(.8, k - .03); n.style.fontSize = (base * k).toFixed(1) + 'px'; } }
+      ns.forEach(n => { n.style.fontSize = (base * k).toFixed(1) + 'px'; });
+      // names still too long at that size: two lines (or smaller) for those only
+      ns.filter(n => !fits(n)).forEach(n => {
+        const row = n.parentNode.clientHeight || 60;
+        if (/\s/.test(n.textContent.trim())) {
+          n.classList.add('l2');
+          for (let q = k * .9; q >= .42; q -= .04) { n.style.fontSize = (base * q).toFixed(1) + 'px'; if (fits(n) && n.scrollHeight <= row - 4) return; }
+        } else for (let q = k - .04; q >= .5; q -= .04) { n.style.fontSize = (base * q).toFixed(1) + 'px'; if (fits(n)) return; }
+      });
     });
   }
   /* winter: the sponsor plaque moves around (top-left under the title, or a column on the left edge),
