@@ -421,7 +421,7 @@
   /* ---------- TEAMS tab ---------- */
   function teamsHtml() {
     return `<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Logo va rasmlar avtomatik kichraytiriladi.</span></div>
-      <details><summary>Ro'yxatdan tez kiritish</summary><p class="hint">Har qatorga: TEG, Jamoa nomi, davlat kodi (uz, tr, id…), o'yinchi1, o'yinchi2, o'yinchi3, o'yinchi4</p>
+      <details><summary>Ro'yxatdan tez kiritish</summary><p class="hint">Har qatorga: TEG, Jamoa nomi, davlat kodi (uz, tr, id…), o'yinchi1, o'yinchi2, o'yinchi3, o'yinchi4. Bir xil TEG qayta kiritilsa — jamoa yangilanadi (ikki marta qo'shilmaydi). # bilan boshlangan qatorlar o'tkazib yuboriladi. Esport Arena botidagi ro'yxatni shu yerga to'g'ridan-to'g'ri qo'ying.</p>
       <textarea id="bulk" placeholder="NOT, Old Not, uz, MOLODOY, RAMZES, RUZEN, MUZAFCIK"></textarea><button data-a="bulk">Qo'shish</button></details></div>
     <div class="te">${cfg.teams.map(t => `<div class="box"><div class="th">${up(t.logo, 'tlogo', t.id, 'Logo')}
       <input data-t="tag" data-id="${t.id}" value="${esc(t.tag)}" placeholder="TEG" maxlength="6"><input data-t="name" data-id="${t.id}" value="${esc(t.name)}" placeholder="Jamoa nomi">
@@ -976,11 +976,19 @@
       saveCfg(); render();
     },
     bulk() {
-      $('#bulk').value.split('\n').map(l => l.split(',').map(s => s.trim())).filter(a => a[0]).forEach(a => {
-        const pl = a.slice(3).filter(Boolean);
-        cfg.teams.push(newTeam(a[0].toUpperCase(), a[1] || a[0], a[2] || '', pl.length ? pl : null));
+      let add = 0, upd = 0;
+      $('#bulk').value.split('\n').filter(l => !/^\s*#/.test(l)).map(l => l.split(',').map(s => s.trim())).filter(a => a[0]).forEach(a => {
+        const tag = a[0].toUpperCase(), pl = a.slice(3).filter(Boolean);
+        const t = cfg.teams.find(x => String(x.tag).toUpperCase() === tag);
+        if (!t) { cfg.teams.push(newTeam(tag, a[1] || a[0], a[2] || '', pl.length ? pl : null)); add++; return; }
+        // same tag again (the list pasted once more): update it, players with the same name keep their photo
+        if (a[1]) t.name = a[1]; if (a[2]) t.flag = a[2];
+        if (pl.length) t.players = pl.map(n => t.players.find(p => p.name.toLowerCase() === n.toLowerCase()) || { id: U.uid(), name: n, photo: '' });
+        upd++;
       });
+      $('#bulk').value = '';
       saveCfg(); render();
+      alert(`Qo'shildi: ${add} ta jamoa, yangilandi: ${upd} ta.`);
     },
     charReset(d) { cfg.chars[+d.id] = ''; saveCfg(); render(); },
     delBg() { cfg.bg = ''; saveCfg(); render(); },
