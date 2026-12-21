@@ -189,6 +189,9 @@ const U = {
     { id: 'b-intro', name: 'Strim intro (tayyor)', url: 'music/intro.mp3', builtin: true }
   ],
   DEF_MUSIC_MAP: { champion: 'b-champion', soon: 'b-lobby', break: 'b-lobby', next: 'b-countdown', results: '', overall: '', mvp: '', team: '', map: '', vs: '', flight: '', highlights: '', maprot: '', casters: '', roster: '', split: '', card: '' },
+  /* logins without "@" live in Supabase Auth as <login>@pgo.login; people only ever see the login */
+  loginEmail(v) { const l = String(v || '').trim().toLowerCase(); return l.includes('@') ? l : l.replace(/\s+/g, '.') + '@pgo.login'; },
+  loginName(e) { return String(e || '').replace(/@pgo\.login$/, ''); },
   tracks(c) { return c.music.concat(U.BUILTIN_MUSIC); },
   track(c, id) { return id ? U.tracks(c).find(t => t.id === id) : null; },
   /* which music slot a scene uses: info scenes by kind, both MVP scenes share one */

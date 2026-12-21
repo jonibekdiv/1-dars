@@ -252,3 +252,13 @@ begin
 end;
 $$;
 revoke execute on function public.overlay_first_admin() from public, anon, authenticated;
+
+-- Login (email emas): "Jonibek Benayev" -> jonibek.benayev@pgo.login (foydalanuvchi faqat loginni ko'radi)
+create or replace function public.overlay_login_email(em text) returns text
+language sql immutable set search_path = '' as $$
+  select case when position('@' in l) > 0 then l else regexp_replace(l, '\s+', '.', 'g') || '@pgo.login' end
+  from (select lower(trim(coalesce(em, ''))) as l) x;
+$$;
+grant execute on function public.overlay_login_email(text) to authenticated;
+-- overlay_member_add / overlay_member_password: e := public.overlay_login_email(em); login 3–32 belgi [a-z0-9._-]
+-- (to'liq matni bazada: migration "username_logins")

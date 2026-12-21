@@ -175,7 +175,7 @@ const Store = (() => {
     },
     async user() { if (!useSb) return { email: 'local' }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
     async token() { if (!useSb) return ''; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : ''; },
-    async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); return error ? error.message : null; },
+    async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email: U.loginEmail(email), password }); return error ? error.message : null; },
     async signOut() { if (useSb) await sb.auth.signOut(); },
     /* ---------- tournaments and their admins ---------- */
     /* {email, owner}: the owner manages every tournament and its admins */

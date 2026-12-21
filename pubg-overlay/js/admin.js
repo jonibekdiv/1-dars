@@ -574,7 +574,7 @@
       <div class="row"><button data-a="copy" data-v="${esc(base + 'admin.html?' + (rq ? rq.slice(1) + '&' : '') + 'op=1')}">Havolani nusxalash</button></div>
       <p class="hint">Faqat "Jonli" va "Efir" bo'limlari ochiladi — jamoalar, sozlamalar va natijalarga tegib bo'lmaydi. Bu qulaylik uchun (xavfsizlik emas): yordamchi baribir admin hisobi bilan kirishi kerak.</p>
       <p class="hint">Faqat kill / nok / turg'izish uchun katta tugmali sahifa. Ikkinchi admin telefondan shu havola bilan kirib kill yozadi, siz kompyuterda banner va sahnalarni boshqarasiz. Oddiy havola avvalgidek to'liq panelni ochadi.</p></div></div>
-    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — turnirni sharhlab, YouTube / Twitch / TikTok'da strim qiladi. Kirganda OBS havolasi va pult (sahnalar, bannerlar, musiqa) ochiladi — pultni siz bilan birga boshqaradi. Killlarni admin yozadi. Login (email) va parol bering — u shu bilan admin sahifasidan kiradi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
+    <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — turnirni sharhlab, YouTube / Twitch / TikTok'da strim qiladi. Kirganda OBS havolasi va pult (sahnalar, bannerlar, musiqa) ochiladi — pultni siz bilan birga boshqaradi. Killlarni admin yozadi. Login va parol bering — u shu bilan admin sahifasidan kiradi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
       ${ui.admins === null ? '<p class="hint">Yuklanmoqda…</p>' : membersHtml(Store.room, ui.admins)}</div>` : ''}
     <div class="box"><h3>Zaxira nusxa</h3><p class="hint">Barcha jamoalar, rasmlar, xaritalar va natijalar bitta faylda. Turnirdan oldin va keyin saqlab qo'ying.</p>
       <div class="row"><button class="pri" data-a="backup">⬇ Zaxira faylini yuklab olish</button><label class="filebtn">⬆ Fayldan tiklash<input type="file" accept=".json,application/json" data-c="restore"></label></div>
@@ -1385,8 +1385,8 @@
   function membersHtml(r, list) {
     const owner = !!(ME && ME.owner), adm = owner || (list || []).some(m => m.email === (ME && ME.email) && m.role === 'admin');
     const rows = (list || []).map(m => { const may = owner || (adm && m.role === 'streamer');
-      return `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(m.email)}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${may ? `<button data-a="roomPw" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Yangi parol berish">🔑 Parol</button><button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`; }).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
-    return rows + (adm ? `<div class="madd"><input type="email" data-ra="${esc(r)}" placeholder="Login (email)" value="${esc(ui.add[r] || '')}" autocomplete="off"><input type="text" data-rp="${esc(r)}" placeholder="Parol (kamida 6 belgi)" value="${esc((ui.pw || {})[r] || '')}" autocomplete="off">
+      return `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(U.loginName(m.email))}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${may ? `<button data-a="roomPw" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Yangi parol berish">🔑 Parol</button><button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`; }).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
+    return rows + (adm ? `<div class="madd"><input type="text" autocapitalize="none" spellcheck="false" data-ra="${esc(r)}" placeholder="Login, masalan: jonibek.benayev" value="${esc(ui.add[r] || '')}" autocomplete="off"><input type="text" data-rp="${esc(r)}" placeholder="Parol (kamida 6 belgi)" value="${esc((ui.pw || {})[r] || '')}" autocomplete="off">
       <div class="row">${owner ? `<button data-a="roomAddAdmin" data-r="${esc(r)}" data-role="admin">+ Admin</button>` : ''}<button class="pri" data-a="roomAddAdmin" data-r="${esc(r)}" data-role="streamer">+ Strimer</button></div></div>
       <p class="hint">Har bir foydalanuvchiga o'z paroli. Login va parolni unga o'zingiz yuborasiz — u shu bilan admin sahifasidan kiradi.</p>` : '');
   }
@@ -1397,11 +1397,11 @@
     try { list = ROOMS = await Store.rooms(); } catch (e) { msg = 'Turnirlar yuklanmadi: ' + e.message; }
     const members = await Promise.all(list.map(r => Store.roomAdmins(r.room)));
     const roleOf = i => ME.owner ? 'owner' : ((members[i] || []).find(m => m.email === ME.email) || {}).role || 'admin';
-    $('#main').innerHTML = `<div class="pick"><div class="phd"><h2>Turnirlar</h2><span class="hint">${esc(ME.email)} · ${ME.owner ? '<b>asosiy admin</b>' : list.length && list.every((r, i) => roleOf(i) === 'streamer') ? 'strimer' : 'turnir admini'}</span><button data-a="logout">Chiqish</button></div>
+    $('#main').innerHTML = `<div class="pick"><div class="phd"><h2>Turnirlar</h2><span class="hint">${esc(U.loginName(ME.email))} · ${ME.owner ? '<b>asosiy admin</b>' : list.length && list.every((r, i) => roleOf(i) === 'streamer') ? 'strimer' : 'turnir admini'}</span><button data-a="logout">Chiqish</button></div>
       ${msg ? `<div class="box warn">${esc(msg)}</div>` : ''}
       ${ME.owner ? `<div class="box"><h3>Yangi turnir</h3><div class="row"><input data-u="newRoom" placeholder="Turnir nomi, masalan: ASADBEK SCRIMS" value="${esc(ui.newRoom)}"><button class="pri" data-a="roomNew">+ Ochish</button></div>
         <p class="hint">Har bir turnirning jamoalari, natijalari, OBS havolasi va jadval sahifasi alohida — boshqa turnirlar bilan aralashmaydi.</p></div>` : ''}
-      ${!list.length ? `<div class="box"><p>${ME.owner ? 'Hali turnir yo\'q — yuqorida yangisini oching.' : 'Sizga hali turnir biriktirilmagan. Asosiy admin sizning emailingizni (<b>' + esc(ME.email) + '</b>) turnirga qo\'shishi kerak, keyin sahifani yangilang.'}</p></div>` : ''}
+      ${!list.length ? `<div class="box"><p>${ME.owner ? 'Hali turnir yo\'q — yuqorida yangisini oching.' : 'Sizga hali turnir biriktirilmagan. Asosiy admin sizning loginingizni (<b>' + esc(U.loginName(ME.email)) + '</b>) turnirga qo\'shishi kerak, keyin sahifani yangilang.'}</p></div>` : ''}
       <div class="rooms">${list.map((r, i) => { const role = roleOf(i), obsUrl = base + 'overlay.html?room=' + encodeURIComponent(r.room), href = 'admin.html?room=' + encodeURIComponent(r.room);
         if (role === 'streamer') return `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><span class="rtag streamer">🎮 Strimer</span></div>
           <div class="row"><a class="btn pri" href="${href}&p=1" style="flex:1;text-align:center">🎮 Pultni ochish →</a></div>
@@ -1425,22 +1425,22 @@
     async roomAddAdmin(d) {
       ui.pw = ui.pw || {};
       const e = (ui.add[d.r] || '').trim(), pw = (ui.pw[d.r] || '').trim();
-      if (!e) return alert('Avval login (email) ni yozing'); if (pw.length < 6) return alert('Parol kamida 6 belgi bo\'lsin');
+      if (!e) return alert('Avval loginni yozing'); if (pw.length < 6) return alert('Parol kamida 6 belgi bo\'lsin');
       const err = await Store.addRoomAdmin(d.r, e, d.role, pw); if (err) return alert(err);
       ui.add[d.r] = ''; ui.pw[d.r] = '';
       const link = location.href.replace(/admin\.html.*$/, '') + 'admin.html';
-      const msg = `Kirish: ${link}\nLogin: ${e.toLowerCase()}\nParol: ${pw}`;
+      const msg = `Kirish: ${link}\nLogin: ${U.loginName(U.loginEmail(e))}\nParol: ${pw}`;
       try { await navigator.clipboard.writeText(msg); } catch (x) { /* not allowed: shown below */ }
       alert(`${d.role === 'streamer' ? 'Strimer' : 'Admin'} qo'shildi. Unga yuboring (nusxalandi):\n\n${msg}`);
       membersChanged();
     },
     async roomPw(d) {
-      const pw = prompt(`${d.v} uchun yangi parol (kamida 6 belgi):`, ''); if (pw === null) return;
+      const pw = prompt(`${U.loginName(d.v)} uchun yangi parol (kamida 6 belgi):`, ''); if (pw === null) return;
       if (pw.trim().length < 6) return alert('Parol kamida 6 belgi bo\'lsin');
       const err = await Store.setMemberPassword(d.r, d.v, pw.trim()); if (err) return alert(err);
-      alert(`Parol o'zgardi.\nLogin: ${d.v}\nParol: ${pw.trim()}`);
+      alert(`Parol o'zgardi.\nLogin: ${U.loginName(d.v)}\nParol: ${pw.trim()}`);
     },
-    async roomDelAdmin(d) { if (!confirm(d.v + ' bu turnirdan olib tashlansinmi?')) return; const err = await Store.delRoomAdmin(d.r, d.v); if (err) return alert(err); membersChanged(); }
+    async roomDelAdmin(d) { if (!confirm(U.loginName(d.v) + ' bu turnirdan olib tashlansinmi?')) return; const err = await Store.delRoomAdmin(d.r, d.v); if (err) return alert(err); membersChanged(); }
   });
   document.addEventListener('input', e => { if (e.target.dataset.ra) ui.add[e.target.dataset.ra] = e.target.value; if (e.target.dataset.rp) (ui.pw = ui.pw || {})[e.target.dataset.rp] = e.target.value; });
   async function membersChanged() { if (started) { ui.admins = await Store.roomAdmins(Store.room); render(); } else picker(); }
@@ -1471,7 +1471,7 @@
       $('#loginForm').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.target, err = await Store.signIn(f.email.value, f.password.value);
-        if (err) { $('#loginErr').textContent = /invalid login/i.test(err) ? 'Email yoki parol noto\'g\'ri. Parolni turnir admini beradi.' : err; return; }
+        if (err) { $('#loginErr').textContent = /invalid login/i.test(err) ? 'Login yoki parol noto\'g\'ri. Login va parolni turnir admini beradi.' : err; return; }
         $('#login').hidden = true; enter();
       });
     } else enter();
