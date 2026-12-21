@@ -422,7 +422,8 @@
   function teamsHtml() {
     return `<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Logo va rasmlar avtomatik kichraytiriladi.</span></div>
       <details><summary>Ro'yxatdan tez kiritish</summary><p class="hint">Har qatorga: TEG, Jamoa nomi, davlat kodi (uz, tr, id…), o'yinchi1, o'yinchi2, o'yinchi3, o'yinchi4. Bir xil TEG qayta kiritilsa — jamoa yangilanadi (ikki marta qo'shilmaydi). # bilan boshlangan qatorlar o'tkazib yuboriladi. Esport Arena botidagi ro'yxatni shu yerga to'g'ridan-to'g'ri qo'ying.</p>
-      <textarea id="bulk" placeholder="NOT, Old Not, uz, MOLODOY, RAMZES, RUZEN, MUZAFCIK"></textarea><button data-a="bulk">Qo'shish</button></details></div>
+      <textarea id="bulk" placeholder="NOT, Old Not, uz, MOLODOY, RAMZES, RUZEN, MUZAFCIK"></textarea><button data-a="bulk">Qo'shish</button></details>
+      <div class="row" style="margin-top:8px"><button class="pri" data-a="clipTeams">📋 Nusxalangan ro'yxatni kiritish</button><span class="hint">Botdan yoki agentdan ro'yxatni nusxalang — shu tugma bilan bir bosishda kiriting.</span></div></div>
     <div class="te">${cfg.teams.map(t => `<div class="box"><div class="th">${up(t.logo, 'tlogo', t.id, 'Logo')}
       <input data-t="tag" data-id="${t.id}" value="${esc(t.tag)}" placeholder="TEG" maxlength="6"><input data-t="name" data-id="${t.id}" value="${esc(t.name)}" placeholder="Jamoa nomi">
       <input data-t="flag" data-id="${t.id}" value="${esc(t.flag || '')}" placeholder="uz" maxlength="2" title="Davlat kodi"><button class="dng" data-a="delTeam" data-id="${t.id}">✕</button></div>
@@ -673,6 +674,52 @@
   }
   function csv(name, rows) {
     download(name, new Blob(['﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }));
+  }
+  /* A team list: one team per line "TAG, Team name, uz, Nick1, Nick2, Nick3, Nick4" (tabs from a spreadsheet work too,
+     "#" lines are notes), or JSON [{tag, name, flag, players: ["Nick", …]}]. The same tag again updates that team. */
+  function parseTeams(txt) {
+    txt = String(txt || '').replace(/^\uFEFF/, '').trim();
+    if (/^[\[{]/.test(txt)) {
+      try {
+        let j = JSON.parse(txt); if (!Array.isArray(j)) j = j.teams || [];
+        return j.filter(t => t && (t.tag || t.name)).map(t => ({ tag: String(t.tag || t.name).trim(), name: String(t.name || t.tag).trim(), flag: String(t.flag || t.country || '').trim().toLowerCase(),
+          players: (t.players || []).map(p => String(typeof p === 'string' ? p : (p && (p.name || p.nick)) || '').trim()).filter(Boolean) }));
+      } catch (e) { return []; }
+    }
+    return txt.split(/\r?\n/).filter(l => l.trim() && !/^\s*#/.test(l))
+      .map(l => l.split(l.includes('\t') ? '\t' : ',').map(x => x.trim()))
+      .filter(a => a[0]).map(a => ({ tag: a[0], name: a[1] || a[0], flag: (a[2] || '').toLowerCase(), players: a.slice(3).filter(Boolean) }));
+  }
+  function importTeams(txt, ask) {
+    const list = parseTeams(txt);
+    if (!list.length) { alert('Ro\'yxat topilmadi. Har qatorda: TEG, Jamoa nomi, uz, Nik1, Nik2, Nik3, Nik4'); return false; }
+    const has = t => cfg.teams.some(x => String(x.tag).toUpperCase() === t.tag.toUpperCase());
+    const nNew = list.filter(t => !has(t)).length;
+    if (ask && !confirm(`${list.length} ta jamoa topildi (yangi: ${nNew}, yangilanadi: ${list.length - nNew}).\nXona: ${Store.room}\n\n` +
+      list.slice(0, 20).map(t => `${t.tag} — ${t.name} (${t.players.length})`).join('\n') + (list.length > 20 ? '\n…' : '') + '\n\nKiritilsinmi?')) return false;
+    let add = 0, upd = 0;
+    list.forEach(a => {
+      const tag = a.tag.toUpperCase().slice(0, 8), t = cfg.teams.find(x => String(x.tag).toUpperCase() === tag);
+      if (!t) { cfg.teams.push(newTeam(tag, a.name, a.flag, a.players.length ? a.players : null)); add++; return; }
+      // same tag again (the list pasted once more): update it, players with the same name keep their photo
+      if (a.name) t.name = a.name;
+      if (a.flag) t.flag = a.flag;
+      if (a.players.length) t.players = a.players.map(n => t.players.find(p => p.name.toLowerCase() === n.toLowerCase()) || { id: U.uid(), name: n, photo: '' });
+      upd++;
+    });
+    saveCfg(); tab = 'teams'; render();
+    setTimeout(() => alert(`✔ Qo'shildi: ${add} ta jamoa, yangilandi: ${upd} ta.`), 50);
+    return true;
+  }
+  /* admin.html#import=… from the bot: "z" + base64url(deflate-raw(text)) or "t" + base64url(text) */
+  async function hashImport() {
+    const m = location.hash.match(/^#import=([zt])([A-Za-z0-9_-]+)/); if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const bin = Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      const txt = m[1] === 'z' ? await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(bin);
+      importTeams(txt, true);
+    } catch (e) { alert('Havoladagi ro\'yxat o\'qilmadi: ' + e.message); }
   }
   function newTeam(tag, name, flag, players) {
     return { id: U.uid(), tag: tag || 'TAG', name: name || '', flag: flag || '', logo: '', players: (players || ['Player 1', 'Player 2', 'Player 3', 'Player 4']).map(n => ({ id: U.uid(), name: n, photo: '' })) };
@@ -975,20 +1022,11 @@
       for (let i = 1; i <= 16; i++) cfg.teams.push(newTeam('T' + String(i).padStart(2, '0'), 'Team ' + i, codes[i - 1], [1, 2, 3, 4].map(n => `T${i}_Player${n}`)));
       saveCfg(); render();
     },
-    bulk() {
-      let add = 0, upd = 0;
-      $('#bulk').value.split('\n').filter(l => !/^\s*#/.test(l)).map(l => l.split(',').map(s => s.trim())).filter(a => a[0]).forEach(a => {
-        const tag = a[0].toUpperCase(), pl = a.slice(3).filter(Boolean);
-        const t = cfg.teams.find(x => String(x.tag).toUpperCase() === tag);
-        if (!t) { cfg.teams.push(newTeam(tag, a[1] || a[0], a[2] || '', pl.length ? pl : null)); add++; return; }
-        // same tag again (the list pasted once more): update it, players with the same name keep their photo
-        if (a[1]) t.name = a[1]; if (a[2]) t.flag = a[2];
-        if (pl.length) t.players = pl.map(n => t.players.find(p => p.name.toLowerCase() === n.toLowerCase()) || { id: U.uid(), name: n, photo: '' });
-        upd++;
-      });
-      $('#bulk').value = '';
-      saveCfg(); render();
-      alert(`Qo'shildi: ${add} ta jamoa, yangilandi: ${upd} ta.`);
+    bulk() { if (importTeams($('#bulk').value, false)) $('#bulk').value = ''; },
+    async clipTeams() {
+      let txt = '';
+      try { txt = await navigator.clipboard.readText(); } catch (e) { txt = prompt('Ro\'yxatni shu yerga qo\'ying (Ctrl+V):') || ''; }
+      importTeams(txt, true);
     },
     charReset(d) { cfg.chars[+d.id] = ''; saveCfg(); render(); },
     delBg() { cfg.bg = ''; saveCfg(); render(); },
@@ -1247,6 +1285,7 @@
       o.title = n.overlay ? `Overlay hozir ${n.overlay} joyda ochiq (OBS yoki brauzer)` : 'OBS\'dagi overlay sahifasi ochiq emas yoki internetdan uzilgan';
     });
     render();
+    hashImport();
   }
   /* ---------- tournaments page (owner: all tournaments + their admins; admin: own tournaments) ---------- */
   const base = location.href.replace(/admin\.html.*$/, '');

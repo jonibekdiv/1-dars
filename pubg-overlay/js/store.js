@@ -5,7 +5,9 @@ const Store = (() => {
   const C = window.OVERLAY_CONFIG || {};
   const q = new URLSearchParams(location.search);
   const roomParam = (q.get('room') || '').toLowerCase();
-  const room = roomParam || C.room || 'main';
+  // a team list opened from the bot (admin.html#import=…) carries no ?room: it goes to the room this browser used last
+  const lastRoom = (() => { try { if (roomParam) localStorage.setItem('pgo:lastRoom', roomParam); return localStorage.getItem('pgo:lastRoom') || ''; } catch (e) { return ''; } })();
+  const room = roomParam || (/^#import=/.test(location.hash) && lastRoom) || C.room || 'main';
   const useSb = !!(C.supabaseUrl && C.supabaseKey && window.supabase);
   const realtime = !window.OVERLAY_NO_REALTIME;      // the public page only polls, to keep realtime slots free
   const TABLE = 'overlay_state', KEYS = ['config', 'live', 'history', 'maps'];
