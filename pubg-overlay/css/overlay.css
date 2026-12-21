@@ -1274,3 +1274,9 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .bn::before { bottom: -18px; }
 .winter #telim { top: 250px; }
 .winter .sc.flt > .mascot { display: none; }
+
+/* countdown finished -> "BIROZDAN SO'NG" */
+.info .cd.done b, .sdc .cd.done b { font-size: 120px; letter-spacing: .04em; white-space: nowrap; }
+.winter .info .cd.done b, .winter .sdc .cd.done b { font-size: 120px; }
+.winter .sdc .cd.done b, .winter .sc.wt .info .cd.done b { font-size: 88px; }
+.cd.done .cdl { display: none; }

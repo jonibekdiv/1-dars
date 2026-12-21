@@ -514,7 +514,13 @@
     if (cd.id === infoId) return;
     infoId = cd.id; infoEnd = booted ? Date.now() + cd.sec * 1000 : cd.at + cd.sec * 1000;
   }
-  setInterval(() => { const el = $('cd'); if (el && infoEnd) el.textContent = U.hms(Math.max(0, (infoEnd - Date.now()) / 1000)); }, 250);
+  setInterval(() => {
+    const el = $('cd'); if (!el || !infoEnd) return;
+    const left = (infoEnd - Date.now()) / 1000, done = left <= 0, box = el.parentNode;
+    const t = done ? "BIROZDAN SO'NG" : U.hms(left);
+    if (el.textContent !== t) el.textContent = t;
+    if (box && box.classList.contains('done') !== done) box.classList.toggle('done', done);
+  }, 250);
   /* A scene change is covered by a liquid wipe (stinger): the new scene appears while the screen is covered */
   let pendKey = null;
   function renderScene() {
