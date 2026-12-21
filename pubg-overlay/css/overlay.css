@@ -1303,3 +1303,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .tb.two .tr { grid-template-columns: 16px 72px 34px 36px 1fr 50px 68px 54px 74px; }
 .tb.two .tr.h span { white-space: nowrap; font-size: 15px; }
 .tr .nm.l2 { white-space: normal; line-height: .95; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+/* top fraggers: the team NAME under the player (long names stay on one line, cut with "…") */
+.pc .tm span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc .tm { max-width: 100%; box-sizing: border-box; padding-left: 8px; padding-right: 8px; }
+.winter .pc .tm { letter-spacing: .08em; }

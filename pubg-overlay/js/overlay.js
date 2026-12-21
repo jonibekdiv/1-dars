@@ -334,7 +334,7 @@
     const e = ix.p[pid]; if (!e) return '';
     const tot = U.playerTotals(cfg, H(), live)[pid] || { k: 0, kn: 0, dmg: 0, surv: 0, n: 0 };
     return `<div class="pc lq" style="animation-delay:${i * 90}ms"><div class="ph">${(ph => img(ph.src, ph.def ? 'def' : ''))(U.photo(e.t, e.p))}${withTeam ? `<div class="rkn">#${i + 1}</div>` : ''}</div><div class="nm lqb">${drips('pc' + pid, 4)}${esc(e.p.name)}</div>` +
-      (withTeam ? `<div class="tm">${e.t.logo ? img(e.t.logo) : ''}${esc(e.t.tag)}</div>` : '') +
+      (withTeam ? `<div class="tm">${e.t.logo ? img(e.t.logo) : ''}<span>${esc(e.t.name || e.t.tag)}</span></div>` : '') +
       `<dl><div>ELIMS<dd>${tot.k}</dd></div><div>DAMAGE<dd>${Math.round(tot.dmg)}</dd></div><div>KNOCKS<dd>${tot.kn}</dd></div><div>AVG. SURV.<dd>${tot.n ? U.mmss(tot.surv / tot.n) : '--:--'}</dd></div></dl></div>`;
   }
   function sceneHtml() {
