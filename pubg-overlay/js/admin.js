@@ -857,7 +857,7 @@
   }
   function flowApply(i, o) {
     const mus = sceneMusic(Object.assign({}, live.show, o)), at = Date.now();      // computed once: act() may run twice
-    act(() => { Object.assign(live.show, o); live.show.flowI = i; live.show.flowAt = at; live.show.flowW = me; if (mus) live.show.music = U.clone(mus); }, true);
+    act(() => { Object.assign(live.show, o); live.show.sceneEnd = null; live.show.flowI = i; live.show.flowAt = at; live.show.flowW = me; if (mus) live.show.music = U.clone(mus); }, true);
   }
   let flowBusy = false;
   async function flowNext() {
@@ -910,38 +910,48 @@
     if (now !== pu.key) { pu.key = now; pu.since = Date.now(); }
     const nxtK = st[(fi + 1) % st.length], nxt = nxtK ? (nxtK === 'finish' ? U.FLOW_LABELS.finish : U.flowLabel(cfg, nxtK)) : '—';
     const label = now ? (sh.scene === 'info' ? ((sh.info || {}).h1 || 'Info') : sh.scene === 'card' ? ((cfg.cards.find(c => c.id === sh.card) || {}).h1 || 'Karta') : (PT.find(x => (x[3] || x[0]) === now) || [0, 0, now])[2]) : "O'yin (sahna yo'q)";
-    // the scene on air: counts down when "avto" will move it on, otherwise shows how long it has been on screen
-    const auto = cfg.autoFlow && sh.flowAt && st[fi] && AUTO_SEC[st[fi]] && sh.scene === st[fi] ? sh.flowAt + AUTO_SEC[st[fi]] * 1000 : 0;
+    // the scene on air: counts down when it closes by itself (its own time, or "avto"), otherwise shows how long it has been on screen
+    const auto = sh.sceneEnd || (cfg.autoFlow && sh.flowAt && st[fi] && AUTO_SEC[st[fi]] && sh.scene === st[fi] ? sh.flowAt + AUTO_SEC[st[fi]] * 1000 : 0);
     const timer = auto ? `<b class="ptm" data-end="${auto}"></b>` : `<b class="ptm el" data-since="${pu.since}"></b>`;
-    const tile = ([k, ic, l, key, ex]) => { const on = now === (key || k);
-      return `<button class="pt ${on ? 'on' : ''}" data-a="scene" data-v="${on ? '' : k}" ${ex || ''}><i>${ic}</i><span>${l}</span>${on ? timer : ''}</button>`; };
-    const tg = (k, ic, l) => `<button class="pt sw ${sh[k] ? 'on' : ''}" data-a="show" data-v="${k}"><i>${ic}</i><span>${l}</span><u>${sh[k] ? 'YONIQ' : "O'CHIQ"}</u></button>`;
+    const ed = !!ui.pEdit;
+    const tile = ([k, ic, l, key, ex]) => { const kk = key || k, on = now === kk, sec = +cfg.sceneSec[kk] || 0;
+      if (ed) return `<button class="pt ed" data-a="pSec" data-k="${esc(kk)}" data-l="${l}"><i>${ic}</i><span>${l}</span><b class="psec">${sec ? sec + 's' : '∞'}</b></button>`;
+      return `<button class="pt ${on ? 'on' : ''}" data-a="scene" data-v="${on ? '' : k}" ${ex || ''}><i>${ic}</i><span>${l}</span>${on ? timer : sec ? `<b class="psec">${sec}s</b>` : ''}</button>`; };
+    const tg = (k, ic, l) => `<button class="pt sw ${sh[k] ? 'on' : ''}" data-a="show" data-v="${k}"><i>${ic}</i><span>${l}<u>${sh[k] ? 'YONIQ' : "O'CHIQ"}</u></span></button>`;
     const m = MU(), tr = U.track(cfg, m.id), se = sel && ix.p[sel], t = Date.now();
     const players = gridTeams().map(tm => `<optgroup label="${esc(tm.tag)}">${tm.players.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(tm.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
     const bn = (v, ic, l) => { const end = pu.bn[v] > t ? pu.bn[v] : 0;
-      return `<button class="pt sm ${end ? 'on' : ''}" ${se ? '' : 'disabled'} data-a="bn" data-v="${v}"><i>${ic}</i><span>${l}</span>${end ? `<b class="ptm" data-end="${end}"></b>` : ''}</button>`; };
-    const z = live.zone, zEnd = z ? z.at + z.sec * 1000 : 0, zOn = zEnd > t;
-    return `<div class="pu">
-      <div class="pnow"><small>HOZIR EKRANDA</small><b>${esc(label)}</b>${now ? timer.replace('class="ptm', 'class="ptm big') : ''}</div>
+      return `<button class="pt ${end ? 'on' : ''}" ${se ? '' : 'disabled'} data-a="bn" data-v="${v}"><i>${ic}</i><span>${l}</span>${end ? `<b class="ptm" data-end="${end}"></b>` : ''}</button>`; };
+    const z = live.zone, zEnd = z ? z.at + z.sec * 1000 : 0, zOn = zEnd > t, obs = $('#obs');
+    return `<div class="pbar ${now ? 'live' : ''}"><div><small>${obs && !obs.hidden ? esc(obs.textContent) : 'EKRANDA'}</small><b>${esc(label)}</b></div>${now ? timer.replace('class="ptm', 'class="ptm big') + '<button class="px" data-a="scene" data-v="">✕</button>' : ''}</div>
+      <div class="pu">
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
-      <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button data-a="scene" data-v="" ${now ? '' : 'disabled'}>✕ Sahnani yopish</button></div>
-      <h4>O'yin ustida</h4>
-      <div class="pgrid two">${tg('ranking', '📊', 'Reyting')}${tg('lower', '▭', 'Pastki banner')}${tg('wwcd', '🏁', 'Final jamoalar')}${tg('sound', '🔊', 'Ovoz')}</div>
-      <h4>Sahnalar <em>bosilgani qizil · qayta bossangiz yopiladi</em></h4>
+      <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${ed ? 'on' : ''}" data-a="pEdit">${ed ? '✔ Tayyor' : '⏱ Vaqtlarni sozlash'}</button></div>
+      ${ed ? '<p class="pnote">Sahnani bosing va necha soniya turishini yozing. Bir marta yoziladi — eslab qolinadi. ∞ — o\'zingiz yopasiz.</p>' : ''}
+      <h4>Sahnalar <em>${ed ? 'vaqtni o\'zgartirish' : 'qayta bossangiz yopiladi'}</em></h4>
       <div class="pgrid">${PT.map(tile).join('')}${cfg.cards.map(x => tile(['card', '🧾', esc(x.h1 || 'Karta'), 'card:' + x.id, `data-id="${x.id}"`])).join('')}</div>
+      <h4>O'yin ustida</h4>
+      <div class="pgrid">${tg('ranking', '📊', 'Reyting')}${tg('lower', '▭', 'Pastki banner')}${tg('wwcd', '🏁', 'Final jamoalar')}${tg('sound', '🔊', 'Ovoz')}</div>
       <h4>Bannerlar <em>6 soniya chiqadi</em></h4>
       <select class="psel" data-psel="1"><option value="">— o'yinchini tanlang —</option>${players}</select>
-      <div class="pgrid two">${bn('airdrop', '🪂', 'Airdrop')}${bn('stealer', '🥷', 'Elim stealer')}${bn('rampage', '🔥', 'Rampage')}${bn('domination', '👑', 'Domination')}</div>
+      <div class="pgrid">${bn('airdrop', '🪂', 'Airdrop')}${bn('stealer', '🥷', 'Elim stealer')}${bn('rampage', '🔥', 'Rampage')}${bn('domination', '👑', 'Domination')}</div>
       <h4>Zona va musiqa</h4>
-      <div class="pg2"><button class="pt sm ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
-        <button class="pt sm ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
+      <div class="pgrid"><button class="pt ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
+        <button class="pt ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
       <p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p></div>`;
   }
+  /* a timed scene closes by itself (whichever admin page is open sees the time first; closing twice does nothing) */
+  let endDone = 0;
+  setInterval(() => {
+    const e = ready && live.show.scene && live.show.sceneEnd;
+    if (!e || e === endDone || Date.now() < e) return;
+    endDone = e; A.scene({});
+  }, 500);
   /* live seconds on the pressed buttons; a finished banner / zone goes back to normal */
   setInterval(() => {
     if (!PULT || !ready) return;
     const t = Date.now(); let stale = false;
-    document.querySelectorAll('.pu .ptm').forEach(el => {
+    document.querySelectorAll('#main .ptm').forEach(el => {
       if (el.dataset.end) { const left = Math.ceil((+el.dataset.end - t) / 1000); if (left <= 0) stale = true; el.textContent = Math.max(0, left) + 's'; }
       else el.textContent = mmss(Math.floor((t - +el.dataset.since) / 1000));
     });
@@ -1007,7 +1017,17 @@
       const key = sceneKey(Object.assign({}, live.show, o));
       const closing = !v || sceneKey(live.show) === key;
       const mus = sceneMusic(closing ? null : Object.assign({}, live.show, o));    // computed once: act() may run twice
-      act(() => { if (closing) live.show.scene = null; else Object.assign(live.show, o); if (mus) live.show.music = U.clone(mus); });
+      const sec = closing ? 0 : +cfg.sceneSec[key] || 0, end = sec ? Date.now() + sec * 1000 : null;   // a timed scene closes by itself
+      act(() => { if (closing) live.show.scene = null; else Object.assign(live.show, o); live.show.sceneEnd = end; if (mus) live.show.music = U.clone(mus); });
+    },
+    pEdit() { ui.pEdit = !ui.pEdit; render(); },
+    pSec(d) {
+      const k = d.k, cur = +cfg.sceneSec[k] || 0;
+      const v = prompt(`"${d.l}" ekranda necha soniya tursin?\n0 yoki bo'sh — o'zim yopaman.`, cur ? String(cur) : '');
+      if (v === null) return;
+      const n = Math.max(0, Math.min(3600, Math.round(+v.replace(',', '.') || 0)));
+      if (n) cfg.sceneSec[k] = n; else delete cfg.sceneSec[k];
+      saveCfg(); render();
     },
     flowNext, flowBack,
     delMascot() { cfg.mascot = ''; saveCfg(); render(); },

@@ -39,6 +39,7 @@ const U = {
     c.casters = [0, 1].map(i => Object.assign({ name: '', sub: 'SHARHLOVCHI' }, (c.casters || [])[i]));
     c.flow = (Array.isArray(c.flow) && c.flow.length ? c.flow : U.FLOW_DEF).filter(x => typeof x === 'string');
     c.autoFlow = !!c.autoFlow;
+    c.sceneSec = c.sceneSec && typeof c.sceneSec === 'object' ? c.sceneSec : {};   // seconds a scene stays before it closes by itself (0 / none: until closed)
     c.theme = c.theme === 'winter' ? 'winter' : 'red';
     c.music = Array.isArray(c.music) ? c.music : [];               // playlist: [{id, name, url}]
     c.musicMap = Object.assign({}, U.DEF_MUSIC_MAP, c.musicMap);     // scene -> track that starts by itself
