@@ -327,7 +327,7 @@ body.pult main { padding: 0; }
 .pnow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-radius: 18px; background: linear-gradient(135deg, #1b222d, #141a23); border: 1px solid #2a3340; }
 .pnow small { width: 100%; font-size: 11px; letter-spacing: 1.6px; color: #8b95a5; font-weight: 700; }
 .pnow b { flex: 1; font-size: 22px; line-height: 1.15; }
-.pnow .px { min-height: 40px; padding: 0 14px; background: #2a1116; border-color: #5a1d27; color: #ff8a98; font-weight: 700; }
+.pnow .px, .pnow .x0 { min-height: 40px; padding: 0 14px; background: #2a1116; border-color: #5a1d27; color: #ff8a98; font-weight: 700; }
 .pgo { width: 100%; margin-top: 12px; min-height: 84px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   font-size: 24px !important; font-weight: 800; letter-spacing: 1px; color: #fff; border: 0; border-radius: 20px !important;
   background: linear-gradient(180deg, #ff2f4b, var(--acc) 60%, #9e0d22); box-shadow: 0 10px 30px rgba(208, 20, 44, .35), inset 0 1px 0 rgba(255, 255, 255, .25); }
@@ -360,3 +360,11 @@ body.pult main { padding: 0; }
 .pgrid.two .pt.sw i { font-size: 24px; }
 .pu a { color: #8b95a5; }
 @media (max-width: 360px) { .pgrid { grid-template-columns: 1fr 1fr; } }
+.pu h4 em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; color: #5f6b7c; margin-left: 6px; }
+.pt { position: relative; }
+.pt .ptm { position: absolute; top: 6px; right: 6px; min-width: 34px; padding: 2px 7px; border-radius: 99px; background: rgba(0, 0, 0, .35); color: #fff; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pt .ptm.el::before, .pnow .ptm.el::before { content: '⏱ '; font-weight: 400; }
+.pnow .ptm { flex: none;  padding: 6px 12px; border-radius: 99px; background: var(--acc); color: #fff; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pnow b:first-of-type { min-width: 0; }
+.pg2 .pt.sm { min-height: 78px !important; flex-direction: row; gap: 10px; }
+.pg2 .pt.sm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }

@@ -903,34 +903,51 @@
     flowNext();
   }, 1000);
   /* ---------- phone remote ---------- */
+  const pu = { key: null, since: 0, bn: {} };          // when the scene on air started (seen from here), banners shown from here
+  const mmss = sec => sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
   function pultHtml() {
-    const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1), cur = fi >= 0 ? st[fi] : null;
+    const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1);
+    if (now !== pu.key) { pu.key = now; pu.since = Date.now(); }
     const nxtK = st[(fi + 1) % st.length], nxt = nxtK ? (nxtK === 'finish' ? U.FLOW_LABELS.finish : U.flowLabel(cfg, nxtK)) : '—';
     const label = now ? (sh.scene === 'info' ? ((sh.info || {}).h1 || 'Info') : sh.scene === 'card' ? ((cfg.cards.find(c => c.id === sh.card) || {}).h1 || 'Karta') : (PT.find(x => (x[3] || x[0]) === now) || [0, 0, now])[2]) : "O'yin (sahna yo'q)";
-    const tile = ([k, ic, l, key, ex]) => `<button class="pt ${now === (key || k) ? 'on' : ''}" data-a="scene" data-v="${k}" ${ex || ''}><i>${ic}</i><span>${l}</span></button>`;
+    // the scene on air: counts down when "avto" will move it on, otherwise shows how long it has been on screen
+    const auto = cfg.autoFlow && sh.flowAt && st[fi] && AUTO_SEC[st[fi]] && sh.scene === st[fi] ? sh.flowAt + AUTO_SEC[st[fi]] * 1000 : 0;
+    const timer = auto ? `<b class="ptm" data-end="${auto}"></b>` : `<b class="ptm el" data-since="${pu.since}"></b>`;
+    const tile = ([k, ic, l, key, ex]) => { const on = now === (key || k);
+      return `<button class="pt ${on ? 'on' : ''}" data-a="scene" data-v="${on ? '' : k}" ${ex || ''}><i>${ic}</i><span>${l}</span>${on ? timer : ''}</button>`; };
     const tg = (k, ic, l) => `<button class="pt sw ${sh[k] ? 'on' : ''}" data-a="show" data-v="${k}"><i>${ic}</i><span>${l}</span><u>${sh[k] ? 'YONIQ' : "O'CHIQ"}</u></button>`;
-    const m = MU(), tr = U.track(cfg, m.id), c = sh.cam, se = sel && ix.p[sel];
-    const players = gridTeams().map(t => `<optgroup label="${esc(t.tag)}">${t.players.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(t.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
-    const bn = (v, ic, l) => `<button class="pt sm" ${se ? '' : 'disabled'} data-a="bn" data-v="${v}"><i>${ic}</i><span>${l}</span></button>`;
+    const m = MU(), tr = U.track(cfg, m.id), se = sel && ix.p[sel], t = Date.now();
+    const players = gridTeams().map(tm => `<optgroup label="${esc(tm.tag)}">${tm.players.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(tm.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+    const bn = (v, ic, l) => { const end = pu.bn[v] > t ? pu.bn[v] : 0;
+      return `<button class="pt sm ${end ? 'on' : ''}" ${se ? '' : 'disabled'} data-a="bn" data-v="${v}"><i>${ic}</i><span>${l}</span>${end ? `<b class="ptm" data-end="${end}"></b>` : ''}</button>`; };
+    const z = live.zone, zEnd = z ? z.at + z.sec * 1000 : 0, zOn = zEnd > t;
     return `<div class="pu">
-      <div class="pnow"><small>HOZIR EKRANDA</small><b>${esc(label)}</b>${now ? '<button class="px" data-a="scene" data-v="">✕ Yopish</button>' : ''}</div>
+      <div class="pnow"><small>HOZIR EKRANDA</small><b>${esc(label)}</b>${now ? timer.replace('class="ptm', 'class="ptm big') : ''}</div>
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
-      <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${cfg.autoFlow ? 'on' : ''}" data-a="flowAuto">⏱ Avto: ${cfg.autoFlow ? 'ha' : "yo'q"}</button></div>
+      <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button data-a="scene" data-v="" ${now ? '' : 'disabled'}>✕ Sahnani yopish</button></div>
       <h4>O'yin ustida</h4>
       <div class="pgrid two">${tg('ranking', '📊', 'Reyting')}${tg('lower', '▭', 'Pastki banner')}${tg('wwcd', '🏁', 'Final jamoalar')}${tg('sound', '🔊', 'Ovoz')}</div>
-      <h4>Sahnalar</h4>
+      <h4>Sahnalar <em>bosilgani qizil · qayta bossangiz yopiladi</em></h4>
       <div class="pgrid">${PT.map(tile).join('')}${cfg.cards.map(x => tile(['card', '🧾', esc(x.h1 || 'Karta'), 'card:' + x.id, `data-id="${x.id}"`])).join('')}</div>
-      <h4>Bannerlar</h4>
+      <h4>Bannerlar <em>6 soniya chiqadi</em></h4>
       <select class="psel" data-psel="1"><option value="">— o'yinchini tanlang —</option>${players}</select>
       <div class="pgrid two">${bn('airdrop', '🪂', 'Airdrop')}${bn('stealer', '🥷', 'Elim stealer')}${bn('rampage', '🔥', 'Rampage')}${bn('domination', '👑', 'Domination')}</div>
-      <h4>Zona</h4>
-      <div class="pg2"><button class="on" data-a="zone">⭕ Zona ${esc(String(ui.zone))} s</button><button data-a="zoneOff">⏹ To'xtatish</button></div>
-      <h4>Musiqa</h4>
-      <div class="pmu"><span>${tr ? esc(tr.name) : 'Tanlanmagan'}</span><div class="pg3"><button data-a="muPrev">⏮</button><button class="${m.playing ? 'on' : ''}" data-a="muToggle">${m.playing ? '⏸' : '▶'}</button><button data-a="muNext">⏭</button></div></div>
-      <h4>Kamera</h4>
-      <div class="pg2"><button class="${c.on ? 'on' : ''}" data-a="cam" data-k="on" data-v="${c.on ? '' : '1'}">🎥 ${c.on ? 'Ekranda — yashirish' : 'Kamerani chiqarish'}</button></div>
+      <h4>Zona va musiqa</h4>
+      <div class="pg2"><button class="pt sm ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
+        <button class="pt sm ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
       <p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p></div>`;
   }
+  /* live seconds on the pressed buttons; a finished banner / zone goes back to normal */
+  setInterval(() => {
+    if (!PULT || !ready) return;
+    const t = Date.now(); let stale = false;
+    document.querySelectorAll('.pu .ptm').forEach(el => {
+      if (el.dataset.end) { const left = Math.ceil((+el.dataset.end - t) / 1000); if (left <= 0) stale = true; el.textContent = Math.max(0, left) + 's'; }
+      else el.textContent = mmss(Math.floor((t - +el.dataset.since) / 1000));
+    });
+    const a = document.activeElement;
+    if (stale && !(a && a.tagName === 'SELECT')) render();
+  }, 500);
   /* key, icon, label, active key, extra attributes */
   const PT = [['info', '⏳', 'Tez orada', 'info:soon', 'data-k="soon"'], ['info', '☕', 'Tanaffus', 'info:break', 'data-k="break"'], ['info', '⏭', 'Keyingi match', 'info:next', 'data-k="next"'],
     ['flight', '✈', "Uchish yo'li"], ['map', '📍', 'Xarita (drop)'], ['results', '📋', 'Match natijasi'], ['overall', '🏆', 'Umumiy reyting'],
@@ -1041,6 +1058,7 @@
     zoneOff() { act(() => { live.zone = null; }); },
     bn(d) {
       if (!sel || !ix.p[sel]) return;
+      if (PULT) pu.bn[d.v] = Date.now() + 6000;
       const t = teamOf(sel), k = P(sel).k || 0;
       const b = { type: d.v, pid: sel };
       if (d.v === 'sharp') b.v = ui.dist;
