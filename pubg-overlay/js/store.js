@@ -137,7 +137,7 @@ const Store = (() => {
         else if (listeners[r.key]) load(r.key).then(d => d && emit(r.key, d));
       })
       .subscribe(st => {
-        if (st === 'SUBSCRIBED') { setStatus('ok'); KEYS.forEach(k => listeners[k] && load(k).then(d => d && emit(k, d))); }
+        if (st === 'SUBSCRIBED') { setStatus('ok'); Object.keys(listeners).forEach(k => load(k).then(d => d && emit(k, d))); }
         else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') setStatus('error', 'Aloqa uzildi, qayta ulanmoqda…');
       });
   }

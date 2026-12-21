@@ -464,7 +464,8 @@
     <div class="cols"><div class="box"><h3>Umumiy reyting — ${esc(cfg.stage)} (${sh.matches.length} match)</h3>
       ${mp.on ? `<p class="hint">Match point: <b>${mp.target}</b> ochko. ${mp.champ ? `🏆 Chempion: <b>${esc((ix.t[mp.champ] || {}).name || '')}</b>` : `Match point'dagi jamoalar: <b>${Object.keys(mp.mp).map(id => esc((ix.t[id] || {}).tag)).join(', ') || 'hali yo\'q'}</b>`}</p>` : ''}
       <div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>WWCD</th><th>O'rin ochko</th><th>Kill</th><th>Jami</th></tr>${ov.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${esc(r.t.tag)} — ${esc(r.t.name)}${mark(r)}</td><td>${r.wwcd}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>
-      <div class="row" style="margin-top:10px"><select data-u="pngFmt" title="PNG o'lchami">${Object.entries(PNG_FMT).map(([k, v]) => `<option value="${k}" ${(ui.pngFmt || '') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select><button class="pri" data-a="pngOverall">🖼 PNG: umumiy reyting</button><button data-a="pngMatch">🖼 PNG: oxirgi match</button><button data-a="csvTeams">CSV: jamoalar</button><button data-a="csvPlayers">CSV: o'yinchilar</button></div></div>
+      <div class="row" style="margin-top:10px"><select data-u="pngFmt" title="PNG o'lchami">${Object.entries(PNG_FMT).map(([k, v]) => `<option value="${k}" ${(ui.pngFmt || '') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select><button data-a="csvTeams">CSV: jamoalar</button><button data-a="csvPlayers">CSV: o'yinchilar</button></div>
+      <h3 style="margin-top:14px">🖼 Natija rasmlari (PNG)</h3>${pngBtns()}</div>
       <div class="box"><h3>O'yinchilar (yakunlangan matchlar)</h3><div class="tw"><table><tr><th>#</th><th class="l">O'yinchi</th><th>Kill</th><th>Nok</th><th>Damage</th><th>O'rt. yashash</th></tr>
       ${players.slice(0, 30).map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.e.t.tag)} · ${esc(x.e.p.name)}</td><td>${x.s.k}</td><td>${x.s.kn}</td><td>${Math.round(x.s.dmg)}</td><td>${x.s.n ? U.mmss(x.s.surv / x.s.n) : '-'}</td></tr>`).join('')}</table></div></div></div>
     <div class="box"><h3>Yakunlangan matchlar — ${esc(cfg.stage)}</h3>${hist.matches.map(m => (m.sid || 'main') !== cfg.stageId ? '' : `<details class="fm"><summary>Match ${m.no} — ${esc(m.map || '')} <small>· ${m.at ? new Date(m.at).toLocaleTimeString().slice(0, 5) : ''}</small></summary>${tbl(U.matchRows(cfg, m))}<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="dng" data-a="delMatch" data-id="${esc(U.mid(m))}">🗑 Match ${m.no} natijasini o'chirish</button></div></details>`).join('') || '<p class="hint">Hali yo\'q.</p>'}</div>
@@ -611,7 +612,7 @@
   let ready = false;                                 // nothing is drawn before the tournament's data has really been read
   function render() {
     if (!ready) return;
-    if (PULT) { $('#main').innerHTML = pultHtml(); return; }
+    if (PULT) { $('#main').innerHTML = pultHtml(); syncPrev(); return; }
     document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === tab); if (OP) b.hidden = !/^(live|efir)$/.test(b.dataset.v); });
     if (OP && !/^(live|efir)$/.test(tab)) tab = 'live';
     $('#undo').disabled = !undo.length;
@@ -743,27 +744,52 @@
     c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; c.drawImage(img, (f[1] - w) / 2, (f[2] - h) / 2, w, h); URL.revokeObjectURL(img.src);
     return new Promise(r => cv.toBlob(r, 'image/png'));
   }
-  async function png(kind) {
+  /* result pictures: overall, any finished match (per map), top fraggers (whole stage or one match) */
+  async function png(kind, mid) {
     const sh = SH();
     if (!sh.matches.length) return alert('Hali yakunlangan match yo\'q');
-    const last = sh.matches[sh.matches.length - 1], overall = kind === 'overall';
+    const one = mid ? sh.matches.find(m => U.mid(m) === mid) : null;
+    if (mid && !one) return alert('Match topilmadi');
+    const last = one || sh.matches[sh.matches.length - 1], overall = kind === 'overall', frag = kind === 'frag';
+    const W = cfg.theme === 'winter', brand = { logo: cfg.logo, title: cfg.title, pos: cfg.brand.pos, size: cfg.brand.size, name: cfg.brand.name };
+    const fmt = ui.pngFmt || '', sfx = fmt ? '-' + fmt : '';
+    if (frag) {
+      const tot = U.playerTotals(cfg, one ? { matches: [one] } : sh, null);
+      const ids = Object.keys(tot).filter(id => ix.p[id] && (tot[id].k || tot[id].dmg || tot[id].kn)).sort((a, b) => (tot[b].k - tot[a].k) || (tot[b].dmg - tot[a].dmg) || (tot[b].kn - tot[a].kn)).slice(0, 10);
+      if (!ids.length) return alert('O\'yinchi statistikasi yo\'q');
+      const e0 = ix.p[ids[0]];
+      const blob = await Exporter.ranking({
+        title: 'TOP FRAGGERS', sub: one ? [cfg.stage, 'MATCH ' + one.no, one.map] : [cfg.stage, sh.matches.length + ' MATCH'], winter: W,
+        brand, sponsors: cfg.sponsors, bg: cfg.bg, nameHead: 'PLAYERS', heads: ['TEAM', 'KNOCKS', 'DAMAGE', 'ELIMS.'],
+        hero: { rank: 1, name: e0.p.name, tag: e0.t.tag, flag: U.flagUrl(e0.t.flag), logo: e0.t.logo, photos: [U.photo(e0.t, e0.p)] }, first: true,
+        rows: ids.map((id, i) => { const e = ix.p[id], st = tot[id]; return { rank: i + 1, mv: null, flag: U.flagUrl(e.t.flag), logo: e.t.logo, name: e.p.name, cols: [e.t.tag, st.kn, Math.round(st.dmg), st.k] }; })
+      });
+      return blob ? download('top-fraggers' + (one ? '-match-' + one.no : '') + sfx + '.png', await fitBlob(blob, fmt)) : alert('Rasm yaratilmadi');
+    }
     const rows = overall ? U.overall(cfg, sh) : U.matchRows(cfg, last);
     const mp = U.matchPoint(cfg, sh), moves = {};
     if (overall && sh.matches.length > 1) { const before = U.overall(cfg, { matches: sh.matches.slice(0, -1) }); rows.forEach((r, i) => { moves[r.t.id] = before.findIndex(x => x.t.id === r.t.id) - i; }); }
     const pages = U.pages(rows.length);
     for (let pg = 0; pg < pages; pg++) {
-    const part = rows.slice(pg * U.PER_PAGE, (pg + 1) * U.PER_PAGE), off = pg * U.PER_PAGE;
-    const blob = await Exporter.ranking({
-      title: overall ? 'OVERALL RANKING' : 'MATCH RESULTS',
-      sub: (overall ? [cfg.stage, 'POST MATCH ' + sh.matches.length] : [cfg.stage, 'MATCH ' + last.no, last.map]).concat(pages > 1 ? [(pg + 1) + '/' + pages] : []),
-      brand: { logo: cfg.logo, title: cfg.title, pos: cfg.brand.pos, size: cfg.brand.size, name: cfg.brand.name }, sponsors: cfg.sponsors, bg: cfg.bg,
-      note: overall && mp.on && !pg ? 'MATCH POINT TARGET ' + mp.target : '',
-      hero: { rank: off + 1, name: part[0].t.name || part[0].t.tag, tag: part[0].t.tag, flag: U.flagUrl(part[0].t.flag), logo: part[0].t.logo, photos: part[0].t.players.map(p => U.photo(part[0].t, p)) }, first: !pg,
-      rows: part.map((r, i) => ({ rank: off + i + 1, mv: overall ? (moves[r.t.id] || 0) : null, flag: U.flagUrl(r.t.flag), logo: r.t.logo, tag: r.t.tag || r.t.name, mark: overall && mp.champ === r.t.id ? 'champ' : overall && mp.mp[r.t.id] ? 'mp' : '', cols: [overall ? r.wwcd : (r.wwcd ? '●' : '0'), r.pp, r.elims, r.total] }))
-    });
-    if (blob) download((overall ? 'overall' : 'match-' + last.no) + (pages > 1 ? '-' + (pg + 1) : '') + (ui.pngFmt ? '-' + ui.pngFmt : '') + '.png', await fitBlob(blob, ui.pngFmt || '')); else return alert('Rasm yaratilmadi');
-    if (pg < pages - 1) await new Promise(r => setTimeout(r, 400));   // browsers drop downloads fired at the same instant
+      const part = rows.slice(pg * U.PER_PAGE, (pg + 1) * U.PER_PAGE), off = pg * U.PER_PAGE;
+      const blob = await Exporter.ranking({
+        title: overall ? 'OVERALL RANKING' : 'MATCH RESULTS', winter: W,
+        sub: (overall ? [cfg.stage, 'POST MATCH ' + sh.matches.length] : [cfg.stage, 'MATCH ' + last.no, last.map]).concat(pages > 1 ? [(pg + 1) + '/' + pages] : []),
+        brand, sponsors: cfg.sponsors, bg: cfg.bg,
+        note: overall && mp.on && !pg ? 'MATCH POINT TARGET ' + mp.target : '',
+        hero: { rank: off + 1, name: part[0].t.name || part[0].t.tag, tag: part[0].t.tag, flag: U.flagUrl(part[0].t.flag), logo: part[0].t.logo, photos: part[0].t.players.map(p => U.photo(part[0].t, p)) }, first: !pg,
+        rows: part.map((r, i) => ({ rank: off + i + 1, mv: overall ? (moves[r.t.id] || 0) : null, flag: U.flagUrl(r.t.flag), logo: r.t.logo, tag: r.t.tag, name: r.t.name || r.t.tag, mark: overall && mp.champ === r.t.id ? 'champ' : overall && mp.mp[r.t.id] ? 'mp' : '', cols: [overall ? r.wwcd : (r.wwcd ? '●' : '0'), r.pp, r.elims, r.total] }))
+      });
+      if (blob) download((overall ? 'overall' : 'match-' + last.no + (last.map ? '-' + String(last.map).toLowerCase().replace(/[^a-z0-9]+/g, '-') : '')) + (pages > 1 ? '-' + (pg + 1) : '') + sfx + '.png', await fitBlob(blob, fmt)); else return alert('Rasm yaratilmadi');
+      if (pg < pages - 1) await new Promise(r => setTimeout(r, 400));   // browsers drop downloads fired at the same instant
     }
+  }
+  /* buttons for every picture: overall, top fraggers, and each finished match of the stage (one per map) */
+  function pngBtns() {
+    const ms = SH().matches;
+    if (!ms.length) return '<p class="hint">Rasmlar birinchi match yakunlangandan keyin chiqadi.</p>';
+    return `<div class="pngb"><button class="pri" data-a="pngOverall">🏆 Overall</button><button class="pri" data-a="pngFrag">🎯 Top Fraggers</button></div>
+      <div class="pngm">${ms.map(m => `<div><b>Match ${m.no}</b><span>${esc(m.map || '—')}</span><button data-a="pngMatch" data-id="${esc(U.mid(m))}">🖼 Natija</button><button data-a="pngFrag" data-id="${esc(U.mid(m))}">🎯 Fraggers</button></div>`).join('')}</div>`;
   }
 
   /* a manual choice ends the scene music */
@@ -906,8 +932,35 @@
   const minLbl = sec => sec >= 3600 ? Math.floor(sec / 3600) + ' soat' + (sec % 3600 ? ' ' + Math.round(sec % 3600 / 60) + ' min' : '') : +(sec / 60).toFixed(2) + ' min';
   const mmss = sec => sec >= 3600 ? U.hms(sec) : sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
   /* the OBS address of this tournament, on top of the streamer's remote */
+  /* this user's own badge on the overlay (overlay.html?s=<login>): key brand:<login> of the tournament */
+  const myKey = () => ME ? U.loginName(ME.email).toLowerCase().replace(/[^a-z0-9._-]+/g, '-') : '';
+  let myBrand = null;
+  async function loadMyBrand() { if (myKey()) { myBrand = (await Store.load('brand:' + myKey())) || { name: '', logo: '', pos: 'tl', size: 'm', on: true }; render(); } }
+  const saveMyBrand = () => { if (myKey() && myBrand) Store.set('brand:' + myKey(), myBrand); };
+  const ovUrl = (extra) => location.href.replace(/admin\.html.*$/, '') + 'overlay.html?room=' + encodeURIComponent(Store.room) + (ROLE === 'streamer' && myKey() ? '&s=' + encodeURIComponent(myKey()) : '') + (extra || '');
+  function pBrandHtml() {
+    if (ROLE !== 'streamer' || !myBrand) return '';
+    const b = myBrand, o = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+    return `<h4>🎨 Mening brendim <em>faqat sizning OBS'ingizda</em></h4>
+      <div class="pbrand"><div class="row"><span class="pblg">${up(b.logo, 'mybrand', '', 'Logo yuklash')}</span><input data-mb="name" placeholder="Kanal / strimer nomi" maxlength="40" value="${esc(b.name || '')}"></div>
+      <div class="row"><select data-mb="pos">${o('tl', '↖ Chap tepa', b.pos)}${o('tr', '↗ O\'ng tepa', b.pos)}${o('bl', '↙ Chap past', b.pos)}${o('br', '↘ O\'ng past', b.pos)}</select>
+        <select data-mb="size">${o('s', 'Kichik', b.size)}${o('m', 'O\'rta', b.size || 'm')}${o('l', 'Katta', b.size)}</select></div>
+      <div class="row"><label class="chk"><input type="checkbox" data-mb="on" ${b.on !== false ? 'checked' : ''}> Ekranda ko'rsatish</label>${b.logo ? '<button class="dng" data-a="mbDelLogo">Logoni o\'chirish</button>' : ''}</div>
+      <small>Natijalar hammaga bir xil, logo va nom faqat sizning overlay'ingizda chiqadi.</small></div>`;
+  }
+  /* live preview of the overlay inside the remote: kept outside #main so re-rendering does not reload it */
+  let prevOn = (() => { try { return localStorage.getItem('pgo:pprev') === '1'; } catch (e) { return false; } })();
+  function syncPrev() {
+    let box = document.getElementById('pprev');
+    if (!PULT || !prevOn || !ready) { if (box) box.remove(); return; }
+    const src = ovUrl('&preview=1&mute=1');
+    if (box && box.dataset.src === src) return;
+    if (!box) { box = document.createElement('div'); box.id = 'pprev'; $('#main').parentNode.insertBefore(box, $('#main')); }
+    box.dataset.src = src;
+    box.innerHTML = `<div class="pv"><iframe src="${esc(src)}" title="Overlay" loading="eager"></iframe></div><button data-a="pPrev" title="Yopish">✕ Ko'rinishni yopish</button>`;
+  }
   function pObsHtml() {
-    const u = location.href.replace(/admin\.html.*$/, '') + 'overlay.html?room=' + encodeURIComponent(Store.room);
+    const u = ovUrl();
     return `<div class="pobs"><b>📺 OBS havolasi</b><div class="row"><input readonly onclick="this.select()" value="${esc(u)}"><button class="pri" data-a="copy" data-v="${esc(u)}">📋 Nusxa</button></div>
       <small>OBS → Sources → + → <b>Browser</b> → URL ga qo'ying · 1920 × 1080. YouTube, Twitch, TikTok — qaysi biriga strim qilsangiz ham shu overlay chiqadi.</small>
       <small>Killlarni admin yozadi. Sahna va bannerlarni siz ham, admin ham boshqaradi — ikkalangizda bir xil ko'rinadi.</small></div>`;
@@ -935,6 +988,8 @@
       <div class="pu">
       ${ROLE === 'streamer' ? pObsHtml() : ''}
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
+      <div class="pg2"><button class="${prevOn ? 'on' : ''}" data-a="pPrev">👁 ${prevOn ? 'Ko\'rinishni yopish' : 'Jonli ko\'rinish'}</button><button data-a="pngOpen">🖼 Natija rasmlari</button></div>
+      ${ui.pPng ? `<div class="ppng">${pngBtns()}</div>` : ''}
       <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${ed ? 'on' : ''}" data-a="pEdit">${ed ? '✔ Tayyor' : '⏱ Vaqtlarni sozlash'}</button></div>
       ${ed ? '<p class="pnote">Sahnani bosing va necha minut turishini yozing. Bir marta yoziladi — eslab qolinadi. ∞ — o\'zingiz yopasiz.</p>' : ''}
       <h4>Sahnalar <em>${ed ? 'vaqtni o\'zgartirish' : 'qayta bossangiz yopiladi'}</em></h4>
@@ -947,6 +1002,7 @@
       <h4>Zona va musiqa</h4>
       <div class="pgrid"><button class="pt ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
         <button class="pt ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
+      ${pBrandHtml()}
       ${ROLE === 'streamer' ? '<div class="pg2" style="margin-top:18px;grid-template-columns:1fr"><button data-a="logout">Chiqish</button></div>' : `<p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p>`}</div>`;
   }
   /* a timed scene closes by itself (whichever admin page is open sees the time first; closing twice does nothing) */
@@ -1032,6 +1088,9 @@
       act(() => { if (closing) live.show.scene = null; else Object.assign(live.show, o); live.show.sceneEnd = end; if (mus) live.show.music = U.clone(mus); });
     },
     pEdit() { ui.pEdit = !ui.pEdit; render(); },
+    pPrev() { prevOn = !prevOn; try { localStorage.setItem('pgo:pprev', prevOn ? '1' : '0'); } catch (e) { /* ignore */ } render(); },
+    pngOpen() { ui.pPng = !ui.pPng; render(); },
+    mbDelLogo() { if (myBrand) { myBrand.logo = ''; saveMyBrand(); render(); } },
     pSec(d) {
       const k = d.k, cur = +cfg.sceneSec[k] || 0;
       const v = prompt(`"${d.l}" ekranda necha MINUT tursin?\nMasalan: 1, 5, 0.5 (yarim minut), 90 (1,5 soat).\n0 yoki bo'sh — o'zim yopaman.`, cur ? String(+(cur / 60).toFixed(2)) : '');
@@ -1170,7 +1229,8 @@
     copy(d) { navigator.clipboard && navigator.clipboard.writeText(d.v); },
     async logout() { await Store.signOut(); location.reload(); },
     pngOverall() { png('overall'); },
-    pngMatch() { png('match'); },
+    pngMatch(d) { png('match', d.id); },
+    pngFrag(d) { png('frag', d.id); },
     csvTeams() { csv('standings.csv', [['Rank', 'Tag', 'Team', 'WWCD', 'Place pts', 'Elims', 'Total']].concat(U.overall(cfg, SH()).map((r, i) => [i + 1, r.t.tag, r.t.name, r.wwcd, r.pp, r.elims, r.total]))); },
     csvPlayers() {
       const tot = U.playerTotals(cfg, SH(), null);
@@ -1251,6 +1311,8 @@
     if (d.psel) { sel = el.value || null; render(); return; }
     if (d.c === 'music') { const fs = [...el.files]; el.value = ''; if (fs.length) uploadMusic(fs); return; }
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
+    if (d.mb && myBrand) { myBrand[d.mb] = d.mb === 'on' ? el.checked : d.mb === 'name' ? el.value.slice(0, 40) : el.value; saveMyBrand(); render(); return; }
+    if (d.c === 'mybrand') { const f = el.files[0]; if (!f || !myBrand) return; const src = await readImage(f, 360, .86); if (!src) return alert('Rasm o\'qilmadi'); myBrand.logo = src; saveMyBrand(); render(); return; }
     if (d.c) { // image uploads
       const f = el.files[0]; if (!f) return;
       const src = await readImage(f, d.c === 'char' ? 760 : d.c === 'bg' ? 1920 : d.c === 'mapimg' ? 1100 : d.c === 'mascot' ? 500 : d.c === 'sponsor' || d.c === 'slogo' || d.c === 'slogo2' ? 360 : d.c === 'pphoto' ? 400 : 200, d.c === 'mapimg' || d.c === 'bg' ? .86 : .82);
@@ -1460,6 +1522,7 @@
       if (!PULT) return location.replace('admin.html?room=' + encodeURIComponent(r.room) + '&p=1');   // a streamer only gets the remote
       document.body.classList.add('strm');
     }
+    if (ROLE === 'streamer') loadMyBrand();
     $('#roomsBtn').hidden = false; $('#roomName').textContent = r.name; document.title = r.name + ' — Admin';
     await Store.init();
     start();

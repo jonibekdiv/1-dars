@@ -1316,3 +1316,14 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .tb.two .tr.h span { font-size: 13px; letter-spacing: 0; }
 .tb.two .tr:not(.h) .rk { font-size: .86em; }
 .tr:not(.h) .nm { padding-right: 8px; box-sizing: border-box; }
+
+/* streamer's own badge (overlay.html?s=<login>) */
+#sbrand { z-index: 40; display: flex; align-items: center; gap: 14px; padding: 10px 22px 10px 12px; border-radius: 16px; background: linear-gradient(180deg, rgba(20, 24, 34, .82), rgba(8, 10, 16, .82)); border: 2px solid var(--acc, #d0142c); box-shadow: 0 8px 22px rgba(0, 0, 0, .45); color: #fff; font: 800 30px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .5px; max-width: 520px; }
+#sbrand.hide { display: none; }
+#sbrand img { height: 64px; max-width: 200px; object-fit: contain; }
+#sbrand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sbrand.sz-s { font-size: 22px; } #sbrand.sz-s img { height: 44px; }
+#sbrand.sz-l { font-size: 40px; } #sbrand.sz-l img { height: 90px; }
+#sbrand.sb-tl { left: 30px; top: 30px; } #sbrand.sb-tr { right: 30px; top: 30px; }
+#sbrand.sb-bl { left: 30px; bottom: 30px; } #sbrand.sb-br { right: 30px; bottom: 30px; }
+.winter #sbrand { background: linear-gradient(180deg, rgba(22, 52, 92, .85), rgba(8, 22, 44, .85)); border-color: #8fd3ff; }

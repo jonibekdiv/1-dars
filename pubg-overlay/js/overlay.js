@@ -11,6 +11,8 @@
   const rows = {}; let prevElims = {};
 
   if (q.has('preview')) document.body.classList.add('preview');
+  const MUTE = q.has('mute');                                     // the preview inside the remote: no sound at all
+  const SKEY = (q.get('s') || '').toLowerCase().replace(/[^a-z0-9._-]/g, '');   // this streamer's own logo + name (brand:<login>)
   /* the 1920x1080 picture is scaled to fit the browser source and centred, so a source of another
      shape (1920x1200, 1280x1024 …) still shows everything instead of sticking to the top-left corner */
   function fit() {
@@ -65,6 +67,7 @@
   let ac = null;
   window.__sfx = [];
   function sfx(kind) {
+    if (MUTE) return;
     if (kind.startsWith('sk') ? live.show.skSound === false : !live.show.sound) return;     // streamer kill sounds have their own switch
     window.__sfx.push(kind);
     if (kind.startsWith('sk')) { SkFx.sound(kind); return; }                  // streamer kill sounds live in skfx.js
@@ -618,6 +621,16 @@
     setHtml(el, `<div class="cf"><i class="rec"></i></div>${tag}`);
   }
 
+  /* the streamer's own badge (logo + name) in a corner, on top of the game and the scenes */
+  let sbrand = null;
+  function renderSBrand() {
+    const el = $('sbrand'), b = sbrand || {};
+    if (!SKEY || b.on === false || (!b.logo && !b.name)) { el.className = 'w hide'; setHtml(el, ''); return; }
+    el.className = 'w sb-' + (/^(tl|tr|bl|br)$/.test(b.pos) ? b.pos : 'tl') + ' sz-' + (/^(s|m|l)$/.test(b.size) ? b.size : 'm');
+    setHtml(el, `${b.logo ? img(b.logo) : ''}${b.name ? `<span>${esc(b.name)}</span>` : ''}`);
+  }
+  if (SKEY) Store.on('brand:' + SKEY, d => { sbrand = d; renderSBrand(); });
+
   function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); }
 
   /* ---------- music (one <audio>; the admin's state decides track, pause, volume, mode) ---------- */
@@ -656,6 +669,7 @@
     muSrc = src; au.src = src; return true;
   }
   async function takeMusic() {
+    if (MUTE) return;
     const m = Object.assign({ id: null, playing: false, vol: 70, mode: 'list', cmd: null }, live.show.music);
     const vol = Math.max(0, Math.min(1, (+m.vol || 0) / 100));
     au.loop = m.auto ? m.auto === 'loop' : m.mode === 'one';      // scene music: loops, the champion fanfare plays once
@@ -697,6 +711,7 @@
     cfg = U.normConfig(c); ix = U.index(cfg); hist = U.normHist(h); lastHist = JSON.stringify(h);
     live = U.normLive(l); lastLive = JSON.stringify(l);
     applyTheme(); takeBanners(); takeZone(); takeInfo(); renderAll(); takeMusic();
+    if (SKEY) { sbrand = await Store.load('brand:' + SKEY); renderSBrand(); Store.poll(15000, ['brand:' + SKEY]); }
     booted = true;
     Store.poll(7000);
     if (!q.has('preview')) Store.presence(U.uid(), 'overlay');   // the admin's preview tab is not OBS                          // lets the admin panel show "OBS connected"
