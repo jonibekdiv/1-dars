@@ -125,6 +125,8 @@ admin qaysi varoq ekranda turishini tanlaydi (sahna ochilganda doim 1-varoqdan b
 
 ### Yangi imkoniyatlar
 
+Hammasi adminning **✨ Yangi** bo'limida (telefonda "✨ Yangi" tugmasi). Xarita, Efir va Strimer bo'limlari **Yana ▾** ichida.
+
 - **MVP kartasi:** match yakunlanganda eng yaxshi o'yinchi 12 soniya efirda chiqadi (Sozlamalarda o'chiriladi).
 - **Homiylar sahnasi:** "🤝 Homiylar" tugmasi barcha logolarni ekranga chiqaradi.
 - **Story rasm:** natija rasmlarida "1080×1920" tanlansa, Instagram/Telegram story uchun vertikal rasm yaratiladi (pultda "📱 Story").

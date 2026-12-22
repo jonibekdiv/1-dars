@@ -516,7 +516,7 @@
         <h3 style="margin-top:12px">OBS'da oynalar joyi (1920×1080)</h3>
         <p class="hint">Highlights / kameralar / o'yin OBS'da overlay <b>ostiga</b> shu o'lchamda qo'yiladi — ramka o'rtasi shaffof:</p>
         <div class="obswin">${OBS_WIN.map(w => `<div><b>${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div></div></div>
-      ${pollHtml()}
+      
       <div class="box"><h3>🧾 Info kartalar (Prize Pool, Challenge Rewards…)</h3>
         <p class="hint">Har bir qatorni <b>Nomi | Qiymati</b> ko'rinishida yozing. Kartalar efir tartibiga qo'shiladi.</p>
         ${cfg.cards.map(c => `<div class="crdedit"><div class="row"><input data-cd="${c.id}:h1" placeholder="Sarlavha (PRIZE POOL)" value="${esc(c.h1)}"><input data-cd="${c.id}:h2" placeholder="Kichik sarlavha" value="${esc(c.h2)}"><input data-cd="${c.id}:big" placeholder="Katta son (4000$)" value="${esc(c.big)}" style="max-width:150px"><button class="dng" data-a="cardDel" data-id="${c.id}">🗑</button></div>
@@ -623,10 +623,31 @@
       <div class="g2"><button class="pri" data-a="pollNew">${p ? 'Yangi so\'rov' : 'Boshlash'}</button><button data-a="pollOpen" ${p ? '' : 'disabled'}>${p && !p.open ? 'Qayta ochish' : 'Ovozni yopish'}</button>
       <button class="${p && p.show ? 'on' : ''}" data-a="pollShow" ${p ? '' : 'disabled'}>${p && p.show ? 'Efirda: YOQIQ' : 'Efirda ko\'rsatish'}</button><button data-a="pollLink">🔗 Havolani nusxalash</button></div></div>`;
   }
+  /* everything that was added lately, in one place (the "Yangi" tab and the same button on the phone) */
+  function newHtml() {
+    const rq = location.search ? '?room=' + encodeURIComponent(Store.room) : '', on = live.show.scene === 'sponsors';
+    const box = (title, text, body) => `<div class="box"><h3>${title}</h3><p class="hint">${text}</p>${body}</div>`;
+    const check = (g, v, label) => `<div class="row"><label><span><input type="checkbox" data-g="${g}" ${v ? 'checked' : ''}> ${label}</span></label></div>`;
+    const link = (href, label) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
+    const has = SH().matches.length;
+    return `<div class="news">
+      ${pollHtml()}
+      ${box('📱 Story rasmi', has ? 'Instagram va Telegram story uchun vertikal rasm.' : 'Birinchi match yakunlangandan keyin chiqadi.', `<div class="g2"><button class="pri" data-a="story" data-v="overall" ${has ? '' : 'disabled'}>🏆 Umumiy reyting</button><button class="pri" data-a="story" data-v="frag" ${has ? '' : 'disabled'}>🎯 Top fraggers</button></div>`)}
+      ${box('🤝 Homiylar ekrani', cfg.sponsors.length ? 'Barcha homiy logolarini efirga chiqaradi.' : "Avval Sozlamalar bo'limida homiy logosini yuklang.", `<button class="${on ? 'on' : 'pri'}" data-a="scene" data-v="${on ? '' : 'sponsors'}" ${cfg.sponsors.length || on ? '' : 'disabled'}>${on ? 'Ekrandan yopish' : "Efirga chiqarish"}</button>`)}
+      ${box('⭐ MVP kartasi', 'Match yakunlanganda eng yaxshi o\'yinchi efirga chiqadi.', check('mvpCard', cfg.auto.mvpCard, "O'zi chiqsin"))}
+      ${box('👥 Jamoa va o\'yinchi sahifalari', 'Jadvalda jamoa yoki o\'yinchi nomini bosing.', link('table.html' + rq, 'Jadvalni ochish'))}
+      ${box('🗂 Turnirlar arxivi', 'Chempionlar va rekordlar sahifasi.', check('archive', cfg.archive, "Bu turnir arxivda ko'rinsin") + link('archive.html' + rq, 'Arxivni ochish'))}
+    </div>`;
+  }
   function render() {
     if (!ready) return;
     if (PULT) { $('#main').innerHTML = pultHtml(); syncPrev(); return; }
-    document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === tab); if (OP) b.hidden = !/^(live|efir)$/.test(b.dataset.v); });
+    document.querySelectorAll('#tabs button').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === tab);
+      if (OP) b.hidden = !/^(live|efir)$/.test(b.dataset.v);
+      else if (b.classList.contains('x')) b.hidden = !(ui.more || b.dataset.v === tab);
+    });
+    if ($('#more')) $('#more').textContent = ui.more ? 'Yana ▴' : 'Yana ▾';
     if (OP && !/^(live|efir)$/.test(tab)) tab = 'live';
     $('#undo').disabled = !undo.length;
     const m = $('#main');
@@ -646,7 +667,7 @@
       const y = scrollY, a = document.activeElement;
       if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'file' && m.contains(a)) return;   // don't wipe a field being typed in
       const opened = [...m.querySelectorAll('details')].map(d => d.open);
-      m.innerHTML = tab === 'teams' ? teamsHtml() : tab === 'map' ? mapHtml() : tab === 'strimer' ? strimerHtml() : tab === 'efir' ? efirHtml() : tab === 'results' ? resultsHtml() : settingsHtml();
+      m.innerHTML = tab === 'new' ? newHtml() : tab === 'teams' ? teamsHtml() : tab === 'map' ? mapHtml() : tab === 'strimer' ? strimerHtml() : tab === 'efir' ? efirHtml() : tab === 'results' ? resultsHtml() : settingsHtml();
       m.querySelectorAll('details').forEach((d, i) => { if (opened[i]) d.open = true; });
       if (tab === 'settings') foldApply(m);
       scrollTo(0, y);
@@ -980,19 +1001,20 @@
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
       <div class="pg2"><button class="${prevOn ? 'on' : ''}" data-a="pPrev">👁 ${prevOn ? 'Ko\'rinishni yopish' : 'Jonli ko\'rinish'}</button><button data-a="pngOpen">🖼 Natija rasmlari</button></div>
       ${ui.pPng ? `<div class="ppng">${pngBtns()}</div>` : ''}
+      ${ROLE === 'streamer' ? '' : `<button class="pnew ${ui.pNew ? 'on' : ''}" data-a="pNew">✨ Yangi: ovoz, story, homiylar ${ui.pNew ? '▴' : '▾'}</button>${ui.pNew ? newHtml() : ''}`}
       <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${ed ? 'on' : ''}" data-a="pEdit">${ed ? '✔ Tayyor' : '⏱ Vaqtlarni sozlash'}</button></div>
       ${ed ? '<p class="pnote">Sahnani bosing va necha minut turishini yozing. Bir marta yoziladi — eslab qolinadi. ∞ — o\'zingiz yopasiz.</p>' : ''}
       <h4>Sahnalar <em>${ed ? 'vaqtni o\'zgartirish' : 'qayta bossangiz yopiladi'}</em></h4>
-      <div class="pgrid">${PT.map(tile).join('')}${cfg.cards.map(x => tile(['card', '🧾', esc(x.h1 || 'Karta'), 'card:' + x.id, `data-id="${x.id}"`])).join('')}</div>
+      <div class="pgrid">${PT.filter(x => ui.pAll || ed || PMAIN.includes(x[3] || x[0]) || now === (x[3] || x[0])).map(tile).join('')}${cfg.cards.filter(x => ui.pAll || ed || now === 'card:' + x.id).map(x => tile(['card', '🧾', esc(x.h1 || 'Karta'), 'card:' + x.id, `data-id="${x.id}"`])).join('')}</div>
+      <button class="pmore" data-a="pAll">${ui.pAll ? 'Kamroq ko\'rsatish ▴' : 'Barcha sahna va tugmalar ▾'}</button>
       <h4>O'yin ustida</h4>
       <div class="pgrid">${tg('ranking', '📊', 'Reyting')}${tg('lower', '▭', 'Pastki banner')}${tg('wwcd', '🏁', 'Final jamoalar')}${tg('sound', '🔊', 'Ovoz')}</div>
-      <h4>Bannerlar <em>6 soniya chiqadi</em></h4>
+      ${ui.pAll ? `      <h4>Bannerlar <em>6 soniya chiqadi</em></h4>
       <select class="psel" data-psel="1"><option value="">— o'yinchini tanlang —</option>${players}</select>
       <div class="pgrid">${bn('airdrop', '🪂', 'Airdrop')}${bn('stealer', '🥷', 'Elim stealer')}${bn('rampage', '🔥', 'Rampage')}${bn('domination', '👑', 'Domination')}</div>
       <h4>Zona va musiqa</h4>
       <div class="pgrid"><button class="pt ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
-        <button class="pt ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
-      ${ROLE === 'streamer' ? '' : pollHtml()}
+        <button class="pt ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>` : ''}
       ${pBrandHtml()}
       ${ROLE === 'streamer' ? '<div class="pg2" style="margin-top:18px;grid-template-columns:1fr"><button data-a="logout">Chiqish</button></div>' : `<p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p>`}</div>`;
   }
@@ -1014,6 +1036,7 @@
     const a = document.activeElement;
     if (stale && !(a && a.tagName === 'SELECT')) render();
   }, 500);
+  const PMAIN = ['info:soon', 'info:break', 'results', 'overall', 'mvp', 'champion'];
   /* key, icon, label, active key, extra attributes */
   const PT = [['info', '⏳', 'Tez orada', 'info:soon', 'data-k="soon"'], ['info', '☕', 'Tanaffus', 'info:break', 'data-k="break"'], ['info', '⏭', 'Keyingi match', 'info:next', 'data-k="next"'],
     ['flight', '✈', "Uchish yo'li"], ['map', '📍', 'Xarita (drop)'], ['results', '📋', 'Match natijasi'], ['overall', '🏆', 'Umumiy reyting'],
@@ -1047,6 +1070,10 @@
     pollShow() { const p = live.show.poll; if (!p) return; const show = !p.show; act(() => { if (live.show.poll) live.show.poll = Object.assign({}, live.show.poll, { show }); }); },
     pollLink() { const u = voteUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => alert('Nusxalandi:\n' + u), () => prompt('Ovoz berish havolasi:', u)); },
     pngSt() { ui.pngFmt = ui.pngFmt === 'st' ? '' : 'st'; render(); },
+    more() { ui.more = !ui.more; render(); },
+    pNew() { ui.pNew = !ui.pNew; render(); },
+    pAll() { ui.pAll = !ui.pAll; render(); },
+    story(d) { const was = ui.pngFmt; ui.pngFmt = 'st'; png(d.v).finally(() => { ui.pngFmt = was; }); },
     tab(d) { tab = d.v; $('#main').innerHTML = ''; if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
     undo: undoLast,
     sel(d) { sel = sel === d.id ? null : d.id; render(); },
