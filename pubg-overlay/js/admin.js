@@ -748,40 +748,14 @@
   async function png(kind, mid) {
     const sh = SH();
     if (!sh.matches.length) return alert('Hali yakunlangan match yo\'q');
-    const one = mid ? sh.matches.find(m => U.mid(m) === mid) : null;
-    if (mid && !one) return alert('Match topilmadi');
-    const last = one || sh.matches[sh.matches.length - 1], overall = kind === 'overall', frag = kind === 'frag';
-    const W = cfg.theme === 'winter', brand = { logo: cfg.logo, title: cfg.title, pos: cfg.brand.pos, size: cfg.brand.size, name: cfg.brand.name };
-    const fmt = ui.pngFmt || '', sfx = fmt ? '-' + fmt : '';
-    if (frag) {
-      const tot = U.playerTotals(cfg, one ? { matches: [one] } : sh, null);
-      const ids = Object.keys(tot).filter(id => ix.p[id] && (tot[id].k || tot[id].dmg || tot[id].kn)).sort((a, b) => (tot[b].k - tot[a].k) || (tot[b].dmg - tot[a].dmg) || (tot[b].kn - tot[a].kn)).slice(0, 10);
-      if (!ids.length) return alert('O\'yinchi statistikasi yo\'q');
-      const e0 = ix.p[ids[0]];
-      const blob = await Exporter.ranking({
-        title: 'TOP FRAGGERS', sub: one ? [cfg.stage, 'MATCH ' + one.no, one.map] : [cfg.stage, sh.matches.length + ' MATCH'], winter: W,
-        brand, sponsors: cfg.sponsors, bg: cfg.bg, nameHead: 'PLAYERS', heads: ['TEAM', 'KNOCKS', 'DAMAGE', 'ELIMS.'],
-        hero: { rank: 1, name: e0.p.name, tag: e0.t.tag, flag: U.flagUrl(e0.t.flag), logo: e0.t.logo, photos: [U.photo(e0.t, e0.p)] }, first: true,
-        rows: ids.map((id, i) => { const e = ix.p[id], st = tot[id]; return { rank: i + 1, mv: null, flag: U.flagUrl(e.t.flag), logo: e.t.logo, name: e.p.name, cols: [e.t.tag, st.kn, Math.round(st.dmg), st.k] }; })
-      });
-      return blob ? download('top-fraggers' + (one ? '-match-' + one.no : '') + sfx + '.png', await fitBlob(blob, fmt)) : alert('Rasm yaratilmadi');
-    }
-    const rows = overall ? U.overall(cfg, sh) : U.matchRows(cfg, last);
-    const mp = U.matchPoint(cfg, sh), moves = {};
-    if (overall && sh.matches.length > 1) { const before = U.overall(cfg, { matches: sh.matches.slice(0, -1) }); rows.forEach((r, i) => { moves[r.t.id] = before.findIndex(x => x.t.id === r.t.id) - i; }); }
-    const pages = U.pages(rows.length);
-    for (let pg = 0; pg < pages; pg++) {
-      const part = rows.slice(pg * U.PER_PAGE, (pg + 1) * U.PER_PAGE), off = pg * U.PER_PAGE;
-      const blob = await Exporter.ranking({
-        title: overall ? 'OVERALL RANKING' : 'MATCH RESULTS', winter: W,
-        sub: (overall ? [cfg.stage, 'POST MATCH ' + sh.matches.length] : [cfg.stage, 'MATCH ' + last.no, last.map]).concat(pages > 1 ? [(pg + 1) + '/' + pages] : []),
-        brand, sponsors: cfg.sponsors, bg: cfg.bg,
-        note: overall && mp.on && !pg ? 'MATCH POINT TARGET ' + mp.target : '',
-        hero: { rank: off + 1, name: part[0].t.name || part[0].t.tag, tag: part[0].t.tag, flag: U.flagUrl(part[0].t.flag), logo: part[0].t.logo, photos: part[0].t.players.map(p => U.photo(part[0].t, p)) }, first: !pg,
-        rows: part.map((r, i) => ({ rank: off + i + 1, mv: overall ? (moves[r.t.id] || 0) : null, flag: U.flagUrl(r.t.flag), logo: r.t.logo, tag: r.t.tag, name: r.t.name || r.t.tag, mark: overall && mp.champ === r.t.id ? 'champ' : overall && mp.mp[r.t.id] ? 'mp' : '', cols: [overall ? r.wwcd : (r.wwcd ? '●' : '0'), r.pp, r.elims, r.total] }))
-      });
-      if (blob) download((overall ? 'overall' : 'match-' + last.no + (last.map ? '-' + String(last.map).toLowerCase().replace(/[^a-z0-9]+/g, '-') : '')) + (pages > 1 ? '-' + (pg + 1) : '') + sfx + '.png', await fitBlob(blob, fmt)); else return alert('Rasm yaratilmadi');
-      if (pg < pages - 1) await new Promise(r => setTimeout(r, 400));   // browsers drop downloads fired at the same instant
+    if (mid && !sh.matches.some(m => U.mid(m) === mid)) return alert('Match topilmadi');
+    const fmt = ui.pngFmt || '', pics = Exporter.pictures(U, cfg, sh, kind, mid);
+    if (!pics.length) return alert(kind === 'frag' ? 'O\'yinchi statistikasi yo\'q' : 'Bu bosqichda komanda yo\'q');
+    for (let i = 0; i < pics.length; i++) {
+      const blob = await Exporter.ranking(pics[i].opts);
+      if (!blob) return alert('Rasm yaratilmadi');
+      download(pics[i].name + (fmt ? '-' + fmt : '') + '.png', await fitBlob(blob, fmt));
+      if (i < pics.length - 1) await new Promise(r => setTimeout(r, 400));   // browsers drop downloads fired at the same instant
     }
   }
   /* buttons for every picture: overall, top fraggers, and each finished match of the stage (one per map) */

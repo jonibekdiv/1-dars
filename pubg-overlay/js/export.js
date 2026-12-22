@@ -1,12 +1,19 @@
-/* Draws a ranking picture (1920x1080 PNG) for social media, in the same layout as the stream scene */
+/* Draws a result picture (1920x1080 PNG) for social media, in the look of the stream scene (red or winter).
+   The very same file runs in the Telegram bot (Node): there `Exporter.env` is replaced (canvas, image loader, fonts). */
 const Exporter = (() => {
-  const load = src => new Promise(res => {
-    if (!src) return res(null);
-    const im = new Image();
-    if (!/^data:/.test(src)) im.crossOrigin = 'anonymous';
-    im.onload = () => res(im); im.onerror = () => res(null);
-    im.src = src;
-  });
+  const env = {
+    canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; },
+    load: src => new Promise(res => {
+      if (!src) return res(null);
+      const im = new Image();
+      if (!/^data:/.test(src)) im.crossOrigin = 'anonymous';
+      im.onload = () => res(im); im.onerror = () => res(null);
+      im.src = src;
+    }),
+    fonts: list => Promise.all(list.map(f => document.fonts.load(f))).catch(() => { /* fall back to system fonts */ }),
+    blob: cv => new Promise(res => { try { cv.toBlob(res, 'image/png'); } catch (e) { res(null); } })
+  };
+  const load = src => env.load(src);
   const FONT = "'Barlow Condensed', 'Arial Narrow', sans-serif", NAMEF = "'Saira Extra Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif", SLAB = "'Alfa Slab One', Rockwell, Georgia, serif";
   function contain(c, im, x, y, w, h) {
     if (!im) return;
@@ -54,8 +61,9 @@ const Exporter = (() => {
   }
 
   async function ranking(o) {
-    try { await Promise.all([document.fonts.load(`82px ${SLAB}`), document.fonts.load(`600 30px ${FONT}`), document.fonts.load(`700 40px ${FONT}`), document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`700 40px ${NAMEF}`)]); } catch (e) { /* fall back to system fonts */ }
-    const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080;
+    if (o.winter && !o.bg) return winter(o);
+    await env.fonts([`82px ${SLAB}`, `600 30px ${FONT}`, `700 40px ${FONT}`, `800 40px ${FONT}`, `700 40px ${NAMEF}`]);
+    const cv = env.canvas(1920, 1080);
     const c = cv.getContext('2d');
     const own = !!o.bg, W = !!o.winter;
     const [bg, ribbon, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? 'img/winter/bg-blur2.webp' : 'img/bg-rank.webp')), load(own || W ? '' : 'img/ribbon.png'), load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
@@ -163,7 +171,183 @@ const Exporter = (() => {
         if (i === 0 && B.pos === 'bottom' && bname) { c.font = `800 22px ${FONT}`; const tw = c.measureText(bname.toUpperCase()).width; text(c, bname.toUpperCase(), sx - gap + 12, 1008, `800 22px ${FONT}`); sx += tw + 12; }
       });
     }
-    return new Promise(res => { try { cv.toBlob(res, 'image/png'); } catch (e) { res(null); } });
+    return env.blob(cv);
   }
-  return { ranking };
+
+  /* ---------- winter: ice frames, group photo on the left, one or two columns of teams ---------- */
+  /* like CSS border-image: s = source slices, d = drawn border widths, both [top, right, bottom, left] */
+  function nine(c, im, x, y, w, h, s, d) {
+    if (!im) return;
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    const sx = [0, s[3], iw - s[1], iw], sy = [0, s[0], ih - s[2], ih], dx = [x, x + d[3], x + w - d[1], x + w], dy = [y, y + d[0], y + h - d[2], y + h];
+    for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) {
+      const sw = sx[q + 1] - sx[q], sh = sy[r + 1] - sy[r], dw = dx[q + 1] - dx[q], dh = dy[r + 1] - dy[r];
+      if (sw > 0 && sh > 0 && dw > 0 && dh > 0) c.drawImage(im, sx[q], sy[r], sw, sh, dx[q], dy[r], dw + (q < 2 ? .5 : 0), dh + (r < 2 ? .5 : 0));
+    }
+  }
+  /* biggest font size (down to `min`) at which the text fits */
+  function fitText(c, str, weight, family, size, min, maxW) {
+    let f = size; c.font = `${weight} ${f}px ${family}`;
+    while (f > min && c.measureText(str).width > maxW) { f -= 1; c.font = `${weight} ${f}px ${family}`; }
+    return c.font;
+  }
+  const noShadow = c => { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; };
+  const shadow = (c, blur, dy, col) => { c.shadowColor = col || 'rgba(0,0,0,.6)'; c.shadowBlur = blur; c.shadowOffsetY = dy; };
+  async function winter(o) {
+    const CIN = `'Cinzel Decorative', ${SLAB}`, I = 'img/winter/';
+    await env.fonts([`900 80px ${CIN}`, `600 30px ${FONT}`, `700 40px ${FONT}`, `800 40px ${FONT}`, `700 40px ${NAMEF}`]);
+    const cv = env.canvas(1920, 1080), c = cv.getContext('2d');
+    const [bg, frame, plate, ice, dragon, tile, brand, hflag, hlogo] = await Promise.all([load(I + 'bg-blur2.webp'), load(I + 'stpw.webp'), load(I + 'plate.webp'), load(I + 'icicles2.webp'), load(I + 'dragon.webp'), load(I + 'tile.webp'), load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
+    const phs = o.hero.photos.slice(0, 5).map(p => typeof p === 'string' ? { src: p, def: false } : p);
+    const photos = (await Promise.all(phs.map(p => load(p.src)))).map((im, i) => im && { im, def: phs[i].def }).filter(Boolean);
+    const sponsors = (await Promise.all(o.sponsors.slice(0, 6).map(load))).filter(Boolean);
+    const rowImgs = await Promise.all(o.rows.map(r => Promise.all([load(r.flag), load(r.logo)])));
+    c.fillStyle = '#0b1f3c'; c.fillRect(0, 0, 1920, 1080);
+    if (bg) c.drawImage(bg, 0, 0, 1920, 1080);
+    // light snow (the same dots every time)
+    let k = 77; const rnd = () => (k = (Math.imul(k, 1103515245) + 12345) >>> 0) / 4294967296;
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    for (let i = 0; i < 90; i++) { const x = rnd() * 1920, y = rnd() * 1080, r = 1 + rnd() * 2.2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    if (dragon) { shadow(c, 22, 0, 'rgba(120,210,255,.6)'); contain(c, dragon, 1540, 4, 372, 200); noShadow(c); }
+
+    // tournament logo + name: top-left (the dragon owns the right corner), or in the sponsor strip
+    const B = Object.assign({ pos: 'tr', size: 'm', name: true }, o.brand), bname = B.name ? String(o.brand.title || '').toUpperCase() : '';
+    if (B.pos !== 'none' && B.pos !== 'bottom') {
+      const bh = { s: 70, m: 96, l: 124 }[B.size] || 96;
+      if (brand) contain(c, brand, 60, 26, 250, bname ? bh : bh + 30);
+      if (bname) { shadow(c, 8, 2); fitText(c, bname, 800, FONT, 26, 14, 330); const f = c.font; text(c, bname, brand ? 185 : 70, brand ? 26 + bh + 22 : 46, f, brand ? 'center' : 'left', '#fff', 330); noShadow(c); }
+    }
+    // title
+    let ts = 82; const title = String(o.title).toUpperCase();
+    c.font = `900 ${ts}px ${CIN}`; while (ts > 40 && c.measureText(title).width > 1080) { ts -= 2; c.font = `900 ${ts}px ${CIN}`; }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const tg = c.createLinearGradient(0, 92 - ts * .45, 0, 92 + ts * .45); [[0, '#fff'], [.45, '#d7f3ff'], [.62, '#7cc7f0'], [1, '#eaf8ff']].forEach(q => tg.addColorStop(q[0], q[1]));
+    shadow(c, 18, 0, 'rgba(120,210,255,.75)'); c.fillStyle = tg; c.fillText(title, 960, 92); shadow(c, 0, 3, '#0a1e38'); c.fillText(title, 960, 92); noShadow(c);
+    text(c, o.sub.filter(Boolean).join('  ▪  ').split('').join(' '), 960, 166, `600 32px ${FONT}`, 'center', '#a8e6ff', 1100);
+
+    // frames
+    const n = o.rows.length, wide = n > 10, per = wide ? Math.ceil(n / 2) : n;
+    const H = wide ? { x: 70, y: 228, w: 540 } : { x: 170, y: 228, w: 700 }, T = wide ? { x: 616, y: 228, w: 1240 } : { x: 880, y: 228, w: 870 };
+    const S = [150, 80, 70, 80], D = [75, 40, 35, 40], bottom = 916;
+    const th = Math.min(66, Math.floor((bottom - T.y - 75 - 60) / (per + (o.note ? 1 : 0)))), tH = Math.min(bottom - T.y, 75 + 22 + 14 + (per + (o.note ? 1 : 0)) * th + 34);
+    const pane = (F, h) => { shadow(c, 22, 14, 'rgba(0,0,0,.5)'); nine(c, frame, F.x, F.y, F.w, h, S, D); noShadow(c); };
+    pane(H, 740); pane(T, tH);
+    // icicles under the table
+    if (ice) { const iw = ice.naturalWidth || ice.width, ih = ice.naturalHeight || ice.height, h = 62, w = iw * h / ih; c.save(); c.beginPath(); c.rect(T.x + 14, T.y + tH - 5, T.w - 28, h); c.clip(); c.globalAlpha = .95; for (let x = T.x + 14; x < T.x + T.w; x += w) c.drawImage(ice, x, T.y + tH - 5, w + 1, h); c.restore(); }
+
+    // the leading team: group photo (two in front, two behind), one big player, or the logo
+    const ax = H.x + 26, ay = H.y + 84, aw = H.w - 52, ah = 590;
+    const fig = (p, cx, base, maxW, h, fade) => {
+      const iw = p.im.naturalWidth || p.im.width || 300, ih = p.im.naturalHeight || p.im.height || 400, s = Math.min(h / ih, maxW / iw), w = iw * s, hh = ih * s, x = cx - w / 2, y = base - hh;
+      if (!fade) { shadow(c, 14, 4); c.drawImage(p.im, x, y, w, hh); noShadow(c); return; }
+      const m = env.canvas(Math.ceil(w), Math.ceil(hh)), g = m.getContext('2d'); g.drawImage(p.im, 0, 0, w, hh);
+      const gr = g.createLinearGradient(0, hh * .72, 0, hh); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr; g.fillRect(0, hh * .72, w, hh);
+      c.drawImage(m, x, y);
+    };
+    c.save(); c.beginPath(); c.rect(ax, ay, aw, ah); c.clip();
+    const base = ay + ah, X = f => ax + aw * f;
+    if (photos.length === 1) fig(photos[0], X(.5), base, aw * .98, ah * .96);
+    else if (photos.length) {
+      const P = photos, back = P.slice(2);
+      const bh = ah * (wide ? .56 : .64), fh = ah * (wide ? .56 : .64), bw = aw * .56;
+      back.slice(0, 3).forEach((p, i, a) => fig(p, X(a.length === 1 ? .5 : .28 + .44 * i / (a.length - 1)), base - ah * .32, bw, bh, true));
+      P.slice(0, 2).reverse().forEach((p, i) => fig(p, X(i ? .27 : .73), base, bw, fh));
+    } else if (hlogo) contain(c, hlogo, ax + aw * .15, ay + 40, aw * .7, ah * .66);
+    else text(c, String(o.hero.tag || '').toUpperCase(), X(.5), ay + ah * .42, `800 130px ${FONT}`, 'center', '#cfefff', aw * .8);
+    c.restore();
+    // ice plate: "#1 flag NAME"
+    const px = H.x + 14, py = H.y + 672, pw = H.w - 28, ph = 104;
+    shadow(c, 16, 10, 'rgba(0,0,0,.5)'); nine(c, plate, px, py, pw, ph, [0, 70, 0, 240], [0, 44, 0, 150]); noShadow(c);
+    text(c, '#' + (o.hero.rank || 1), px + 75, py + ph / 2 + 2, `800 44px ${FONT}`, 'center', '#ffd24a', 84);
+    let hx = px + 156; if (hflag) { c.drawImage(hflag, hx, py + 32, 60, 40); hx += 78; }
+    const hn = String(o.hero.name).toUpperCase(); shadow(c, 8, 3); fitText(c, hn, 800, FONT, 54, 24, px + pw - 48 - hx); text(c, hn, hx, py + ph / 2 + 3, c.font, 'left', '#fff', px + pw - 48 - hx); noShadow(c);
+
+    // table (one or two columns)
+    const heads = o.heads || ['WWCD', 'PLACE PTS.', 'ELIMS.', 'TOTAL PTS.'], cols = wide ? 2 : 1, gap = 30, cw = (T.w - 88 - gap * (cols - 1)) / cols;
+    const byTeam = !wide && o.rows.some(r => r.team), st = wide ? [218, 160, 100, 36] : byTeam ? [370, 224, 136, 44] : [300, 214, 126, 44], nameX = 172, nameW = cw - st[0] - nameX - (wide ? 30 : byTeam ? 104 : 36), y0 = T.y + 75 + 22, fs = Math.min(wide ? 34 : 38, Math.round(th * .58));
+    // one size for all names; only the ones that still do not fit get smaller
+    let nf = Math.round(fs * .98); c.font = `700 ${nf}px ${NAMEF}`;
+    while (nf > fs * .74 && o.rows.some(r => c.measureText(String(r.name || r.tag).toUpperCase()).width > nameW)) { nf -= 1; c.font = `700 ${nf}px ${NAMEF}`; }
+    for (let q = 0; q < cols; q++) {
+      const x = T.x + 44 + q * (cw + gap), hy = T.y + 41, hf = `700 ${wide ? 14 : 17}px ${FONT}`;
+      text(c, 'RANK', x + 56, hy, hf, 'center', '#ffd24a'); text(c, o.nameHead || 'TEAMS', x + nameX, hy, hf, 'left', '#ffd24a');
+      heads.forEach((h, i) => text(c, h, x + cw - st[i], hy, hf, 'center', '#ffd24a'));
+    }
+    if (o.note) text(c, o.note.split('').join(' '), T.x + T.w / 2, y0 + th / 2, `700 26px ${FONT}`, 'center', '#ffd24a', T.w - 120);
+    const top = y0 + (o.note ? th : 0);
+    o.rows.forEach((r, i) => {
+      const q = Math.floor(i / per), x = T.x + 44 + q * (cw + gap), lead = i === 0 && o.first !== false, y = top + (i % per) * th + (q === 0 && i > 0 && o.first !== false ? 12 : 0), cy = y + th / 2, [fl, lg] = rowImgs[i];
+      if (lead) {
+        const g = c.createLinearGradient(0, y + 3, 0, y + th - 4); g.addColorStop(0, 'rgba(190,232,255,.62)'); g.addColorStop(.48, 'rgba(70,140,210,.42)'); g.addColorStop(1, 'rgba(20,60,110,.35)');
+        c.fillStyle = g; c.beginPath(); c.rect(x - 6, y + 3, cw + 12, th - 7); c.fill();
+        if (ice) { const iw = ice.naturalWidth || ice.width, ih = ice.naturalHeight || ice.height, h = 20, w = iw * h / ih; c.save(); c.beginPath(); c.rect(x - 6, y + th - 6, cw + 12, h); c.clip(); for (let z = x - 6; z < x + cw + 6; z += w) c.drawImage(ice, z, y + th - 6, w + 1, h); c.restore(); }
+      }
+      const gold = r.mark && !lead;
+      if (gold) { c.fillStyle = r.mark === 'champ' ? 'rgba(255,210,74,.28)' : 'rgba(255,210,74,.13)'; c.fillRect(x, y + 1, cw, th - 2); }
+      if (r.mv !== null && r.mv !== undefined) {
+        const ax2 = x + 10; c.beginPath();
+        if (r.mv > 0) { c.fillStyle = '#6fc3ff'; c.moveTo(ax2 - 8, cy + 6); c.lineTo(ax2 + 8, cy + 6); c.lineTo(ax2, cy - 7); c.fill(); }
+        else if (r.mv < 0) { c.fillStyle = '#9aa0aa'; c.moveTo(ax2 - 8, cy - 6); c.lineTo(ax2 + 8, cy - 6); c.lineTo(ax2, cy + 7); c.fill(); }
+        else { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(ax2 - 8, cy - 1, 16, 3); }
+      }
+      shadow(c, 5, 2);
+      text(c, '#' + r.rank, x + 80, cy + 1, `800 ${fs}px ${FONT}`, 'right', '#fff', 56);
+      const fw = 34, fh = 22, ls = Math.min(38, th - 14);
+      if (fl) c.drawImage(fl, x + 88, cy - fh / 2, fw, fh);
+      if (lg) contain(c, lg, x + 128, cy - ls / 2, ls, ls);
+      const nm = String(r.name || r.tag).toUpperCase() + (r.mark === 'champ' ? ' ★' : '');
+      fitText(c, nm, 700, NAMEF, nf, 15, nameW); text(c, nm, x + nameX, cy + 1, c.font, 'left', gold ? '#ffd24a' : '#fff', nameW);
+      r.cols.forEach((v, j) => {
+        if (byTeam && !j) { const tn = String(r.team).toUpperCase(); fitText(c, tn, 700, NAMEF, Math.round(fs * .8), 14, 180); return text(c, tn, x + cw - st[0], cy + 1, c.font, 'center', '#cfefff', 180); }
+        const cf = fitText(c, String(v), j === 3 ? 800 : 700, FONT, fs, 14, j === 0 ? 70 : 64); text(c, String(v), x + cw - st[j], cy + 1, cf, 'center', j === 3 ? '#fff' : '#eaf6ff');
+      });
+      noShadow(c);
+      if (!lead && i % per < per - 1 && i < n - 1) { c.fillStyle = 'rgba(160,220,255,.2)'; c.fillRect(x, y + th - 1, cw, 1); }
+    });
+
+    // sponsors on a small ice panel
+    const strip = B.pos === 'bottom' && brand ? [brand].concat(sponsors) : sponsors;
+    if (strip.length) {
+      const sh = 46, g = 34, ws = strip.map(s => Math.min(190, (s.naturalWidth || s.width) * sh / (s.naturalHeight || s.height))), sum = ws.reduce((a, b) => a + b, 0) + g * (ws.length - 1);
+      let sx = 1236 - sum / 2; shadow(c, 14, 8, 'rgba(0,0,0,.5)'); nine(c, tile, sx - 34, 988, sum + 68, 78, [64, 64, 64, 64], [16, 16, 16, 16]); noShadow(c);
+      strip.forEach((s, i) => { contain(c, s, sx, 1004, ws[i], sh); sx += ws[i] + g; });
+    }
+    return env.blob(cv);
+  }
+  /* What to draw for a result picture, from the tournament data. `hist` holds the matches of the current stage only (U.stageHist).
+     kind: 'overall' | 'match' | 'frag'; mid: one match (for 'match' without mid - the last one). Returns [{ name, opts }], one per page. */
+  function pictures(U, cfg, hist, kind, mid) {
+    const ms = hist.matches, one = mid ? ms.find(m => U.mid(m) === mid) : null;
+    if (!ms.length || (mid && !one)) return [];
+    const last = one || ms[ms.length - 1], overall = kind === 'overall';
+    const base = { winter: cfg.theme === 'winter', brand: { logo: cfg.logo, title: cfg.title, pos: cfg.brand.pos, size: cfg.brand.size, name: cfg.brand.name }, sponsors: cfg.sponsors, bg: cfg.bg };
+    if (kind === 'frag') {
+      const ix = U.index(cfg), tot = U.playerTotals(cfg, one ? { matches: [one] } : hist, null);
+      const ids = Object.keys(tot).filter(id => ix.p[id] && (tot[id].k || tot[id].dmg || tot[id].kn)).sort((a, b) => (tot[b].k - tot[a].k) || (tot[b].dmg - tot[a].dmg) || (tot[b].kn - tot[a].kn)).slice(0, 10);
+      if (!ids.length) return [];
+      const e0 = ix.p[ids[0]];
+      return [{ name: 'top-fraggers' + (one ? '-match-' + one.no : ''), opts: Object.assign({}, base, {
+        title: 'TOP FRAGGERS', sub: one ? [cfg.stage, 'MATCH ' + one.no, one.map] : [cfg.stage, ms.length + ' MATCH'],
+        nameHead: 'PLAYERS', heads: ['TEAM', 'KNOCKS', 'DAMAGE', 'ELIMS.'], first: true,
+        hero: { rank: 1, name: e0.p.name, tag: e0.t.tag, flag: U.flagUrl(e0.t.flag), logo: e0.t.logo, photos: [U.photo(e0.t, e0.p)] },
+        rows: ids.map((id, i) => { const e = ix.p[id], st = tot[id]; return { rank: i + 1, mv: null, flag: U.flagUrl(e.t.flag), logo: e.t.logo, name: e.p.name, team: e.t.name || e.t.tag, cols: [e.t.tag, st.kn, Math.round(st.dmg), st.k] }; })
+      }) }];
+    }
+    const rows = overall ? U.overall(cfg, hist) : U.matchRows(cfg, last), mp = U.matchPoint(cfg, hist), moves = {};
+    if (overall && ms.length > 1) { const before = U.overall(cfg, { matches: ms.slice(0, -1) }); rows.forEach((r, i) => { moves[r.t.id] = before.findIndex(x => x.t.id === r.t.id) - i; }); }
+    const pages = rows.length ? U.pages(rows.length) : 0, out = [];
+    for (let pg = 0; pg < pages; pg++) {
+      const off = pg * U.PER_PAGE, part = rows.slice(off, off + U.PER_PAGE), t = part[0].t;
+      out.push({ name: (overall ? 'overall' : 'match-' + last.no + (last.map ? '-' + String(last.map).toLowerCase().replace(/[^a-z0-9]+/g, '-') : '')) + (pages > 1 ? '-' + (pg + 1) : ''), opts: Object.assign({}, base, {
+        title: overall ? 'OVERALL RANKING' : 'MATCH RESULTS', first: !pg,
+        sub: (overall ? [cfg.stage, 'POST MATCH ' + ms.length] : [cfg.stage, 'MATCH ' + last.no, last.map]).concat(pages > 1 ? [(pg + 1) + '/' + pages] : []),
+        note: overall && mp.on && !pg ? 'MATCH POINT TARGET ' + mp.target : '',
+        hero: { rank: off + 1, name: t.name || t.tag, tag: t.tag, flag: U.flagUrl(t.flag), logo: t.logo, photos: t.players.map(p => U.photo(t, p)) },
+        rows: part.map((r, i) => ({ rank: off + i + 1, mv: overall ? (moves[r.t.id] || 0) : null, flag: U.flagUrl(r.t.flag), logo: r.t.logo, tag: r.t.tag, name: r.t.name || r.t.tag, mark: overall && mp.champ === r.t.id ? 'champ' : overall && mp.mp[r.t.id] ? 'mp' : '', cols: [overall ? r.wwcd : (r.wwcd ? '●' : '0'), r.pp, r.elims, r.total] }))
+      }) });
+    }
+    return out;
+  }
+  return { ranking, pictures, env };
 })();
+if (typeof module !== 'undefined') module.exports = Exporter;
