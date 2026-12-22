@@ -943,14 +943,19 @@
   const minLbl = sec => sec >= 3600 ? Math.floor(sec / 3600) + ' soat' + (sec % 3600 ? ' ' + Math.round(sec % 3600 / 60) + ' min' : '') : +(sec / 60).toFixed(2) + ' min';
   const mmss = sec => sec >= 3600 ? U.hms(sec) : sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
   /* the OBS address of this tournament, on top of the streamer's remote */
-  /* this user's own badge on the overlay (overlay.html?s=<login>): key brand:<login> of the tournament */
+  /* this user's own badge on the overlay (overlay.html?s=<login>): tied to the login, the same in every tournament */
   const brandKey = email => U.loginName(email).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
   const myKey = () => ME ? brandKey(ME.email) : '';
   /* the OBS address of one streamer: with it the overlay shows that streamer's own logo and name */
   const streamerUrl = (room, email) => location.href.replace(/admin\.html.*$/, '') + 'overlay.html?room=' + encodeURIComponent(room) + '&s=' + encodeURIComponent(brandKey(email));
   let myBrand = null;
-  async function loadMyBrand() { if (myKey()) { myBrand = (await Store.load('brand:' + myKey())) || { name: '', logo: '', pos: 'tl', size: 'm', on: true }; render(); } }
-  const saveMyBrand = () => { if (myKey() && myBrand) Store.set('brand:' + myKey(), myBrand); };
+  async function loadMyBrand() {
+    if (!myKey()) return;
+    const b = await Store.brand(myKey());
+    if (b === undefined) { if (!myBrand) setTimeout(loadMyBrand, 4000); return; }      // could not be read: never show (and then save) an empty badge over a real one
+    myBrand = b || { name: '', logo: '', pos: 'tl', size: 'm', on: true }; render();
+  }
+  const saveMyBrand = () => { if (myKey() && myBrand) Store.setBrand(myKey(), Object.assign({}, myBrand)).then(e => { if (e) alert('Brend saqlanmadi: ' + e); }); };
   const ovUrl = (extra) => location.href.replace(/admin\.html.*$/, '') + 'overlay.html?room=' + encodeURIComponent(Store.room) + (ROLE === 'streamer' && myKey() ? '&s=' + encodeURIComponent(myKey()) : '') + (extra || '');
   function pBrandHtml() {
     if (ROLE !== 'streamer' || !myBrand) return '';
@@ -960,7 +965,7 @@
       <div class="row"><select data-mb="pos">${o('tl', '↖ Chap tepa', b.pos)}${o('tr', '↗ O\'ng tepa', b.pos)}${o('bl', '↙ Chap past', b.pos)}${o('br', '↘ O\'ng past', b.pos)}</select>
         <select data-mb="size">${o('s', 'Kichik', b.size)}${o('m', 'O\'rta', b.size || 'm')}${o('l', 'Katta', b.size)}</select></div>
       <div class="row"><label class="chk"><input type="checkbox" data-mb="on" ${b.on !== false ? 'checked' : ''}> Ekranda ko'rsatish</label>${b.logo ? '<button class="dng" data-a="mbDelLogo">Logoni o\'chirish</button>' : ''}</div>
-      <small>Natijalar hammaga bir xil, logo va nom faqat sizning overlay'ingizda chiqadi.</small></div>`;
+      <small>Bir marta kiriting: logo va nom hamma turniringizda, faqat sizning overlay'ingizda chiqadi.</small></div>`;
   }
   /* live preview of the overlay inside the remote: kept outside #main so re-rendering does not reload it */
   let prevOn = (() => { try { return localStorage.getItem('pgo:pprev') === '1'; } catch (e) { return false; } })();

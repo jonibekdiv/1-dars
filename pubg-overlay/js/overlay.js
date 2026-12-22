@@ -787,7 +787,8 @@
     if (at) { el.style.left = at.x + 'px'; el.style.top = at.y + 'px'; el.style.transform = at.k < 1 ? `scale(${at.k.toFixed(2)})` : ''; }
   }
   setInterval(() => { if (!booted) return; if (!live.show.scene) placePoll(); placeBadge(); }, 700);
-  if (SKEY) Store.on('brand:' + SKEY, d => { sbrand = d; renderSBrand(); });
+  async function readBrand() { const d = await Store.brand(SKEY); if (d !== undefined) { sbrand = d; renderSBrand(); } }
+  if (SKEY) Store.on('brand:' + SKEY, readBrand);
 
   function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); renderPoll(); }
 
@@ -869,7 +870,7 @@
     cfg = U.normConfig(c); ix = U.index(cfg); hist = U.normHist(h); lastHist = JSON.stringify(h);
     live = U.normLive(l); lastLive = JSON.stringify(l);
     applyTheme(); takeBanners(); takeZone(); takeInfo(); renderAll(); takeMusic();
-    if (SKEY) { sbrand = await Store.load('brand:' + SKEY); renderSBrand(); Store.poll(15000, ['brand:' + SKEY]); }
+    if (SKEY) { readBrand(); setInterval(readBrand, 15000); }
     booted = true;
     Store.poll(7000);
     if (!q.has('preview')) Store.presence(U.uid(), 'overlay');   // the admin's preview tab is not OBS                          // lets the admin panel show "OBS connected"

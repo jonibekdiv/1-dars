@@ -12,6 +12,7 @@ const Store = (() => {
   const realtime = !window.OVERLAY_NO_REALTIME;      // the public page only polls, to keep realtime slots free
   const TABLE = 'overlay_state', KEYS = ['config', 'live', 'history', 'maps'];
   const listeners = {}, pending = {}, busy = {};
+  const brandAt = {}; let brandNext = null, brandBusy = false;
   let sb = null, bc = null, ch = null, statusCb = () => {};
 
   const emit = (key, data) => (listeners[key] || []).forEach(f => f(data));
@@ -189,6 +190,33 @@ const Store = (() => {
       if (error) return null;
       (data || []).forEach(x => { out[x.team] = +x.votes; });
       return out;
+    },
+    /* a streamer's own badge, tied to the login: the same in every tournament (sql/brands.sql).
+       brand(): the badge, null = none yet, undefined = nothing new since the last call (or no connection) */
+    async brand(login) {
+      if (!useSb) { try { return JSON.parse(localStorage.getItem('pgo:brands:' + login)) || this.roomBrand(login); } catch (e) { return null; } }
+      connect();
+      const { data, error } = await sb.rpc('overlay_brand', { l: login, since: brandAt[login] || null });
+      if (error) return undefined;
+      if (!data) return this.roomBrand(login);
+      if (!data.data) return undefined;
+      brandAt[login] = data.at; return data.data;
+    },
+    /* entered before badges were tied to the login */
+    async roomBrand(login) { return load('brand:' + login); },
+    /* saves the signed-in user's badge; the copy in the tournament makes open overlays re-read it at once
+       (and overlays opened in OBS before this version still read that copy) */
+    async setBrand(login, data) {
+      brandNext = data; if (brandBusy) return null;
+      brandBusy = true; let err = null, last = data;
+      while (brandNext) {
+        const d = last = brandNext; brandNext = null;
+        if (!useSb) localStorage.setItem('pgo:brands:' + login, JSON.stringify(d));
+        else { const r = await sb.rpc('overlay_brand_set', { d }); err = r.error ? r.error.message : r.data || null; }
+      }
+      brandBusy = false;
+      if (!err) set('brand:' + login, last);
+      return err;
     },
     async user() { if (!useSb) return { email: 'local' }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
     async token() { if (!useSb) return ''; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : ''; },
