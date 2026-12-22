@@ -384,7 +384,7 @@
     const winner = cfg.teams.find(t => (live.teams[t.id] || {}).place === 1);
     const tid = ui.team || (winner && winner.id) || (se && se.t.id) || '';
     const opts = v => gridTeams().map(t => `<option value="${t.id}" ${t.id === v ? 'selected' : ''}>${esc(t.tag)} — ${esc(t.name)}</option>`).join('');
-    return `${flowHtml()}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}</div><p class="hint" style="margin:6px 0 0">Tugmalar: <b>R</b> reyting · <b>B</b> banner · <b>W</b> final · <b>Space</b> davom</p></div>${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}
+    return `${flowHtml()}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}${sh.poll ? `<button class="${sh.poll.show ? 'on' : ''}" data-a="pollShow">🗳 Ovoz oynasi</button><button class="${sh.poll.show && sh.poll.all ? 'on' : ''}" data-a="pollAll">📋 Ovoz: hamma jamoa</button>` : ''}</div><p class="hint" style="margin:6px 0 0">Tugmalar: <b>R</b> reyting · <b>B</b> banner · <b>W</b> final · <b>Space</b> davom</p></div>${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}
     ${musicHtml()}
     ${camHtml()}
     ${typeof Streamer !== 'undefined' && !MOB ? Streamer.mini() : ''}
@@ -621,7 +621,7 @@
     const p = live.show.poll;
     return `<div class="box poll"><h3>🗳 Tomoshabinlar ovozi ${p ? (p.open ? '<small>ochiq</small>' : '<small>yopildi</small>') : ''}</h3>
       <div class="g2"><button class="pri" data-a="pollNew">${p ? 'Yangi so\'rov' : 'Boshlash'}</button><button data-a="pollOpen" ${p ? '' : 'disabled'}>${p && !p.open ? 'Qayta ochish' : 'Ovozni yopish'}</button>
-      <button class="${p && p.show ? 'on' : ''}" data-a="pollShow" ${p ? '' : 'disabled'}>${p && p.show ? 'Efirda: YOQIQ' : 'Efirda ko\'rsatish'}</button><button data-a="pollLink">🔗 Havolani nusxalash</button></div></div>`;
+      <button class="${p && p.show ? 'on' : ''}" data-a="pollShow" ${p ? '' : 'disabled'}>${p && p.show ? 'Efirda: YOQIQ' : 'Efirda ko\'rsatish'}</button><button class="${p && p.show && p.all ? 'on' : ''}" data-a="pollAll" ${p ? '' : 'disabled'}>${p && p.show && p.all ? 'Hamma jamoa: YOQIQ' : 'Hamma jamoa'}</button><button data-a="pollLink">🔗 Havolani nusxalash</button></div></div>`;
   }
   /* everything that was added lately, in one place (the "Yangi" tab and the same button on the phone) */
   function newHtml() {
@@ -1009,6 +1009,7 @@
       <button class="pmore" data-a="pAll">${ui.pAll ? 'Kamroq ko\'rsatish ▴' : 'Barcha sahna va tugmalar ▾'}</button>
       <h4>O'yin ustida</h4>
       <div class="pgrid">${tg('ranking', '📊', 'Reyting')}${tg('lower', '▭', 'Pastki banner')}${tg('wwcd', '🏁', 'Final jamoalar')}${tg('sound', '🔊', 'Ovoz')}</div>
+      ${sh.poll ? `<h4>Tomoshabinlar ovozi</h4><div class="pgrid"><button class="pt sw ${sh.poll.show ? 'on' : ''}" data-a="pollShow"><i>🗳</i><span>Ovoz oynasi<u>${sh.poll.show ? 'YONIQ' : "O'CHIQ"}</u></span></button><button class="pt sw ${sh.poll.show && sh.poll.all ? 'on' : ''}" data-a="pollAll"><i>📋</i><span>Hamma jamoa<u>${sh.poll.show && sh.poll.all ? 'YONIQ' : 'TOP 3'}</u></span></button></div>` : ''}
       ${ui.pAll ? `      <h4>Bannerlar <em>6 soniya chiqadi</em></h4>
       <select class="psel" data-psel="1"><option value="">— o'yinchini tanlang —</option>${players}</select>
       <div class="pgrid">${bn('airdrop', '🪂', 'Airdrop')}${bn('stealer', '🥷', 'Elim stealer')}${bn('rampage', '🔥', 'Rampage')}${bn('domination', '👑', 'Domination')}</div>
@@ -1068,6 +1069,7 @@
     pollNew() { if (live.show.poll && !confirm('Yangi so\'rov boshlansinmi? Eski ovozlar ko\'rinmay qoladi.')) return; const id = U.uid() + U.uid(); act(() => { live.show.poll = { id, open: true, show: true }; }); },
     pollOpen() { const p = live.show.poll; if (!p) return; const open = !p.open; act(() => { if (live.show.poll) live.show.poll = Object.assign({}, live.show.poll, { open }); }); },
     pollShow() { const p = live.show.poll; if (!p) return; const show = !p.show; act(() => { if (live.show.poll) live.show.poll = Object.assign({}, live.show.poll, { show }); }); },
+    pollAll() { const p = live.show.poll; if (!p) return; const all = !(p.all && p.show); act(() => { if (live.show.poll) live.show.poll = Object.assign({}, live.show.poll, all ? { all, show: true } : { all }); }); },
     pollLink() { const u = voteUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => alert('Nusxalandi:\n' + u), () => prompt('Ovoz berish havolasi:', u)); },
     pngSt() { ui.pngFmt = ui.pngFmt === 'st' ? '' : 'st'; render(); },
     more() { ui.more = !ui.more; render(); },

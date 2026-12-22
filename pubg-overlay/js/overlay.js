@@ -235,9 +235,12 @@
     if (!p || !p.show || live.show.scene) { el.classList.add('hide'); return; }
     if (votesFor !== p.id) { votesFor = p.id; votes = {}; readVotes(); }
     const total = Object.values(votes).reduce((a, b) => a + b, 0);
-    const list = U.teams(cfg).filter(t => votes[t.id]).sort((a, b) => votes[b.id] - votes[a.id]).slice(0, 5);
-    setHtml(el, `<h3>KIM YUTADI?</h3>` + (list.length ? list.map(t => { const pc = Math.round(100 * votes[t.id] / total);
-      return `<div class="pr"><i style="width:${pc}%"></i>${t.logo ? img(t.logo) : ''}<b>${esc(t.tag || t.name)}</b><span>${pc}%</span></div>`; }).join('') : '<p>Hali ovoz yo\'q</p>') +
+    // a small window with the top three; the whole list only while the admin / streamer has it switched on
+    const all = !!p.all, list = U.teams(cfg).filter(t => all || votes[t.id]).sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0)).slice(0, all ? 40 : 3);
+    const row = (t, i) => { const pc = total ? Math.round(100 * (votes[t.id] || 0) / total) : 0;
+      return `<div class="pr"><i style="width:${pc}%"></i><em>${i + 1}</em>${t.logo ? img(t.logo) : ''}<b>${esc(all ? t.tag || t.name : t.name || t.tag)}</b><span>${pc}%</span></div>`; };
+    el.classList.toggle('all', all);
+    setHtml(el, `<h3>KIM YUTADI?</h3>` + (list.length ? `<div class="pl" style="--r:${Math.ceil(list.length / 2)}">${list.map(row).join('')}</div>` : '<p>Hali ovoz yo\'q</p>') +
       `<small>${total} ta ovoz${p.open ? ' ▪ ovoz berish ochiq' : ' ▪ yopildi'}</small>`);
     el.classList.remove('hide');
   }
@@ -322,13 +325,20 @@
   /* winter default: the samurai penguin is built from 5 layers (body, 2 arms, 2 feet) that swing while it walks */
   const samurai = cls => `<div class="mascot sam ${cls}">${['barm', 'bfoot', 'torso', 'ffoot', 'farm'].map(k => `<img class="sp ${k}" src="img/winter/sam-${k==='torso'?'body':k}.webp" alt="">`).join('')}</div>`;
   const mascot = () => cfg.mascot ? `<img class="mascot" src="${esc(cfg.mascot)}" alt="">` : winter() ? samurai('') + samurai('m2') : '';
+  /* sponsors as a running line, right to left: two equal halves, moved by one half, so it never jumps.
+     The copies (.dup) are hidden where the logos stand still in a column */
+  function ticker() {
+    const S = cfg.sponsors, n = S.length; if (!n) return '';
+    const half = n * Math.ceil(14 / n);
+    return `<div class="mq"><div class="tk" style="animation-duration:${half * 3}s">${Array.from({ length: half * 2 }, (_, i) => img(S[i % n], i < n ? '' : 'dup')).join('')}</div></div>`;
+  }
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
-    const spons = /\bspn\b/.test(cls || '') ? '' : cfg.sponsors.map(s => img(s)).join(''), bb = brandHtml('bottom');
+    const spons = /\bspn\b/.test(cls || '') ? '' : ticker(), bb = brandHtml('bottom');
     return `<div class="sc ${plate() ? 'art' : ''} ${plate() && kind === 'rank' ? 'plate' : ''} bp-${esc(cfg.brand.pos)} ${cls || ''}">${backdrop(kind || 'clean')}${brandHtml('top')}` +
       `<div class="hd"><h1 style="font-size:${Math.min(plate() ? 74 : 82, Math.floor(fit / (Math.max(1, String(h1).length) * .8)))}px">${esc(h1)}</h1><h2>${esc(h2)}</h2></div><div class="body">${body}</div>` +
-      (spons || bb ? `<div class="spons${cfg.sponsors.length > 5 ? ' many' : ''}">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean || /\bch\b/.test(cls || '') ? '' : mascot()) + '</div>';
+      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean || /\bch\b/.test(cls || '') ? '' : mascot()) + '</div>';
   }
   /* Left side: the leading team (player photos, or the logo when there are none) */
   function hero(t, label, extra) {
@@ -540,7 +550,7 @@
   const WIN = { hl: [[300, 110, 1440, 810]], cas: [[110, 215, 830, 467], [980, 215, 830, 467]], fl: [[60, 300, 700, 394]], sp: [[50, 250, 900, 506], [970, 250, 900, 506]], side: [[900, 250, 940, 529]] };
   function winFrame(cls, holes, inner, head) {
     const d = 'M0 0H1920V1080H0Z' + holes.map(h => `M${h[0]} ${h[1]}h${h[2]}v${h[3]}h${-h[2]}Z`).join('');
-    const spons = cfg.sponsors.map(x => img(x)).join(''), bb = brandHtml('bottom');
+    const spons = ticker(), bb = brandHtml('bottom');
     return `<div class="sc win ${cls}"><svg class="cov" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a060d"/><stop offset=".55" stop-color="#14040a"/><stop offset="1" stop-color="#0a0205"/></linearGradient></defs><path fill="url(#wg)" fill-rule="evenodd" d="${d}"/></svg>` +
       holes.map(h => `<div class="hf" style="left:${h[0]}px;top:${h[1]}px;width:${h[2]}px;height:${h[3]}px"></div>`).join('') + brandHtml('top') + (head || '') + inner +
       (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (cls === 'hl' ? '' : mascot()) + '</div>';
@@ -601,6 +611,7 @@
     if (!same && html && booted) sfx(s === 'champion' ? 'champ' : 'scene');
     if (setHtml(el, html) && same) el.querySelectorAll('.tr,.pc,.champ *,.pin,.hb').forEach(n => { n.style.animation = 'none'; });
     el.classList.toggle('on', !!html);
+    el.querySelectorAll('.tk').forEach(t => { if (!t.style.animationDelay) t.style.animationDelay = -(Date.now() / 1000 % parseFloat(t.style.animationDuration)) + 's'; });   // goes on from the same place when the scene is redrawn
     fitNames(el);
     snowOn(winter() && !!html);
     if (!same && html && winter()) placeSpons(el);
@@ -635,22 +646,23 @@
       });
     });
   }
-  /* winter: the sponsors stand in a column on the right edge (wide, or slim next to a wide scene), then on the left edge;
-     only when both sides are taken do they go to the top-left corner or, if the title is there too, to the bottom */
+  /* winter: the sponsors run along the bottom (under the table, when the leading team's plate is in the corner);
+     when something is in the way they stand in a column on the right or left edge, slim next to a wide scene */
   function placeSpons(el) {
     const sp = el.querySelector('.sc > .spons'); if (!sp || el.querySelector('.sc.win')) return;
-    const n = sp.querySelectorAll('img').length || 1;
+    const n = sp.querySelectorAll('.tk img:not(.dup)').length || 1;
     sp.style.setProperty('--lh', Math.min(96, Math.floor((560 - 44) / n) - 16) + 'px');
     const solid = [...el.querySelectorAll('.sc > .body *, .sc > .hd > *, .sc > .brand')].filter(x => !x.children.length || x.matches('.lq, img, .hero, .tb')).map(x => {
       if (x.children.length || !x.firstChild || x.matches('.lq')) return x.getBoundingClientRect();
       const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect();          // the words, not their full-width line
     });
     const free = () => { const r = sp.getBoundingClientRect(); return !solid.some(q => q.width > 0 && q.left < r.right + 8 && q.right > r.left - 8 && q.top < r.bottom + 8 && q.bottom > r.top - 8); };
-    for (const p of ['p-rv', 'p-lv', 'p-rv p-slim', 'p-lv p-slim', 'p-tl', 'p-bt']) {
-      if (p === 'p-tl' && n > 4) continue;                       // three rows of logos would reach into the table frame
-      sp.classList.remove('p-rv', 'p-lv', 'p-slim', 'p-tl', 'p-bt'); sp.classList.add(...p.split(' '));
-      if (free()) return;
+    const all = ['p-bt', 'p-bt p-br', 'p-rv', 'p-lv', 'p-rv p-slim', 'p-lv p-slim', 'p-bt p-br'];
+    for (const p of all) {
+      sp.classList.remove('p-rv', 'p-lv', 'p-slim', 'p-bt', 'p-br'); sp.classList.add(...p.split(' '));
+      if (free()) break;
     }
+    sp.parentNode.classList.toggle('lift', sp.classList.contains('p-bt'));   // the penguins walk behind the line, not through it
   }
 
   /* commentator camera: a liquid frame with an empty middle — the camera source sits under the overlay in OBS */
