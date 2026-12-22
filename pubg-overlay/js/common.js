@@ -10,6 +10,15 @@ const U = {
   esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   },
+  /* planned games that are not over yet (a game counts as running for 40 minutes) */
+  nextGames(c, now) { return (c.sched || []).filter(g => g.at > (now || Date.now()) - 40 * 6e4); },
+  MONTHS: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
+  /* "Bugun", "Ertaga" or "24 dek" */
+  day(at, now) {
+    const d = new Date(at), a = new Date(now || Date.now()), k = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+    return k === 0 ? 'Bugun' : k === 1 ? 'Ertaga' : k === -1 ? 'Kecha' : d.getDate() + ' ' + U.MONTHS[d.getMonth()];
+  },
+  hm(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); },
   uid() { return Math.random().toString(36).slice(2, 9); },
   clone(o) { return JSON.parse(JSON.stringify(o)); },
 
@@ -45,6 +54,7 @@ const U = {
     c.cards = (Array.isArray(c.cards) ? c.cards : []).filter(x => x && x.id).map(x => Object.assign({ h1: '', h2: '', big: '', rows: '' }, x));
     c.casters = [0, 1].map(i => Object.assign({ name: '', sub: 'SHARHLOVCHI' }, (c.casters || [])[i]));
     c.flow = (Array.isArray(c.flow) && c.flow.length ? c.flow : U.FLOW_DEF).filter(x => typeof x === 'string');
+    c.sched = (Array.isArray(c.sched) ? c.sched : []).filter(x => x && x.id && +x.at).map(x => ({ id: String(x.id), at: +x.at, name: String(x.name || '').slice(0, 40), map: String(x.map || '').toUpperCase().slice(0, 20) })).sort((a, b) => a.at - b.at).slice(0, 60);   // planned games
     c.autoFlow = !!c.autoFlow;
     c.sceneSec = c.sceneSec && typeof c.sceneSec === 'object' ? c.sceneSec : {};   // seconds a scene stays before it closes by itself (0 / none: until closed)
     c.theme = c.theme === 'winter' ? 'winter' : 'red';
@@ -174,7 +184,7 @@ const U = {
   publicConfig(cfg) {
     return {
       title: cfg.title, logo: cfg.logo, accent: cfg.accent, theme: cfg.theme, brand: cfg.brand, stages: cfg.stages, stageId: cfg.stageId,
-      points: cfg.points, matchPoint: cfg.matchPoint, archive: !!cfg.archive,
+      points: cfg.points, matchPoint: cfg.matchPoint, archive: !!cfg.archive, sched: cfg.sched,
       teams: cfg.teams.map(t => ({ id: t.id, tag: t.tag, name: t.name, flag: t.flag, logo: t.logo, players: t.players.map(p => ({ id: p.id, name: p.name })) }))
     };
   },

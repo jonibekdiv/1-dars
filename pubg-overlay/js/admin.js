@@ -624,6 +624,42 @@
       <button class="${p && p.show ? 'on' : ''}" data-a="pollShow" ${p ? '' : 'disabled'}>${p && p.show ? 'Efirda: YOQIQ' : 'Efirda ko\'rsatish'}</button><button class="${p && p.show && p.all ? 'on' : ''}" data-a="pollAll" ${p ? '' : 'disabled'}>${p && p.show && p.all ? 'Hamma jamoa: YOQIQ' : 'Hamma jamoa'}</button><button data-a="pollLink">🔗 Havolani nusxalash</button></div></div>`;
   }
   /* everything that was added lately, in one place (the "Yangi" tab and the same button on the phone) */
+  /* ---------- "ready to go live?": everything worth checking before a stream, with the place to fix it ---------- */
+  const badName = p => { const n = String(p.name || '').trim(); return !n || /^(t\d+_)?p(layer)?[ _]?\d*$/i.test(n); };
+  function readyList() {
+    const ts = U.teams(cfg), n = ts.length, noLogo = ts.filter(t => !t.logo).length, pl = ts.flatMap(t => t.players), nn = pl.filter(badName).length, noName = ts.filter(t => !String(t.name || '').trim()).length;
+    const run = live.startedAt ? Math.floor((Date.now() - live.startedAt) / 6e4) : 0, map = String(live.map || '').toUpperCase(), next = U.nextGames(cfg)[0];
+    const on = (ui.obs || {}).overlay || 0;
+    // [state: ok | bad | opt, text, tab to open, button]
+    return [
+      [on ? 'ok' : 'bad', on ? 'OBS ulangan' : 'OBS ulanmagan. OBS\'da overlay havolasini oching'],
+      [cfg.logo && cfg.title && cfg.title !== 'MY TOURNAMENT' ? 'ok' : 'bad', cfg.logo ? cfg.title === 'MY TOURNAMENT' || !cfg.title ? 'Turnir nomi yozilmagan' : 'Turnir nomi va logosi bor' : 'Turnir logosi yuklanmagan', 'settings'],
+      [n >= 2 && !noName ? 'ok' : 'bad', n < 2 ? 'Jamoalar kiritilmagan' : noName ? noName + ' ta jamoaning nomi yo\'q' : n + ' ta jamoa kiritilgan', 'teams'],
+      [nn ? 'bad' : 'ok', nn ? `${nn} ta o'yinchining haqiqiy ismi yozilmagan (P1, Player 2…)` : 'Hamma o\'yinchining ismi bor', 'teams'],
+      [run > 60 ? 'bad' : 'ok', run > 60 ? `Match ${live.matchNo} ${run} daqiqadan beri ochiq. Tugagan bo'lsa, yakunlang` : live.startedAt ? `Match ${live.matchNo} ketyapti` : `Match ${live.matchNo} boshlashga tayyor`, 'live'],
+      [noLogo ? 'opt' : 'ok', noLogo ? `${noLogo} ta jamoaning logosi yo'q (o'rniga qisqa nomi chiqadi)` : 'Hamma jamoaning logosi bor', 'teams'],
+      [maps.list.some(m => m.name === map && m.img) ? 'ok' : 'opt', maps.list.some(m => m.name === map && m.img) ? map + ' xaritasining rasmi bor' : map + ' xaritasining rasmi yuklanmagan', 'map'],
+      [cfg.sponsors.length ? 'ok' : 'opt', cfg.sponsors.length ? cfg.sponsors.length + ' ta homiy logosi bor' : 'Homiy logosi yo\'q', 'settings'],
+      [next ? 'ok' : 'opt', next ? `Keyingi o'yin: ${U.day(next.at)} ${U.hm(next.at)}` : 'O\'yinlar jadvali kiritilmagan', 'new']
+    ];
+  }
+  function readyHtml() {
+    const L = readyList(), bad = L.filter(x => x[0] === 'bad').length, ok = L.filter(x => x[0] === 'ok').length, I = { ok: '✅', bad: '❌', opt: '➖' };
+    const row = x => `<li class="${x[0]}"><i>${I[x[0]]}</i><span>${esc(x[1])}</span>${x[0] !== 'ok' && x[2] && x[2] !== tab && !PULT ? `<button data-a="tab" data-v="${x[2]}">Ochish</button>` : ''}</li>`;
+    return `<div class="box rdy ${bad ? '' : 'all'}"><h3>🚦 Efirga tayyormi? <small>${ok}/${L.length}</small></h3><div class="rbar"><i style="width:${Math.round(ok / L.length * 100)}%"></i></div>
+      <p class="hint">${bad ? `<b>${bad} ta narsani</b> to'g'rilash kerak. ➖ belgisi: shart emas, lekin bo'lsa yaxshi.` : '<b>Hammasi tayyor, efirni boshlasangiz bo\'ladi!</b>'}</p>
+      <ul>${L.filter(x => x[0] === 'bad').concat(L.filter(x => x[0] === 'opt'), L.filter(x => x[0] === 'ok')).map(row).join('')}</ul></div>`;
+  }
+  /* ---------- planned games: shown on the public page and in the "Tez orada" / "Tanaffus" scenes ---------- */
+  const dtVal = at => { const d = new Date(at); return new Date(at - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+  function schedHtml() {
+    const now = Date.now();
+    return `<div class="box sched"><h3>🗓 O'yinlar jadvali</h3><p class="hint">Jadval sahifasida hamda "Tez orada" va "Tanaffus" sahnalarida chiqadi.</p>
+      <datalist id="mapnames">${['ERANGEL', 'MIRAMAR', 'SANHOK', 'VIKENDI', 'LIVIK', 'RONDO', 'NUSA', 'KARAKIN'].map(m => `<option value="${m}">`).join('')}</datalist>
+      ${cfg.sched.map(g => `<div class="sg ${g.at < now - 40 * 6e4 ? 'old' : ''}"><input type="datetime-local" data-sd="at" data-id="${g.id}" value="${dtVal(g.at)}"><button class="dng" data-a="sdDel" data-id="${g.id}" title="O'chirish">✕</button>
+        <input data-sd="name" data-id="${g.id}" value="${esc(g.name)}" placeholder="Nomi: Match 1" maxlength="40"><input data-sd="map" data-id="${g.id}" value="${esc(g.map)}" list="mapnames" placeholder="Xarita" maxlength="20"></div>`).join('')}
+      <button class="pri" data-a="sdAdd">+ O'yin qo'shish</button></div>`;
+  }
   function newHtml() {
     const rq = location.search ? '?room=' + encodeURIComponent(Store.room) : '', on = live.show.scene === 'sponsors';
     const box = (title, text, body) => `<div class="box"><h3>${title}</h3><p class="hint">${text}</p>${body}</div>`;
@@ -631,6 +667,8 @@
     const link = (href, label) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
     const has = SH().matches.length;
     return `<div class="news">
+      ${readyHtml()}
+      ${schedHtml()}
       ${pollHtml()}
       ${box('📱 Story rasmi', has ? 'Instagram va Telegram story uchun vertikal rasm.' : 'Birinchi match yakunlangandan keyin chiqadi.', `<div class="g2"><button class="pri" data-a="story" data-v="overall" ${has ? '' : 'disabled'}>🏆 Umumiy reyting</button><button class="pri" data-a="story" data-v="frag" ${has ? '' : 'disabled'}>🎯 Top fraggers</button></div>`)}
       ${box('🤝 Homiylar ekrani', cfg.sponsors.length ? 'Barcha homiy logolarini efirga chiqaradi.' : "Avval Sozlamalar bo'limida homiy logosini yuklang.", `<button class="${on ? 'on' : 'pri'}" data-a="scene" data-v="${on ? '' : 'sponsors'}" ${cfg.sponsors.length || on ? '' : 'disabled'}>${on ? 'Ekrandan yopish' : "Efirga chiqarish"}</button>`)}
@@ -978,11 +1016,16 @@
     box.dataset.src = src;
     box.innerHTML = `<div class="pv"><iframe src="${esc(src)}" title="Overlay" loading="eager"></iframe></div><button data-a="pPrev" title="Yopish">✕ Ko'rinishni yopish</button>`;
   }
+  /* a new streamer's three steps; the last one ticks itself when this streamer's own overlay is open */
   function pObsHtml() {
-    const u = ovUrl();
-    return `<div class="pobs"><b>📺 OBS havolasi</b><div class="row"><input readonly onclick="this.select()" value="${esc(u)}"><button class="pri" data-a="copy" data-v="${esc(u)}">📋 Nusxa</button></div>
-      <small>OBS → Sources → + → <b>Browser</b> → URL ga qo'ying · 1920 × 1080. YouTube, Twitch, TikTok — qaysi biriga strim qilsangiz ham shu overlay chiqadi.</small>
-      <small>Killlarni admin yozadi. Sahna va bannerlarni siz ham, admin ham boshqaradi — ikkalangizda bir xil ko'rinadi.</small></div>`;
+    const u = ovUrl(), o = ui.obs || {}, ok = !!o.mine, copied = ui.obsCopied || ok;
+    if (ok && !ui.pGd) return `<button class="prdy yes" data-a="pGd">✅ Sizning OBS'ingiz ulangan <u>havola ▾</u></button>`;
+    const step = (n, done, t, body) => `<li class="${done ? 'done' : ''}"><i>${done ? '✓' : n}</i><div><b>${t}</b>${body}</div></li>`;
+    return `<div class="pobs"><b class="gt">📺 OBS'ga ulash: 3 qadam</b><ol class="gd">
+      ${step(1, copied, 'Havolangizni nusxalang', `<div class="row"><input readonly onclick="this.select()" value="${esc(u)}"><button class="pri" data-a="obsCopy" data-v="${esc(u)}">📋 Nusxa</button></div>`)}
+      ${step(2, ok, "OBS'ga qo'ying", `<small>Sources → <b>+</b> → <b>Browser</b> → OK. <b>URL</b> qatoriga havolani qo'ying. Width <b>1920</b>, Height <b>1080</b> → OK. Bu manba o'yin ekranidan yuqorida tursin.</small>`)}
+      ${step(3, ok, ok ? "Ulandi, hammasi tayyor!" : 'Tekshirish', ok ? '' : `<small class="wt">${o.overlay ? 'OBS ochiq, lekin bu sizning havolangiz emas. 1-qadamdagi havolani qo\'ying.' : "Kutilyapti… Havolani qo'yishingiz bilan bu yerda ✓ chiqadi."}</small>`)}
+      </ol><small>Killlarni admin yozadi. Sahna va bannerlarni siz ham, admin ham boshqaradi, ikkalangizda bir xil ko'rinadi.</small>${ok ? '<button data-a="pGd">Yopish ▴</button>' : ''}</div>`;
   }
   function pultHtml() {
     const sh = live.show, now = sceneKey(sh), st = flowSteps(), fi = Math.min(sh.flowI, st.length - 1);
@@ -1006,6 +1049,7 @@
     return `<div class="pbar ${now ? 'live' : ''}"><div><small>${obs && !obs.hidden ? esc(obs.textContent) : 'EKRANDA'}</small><b>${esc(label)}</b></div>${now ? timer.replace('class="ptm', 'class="ptm big') + '<button class="px" data-a="scene" data-v="">✕</button>' : ''}</div>
       <div class="pu">
       ${ROLE === 'streamer' ? pObsHtml() : ''}
+      ${ROLE === 'streamer' ? '' : (L => { const b = L.filter(x => x[0] === 'bad').length; return `<button class="prdy ${b ? 'no' : 'yes'}" data-a="pRdy">🚦 ${b ? `Efirga tayyormi? ${b} ta kamchilik` : 'Efirga tayyor'} ${ui.pRdy ? '▴' : '▾'}</button>${ui.pRdy ? readyHtml() : ''}`; })(readyList())}
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
       <div class="pg2"><button class="${prevOn ? 'on' : ''}" data-a="pPrev">👁 ${prevOn ? 'Ko\'rinishni yopish' : 'Jonli ko\'rinish'}</button><button data-a="pngOpen">🖼 Natija rasmlari</button></div>
       ${ui.pPng ? `<div class="ppng">${pngBtns()}</div>` : ''}
@@ -1083,8 +1127,19 @@
     more() { ui.more = !ui.more; render(); },
     pNew() { ui.pNew = !ui.pNew; render(); },
     pAll() { ui.pAll = !ui.pAll; render(); },
+    pRdy() { ui.pRdy = !ui.pRdy; render(); },
+    obsCopy(d) { ui.obsCopied = true; A.copy(d); render(); },
+    pGd() { ui.pGd = !ui.pGd; render(); },
+    /* the next game: 40 minutes after the last one, or tomorrow at 20:00 */
+    sdAdd() {
+      const l = cfg.sched[cfg.sched.length - 1], d = new Date(); d.setDate(d.getDate() + 1); d.setHours(20, 0, 0, 0);
+      const no = l && /^(.*?)(\d+)$/.exec(l.name);
+      cfg.sched.push({ id: U.uid(), at: l && l.at > Date.now() ? l.at + 40 * 6e4 : d.getTime(), name: no ? no[1] + (+no[2] + 1) : 'Match ' + (cfg.sched.length + 1), map: '' });
+      saveCfg(); render();
+    },
+    sdDel(d) { cfg.sched = cfg.sched.filter(g => g.id !== d.id); saveCfg(); render(); },
     story(d) { const was = ui.pngFmt; ui.pngFmt = 'st'; png(d.v).finally(() => { ui.pngFmt = was; }); },
-    tab(d) { tab = d.v; $('#main').innerHTML = ''; if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
+    tab(d) { tab = d.v; const mn = $('#main'); mn.innerHTML = ''; mn.classList.remove('tin'); void mn.offsetWidth; mn.classList.add('tin'); if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
     undo: undoLast,
     sel(d) { sel = sel === d.id ? null : d.id; render(); },
     unsel() { sel = null; render(); },
@@ -1259,7 +1314,10 @@
     async delAdmin(d) { if (!confirm(d.v + ' bu turnir adminlaridan olib tashlansinmi?')) return; const err = await Store.delRoomAdmin(Store.room, d.v); if (err) return alert(err); ui.admins = await Store.roomAdmins(Store.room); render(); },
     snapRestore(d) { snapRestore(+d.i); },
     async backup() { await pumpDone; download(`overlay-backup-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify({ v: 1, room: Store.room, config: cfg, live, history: hist, maps })], { type: 'application/json' })); },
-    copy(d) { navigator.clipboard && navigator.clipboard.writeText(d.v); },
+    copy(d) {
+      const old = () => { const t = document.createElement('textarea'); t.value = d.v; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) { /* the text can still be selected by hand */ } t.remove(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(d.v).catch(old); else old();
+    },
     async logout() { await Store.signOut(); location.reload(); },
     pngOverall() { png('overall'); },
     pngMatch(d) { png('match', d.id); },
@@ -1344,6 +1402,11 @@
     if (d.psel) { sel = el.value || null; render(); return; }
     if (d.c === 'music') { const fs = [...el.files]; el.value = ''; if (fs.length) uploadMusic(fs); return; }
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
+    if (d.sd) {
+      const g = cfg.sched.find(x => x.id === d.id); if (!g) return;
+      if (d.sd === 'at') { const t = new Date(el.value).getTime(); if (!t) return render(); g.at = t; } else g[d.sd] = el.value.trim();
+      saveCfg(); if (d.sd === 'at') { el.blur(); render(); } return;
+    }
     if (d.mb && myBrand) { myBrand[d.mb] = d.mb === 'on' ? el.checked : d.mb === 'name' ? el.value.slice(0, 40) : el.value; saveMyBrand(); render(); return; }
     if (d.c === 'mybrand') { const f = el.files[0]; if (!f || !myBrand) return; const src = await readImage(f, 360, .86); if (!src) return alert('Rasm o\'qilmadi'); myBrand.logo = src; saveMyBrand(); render(); return; }
     if (d.c) { // image uploads
@@ -1469,6 +1532,9 @@
     if (!cfg.teams.length) tab = 'teams';
     else Store.set('pub', U.publicConfig(cfg));               // keep the public standings page in sync
     Store.presence(me, 'admin', n => {
+      const was = ui.obs, mine = (n.by || {})[myKey()] || 0;
+      ui.obs = { overlay: n.overlay, mine };
+      if (!was || !was.overlay !== !n.overlay || !was.mine !== !mine) { const a = document.activeElement; if (!(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) && (PULT || tab === 'new')) setTimeout(render); }
       const w = $('#who'); w.hidden = n.admin < 2; w.textContent = '👥 ' + n.admin + ' admin';
       const o = $('#obs'); o.hidden = false; o.className = 'st ' + (n.overlay ? 'ok' : 'err');
       o.textContent = n.overlay ? '🟢 OBS ulangan' + (n.overlay > 1 ? ' ×' + n.overlay : '') : '🔴 OBS ulanmagan';
@@ -1499,6 +1565,7 @@
     $('#main').innerHTML = `<div class="pick"><div class="phd"><h2>Turnirlar</h2><span class="hint">${esc(U.loginName(ME.email))} · ${ME.owner ? '<b>asosiy admin</b>' : list.length && list.every((r, i) => roleOf(i) === 'streamer') ? 'strimer' : 'turnir admini'}</span><button data-a="logout">Chiqish</button></div>
       ${msg ? `<div class="box warn">${esc(msg)}</div>` : ''}
       ${ME.owner ? `<div class="box"><h3>Yangi turnir</h3><div class="row"><input data-u="newRoom" placeholder="Turnir nomi, masalan: ASADBEK SCRIMS" value="${esc(ui.newRoom)}"><button class="pri" data-a="roomNew">+ Ochish</button></div>
+        ${list.length ? `<label>Avvalgi turnirdan nusxa olish<select data-u="copyRoom"><option value="">Yo'q, bo'sh turnir</option>${list.slice().reverse().map(r => `<option value="${esc(r.room)}" ${ui.copyRoom === r.room ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label><p class="hint">Nusxada jamoalar, o'yinchilar, logolar, homiylar, xaritalar va sozlamalar o'tadi. Natijalar, o'yin sanalari va strimerlar o'tmaydi.</p>` : ''}
         <p class="hint">Har bir turnirning jamoalari, natijalari, OBS havolasi va jadval sahifasi alohida — boshqa turnirlar bilan aralashmaydi.</p></div>` : ''}
       ${!list.length ? `<div class="box"><p>${ME.owner ? 'Hali turnir yo\'q — yuqorida yangisini oching.' : 'Sizga hali turnir biriktirilmagan. Asosiy admin sizning loginingizni (<b>' + esc(U.loginName(ME.email)) + '</b>) turnirga qo\'shishi kerak, keyin sahifani yangilang.'}</p></div>` : ''}
       <div class="rooms">${list.map((r, i) => { const role = roleOf(i), obsUrl = role === 'streamer' ? streamerUrl(r.room, ME.email) : base + 'overlay.html?room=' + encodeURIComponent(r.room), href = 'admin.html?room=' + encodeURIComponent(r.room);
@@ -1514,8 +1581,31 @@
         <h3>Jamoa (admin va strimerlar)</h3>${membersHtml(r.room, members[i])}
         ${ME.owner ? `<div class="row"><button data-a="roomRename" data-r="${esc(r.room)}" data-v="${esc(r.name)}">Nomini o'zgartirish</button><button class="dng" data-a="roomDel" data-r="${esc(r.room)}" data-v="${esc(r.name)}">Turnirni o'chirish</button></div>` : ''}</div>`; }).join('')}</div></div>`;
   }
+  /* a new tournament that starts with the teams and the look of an earlier one; results, dates and uploaded music stay behind */
+  function copyOf(c, name) {
+    c = U.normConfig(U.clone(c));
+    const own = new Set(c.music.map(m => m.id));                     // uploaded tracks are files of the old tournament
+    Object.assign(c, { title: name.trim().toUpperCase(), stages: [{ id: 'main', name: 'GRAND FINALS', teams: null }], stageId: 'main', stage: 'GRAND FINALS', sched: [], archive: false, music: [] });
+    Object.keys(c.musicMap).forEach(k => { if (own.has(c.musicMap[k])) c.musicMap[k] = U.DEF_MUSIC_MAP[k] || ''; });
+    return c;
+  }
+  async function copyRoom(from, to, name) {
+    const [c, m] = await Promise.all([Store.roomDoc(from, 'config'), Store.roomDoc(from, 'maps')]);
+    if (!c) return 'Tanlangan turnir bo\'sh ekan, nusxa olinmadi. Yangi turnir bo\'sh ochildi.';
+    const n = copyOf(c, name);
+    await Store.setRoomDoc(to, 'config', n);
+    if (m) await Store.setRoomDoc(to, 'maps', m);
+    await Store.setRoomDoc(to, 'pub', U.publicConfig(n));
+    return `Turnir ochildi: ${n.teams.length} ta jamoa va sozlamalar ko'chirildi.`;
+  }
+  AdminAPI.copyOf = copyOf;
   Object.assign(A, {
-    async roomNew() { const n = ui.newRoom.trim(); if (!n) return; const r = await Store.createRoom(n); if (r.error) return alert(r.error); ui.newRoom = ''; picker(); },
+    async roomNew() { const n = ui.newRoom.trim(); if (!n) return; const r = await Store.createRoom(n); if (r.error) return alert(r.error);
+      const from = ui.copyRoom; ui.newRoom = ''; ui.copyRoom = '';
+      let msg = '';
+      if (from) try { msg = await copyRoom(from, r.room, n); } catch (e) { msg = 'Turnir ochildi, lekin nusxa olinmadi: ' + (e.message || e); }
+      picker(msg);
+    },
     async roomRename(d) { const n = prompt('Yangi nom', d.v); if (!n) return; const err = await Store.renameRoom(d.r, n); if (err) return alert(err); picker(); },
     async roomDel(d) {
       if (prompt(`"${d.v}" turniri va uning BARCHA ma'lumotlari (jamoalar, natijalar, xaritalar) o'chiriladi.\nTasdiqlash uchun turnir nomini yozing:`) !== d.v) return;

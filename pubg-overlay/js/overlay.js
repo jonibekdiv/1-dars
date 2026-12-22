@@ -338,6 +338,8 @@
   }
   /* a map card without an uploaded picture: a compass instead of an empty black box */
   const noMap = '<svg class="nomap" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="17" opacity=".45"/><path d="M32 3v9M32 52v9M3 32h9M52 32h9"/><path d="M41 23l-5.500 12.500L23 41l5.500-12.500z" fill="currentColor"/></svg>';
+  /* gold confetti of the champion scene (moved by CSS only) */
+  const conf = () => `<div class="conf">${Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:-${(i * 1.31 % 7).toFixed(2)}s;animation-duration:${(5 + i % 5 * .8).toFixed(1)}s;--dx:${(i % 7 - 3) * 40}px"></i>`).join('')}</div>`;
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
@@ -427,7 +429,7 @@
         <div class="stp lq"><h3>IF IT ENDED NOW</h3>${proj.map((r, i) => `<div class="tr"><i>${i + 1}</i>${r.t.logo ? logo(r.t) : ''}<b>${esc(U.tag(r.t) || r.t.name)}</b><span>${r.v}</span></div>`).join('')}</div></div>`);
     }
     if (s === 'champion' && t) {
-      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `${winter() ? '<img class="pwave jump l" src="img/winter/penguin-samurai-cheer.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-samurai-cheer.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || U.tag(t))}</span></div></div>`, 'ch');
+      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `<div class="rays"></div>${conf()}${winter() ? '<img class="pwave jump l" src="img/winter/penguin-samurai-cheer.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-samurai-cheer.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || U.tag(t))}</span></div></div>`, 'ch');
     }
     if (s === 'info' && live.show.info) {
       const inf = live.show.info, W = winter();
@@ -436,7 +438,9 @@
         : (cfg.logo ? (W ? `<div class="medal">${img(cfg.logo, 'biglogo')}</div>` : img(cfg.logo, 'biglogo')) : '');
       const tail = `<div class="ttl">${esc(cfg.title)}</div>` + (W ? '<div class="wbar"><i></i></div>' : '');
       if (inf.layout === 'side') return winFrame('sd', WIN.side, `<div class="sdc"><div class="hd2"><h1>${esc(inf.h1)}</h1><h2>${esc(inf.h2)}</h2></div>${mid}${tail}</div>`, '', 'wait');
-      return frame(inf.h1, inf.h2, `${W ? '<img class="pwave" src="img/winter/penguin-samurai-salute.webp" alt="">' : ''}<div class="info">${mid}${tail}</div>`, W ? 'wt' : '', W ? 'wait' : undefined);
+      const gm = U.nextGames(cfg).slice(0, 4), now = Date.now();
+      const plan = gm.length ? `<div class="sch lq"><h3>O'YINLAR JADVALI</h3>${gm.map((g, i) => `<div class="${g.at <= now ? 'now' : ''}" style="animation-delay:${.25 + i * .12}s"><b>${U.hm(g.at)}</b><span>${esc(g.name || g.map || 'MATCH')}<em>${esc([U.day(g.at, now), g.name ? g.map : ''].filter(Boolean).join(' · '))}</em></span></div>`).join('')}</div>` : '';
+      return frame(inf.h1, inf.h2, `${plan}${W ? '<img class="pwave" src="img/winter/penguin-samurai-salute.webp" alt="">' : ''}<div class="info">${mid}${tail}</div>`, W ? 'wt' : '', W ? 'wait' : undefined);
     }
     if (s === 'map') {
       const want = String(live.map || '').toUpperCase();
@@ -705,7 +709,7 @@
     const add = (n, pad) => { const q = boxOf(n, pad); if (q.r - q.l > 2 * pad + 2 && q.b - q.t > 2 * pad + 2 && !(q.r - q.l > 1500 && q.b - q.t > 850)) out.push(q); };
     (sc.dataset.holes || '').split('|').filter(Boolean).forEach(h => { const [x, y, w, t] = h.split(',').map(Number); out.push({ l: x - 58, t: y - 58, r: x + w + 58, b: y + t + 58 }); });   // camera / game windows with their frames
     sc.querySelectorAll(sc.dataset.holes ? ':scope > :not(.cov):not(.mascot), :scope > :not(.cov) *' : '.brand, .hd *, .body *, .spons, .drh, .tn').forEach(n => {
-      if (n.closest('.tk') || n.closest('.drh') && !n.matches('.drh')) return;
+      if (n.closest('.tk, .rays, .conf') || n.closest('.drh') && !n.matches('.drh')) return;
       if (n.matches('img, video, canvas, .brand, .spons, .drh')) return add(n, PAD);
       const c = getComputedStyle(n);
       if (c.webkitBackgroundClip !== 'text' && c.backgroundImage !== 'none' || !/, 0\)$|transparent/.test(c.backgroundColor) || c.borderImageSource !== 'none' || parseFloat(c.borderTopWidth) > 0 || getComputedStyle(n, '::before').borderImageSource !== 'none') {
@@ -873,6 +877,6 @@
     if (SKEY) { readBrand(); setInterval(readBrand, 15000); }
     booted = true;
     Store.poll(7000);
-    if (!q.has('preview')) Store.presence(U.uid(), 'overlay');   // the admin's preview tab is not OBS                          // lets the admin panel show "OBS connected"
+    if (!q.has('preview')) Store.presence(U.uid() + (SKEY ? '@' + SKEY : ''), 'overlay');   // the admin's preview tab is not OBS                          // lets the admin panel show "OBS connected"
   })();
 })();

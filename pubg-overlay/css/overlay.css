@@ -868,7 +868,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 
 /* stat tiles */
 .winter .stt.lq::before { left: -10px; right: -10px; top: -14px; bottom: -20px; border: 0; border-radius: 0; box-shadow: none;
-  background: url('../img/winter/tile.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+  background: url('../img/winter/tile2.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
 .winter .stt::after { display: none; }
 .winter .stt { padding: 40px 48px 34px; }
 .winter .stg { row-gap: 70px; }
@@ -958,7 +958,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 /* winter sponsor plaque: a small ice panel, placed top-left or as a column on the left edge (never on the penguins' path) */
 .winter .sc > .spons { position: absolute; bottom: 14px; z-index: 7; margin: 0; height: auto; min-height: 0; padding: 18px 26px 16px; gap: 22px; background: none; border: 0; box-shadow: none; border-radius: 0; animation: rowin .6s .35s both; }
 .winter .sc > .spons::before { content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-color: transparent; border-width: 16px;
-  border-image: url('../img/winter/tile.webp') 64 fill / 16px stretch; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+  border-image: url('../img/winter/tile2.webp') 64 fill / 16px stretch; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
 .winter .sc > .spons img { height: 40px; max-width: 170px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
 .winter .sc > .spons.p-lv, .winter .sc > .spons.p-rv { top: 530px; bottom: auto; transform: translateY(-50%); width: 184px; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 18px 20px; animation: none; }
 .winter .sc > .spons.p-lv { left: 26px; right: auto; } .winter .sc > .spons.p-rv { right: 26px; left: auto; }
@@ -979,7 +979,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 /* ===== winter: Prize Pool / info cards ===== */
 .winter .crd { gap: 64px; }
 .winter .cbig.lq::before, .winter .crw.lq::before { left: -18px; right: -18px; top: -20px; bottom: -22px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .5)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .5)); }
 .winter .cbig.lq::after { display: none; }
 .winter .cbig { padding: 30px 130px 26px; position: relative; overflow: visible; }
 .winter .cbig b { display: block; font-size: 180px; background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 42%, #e09a1c 70%, #fff0b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -1041,7 +1041,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .mrot { gap: 34px; padding-top: 30px; }
 .winter .mrc { width: 286px; height: 560px; border: 0; background: none; box-shadow: none; position: relative; padding: 18px 16px 16px; box-sizing: border-box; }
 .winter .mrc.lq::before { left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
 .winter .mrc.lq::after { left: 26px; right: 26px; top: calc(100% - 4px); height: 56px; }
 .winter .mrc .mn { background: none; border-radius: 0; padding: 4px 0 12px; font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-size: 30px; font-weight: 900; letter-spacing: .1em;
   background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38); }
@@ -1066,7 +1066,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .sc .info { padding-top: 150px; gap: 30px; }
 .winter .info .cd, .winter .sdc .cd { position: relative; padding: 34px 120px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .winter .info .cd.lq::before, .winter .sdc .cd.lq::before { left: -16px; right: -16px; top: -16px; bottom: -16px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .55)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .55)); }
 .winter .info .cd.lq::after, .winter .sdc .cd.lq::after { left: 40px; right: 40px; top: calc(100% + 2px); height: 70px; }
 .winter .cdl { font-size: 30px; font-weight: 800; letter-spacing: .5em; padding-left: .5em; color: #bfe9ff; text-shadow: 0 0 12px rgba(120, 210, 255, .6); margin-bottom: 6px; }
 .winter .info .cd b, .winter .sdc .cd b { font-size: 230px; font-variant-numeric: tabular-nums; letter-spacing: .03em;
@@ -1133,7 +1133,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .rost { gap: 40px; padding-top: 20px; }
 .winter .rst { width: 372px; padding: 30px 26px 30px; gap: 10px; position: relative; counter-reset: pl; }
 .winter .rst.lq::before { left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
 .winter .rst.lq::after { left: 30px; right: 30px; top: calc(100% - 4px); height: 60px; }
 .winter .rst .rh .lg, .winter .rst .rh .nolg { width: 160px; height: 160px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 46px; font-weight: 800; color: #eaf8ff; filter: none;
   background: radial-gradient(circle at 50% 38%, rgba(60, 130, 200, .7), rgba(8, 26, 52, .95) 70%); border: 4px solid #cfefff;
@@ -1176,7 +1176,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 /* ===== Highlights: carved ice title plaque with gold lettering + REPLAY badge ===== */
 .winter .sc.win > .plq.hlw { top: 928px; width: 640px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .winter .plq.hlw.lq::before { left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55)); }
 .winter .plq.hlw.lq::after { display: none; }
 .winter .plq.hlw b { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; font-size: 50px; letter-spacing: .16em; line-height: 1;
   background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38) drop-shadow(0 0 12px rgba(255, 210, 74, .35)); }
@@ -1186,7 +1186,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 /* ===== Shared winter card frame (player cards, head-to-head panel, MVP photo) ===== */
 .winter .pc.lq::before, .winter .vm.lq::before, .winter .mv1 .ph.lq::before, .winter .mv1 .sts > .lq::before {
   left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
 .winter .pc.lq::after, .winter .vm.lq::after, .winter .mv1 .ph.lq::after { left: 30px; right: 30px; top: calc(100% - 4px); height: 60px; }
 .winter .mv1 .sts > .lq::after { display: none; }
 .winter .gold { background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -1240,7 +1240,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .mbox, .winter .mleg { position: relative; }
 .winter .mbox { padding: 22px; }
 .winter .mbox.lq::before, .winter .mleg.lq::before { left: -10px; right: -10px; top: -10px; bottom: -10px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
 .winter .mbox.lq::after, .winter .mleg.lq::after { left: 30px; right: 30px; top: calc(100% - 4px); height: 60px; }
 .winter .mimg { border-radius: 8px; border: 2px solid rgba(190, 235, 255, .7); box-shadow: 0 0 0 3px rgba(10, 30, 56, .8), inset 0 0 30px rgba(0, 0, 0, .5); }
 .winter .mimg .pin .lg, .winter .mimg .pin .nolg { background: radial-gradient(circle at 40% 35%, #3a83c9, #0b2547 75%); border: 2px solid #ffd24a; box-shadow: 0 0 0 2px rgba(10, 30, 56, .9), 0 0 12px rgba(255, 210, 74, .6); color: #fff; }
@@ -1254,7 +1254,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .bn::before, .winter .te::before, .winter #zone::before {
   content: ''; position: absolute; left: -12px; right: -12px; top: -12px; bottom: -12px; z-index: -1; pointer-events: none; display: block;
   border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none;
-  border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55)); }
+  border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55)); }
 .winter .bn { isolation: isolate; }
 .winter .bn .card { background: transparent; margin: 6px 6px 0; }
 .winter .bn .pic { background: radial-gradient(ellipse at 50% 30%, #2a6aa8, #0b2547 75%); border-radius: 8px 0 0 0; }
@@ -1385,7 +1385,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .partners img { max-width: 100%; max-height: 170px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .5)); }
 @keyframes partin { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
 /* winter: carved ice tiles, icicles, gold carved names */
-.winter #mvpc::before, .winter #poll::before, .winter .partners > div::before { inset: -14px; border-width: 40px; border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)) drop-shadow(0 0 12px rgba(120, 210, 255, .35)); }
+.winter #mvpc::before, .winter #poll::before, .winter .partners > div::before { inset: -14px; border-width: 40px; border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)) drop-shadow(0 0 12px rgba(120, 210, 255, .35)); }
 .winter #mvpc::after, .winter #poll::after, .winter .partners > div::after { content: ''; position: absolute; z-index: -1; left: 20px; right: 20px; top: calc(100% + 2px); height: 54px; background: var(--icicle) 0 0 / auto 100% repeat-x; }
 .winter #mvpc small { color: #a8e6ff; margin-top: 6px; }
 .winter #mvpc .in > b, .winter #poll h3 { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; text-shadow: none; }
@@ -1423,3 +1423,57 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 /* bigger sponsor logos in the running line */
 .spons .tk img, .winter .sc > .spons.p-bt .tk img { height: 52px; }
 .winter .sc > .spons.p-bt { padding-top: 12px; padding-bottom: 10px; }
+
+/* ---------- planned games in the "soon" / "break" scenes ---------- */
+.sch { position: absolute !important; left: 56px; top: 250px; width: 440px; box-sizing: border-box; padding: 26px 30px 22px; animation: schin .7s .2s both; z-index: 2; }
+.sch h3 { margin: 0 0 12px; font-size: 26px; font-weight: 800; letter-spacing: .12em; color: #ffd24a; white-space: nowrap; }
+.sch > div { display: flex; align-items: center; gap: 18px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .2); animation: rowin .5s both; }
+.sch b { font-size: 42px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+.sch span { min-width: 0; font-size: 26px; font-weight: 800; line-height: 1.1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sch em { display: block; font-style: normal; font-size: 20px; font-weight: 700; letter-spacing: .06em; color: #d9e9f6; }
+.sch .now b { color: #ffd24a; }
+.winter .sch.lq::before { inset: -14px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none; border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; }
+.winter .sch.lq::after { left: 20px; right: 20px; top: calc(100% + 2px); height: 50px; }
+@keyframes schin { from { opacity: 0; transform: translateX(-60px); } }
+
+/* ---------- champion: light rays, confetti, a readable ice plate ---------- */
+.ch .body { position: relative; }
+.rays { position: absolute; left: 50%; top: 42%; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 214, 90, .3) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%); mask: radial-gradient(circle, #000 12%, transparent 62%); animation: rayturn 40s linear infinite; }
+.conf { position: absolute; left: -100px; right: -100px; top: -220px; bottom: -200px; overflow: hidden; pointer-events: none; }
+.conf i { position: absolute; top: -40px; width: 14px; height: 24px; border-radius: 2px; background: #ffd24a; animation: confall 6s linear infinite; }
+.conf i:nth-child(3n) { background: #fff; width: 10px; height: 18px; } .conf i:nth-child(3n+1) { background: var(--acc); }
+.winter .conf i:nth-child(3n+1) { background: #7fd0ff; }
+.champ { position: relative; z-index: 1; }
+.champ .bd { position: relative; }
+@keyframes rayturn { to { transform: rotate(360deg); } }
+@keyframes confall { from { transform: translate3d(0, 0, 0) rotate(0) rotateX(0); } to { transform: translate3d(var(--dx), 1500px, 0) rotate(540deg) rotateX(720deg); } }
+.winter .champ .bd .nolg, .winter .champ .bd .lg { width: 330px; height: 330px; border-radius: 50%; border: 8px solid #ffd24a; background: radial-gradient(circle at 50% 30%, #2d6cab, #0a2347 75%); box-shadow: 0 0 0 8px #cfeeff, 0 0 70px rgba(255, 214, 90, .55), 0 20px 40px rgba(0, 0, 0, .5); filter: none; }
+.winter .champ .bd .lg { padding: 34px; box-sizing: border-box; object-fit: contain; }
+.winter .champ .hb.lq::before { inset: -20px -30px; border-style: solid; border-color: transparent; border-width: 40px; border-radius: 0; box-shadow: none; background: none; border-image: url('../img/winter/tile2.webp') 80 fill / 40px stretch; }
+.winter .champ .hb b { color: #ffd24a; } .winter .champ .hb span { color: #fff; }
+
+/* one to three partners: big enough to read */
+.partners:has(> :last-child:nth-child(1)) { grid-template-columns: 760px; }
+.partners:has(> :last-child:nth-child(1)) > div { height: 430px; } .partners:has(> :last-child:nth-child(1)) img { max-height: 370px; }
+.partners:has(> :last-child:nth-child(2)) { grid-template-columns: repeat(2, 580px); }
+.partners:has(> :last-child:nth-child(2)) > div { height: 330px; } .partners:has(> :last-child:nth-child(2)) img { max-height: 270px; }
+.partners:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(3, 460px); }
+.partners:has(> :last-child:nth-child(3)) > div { height: 270px; } .partners:has(> :last-child:nth-child(3)) img { max-height: 215px; }
+
+/* table headings and name plates */
+.winter .tb .tr.h span { font-size: 17px; font-weight: 800; letter-spacing: 0; }
+.winter .sc.win.cas > .cnm { top: 720px; } .winter .sc.win.sp > .cnm.spw { top: 786px; }
+.winter .cas .cnm b { margin-top: 0; }
+
+/* slow life in the background: the picture breathes, a light passes over it */
+.sc > .bg { animation: bgdrift 36s ease-in-out infinite alternate; transform-origin: 60% 30%; }
+@keyframes bgdrift { from { transform: scale(1); } to { transform: scale(1.06); } }
+/* schedule placement: a compact column left of the ice countdown, a strip above the red one */
+.winter .wt .sch { left: 40px; top: 232px; width: 400px; padding: 20px 26px 24px; }
+.winter .wt .sch > div { padding: 7px 0; }
+.winter .wt .sch h3 { margin-bottom: 8px; }
+.sc:not(.wt) > .body > .sch { left: 50%; top: 64px; width: 1240px; margin-left: -620px; padding: 16px 30px 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 34px; animation-name: rise; }
+.sc:not(.wt) > .body > .sch h3 { flex: 0 0 100%; text-align: center; margin: 0; font-size: 22px; }
+.sc:not(.wt) > .body > .sch > div { border: 0; padding: 4px 0; max-width: 270px; }
+.sc:not(.wt) > .body > .sch ~ .info { padding-top: 150px; gap: 26px; }
+.winter .tb.two .tr.h span { font-size: 14px; }

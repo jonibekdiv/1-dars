@@ -2,17 +2,32 @@
 (() => {
   const { esc } = U;
   const $ = id => document.getElementById(id);
-  let cfg = null, live = U.defLive(1), hist = U.normHist(), tab = 'overall', last = '', at = 0;
+  let cfg = null, live = U.defLive(1), hist = U.normHist(), tab = 'overall', last = '', shown = '', at = 0;
 
   const flag = t => { const u = U.flagUrl(t.flag); return u ? `<img class="fl" src="${u}" alt="">` : ''; };
   const logo = t => t.logo ? `<img class="lg" src="${esc(t.logo)}" alt="">` : '<i class="lg"></i>';
   const team = (t, extra) => `<td class="l"><a class="tm" href="#team=${encodeURIComponent(t.id)}">${logo(t)}${flag(t)}<b>${esc(t.name || U.tag(t))}</b><span>${esc(t.name ? U.tag(t) : '')}</span>${extra || ''}</a></td>`;
   const pips = pl => `<span class="pips">${pl.map(p => `<i class="${p.st === 'd' ? '' : p.st === 'k' ? 'k' : 'a'}"></i>`).join('')}</span>`;
 
+  /* the next planned game with a running countdown (filled in by tickNext) */
+  function nextBar() {
+    const g = U.nextGames(cfg)[0]; if (!g) return '';
+    const run = g.at <= Date.now();
+    return `<a class="next ${run ? 'run' : ''}" href="#plan"><i>${run ? '🔴' : '🗓'}</i><div><b>${run ? 'Hozir o\'ynalmoqda' : 'Keyingi o\'yin'}: ${esc(g.name || g.map || 'Match')}</b><span>${U.day(g.at)} ${U.hm(g.at)}${g.map && g.name ? ' · ' + esc(g.map) : ''}</span></div>${run ? '' : `<em data-at="${g.at}"></em>`}</a>`;
+  }
+  const podium = rows => rows.length < 3 || !rows[0].total ? '' : `<div class="pod">${[1, 0, 2].map(i => { const r = rows[i], t = r.t; return `<a class="p${i + 1}" href="#team=${encodeURIComponent(t.id)}"><i>${i + 1}</i>${t.logo ? `<img src="${esc(t.logo)}" alt="">` : `<u>${esc(U.tag(t))}</u>`}<b>${esc(t.name || U.tag(t))}</b><span>${r.total} ochko</span></a>`; }).join('')}</div>`;
+  function plan() {
+    const now = Date.now(), days = [];
+    cfg.sched.forEach(g => { const d = U.day(g.at); let x = days[days.length - 1]; if (!x || x.d !== d) days.push(x = { d, l: [] }); x.l.push(g); });
+    if (!days.length) return '<p class="hint">O\'yinlar jadvali hali kiritilmagan.</p>';
+    return nextBar() + days.map(x => `<h2>${x.d}</h2><div class="plan">${x.l.map(g => { const st = g.at > now ? '' : g.at > now - 40 * 6e4 ? 'run' : 'old'; return `<div class="${st}"><b>${U.hm(g.at)}</b><span>${esc(g.name || 'Match')}<small>${esc(g.map)}</small></span><em>${st === 'run' ? 'HOZIR' : st === 'old' ? 'TUGAGAN' : ''}</em></div>`; }).join('')}</div>`).join('') + '<p class="hint">Vaqt sizning telefoningiz soati bo\'yicha.</p>' + shareBtn;
+  }
+  function tickNext() { document.querySelectorAll('[data-at]').forEach(e => { const s = Math.ceil((+e.dataset.at - Date.now()) / 1000); if (s <= 0) return render(); e.textContent = s >= 86400 ? Math.floor(s / 86400) + ' kun' : U.hms(s); }); }
+  setInterval(tickNext, 1000);
   function overall() {
     const sh = U.stageHist(cfg, hist), rows = U.overall(cfg, sh), mp = U.matchPoint(cfg, sh);
     const mark = r => mp.champ === r.t.id ? '<em class="ch">CHEMPION</em>' : mp.mp[r.t.id] ? '<em>MATCH POINT</em>' : '';
-    return `<h2>${esc(cfg.stage)} · ${sh.matches.length} match${mp.on ? ` · Match point: ${mp.target}` : ''}</h2>
+    return nextBar() + podium(sh.matches.length ? rows : []) + `<h2>${esc(cfg.stage)} · ${sh.matches.length} match${mp.on ? ` · Match point: ${mp.target}` : ''}</h2>
       <table><tr><th>#</th><th class="l">Jamoa</th><th>WWCD</th><th>O'rin</th><th>Kill</th><th>Jami</th></tr>
       ${rows.map((r, i) => `<tr class="${i < 3 ? 'top' : ''}"><td class="n">${i + 1}</td>${team(r.t, mark(r))}<td>${r.wwcd}</td><td>${r.pp}</td><td>${r.elims}</td><td class="t">${r.total}</td></tr>`).join('')}</table>`;
   }
@@ -85,14 +100,17 @@
     document.documentElement.classList.toggle('winter', (new URLSearchParams(location.search).get('theme') || cfg.theme) === 'winter');
     if (document.documentElement.classList.contains('winter')) document.documentElement.style.removeProperty('--acc');
     else document.documentElement.style.setProperty('--acc', cfg.accent && cfg.accent !== '#ff6a1a' ? cfg.accent : '#d0142c');
+    $('planTab').hidden = !cfg.sched.length;
+    if (location.hash === '#plan' && tab !== 'plan') { tab = 'plan'; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === tab)); }
     const r = route();
-    const html = r ? (r.kind === 'team' ? teamPage(r.id) : playerPage(r.id)) : tab === 'overall' ? overall() : tab === 'live' ? liveTab() : tab === 'players' ? playersTab() : matches();
+    const html = r ? (r.kind === 'team' ? teamPage(r.id) : playerPage(r.id)) : tab === 'overall' ? overall() : tab === 'live' ? liveTab() : tab === 'players' ? playersTab() : tab === 'plan' ? plan() : matches();
     const key = tab + location.hash + html + cfg.title;
     if (key !== last) {
       last = key;
       const open = [...document.querySelectorAll('#main details')].map(d => d.open);
       $('brand').innerHTML = `${cfg.logo ? `<img src="${esc(cfg.logo)}" alt="">` : ''}<div><b>${esc(cfg.title)}</b><span>${esc(cfg.stage)}</span></div>`;
-      $('main').innerHTML = html;
+      const view = tab + location.hash; $('main').classList.toggle('in', view !== shown); shown = view;      // the entrance plays when a page is opened, not on every refresh
+      $('main').innerHTML = html; tickNext();
       if (tab === 'matches' && open.length) document.querySelectorAll('#main details').forEach((d, i) => { if (open[i] !== undefined) d.open = open[i]; });
       document.title = cfg.title + ' — jonli jadval';
     }

@@ -152,12 +152,12 @@ const Store = (() => {
     /* Who has this tournament open right now: cb({admin, overlay}) — admin panels and OBS overlays */
     presence(id, kind, cb) {
       cb = cb || (() => {});
-      const count = list => { const n = { admin: 0, overlay: 0 }; list.forEach(k => { n[k === 'overlay' ? 'overlay' : 'admin']++; }); return n; };
+      const count = list => { const n = { admin: 0, overlay: 0, by: {} }; list.forEach(x => { const o = x.kind === 'overlay', who = o && /@(.+)$/.exec(x.id || ''); n[o ? 'overlay' : 'admin']++; if (who) n.by[who[1]] = (n.by[who[1]] || 0) + 1; }); return n; };   // by: overlays of each streamer (id "…@login")
       if (useSb) {
         if (!ch) return;
         ch.on('presence', { event: 'sync' }, () => {
           const st = ch.presenceState();
-          cb(count(Object.keys(st).map(k => ((st[k] || [])[0] || {}).kind)));
+          cb(count(Object.keys(st).map(k => (st[k] || [])[0] || {})));
         });
         const go = () => ch.track({ id, kind }).catch(() => {});
         go(); setTimeout(go, 3000); setTimeout(go, 10000); setInterval(go, 60000);   // also after a reconnect
@@ -169,7 +169,7 @@ const Store = (() => {
       const tick = () => {
         pc.postMessage({ id, kind });
         const now = Date.now(); Object.keys(seen).forEach(k => { if (now - seen[k].t > 6000) delete seen[k]; });
-        cb(count([kind].concat(Object.keys(seen).map(k => seen[k].kind))));
+        cb(count([{ id, kind }].concat(Object.keys(seen).map(k => ({ id: k, kind: seen[k].kind })))));
       };
       tick(); setInterval(tick, 2000);
       window.addEventListener('pagehide', () => pc.postMessage({ id, bye: true }));
@@ -243,6 +243,9 @@ const Store = (() => {
       const { error } = await sb.from('overlay_rooms').insert({ room: id, name: name.trim().toUpperCase() });
       return error ? { error: error.message } : { room: id };
     },
+    /* a document of another tournament (used when a new one starts as a copy) */
+    async roomDoc(r, key) { const { data, error } = await sb.from(TABLE).select('data').eq('room', r).eq('key', key).maybeSingle(); if (error) throw error; return data ? data.data : null; },
+    async setRoomDoc(r, key, data) { const { error } = await sb.from(TABLE).upsert({ room: r, key, data, updated_at: new Date().toISOString() }); if (error) throw error; },
     async renameRoom(r, name) { const { error } = await sb.from('overlay_rooms').update({ name: name.trim().toUpperCase() }).eq('room', r); return error ? error.message : null; },
     /* deletes the tournament with all its data (teams, results, maps) */
     /* ---------- music files ---------- */
