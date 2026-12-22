@@ -16,7 +16,7 @@ const U = {
       brand: { pos: 'tr', size: 'm', name: true },
       layout: { rankTop: 270, twoCol: false },
       streamers: [], streamerId: '',                 // streamers: [{id, name, nicks, logo, logo2}]
-      auto: { teamElim: true, stealer: true, firstBlood: true, rampage: 4, domination: 7 },
+      auto: { mvpCard: true, teamElim: true, stealer: true, firstBlood: true, rampage: 4, domination: 7 },
       zoneShowAt: 10,
       flow: null, autoFlow: false,                   // broadcast order (ids of U.FLOW_LABELS / 'card:<id>') and auto-advance
       casters: [{ name: '', sub: 'SHARHLOVCHI' }, { name: '', sub: 'SHARHLOVCHI' }],
@@ -56,7 +56,7 @@ const U = {
     return {
       matchNo: no || 1, map: 'ERANGEL', startedAt: null,
       players: {}, teams: {}, banners: [], log: [], sk: {},          // sk: kills per streamer in this match
-      show: { ranking: true, lower: true, wwcd: false, sound: false, scene: null, sceneTeam: null, sceneTeam2: null, mvp: null, info: null, autoMusic: true, cam: null, skSound: true, stinger: true, card: null, split: null, flowI: -1 },
+      show: { ranking: true, lower: true, wwcd: false, sound: false, scene: null, sceneTeam: null, sceneTeam2: null, mvp: null, info: null, autoMusic: true, cam: null, poll: null, skSound: true, stinger: true, card: null, split: null, flowI: -1 },
       zone: null, _s: 0
     };
   },
@@ -167,7 +167,7 @@ const U = {
   publicConfig(cfg) {
     return {
       title: cfg.title, logo: cfg.logo, accent: cfg.accent, theme: cfg.theme, brand: cfg.brand, stages: cfg.stages, stageId: cfg.stageId,
-      points: cfg.points, matchPoint: cfg.matchPoint,
+      points: cfg.points, matchPoint: cfg.matchPoint, archive: !!cfg.archive,
       teams: cfg.teams.map(t => ({ id: t.id, tag: t.tag, name: t.name, flag: t.flag, logo: t.logo, players: t.players.map(p => ({ id: p.id, name: p.name })) }))
     };
   },
@@ -188,7 +188,7 @@ const U = {
     { id: 'b-champion', name: 'Chempion fanfarasi (tayyor)', url: 'music/champion.mp3', builtin: true },
     { id: 'b-intro', name: 'Strim intro (tayyor)', url: 'music/intro.mp3', builtin: true }
   ],
-  DEF_MUSIC_MAP: { champion: 'b-champion', soon: 'b-lobby', break: 'b-lobby', next: 'b-countdown', results: '', overall: '', mvp: '', team: '', map: '', vs: '', flight: '', highlights: '', maprot: '', casters: '', roster: '', split: '', card: '' },
+  DEF_MUSIC_MAP: { champion: 'b-champion', soon: 'b-lobby', break: 'b-lobby', next: 'b-countdown', results: '', overall: '', mvp: '', team: '', map: '', vs: '', flight: '', highlights: '', maprot: '', casters: '', roster: '', split: '', sponsors: '', card: '' },
   /* logins without "@" live in Supabase Auth as <login>@pgo.login; people only ever see the login */
   loginEmail(v) { const l = String(v || '').trim().toLowerCase(); return l.includes('@') ? l : l.replace(/\s+/g, '.') + '@pgo.login'; },
   loginName(e) { return String(e || '').replace(/@pgo\.login$/, ''); },
@@ -199,7 +199,7 @@ const U = {
   FLOW_DEF: ['flight', 'game', 'champion', 'highlights', 'finish', 'mvp', 'results', 'overall', 'maprot', 'casters'],
   FLOW_LABELS: {
     flight: '✈ Uchish yo\'li', game: '🎮 O\'yin (jonli reyting)', champion: '🏆 Match chempioni', highlights: '🎞 Highlights (yozuv)', finish: '💾 Matchni yakunlash va saqlash',
-    mvp: '⭐ Match MVP', results: '📋 Match reytingi', overall: '📊 Umumiy reyting', maprot: '🗺 Map Rotation', casters: '🎙 Ikki sharhlovchi', roster: '👥 Team Roster',
+    mvp: '⭐ Match MVP', results: '📋 Match reytingi', overall: '📊 Umumiy reyting', maprot: '🗺 Map Rotation', casters: '🎙 Ikki sharhlovchi', roster: '👥 Team Roster', sponsors: '🤝 Homiylar',
     split: '↔ Split-screen', stats: '📈 Jonli statistika va prognoz', map: '📍 Xarita (drop)', top: '🔥 Top fraggers', soon: '⏳ Tez orada (sanoq)', next: '⏭ Keyingi match (sanoq)', break: '☕ Tanaffus (sanoq)'
   },
   flowLabel(c, id) { const k = /^card:(.+)$/.exec(id); if (k) { const x = c.cards.find(y => y.id === k[1]); return x ? '🧾 ' + (x.h1 || 'Karta') : null; } return U.FLOW_LABELS[id] || null; },

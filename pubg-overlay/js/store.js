@@ -173,6 +173,23 @@ const Store = (() => {
       tick(); setInterval(tick, 2000);
       window.addEventListener('pagehide', () => pc.postMessage({ id, bye: true }));
     },
+    /* viewer voting: one vote per device in one poll; the server checks that the poll is open (sql/votes.sql) */
+    async vote(poll, device, team) {
+      if (!useSb) { const v = lsGet('votes:' + poll) || {}; if (v[device]) return 'Siz allaqachon ovoz bergansiz'; v[device] = team; lsSet('votes:' + poll, v); return null; }
+      connect();
+      const { data, error } = await sb.rpc('overlay_vote', { r: room, p: poll, d: device, t: team });
+      return error ? 'Ovoz yuborilmadi, qayta urinib ko\'ring' : data || null;
+    },
+    /* {teamId: votes}, or null when it could not be read */
+    async votes(poll) {
+      const out = {};
+      if (!useSb) { Object.values(lsGet('votes:' + poll) || {}).forEach(t => { out[t] = (out[t] || 0) + 1; }); return out; }
+      connect();
+      const { data, error } = await sb.rpc('overlay_poll_results', { r: room, p: poll });
+      if (error) return null;
+      (data || []).forEach(x => { out[x.team] = +x.votes; });
+      return out;
+    },
     async user() { if (!useSb) return { email: 'local' }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
     async token() { if (!useSb) return ''; const { data } = await sb.auth.getSession(); return data.session ? data.session.access_token : ''; },
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email: U.loginEmail(email), password }); return error ? error.message : null; },

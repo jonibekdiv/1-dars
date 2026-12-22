@@ -40,3 +40,25 @@ footer { text-align: center; color: var(--mu); font-size: 12px; padding: 0 0 26p
 .winter body { background: #07162b radial-gradient(900px 500px at 100% -10%, rgba(80, 170, 240, .35), transparent 70%) no-repeat; }
 .winter header { background: rgba(7, 22, 43, .94); border-bottom-color: #8fd0f4; }
 .winter #brand b { background: linear-gradient(180deg, #fff, #9bd7f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vl { display: grid; gap: 8px; }
+.vl button { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: inherit; font: inherit; font-size: 20px; text-align: left; overflow: hidden; cursor: pointer; }
+.vl button:disabled { cursor: default; opacity: 1; }
+.vl button.on { border: 2px solid var(--acc); }
+.vl i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acc); opacity: .35; }
+.vl img { position: relative; width: 34px; height: 34px; object-fit: contain; }
+.vl b, .vl span { position: relative; }
+.vl span { margin-left: auto; font-weight: 800; }
+a.tm, .tm a, a.pl { color: inherit; text-decoration: none; }
+.prof { display: flex; align-items: center; gap: 14px; margin: 8px 0 14px; }
+.prof > img { width: 72px; height: 72px; object-fit: contain; }
+.prof h2 { margin: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.tiles div { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.07); text-align: center; font-size: 14px; }
+.tiles b { display: block; font-size: 30px; line-height: 1.1; }
+.chart { width: 100%; height: auto; margin-bottom: 14px; background: rgba(255,255,255,.04); border-radius: 12px; }
+.chart text { fill: currentColor; font-size: 13px; }
+.share { padding: 10px 16px; border-radius: 10px; border: 0; background: var(--acc); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.roster a { display: inline-block; margin: 0 8px 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.08); color: inherit; text-decoration: none; }
+.ar h2 a { color: inherit; text-decoration: none; }
+.prof a.pl { color: inherit; }
+.prof .fl { width: 28px; height: 19px; vertical-align: middle; margin-right: 4px; }

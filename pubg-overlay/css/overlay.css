@@ -1327,3 +1327,32 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #sbrand.sb-tl { left: 30px; top: 30px; } #sbrand.sb-tr { right: 30px; top: 30px; }
 #sbrand.sb-bl { left: 30px; bottom: 30px; } #sbrand.sb-br { right: 30px; bottom: 30px; }
 .winter #sbrand { background: linear-gradient(180deg, rgba(22, 52, 92, .85), rgba(8, 22, 44, .85)); border-color: #8fd3ff; }
+
+/* ---------- MVP card after a match, viewer poll, partners scene ---------- */
+#mvpc { position: absolute; left: 30px; top: 560px; width: 560px; height: 230px; display: flex; overflow: hidden; border-radius: 16px; background: linear-gradient(135deg, var(--acc-dd), rgba(10, 10, 14, .94) 70%); border: 2px solid var(--acc); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); color: #fff; font-family: 'Barlow Condensed', sans-serif; transition: transform .5s ease, opacity .5s; }
+#mvpc.hide { transform: translateX(-640px); opacity: 0; }
+#mvpc .ph { width: 190px; flex: none; position: relative; background: var(--acc-a2); }
+#mvpc .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+#mvpc .ph img.def { object-fit: contain; object-position: bottom; }
+#mvpc .in { flex: 1; min-width: 0; padding: 16px 20px; }
+#mvpc small { display: block; font-size: 22px; font-weight: 700; color: #ffd24a; letter-spacing: 2px; }
+#mvpc .in > b { display: block; font-size: 46px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mvpc .in > span { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+#mvpc .in > span img { height: 28px; }
+#mvpc .st { display: flex; gap: 10px; margin-top: 12px; }
+#mvpc .st u { text-decoration: none; flex: 1; text-align: center; font-size: 16px; font-weight: 700; background: rgba(255, 255, 255, .09); border-radius: 8px; padding: 4px 0; }
+#mvpc .st u b { display: block; font-size: 34px; line-height: 1; }
+#poll { position: absolute; left: 30px; top: 190px; width: 360px; padding: 14px 16px; border-radius: 14px; background: rgba(10, 10, 14, .9); border: 2px solid var(--acc); color: #fff; font-family: 'Barlow Condensed', sans-serif; }
+#poll.hide { display: none; }
+#poll h3 { margin: 0 0 8px; font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+#poll p { margin: 6px 0; font-size: 22px; }
+#poll .pr { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; margin-bottom: 5px; padding: 0 10px; border-radius: 8px; overflow: hidden; background: rgba(255, 255, 255, .08); font-size: 24px; font-weight: 700; }
+#poll .pr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acc); transition: width .6s; }
+#poll .pr img, #poll .pr b, #poll .pr span { position: relative; }
+#poll .pr img { height: 28px; max-width: 40px; }
+#poll .pr span { margin-left: auto; }
+#poll small { display: block; margin-top: 6px; font-size: 18px; opacity: .75; }
+.partners { display: grid; grid-template-columns: repeat(var(--per), 360px); gap: 34px; justify-content: center; align-content: center; height: 100%; }
+.partners > div { height: 210px; display: grid; place-items: center; padding: 22px; border-radius: 18px; background: rgba(12, 12, 16, .86); animation: partin .6s both; }
+.partners img { max-width: 100%; max-height: 165px; }
+@keyframes partin { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }

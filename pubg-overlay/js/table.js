@@ -6,7 +6,7 @@
 
   const flag = t => { const u = U.flagUrl(t.flag); return u ? `<img class="fl" src="${u}" alt="">` : ''; };
   const logo = t => t.logo ? `<img class="lg" src="${esc(t.logo)}" alt="">` : '<i class="lg"></i>';
-  const team = (t, extra) => `<td class="l"><div class="tm">${logo(t)}${flag(t)}<b>${esc(t.tag || t.name)}</b><span>${esc(t.name || '')}</span>${extra || ''}</div></td>`;
+  const team = (t, extra) => `<td class="l"><a class="tm" href="#team=${encodeURIComponent(t.id)}">${logo(t)}${flag(t)}<b>${esc(t.tag || t.name)}</b><span>${esc(t.name || '')}</span>${extra || ''}</a></td>`;
   const pips = pl => `<span class="pips">${pl.map(p => `<i class="${p.st === 'd' ? '' : p.st === 'k' ? 'k' : 'a'}"></i>`).join('')}</span>`;
 
   function overall() {
@@ -31,13 +31,63 @@
       <table><tr><th>#</th><th class="l">Jamoa</th><th>O'rin</th><th>Kill</th><th>Jami</th></tr>
       ${U.matchRows(cfg, m).map((r, i) => `<tr class="${r.place === 1 ? 'top' : ''}"><td class="n">${i + 1}</td>${team(r.t)}<td>${r.place || '-'}</td><td>${r.elims}</td><td class="t">${r.total}</td></tr>`).join('')}</table></details>`).join('');
   }
+  /* ---------- team and player pages (table.html#team=id, #player=id): all finished matches ---------- */
+  const stageName = sid => (cfg.stages.find(s => s.id === (sid || 'main')) || {}).name || '';
+  const tiles = a => `<div class="tiles">${a.map(x => `<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>`;
+  function chart(vals, title) {
+    if (!vals.length) return '';
+    const W = 640, H = 220, max = Math.max(1, ...vals), x = i => vals.length === 1 ? W / 2 : 30 + i * (W - 60) / (vals.length - 1), y = v => H - 34 - v / max * (H - 70);
+    const every = Math.ceil(vals.length / 12);
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}"><text x="12" y="20">${esc(title)}</text>` +
+      `<polyline fill="none" stroke="var(--acc)" stroke-width="4" stroke-linejoin="round" points="${vals.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>` +
+      vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--acc)"/>` + (i % every === 0 || i === vals.length - 1 ? `<text x="${x(i)}" y="${y(v) - 10}" text-anchor="middle">${v}</text><text x="${x(i)}" y="${H - 10}" text-anchor="middle">M${i + 1}</text>` : '')).join('') + '</svg>';
+  }
+  const shareBtn = '<p><button class="share" data-share="1">🔗 Havolani ulashish</button></p>';
+  function teamPage(id) {
+    const t = cfg.teams.find(x => x.id === id);
+    if (!t) return '<p class="hint">Jamoa topilmadi.</p>';
+    const ms = hist.matches.filter(m => m.teams && m.teams[id]).map(m => { const r = m.teams[id], pp = U.placePts(cfg, r.place), kills = r.elims || 0; return { m, place: r.place, kills, total: pp + kills * (cfg.points.kill || 0) }; });
+    let sum = 0; const cum = ms.map(x => (sum += x.total));
+    const places = ms.filter(x => x.place), tot = U.playerTotals(cfg, hist, null);
+    return `<div class="prof">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<div><h2>${esc(t.name || t.tag)}</h2>${flag(t)} ${esc(t.tag || '')}</div></div>` +
+      tiles([['Jami ochko', sum], ['Match', ms.length], ['Kill', ms.reduce((n, x) => n + x.kills, 0)], ['WWCD', ms.filter(x => x.place === 1).length], ['O\'rtacha o\'rin', places.length ? (places.reduce((n, x) => n + x.place, 0) / places.length).toFixed(1) : '-']]) +
+      chart(cum, 'Ochkolar o\'sishi') +
+      `<div class="roster">${t.players.map(p => `<a href="#player=${encodeURIComponent(p.id)}">${esc(p.name)} · ${(tot[p.id] || {}).k || 0} kill</a>`).join('')}</div>` +
+      (ms.length ? `<table><tr><th class="l">Match</th><th>O'rin</th><th>Kill</th><th>Jami</th></tr>${ms.map(x => `<tr class="${x.place === 1 ? 'top' : ''}"><td class="l">${x.m.no} · ${esc(x.m.map || '')} <small>${esc(stageName(x.m.sid))}</small></td><td>${x.place || '-'}</td><td>${x.kills}</td><td class="t">${x.total}</td></tr>`).join('')}</table>` : '<p class="hint">Hali match yo\'q.</p>') + shareBtn;
+  }
+  function playerPage(id) {
+    const e = U.index(cfg).p[id];
+    if (!e) return '<p class="hint">O\'yinchi topilmadi.</p>';
+    const ms = hist.matches.filter(m => m.players && m.players[id]).map(m => ({ m, s: m.players[id] }));
+    const sum = k => ms.reduce((n, x) => n + (+x.s[k] || 0), 0), surv = ms.filter(x => x.s.surv != null);
+    return `<div class="prof">${e.t.logo ? `<img src="${esc(e.t.logo)}" alt="">` : ''}<div><h2>${esc(e.p.name)}</h2><a class="pl" href="#team=${encodeURIComponent(e.t.id)}">${flag(e.t)} ${esc(e.t.name || e.t.tag)} ›</a></div></div>` +
+      tiles([['Kill', sum('k')], ['Nok', sum('kn')], ['Damage', Math.round(sum('dmg'))], ['Match', ms.length], ['Eng ko\'p kill', Math.max(0, ...ms.map(x => x.s.k || 0))], ['O\'rtacha yashash', surv.length ? U.mmss(surv.reduce((n, x) => n + x.s.surv, 0) / surv.length) : '-']]) +
+      chart(ms.map(x => x.s.k || 0), 'Matchlardagi kill') +
+      (ms.length ? `<table><tr><th class="l">Match</th><th>Kill</th><th>Nok</th><th>Damage</th></tr>${ms.map(x => `<tr><td class="l">${x.m.no} · ${esc(x.m.map || '')} <small>${esc(stageName(x.m.sid))}</small></td><td>${x.s.k || 0}</td><td>${x.s.kn || 0}</td><td>${Math.round(+x.s.dmg || 0)}</td></tr>`).join('')}</table>` : '<p class="hint">Hali match yo\'q.</p>') + shareBtn;
+  }
+  function playersTab() {
+    const tot = U.playerTotals(cfg, hist, null), ix = U.index(cfg);
+    const ids = Object.keys(ix.p).sort((a, b) => ((tot[b] || {}).k || 0) - ((tot[a] || {}).k || 0) || ((tot[b] || {}).dmg || 0) - ((tot[a] || {}).dmg || 0));
+    if (!ids.length) return '<p class="hint">O\'yinchilar hali yo\'q.</p>';
+    return `<table><tr><th>#</th><th class="l">O'yinchi</th><th>Kill</th><th>Nok</th><th>Damage</th></tr>${ids.slice(0, 100).map((id, i) => { const e = ix.p[id], s = tot[id] || {}; return `<tr class="${i < 3 ? 'top' : ''}"><td class="n">${i + 1}</td><td class="l"><a class="pl" href="#player=${encodeURIComponent(id)}"><b>${esc(e.p.name)}</b> <small>${esc(e.t.tag || e.t.name)}</small></a></td><td class="t">${s.k || 0}</td><td>${s.kn || 0}</td><td>${Math.round(s.dmg || 0)}</td></tr>`; }).join('')}</table>`;
+  }
+  const route = () => { const m = /^#(team|player)=(.+)$/.exec(location.hash); return m ? { kind: m[1], id: decodeURIComponent(m[2]) } : null; };
+  addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+  document.getElementById('main').addEventListener('click', e => {
+    if (!e.target.closest('[data-share]')) return;
+    const url = location.href;
+    if (navigator.share) navigator.share({ title: document.title, url }).catch(() => { /* closed */ });
+    else (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => alert('Havola nusxalandi'), () => prompt('Havola:', url));
+  });
+
   function render() {
     if (!cfg) return;
     document.documentElement.classList.toggle('winter', (new URLSearchParams(location.search).get('theme') || cfg.theme) === 'winter');
     if (document.documentElement.classList.contains('winter')) document.documentElement.style.removeProperty('--acc');
     else document.documentElement.style.setProperty('--acc', cfg.accent && cfg.accent !== '#ff6a1a' ? cfg.accent : '#d0142c');
-    const html = tab === 'overall' ? overall() : tab === 'live' ? liveTab() : matches();
-    const key = tab + html + cfg.title;
+    const r = route();
+    const html = r ? (r.kind === 'team' ? teamPage(r.id) : playerPage(r.id)) : tab === 'overall' ? overall() : tab === 'live' ? liveTab() : tab === 'players' ? playersTab() : matches();
+    const key = tab + location.hash + html + cfg.title;
     if (key !== last) {
       last = key;
       const open = [...document.querySelectorAll('#main details')].map(d => d.open);
@@ -50,6 +100,7 @@
   }
   document.getElementById('tabs').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     tab = b.dataset.v; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); render();
   });
 

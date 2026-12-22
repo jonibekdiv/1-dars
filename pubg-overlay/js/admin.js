@@ -400,7 +400,7 @@
     <div class="box"><h3>To'liq ekran sahnalar</h3>
       <div class="g2" style="margin-bottom:8px">${sc('results', 'Match natijasi')}${sc('overall', 'Umumiy reyting')}${sc('mvp', 'Top fraggers')}${sc('map', 'Xarita (drop)')}${sc('stats', '📈 Statistika')}
         ${sc('mvp1', 'Match MVP', 'data-s="match"', 'mvp1:match')}${sc('mvp1', 'Turnir MVP', 'data-s="all"', 'mvp1:all')}
-        ${sc('highlights', 'Highlights')}${sc('flight', 'Uchish yo\'li')}${sc('maprot', 'Map Rotation')}${sc('roster', 'Team Roster')}${sc('casters', 'Sharhlovchilar')}${sc('split', 'Split-screen')}
+        ${sc('highlights', 'Highlights')}${sc('flight', 'Uchish yo\'li')}${sc('maprot', 'Map Rotation')}${sc('roster', 'Team Roster')}${sc('casters', 'Sharhlovchilar')}${sc('sponsors', 'Homiylar')}${sc('split', 'Split-screen')}
         ${cfg.cards.map(c => sc('card', esc(c.h1 || 'Karta'), `data-id="${c.id}"`, 'card:' + c.id)).join('')}</div>
       ${U.pages(U.teams(cfg).length) > 1 ? `<div class="row pages"><span class="hint" style="margin:0">Jadval varog'i:</span>${Array.from({ length: U.pages(U.teams(cfg).length) }, (_, i) => `<button class="${(+sh.page || 0) === i ? 'on' : ''}" data-a="page" data-v="${i}">${i + 1}-varoq <small>(#${i * U.PER_PAGE + 1}–${Math.min(U.teams(cfg).length, (i + 1) * U.PER_PAGE)})</small></button>`).join('')}</div>` : ''}
       <button ${dis} data-a="scene" data-v="mvp1" data-s="pick" class="${now === 'mvp1:pick' ? 'on' : ''}" style="width:100%;margin-bottom:8px">MVP: tanlangan o'yinchi</button>
@@ -516,6 +516,7 @@
         <h3 style="margin-top:12px">OBS'da oynalar joyi (1920×1080)</h3>
         <p class="hint">Highlights / kameralar / o'yin OBS'da overlay <b>ostiga</b> shu o'lchamda qo'yiladi — ramka o'rtasi shaffof:</p>
         <div class="obswin">${OBS_WIN.map(w => `<div><b>${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div></div></div>
+      ${pollHtml()}
       <div class="box"><h3>🧾 Info kartalar (Prize Pool, Challenge Rewards…)</h3>
         <p class="hint">Har bir qatorni <b>Nomi | Qiymati</b> ko'rinishida yozing. Kartalar efir tartibiga qo'shiladi.</p>
         ${cfg.cards.map(c => `<div class="crdedit"><div class="row"><input data-cd="${c.id}:h1" placeholder="Sarlavha (PRIZE POOL)" value="${esc(c.h1)}"><input data-cd="${c.id}:h2" placeholder="Kichik sarlavha" value="${esc(c.h2)}"><input data-cd="${c.id}:big" placeholder="Katta son (4000$)" value="${esc(c.big)}" style="max-width:150px"><button class="dng" data-a="cardDel" data-id="${c.id}">🗑</button></div>
@@ -538,6 +539,10 @@
       <h3 style="margin-top:12px">Standart personajlar</h3>
       <p class="hint">Rasmi yuklanmagan o'yinchilar o'rnida chiqadi: jamoadagi 1-o'yinchiga 1-personaj, 2-o'yinchiga 2-personaj va h.k. Foni shaffof PNG yuklang (beldan yuqori, tik kadr).</p>
       <div class="chars">${U.DEF_CHARS.map((d, i) => `<div class="chr"><span class="up" title="${i + 1}-personajni almashtirish"><img src="${esc(cfg.chars[i] || d)}"><input type="file" accept="image/*" data-c="char" data-id="${i}"></span><b>${i + 1}</b>${cfg.chars[i] ? `<button class="dng" data-a="charReset" data-id="${i}" title="Asl personajga qaytarish">↺</button>` : ''}</div>`).join('')}</div>
+      <h3 style="margin-top:12px">MVP kartasi va arxiv</h3>
+      <div class="row"><label><span><input type="checkbox" data-g="mvpCard" ${cfg.auto.mvpCard ? 'checked' : ''}> Match saqlanganda MVP kartasi efirda o'zi chiqsin (12 soniya)</span></label></div>
+      <div class="row"><label><span><input type="checkbox" data-g="archive" ${cfg.archive ? 'checked' : ''}> Bu turnir ochiq arxivda ko'rinsin</span></label></div>
+      <p class="hint"><a href="archive.html" target="_blank">📚 Turnirlar arxivi</a></p>
       <h3 style="margin-top:12px">Homiylar</h3>
       <div class="spn">${cfg.sponsors.map((s, i) => `<span class="up"><img src="${esc(s)}"><button class="dng" data-a="delSp" data-id="${i}" style="position:absolute;right:2px;top:2px;padding:0 6px">✕</button></span>`).join('')}${up('', 'sponsor', '', 'Homiy logosi')}</div></div>
     <div class="box"><h3>Bosqichlar (kun / guruh / final)</h3><p class="hint">Har bir bosqichning o'z matchlari va o'z jadvali bor. Joriy bosqich ekranda ko'rsatiladi.</p>
@@ -610,6 +615,14 @@
     $('#side').innerHTML = sideHtml(); if (open) $('#side details').open = true; foldApply($('#side'));
   }
   let ready = false;                                 // nothing is drawn before the tournament's data has really been read
+  /* ---------- viewer poll ---------- */
+  const voteUrl = () => location.href.replace(/admin\.html.*$/, '') + 'vote.html?room=' + encodeURIComponent(Store.room);
+  function pollHtml() {
+    const p = live.show.poll;
+    return `<div class="box poll"><h3>🗳 Tomoshabinlar ovozi ${p ? (p.open ? '<small>ochiq</small>' : '<small>yopildi</small>') : ''}</h3>
+      <div class="g2"><button class="pri" data-a="pollNew">${p ? 'Yangi so\'rov' : 'Boshlash'}</button><button data-a="pollOpen" ${p ? '' : 'disabled'}>${p && !p.open ? 'Qayta ochish' : 'Ovozni yopish'}</button>
+      <button class="${p && p.show ? 'on' : ''}" data-a="pollShow" ${p ? '' : 'disabled'}>${p && p.show ? 'Efirda: YOQIQ' : 'Efirda ko\'rsatish'}</button><button data-a="pollLink">🔗 Havolani nusxalash</button></div></div>`;
+  }
   function render() {
     if (!ready) return;
     if (PULT) { $('#main').innerHTML = pultHtml(); syncPrev(); return; }
@@ -668,6 +681,8 @@
       const n = U.defLive(no);
       n.map = live.map; if (live.resp !== undefined) n.resp = live.resp; n.show = Object.assign({}, live.show, { scene: live.show.scene === 'champion' ? null : live.show.scene, wwcd: false });
       if (mus) n.show.music = U.clone(mus);
+      const top = cfg.auto.mvpCard && U.bestPlayer(rec.players, ix), s = top && rec.players[top];
+      if (s && (s.k || s.dmg)) n.banners = [{ id: 'mvp-' + rec.id, type: 'mvpcard', pid: top, no: rec.no, k: s.k, dmg: s.dmg, kn: s.kn }];
       live = n;
     }, true);
     if (how !== 'flow') { tab = 'results'; $('#main').innerHTML = ''; }
@@ -752,9 +767,9 @@
     const fmt = ui.pngFmt || '', pics = Exporter.pictures(U, cfg, sh, kind, mid);
     if (!pics.length) return alert(kind === 'frag' ? 'O\'yinchi statistikasi yo\'q' : 'Bu bosqichda komanda yo\'q');
     for (let i = 0; i < pics.length; i++) {
-      const blob = await Exporter.ranking(pics[i].opts);
+      const blob = await (fmt === 'st' ? Exporter.story(pics[i].opts) : Exporter.ranking(pics[i].opts));   // stories get their own vertical layout
       if (!blob) return alert('Rasm yaratilmadi');
-      download(pics[i].name + (fmt ? '-' + fmt : '') + '.png', await fitBlob(blob, fmt));
+      download(pics[i].name + (fmt ? '-' + fmt : '') + '.png', fmt === 'st' ? blob : await fitBlob(blob, fmt));
       if (i < pics.length - 1) await new Promise(r => setTimeout(r, 400));   // browsers drop downloads fired at the same instant
     }
   }
@@ -763,6 +778,7 @@
     const ms = SH().matches;
     if (!ms.length) return '<p class="hint">Rasmlar birinchi match yakunlangandan keyin chiqadi.</p>';
     return `<div class="pngb"><button class="pri" data-a="pngOverall">🏆 Overall</button><button class="pri" data-a="pngFrag">🎯 Top Fraggers</button></div>
+      <div class="pngb"><button class="${ui.pngFmt === 'st' ? 'on' : ''}" data-a="pngSt" style="grid-column:1/-1">📱 Story (1080×1920): ${ui.pngFmt === 'st' ? 'YONIQ' : "o'chiq"}</button></div>
       <div class="pngm">${ms.map(m => `<div><b>Match ${m.no}</b><span>${esc(m.map || '—')}</span><button data-a="pngMatch" data-id="${esc(U.mid(m))}">🖼 Natija</button><button data-a="pngFrag" data-id="${esc(U.mid(m))}">🎯 Fraggers</button></div>`).join('')}</div>`;
   }
 
@@ -845,7 +861,7 @@
         const tid = (w && w.id) || (lead && lead.t.id);
         return tid ? { scene: 'champion', sceneTeam: tid } : null;
       }
-      case 'highlights': case 'casters': case 'flight': case 'maprot': case 'map': case 'roster': case 'results': case 'overall': return { scene: id, page: 0 };
+      case 'sponsors': case 'highlights': case 'casters': case 'flight': case 'maprot': case 'map': case 'roster': case 'results': case 'overall': return { scene: id, page: 0 };
       case 'top': return { scene: 'mvp' };
       case 'stats': return { scene: 'stats' };
       case 'mvp': return { scene: 'mvp1', mvp: { scope: 'match', pid: null } };
@@ -976,6 +992,7 @@
       <h4>Zona va musiqa</h4>
       <div class="pgrid"><button class="pt ${zOn ? 'on' : ''}" data-a="${zOn ? 'zoneOff' : 'zone'}"><i>⭕</i><span>${zOn ? 'Zonani to\'xtatish' : 'Zona ' + esc(String(ui.zone)) + ' s'}</span>${zOn ? `<b class="ptm" data-end="${zEnd}"></b>` : ''}</button>
         <button class="pt ${m.playing ? 'on' : ''}" data-a="muToggle"><i>${m.playing ? '⏸' : '🎵'}</i><span>${tr ? esc(tr.name) : 'Musiqa'}</span></button></div>
+      ${ROLE === 'streamer' ? '' : pollHtml()}
       ${pBrandHtml()}
       ${ROLE === 'streamer' ? '<div class="pg2" style="margin-top:18px;grid-template-columns:1fr"><button data-a="logout">Chiqish</button></div>' : `<p class="hint" style="text-align:center;margin-top:18px"><a href="${esc(location.pathname + '?' + (() => { const q = new URLSearchParams(location.search); q.delete('p'); return q; })())}">💻 To'liq panel</a></p>`}</div>`;
   }
@@ -1001,7 +1018,7 @@
   const PT = [['info', '⏳', 'Tez orada', 'info:soon', 'data-k="soon"'], ['info', '☕', 'Tanaffus', 'info:break', 'data-k="break"'], ['info', '⏭', 'Keyingi match', 'info:next', 'data-k="next"'],
     ['flight', '✈', "Uchish yo'li"], ['map', '📍', 'Xarita (drop)'], ['results', '📋', 'Match natijasi'], ['overall', '🏆', 'Umumiy reyting'],
     ['mvp', '🎯', 'Top fraggers'], ['mvp1', '⭐', 'Match MVP', 'mvp1:match', 'data-s="match"'], ['champion', '🥇', 'Chempion'], ['highlights', '🎞', 'Highlights'],
-    ['maprot', '🗺', 'Map Rotation'], ['roster', '👥', 'Roster'], ['casters', '🎙', 'Sharhlovchilar'], ['split', '↔', 'Split-screen']];
+    ['maprot', '🗺', 'Map Rotation'], ['roster', '👥', 'Roster'], ['casters', '🎙', 'Sharhlovchilar'], ['split', '↔', 'Split-screen'], ['sponsors', '🤝', 'Homiylar']];
   function flowHtml() {
     const st = flowSteps(), i = Math.min(live.show.flowI, st.length - 1), cur = i >= 0 ? st[i] : null;
     const pages = cur ? U.flowPages(cfg, cur) : 1, pg = +live.show.page || 0;
@@ -1025,6 +1042,11 @@
   };
 
   const A = {
+    pollNew() { if (live.show.poll && !confirm('Yangi so\'rov boshlansinmi? Eski ovozlar ko\'rinmay qoladi.')) return; const id = U.uid() + U.uid(); act(() => { live.show.poll = { id, open: true, show: true }; }); },
+    pollOpen() { const p = live.show.poll; if (!p) return; const open = !p.open; act(() => { if (live.show.poll) live.show.poll = Object.assign({}, live.show.poll, { open }); }); },
+    pollShow() { const p = live.show.poll; if (!p) return; const show = !p.show; act(() => { if (live.show.poll) live.show.poll = Object.assign({}, live.show.poll, { show }); }); },
+    pollLink() { const u = voteUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => alert('Nusxalandi:\n' + u), () => prompt('Ovoz berish havolasi:', u)); },
+    pngSt() { ui.pngFmt = ui.pngFmt === 'st' ? '' : 'st'; render(); },
     tab(d) { tab = d.v; $('#main').innerHTML = ''; if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
     undo: undoLast,
     sel(d) { sel = sel === d.id ? null : d.id; render(); },
@@ -1327,6 +1349,8 @@
       if (k === 'place') cfg.points.place = el.value.split(',').map(s => +s.trim() || 0);
       else if (k === 'kill') cfg.points.kill = +el.value || 0;
       else if (k === 'mpOn') cfg.matchPoint.on = el.checked;
+      else if (k === 'mvpCard') cfg.auto.mvpCard = el.checked;
+      else if (k === 'archive') cfg.archive = el.checked;
       else if (k === 'theme') cfg.theme = el.value === 'winter' ? 'winter' : 'red';
       else if (k === 'bpos') cfg.brand.pos = el.value;
       else if (k === 'bsize') cfg.brand.size = el.value;

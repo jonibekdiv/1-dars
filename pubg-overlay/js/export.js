@@ -314,6 +314,59 @@ const Exporter = (() => {
     }
     return env.blob(cv);
   }
+  /* A vertical 1080x1920 picture for Instagram / Telegram stories, from the same data as the wide one.
+     Instagram covers the top and bottom edges with its own buttons, so everything stays between y=90 and y=1830. */
+  async function story(o) {
+    const W = !!o.winter, CIN = W ? `'Cinzel Decorative', ${SLAB}` : SLAB;
+    await env.fonts([`900 80px ${CIN}`, `600 30px ${FONT}`, `800 40px ${FONT}`, `700 40px ${NAMEF}`]);
+    const cv = env.canvas(1080, 1920), c = cv.getContext('2d');
+    const [bg, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? 'img/winter/bg-blur2.webp' : 'img/bg-clean.webp')), load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
+    const sponsors = (await Promise.all(o.sponsors.slice(0, 5).map(load))).filter(Boolean);
+    const rows = o.rows.slice(0, 16), imgs = await Promise.all(rows.map(r => Promise.all([load(r.flag), load(r.logo)])));
+    c.fillStyle = W ? '#0b1f3c' : '#1b1b20'; c.fillRect(0, 0, 1080, 1920);
+    if (bg) { const iw = bg.naturalWidth || bg.width, ih = bg.naturalHeight || bg.height, k = Math.max(1080 / iw, 1920 / ih); c.drawImage(bg, (1080 - iw * k) / 2, (1920 - ih * k) / 2, iw * k, ih * k); }
+    const sh = c.createLinearGradient(0, 0, 0, 1920); sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(.5, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,.65)'); c.fillStyle = sh; c.fillRect(0, 0, 1080, 1920);
+    const acc = W ? '#2a78c8' : '#d0142c';
+    let y = 90;
+    if (brand) { contain(c, brand, 390, y, 300, 130); y += 140; }
+    const bname = o.brand.name ? String(o.brand.title || '').toUpperCase() : '';
+    if (bname) { text(c, bname, 540, y + 20, `800 36px ${FONT}`, 'center', '#fff', 900); y += 56; }
+    text(c, String(o.title).toUpperCase(), 540, y + 50, `900 72px ${CIN}`, 'center', '#fff', 1000); y += 112;
+    text(c, o.sub.filter(Boolean).join('  ▪  '), 540, y + 16, `600 34px ${FONT}`, 'center', W ? '#a8e6ff' : '#ffd0d6', 1000); y += 62;
+    // leader card
+    const g = c.createLinearGradient(60, 0, 1020, 0); g.addColorStop(0, W ? '#3b93e0' : '#f0283f'); g.addColorStop(1, W ? '#123c6e' : '#7c0c1b');
+    c.fillStyle = g; c.fillRect(60, y, 960, 150);
+    text(c, '#' + (o.hero.rank || 1), 140, y + 77, `800 76px ${FONT}`, 'center', '#ffd24a', 140);
+    let x = 225;
+    if (hlogo) { contain(c, hlogo, x, y + 20, 110, 110); x += 130; }
+    if (hflag) { c.drawImage(hflag, x, y + 56, 60, 40); x += 80; }
+    text(c, String(o.hero.name).toUpperCase(), x, y + 77, `800 68px ${FONT}`, 'left', '#fff', 1000 - x);
+    y += 176;
+    // table
+    const heads = o.heads || ['WWCD', 'PLACE', 'ELIMS', 'TOTAL'], at = o.heads ? [640, 762, 874, 976] : [668, 778, 884, 976];
+    const short = h => ({ 'PLACE PTS.': 'PLACE', 'ELIMS.': 'ELIMS', 'TOTAL PTS.': 'TOTAL' }[h] || h);
+    c.fillStyle = 'rgba(8,8,12,.82)'; c.fillRect(60, y, 960, 46);
+    text(c, o.nameHead || 'TEAMS', 250, y + 24, `700 24px ${FONT}`, 'left', '#ffd24a');
+    heads.forEach((h, i) => text(c, short(h), at[i], y + 24, `700 22px ${FONT}`, 'center', '#ffd24a', 108));
+    y += 46;
+    const bottom = sponsors.length ? 1700 : 1810, rh = Math.min(76, Math.floor((bottom - y) / Math.max(1, rows.length))), fs = Math.min(40, Math.round(rh * .56));
+    const nameMax = at[0] - 62 - 250;
+    rows.forEach((r, i) => {
+      const cy = y + rh / 2, [fl, lg] = imgs[i];
+      c.fillStyle = r.mark === 'champ' ? 'rgba(255,200,40,.34)' : i % 2 ? 'rgba(14,14,20,.78)' : 'rgba(30,30,40,.78)'; c.fillRect(60, y, 960, rh - 3);
+      c.fillStyle = i === 0 && o.first !== false ? '#ffd24a' : acc; c.fillRect(60, y, 7, rh - 3);
+      text(c, String(r.rank), 112, cy, `800 ${fs}px ${FONT}`, 'center', '#fff', 70);
+      if (fl) c.drawImage(fl, 154, cy - 11, 33, 22);
+      if (lg) contain(c, lg, 196, cy - rh * .38, rh * .7, rh * .76);
+      text(c, String(r.name || r.tag).toUpperCase(), 250, cy + 1, `700 ${fs}px ${NAMEF}`, 'left', r.mark ? '#ffd24a' : '#fff', nameMax);
+      r.cols.forEach((v, j) => text(c, String(v), at[j], cy + 1, `${j === 3 ? 800 : 700} ${fs}px ${FONT}`, 'center', '#fff', 108));
+      y += rh;
+    });
+    if (o.note) text(c, o.note, 540, y + 24, `700 28px ${FONT}`, 'center', '#ffd24a', 940);
+    if (sponsors.length) { const w = 960 / sponsors.length; sponsors.forEach((s, i) => contain(c, s, 60 + i * w + 14, 1732, w - 28, 84)); }
+    return env.blob(cv);
+  }
+
   /* What to draw for a result picture, from the tournament data. `hist` holds the matches of the current stage only (U.stageHist).
      kind: 'overall' | 'match' | 'frag'; mid: one match (for 'match' without mid - the last one). Returns [{ name, opts }], one per page. */
   function pictures(U, cfg, hist, kind, mid) {
@@ -348,6 +401,6 @@ const Exporter = (() => {
     }
     return out;
   }
-  return { ranking, pictures, env };
+  return { ranking, story, pictures, env };
 })();
 if (typeof module !== 'undefined') module.exports = Exporter;

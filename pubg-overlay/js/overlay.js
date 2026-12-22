@@ -218,6 +218,37 @@
     if (!s || live.show.scene) return;
     SkFx.show($('sk'), s, b, kind => sfx(kind));
   }
+  /* ---------- MVP card: comes by itself when a match is saved ---------- */
+  let mvpT = 0;
+  function showMvpCard(b) {
+    const e = ix.p[b.pid]; if (!e || live.show.scene) return;
+    const el = $('mvpc'), ph = U.photo(e.t, e.p);
+    el.innerHTML = `<div class="ph">${img(ph.src, ph.def ? 'def' : '')}</div><div class="in"><small>MATCH ${esc(b.no)} ▪ MVP</small><b>${esc(e.p.name)}</b>` +
+      `<span>${e.t.logo ? img(e.t.logo) : ''}${esc(e.t.name || e.t.tag)}</span><div class="st"><u><b>${+b.k || 0}</b>ELIMS</u><u><b>${Math.round(+b.dmg || 0)}</b>DAMAGE</u><u><b>${+b.kn || 0}</b>KNOCKS</u></div></div>`;
+    el.classList.remove('hide'); sfx('pop');
+    clearTimeout(mvpT); mvpT = setTimeout(() => el.classList.add('hide'), 12000);
+  }
+  /* ---------- viewer poll: who wins? ---------- */
+  let votes = {}, votesFor = '', votesBusy = false;
+  function renderPoll() {
+    const el = $('poll'), p = live.show.poll;
+    if (!p || !p.show || live.show.scene) { el.classList.add('hide'); return; }
+    if (votesFor !== p.id) { votesFor = p.id; votes = {}; readVotes(); }
+    const total = Object.values(votes).reduce((a, b) => a + b, 0);
+    const list = U.teams(cfg).filter(t => votes[t.id]).sort((a, b) => votes[b.id] - votes[a.id]).slice(0, 5);
+    setHtml(el, `<h3>KIM YUTADI?</h3>` + (list.length ? list.map(t => { const pc = Math.round(100 * votes[t.id] / total);
+      return `<div class="pr"><i style="width:${pc}%"></i>${t.logo ? img(t.logo) : ''}<b>${esc(t.tag || t.name)}</b><span>${pc}%</span></div>`; }).join('') : '<p>Hali ovoz yo\'q</p>') +
+      `<small>${total} ta ovoz${p.open ? ' ▪ ovoz berish ochiq' : ' ▪ yopildi'}</small>`);
+    el.classList.remove('hide');
+  }
+  async function readVotes() {
+    const p = live.show.poll; if (!p || !p.show || votesBusy) return;
+    votesBusy = true;
+    const v = await Store.votes(p.id);
+    votesBusy = false;
+    if (v && votesFor === p.id) { votes = v; renderPoll(); }
+  }
+  setInterval(readVotes, 5000);
   function takeBanners() {
     const first = seen === null;
     if (first) seen = {};
@@ -226,12 +257,12 @@
     // Old banners are never replayed: not after a (re)load, and not when a whole backlog
     // arrives at once after a lost connection. Nothing pops over a fullscreen scene either.
     if (!first && fresh.length <= 5 && !live.show.scene) {
-      fresh.forEach(b => { if (b.type === 'strimer') showSk(b); else (b.type === 'teamelim' ? elimQ : popQ).push(Object.assign({ _in: Date.now() }, b)); });
+      fresh.forEach(b => { if (b.type === 'strimer') showSk(b); else if (b.type === 'mvpcard') showMvpCard(b); else (b.type === 'teamelim' ? elimQ : popQ).push(Object.assign({ _in: Date.now() }, b)); });
     }
     // never fall far behind the game: keep only the newest few
     if (popQ.length > 3) popQ.splice(0, popQ.length - 3);
     if (elimQ.length > 3) elimQ.splice(0, elimQ.length - 3);
-    if (live.show.scene) { popQ.length = 0; elimQ.length = 0; $('telim').classList.add('hide'); $('pop').classList.remove('on'); $('sk').classList.add('hide'); }
+    if (live.show.scene) { popQ.length = 0; elimQ.length = 0; $('telim').classList.add('hide'); $('pop').classList.remove('on'); $('sk').classList.add('hide'); $('mvpc').classList.add('hide'); }
     nextPop(); nextElim();
   }
 
@@ -294,7 +325,7 @@
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
-    const spons = cfg.sponsors.map(s => img(s)).join(''), bb = brandHtml('bottom');
+    const spons = /\bspn\b/.test(cls || '') ? '' : cfg.sponsors.map(s => img(s)).join(''), bb = brandHtml('bottom');
     return `<div class="sc ${plate() ? 'art' : ''} ${plate() && kind === 'rank' ? 'plate' : ''} bp-${esc(cfg.brand.pos)} ${cls || ''}">${backdrop(kind || 'clean')}${brandHtml('top')}` +
       `<div class="hd"><h1 style="font-size:${Math.min(plate() ? 74 : 82, Math.floor(fit / (Math.max(1, String(h1).length) * .8)))}px">${esc(h1)}</h1><h2>${esc(h2)}</h2></div><div class="body">${body}</div>` +
       (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean || /\bch\b/.test(cls || '') ? '' : mascot()) + '</div>';
@@ -493,6 +524,10 @@
         `<div class="rost">${part.map((t, i) => `<div class="rst lq" style="animation-delay:${i * 90}ms"><div class="rh">${logo(t)}<div><b>${esc(t.name || t.tag)}</b>${flag(t)}</div></div>${t.players.slice(0, 5).map(p => `<div class="rp"><i></i>${esc(p.name)}</div>`).join('')}</div>`).join('')}</div>` +
         (pages > 1 ? `<div class="dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</div>` : ''));
     }
+    if (s === 'sponsors') {
+      const n = cfg.sponsors.length, per = n <= 3 ? n || 1 : n === 4 ? 2 : n <= 6 ? 3 : 4;
+      return frame('OUR PARTNERS', cfg.stage, n ? `<div class="partners" style="--per:${per}">${cfg.sponsors.slice(0, 12).map((x, i) => `<div class="lq" style="animation-delay:${i * 90}ms">${img(x)}</div>`).join('')}</div>` : '', 'spn');
+    }
     if (s === 'card' && live.show.card) {
       const c = cfg.cards.find(x => x.id === live.show.card);
       if (!c) return '';
@@ -637,7 +672,7 @@
   }
   if (SKEY) Store.on('brand:' + SKEY, d => { sbrand = d; renderSBrand(); });
 
-  function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); }
+  function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); renderPoll(); }
 
   /* ---------- music (one <audio>; the admin's state decides track, pause, volume, mode) ---------- */
   const au = new Audio(); au.preload = 'auto';
