@@ -224,7 +224,7 @@
   }
   window.AdminAPI = {
     roster: () => gridTeams().flatMap(t => t.players.map(p => ({ pid: p.id, tid: t.id, tag: t.tag, name: p.name, nick: p.nick || '', st: (live.players[p.id] || {}).st || 'a' }))),
-    label: pid => ix.p[pid] ? ix.p[pid].t.tag + ' · ' + ix.p[pid].p.name : '?',
+    label: pid => ix.p[pid] ? U.tag(ix.p[pid].t) + ' · ' + ix.p[pid].p.name : '?',
     kind: autoKind, event: autoEvent, render: () => render(), room: () => Store.room,
     alive: pid => (live.players[pid] || {}).st !== 'd' || back(pid),
     streamer: () => cfg.streamers.find(s => s.id === cfg.streamerId) || null,
@@ -303,8 +303,8 @@
     const f = filter.trim().toLowerCase();
     return gridTeams().map((t, n) => {
       const tl = U.teamLive(cfg, live, t);
-      const hit = !f || (t.tag + ' ' + t.name + ' ' + t.players.map(p => p.name).join(' ')).toLowerCase().includes(f);
-      return `<div class="tc ${tl.out ? 'out' : ''} ${hit ? '' : 'dim'}"><div class="hd"><i class="no">${String(n + 1).padStart(2, '0')}</i>${t.logo ? `<img src="${esc(t.logo)}">` : ''}<span>${esc(t.tag)}</span>` +
+      const hit = !f || (U.tag(t) + ' ' + t.name + ' ' + t.players.map(p => p.name).join(' ')).toLowerCase().includes(f);
+      return `<div class="tc ${tl.out ? 'out' : ''} ${hit ? '' : 'dim'}"><div class="hd"><i class="no">${String(n + 1).padStart(2, '0')}</i>${t.logo ? `<img src="${esc(t.logo)}">` : ''}<span class="tn">${esc(t.name || U.tag(t))}</span>` +
         (tl.place ? `<span class="pl ${tl.place === 1 ? 'w' : ''}">#${tl.place}</span>` : '') + `<span class="el">${tl.elims}</span>${tl.out ? '' : `<button class="wipe" data-a="wipe" data-id="${t.id}" title="Butun jamoa yopildi (zona / chiqib ketdi)">☠ Hammasi</button>`}</div>` +
         tl.pl.map((p, i) => `<div class="pr ${p.st} ${cur === p.id ? 'cur' : ''}"><button class="nm ${sel === p.id ? 'sel' : ''}" data-a="sel" data-id="${p.id}"><i>${i + 1}</i>${esc(p.name)}</button>` +
           `<button class="mini" data-a="km" data-id="${p.id}">−</button><span class="k">${p.k || 0}</span><button class="mini" data-a="kp" data-id="${p.id}">+</button>` +
@@ -313,30 +313,30 @@
   }
   function atkHtml() {
     const se = sel && ix.p[sel], ce = cur && ix.p[cur];
-    const kbd = kb || ce ? `<span class="kbd">${ce ? `⌨ <b>${esc(ce.t.tag)} · ${esc(ce.p.name)}</b> <u>A</u> <u>K</u> <u>N</u>` : `⌨ <b>${esc(kb)}</b>…`}</span>` : '';
-    return (se ? `<span class="hint">HUJUMCHI</span><b>${esc(se.t.tag)} · ${esc(se.p.name)}</b><button data-a="unsel">✕ Esc</button>`
-      : '<span class="hint">Avval <b>hujumchi ismi</b>, keyin qurbonning <b>N</b> / <b>☠</b>. Tanlanmasa — zona.</span>') + kbd;
+    const kbd = kb || ce ? `<span class="kbd">${ce ? `⌨ <b>${esc(U.tag(ce.t))} · ${esc(ce.p.name)}</b> <u>A</u> <u>K</u> <u>N</u>` : `⌨ <b>${esc(kb)}</b>…`}</span>` : '';
+    return (se ? `<span class="hint">HUJUMCHI</span><b>${esc(U.tag(se.t))} · ${esc(se.p.name)}</b><button data-a="unsel">✕ Esc</button>`
+      : '<span class="hint"><b>1.</b> Kim otdi — ismini bosing. <b>2.</b> Kim o\'ldi — <b>☠</b> (yiqilgan bo\'lsa <b>N</b>). Zonada o\'lsa, birdan <b>☠</b>.</span>') + kbd;
   }
   /* the last attackers, one tap to pick again */
   function recHtml() {
     const seen = [], L = live.log.slice().reverse();
     for (const e of L) { if (e.a && ix.p[e.a] && !seen.includes(e.a) && P(e.a).st !== 'd') seen.push(e.a); if (seen.length >= 5) break; }
     return `<span class="hint">${seen.length ? 'Oxirgi:' : 'Oxirgi hujumchilar shu yerda chiqadi'}</span>` +
-      seen.map(id => `<button class="chip ${sel === id ? 'on' : ''}" data-a="sel" data-id="${id}">${esc(ix.p[id].t.tag)} · ${esc(ix.p[id].p.name)} <b>${P(id).k || 0}</b></button>`).join('') +
+      seen.map(id => `<button class="chip ${sel === id ? 'on' : ''}" data-a="sel" data-id="${id}">${esc(U.tag(ix.p[id].t))} · ${esc(ix.p[id].p.name)} <b>${P(id).k || 0}</b></button>`).join('') +
       `<button class="keep ${keepAtk ? 'on' : ''}" data-a="keepAtk" title="Yoqilgan: hujumchi kill'dan keyin ham tanlangan qoladi (ketma-ket killar uchun). O'chiq: har kill'dan keyin o'zi tozalanadi.">📌 ${keepAtk ? 'Hujumchi qoladi' : 'Hujumchi tozalanadi'}</button>`;
   }
   function logHtml() {
-    const nm = pid => ix.p[pid] ? `${esc(ix.p[pid].t.tag)} ${esc(ix.p[pid].p.name)}` : '?';
+    const nm = pid => ix.p[pid] ? `${esc(U.tag(ix.p[pid].t))} ${esc(ix.p[pid].p.name)}` : '?';
     const L = live.log.slice().reverse();
     if (!L.length) return '<p class="hint">Hali harakat yo\'q.</p>';
-    const line = e => e.k === 'out' ? `<b>${esc((ix.t[e.tid] || {}).tag || '?')}</b> yopildi · #${e.place}`
+    const line = e => e.k === 'out' ? `<b>${esc(U.tag((ix.t[e.tid] || {})) || '?')}</b> yopildi · #${e.place}`
       : e.k === 'rev' ? `<b>⤴</b> ${nm(e.v)} turg'izildi`
       : e.k === 'resp' ? `<b>↺</b> ${nm(e.v)} qayta tirildi`
       : e.k === 'knock' ? `${e.a ? nm(e.a) : 'Zona'} <b>N</b> ${nm(e.v)}` : `${e.a ? nm(e.a) : 'Zona'} <b>☠</b> ${nm(e.v)}`;
     return L.map(e => {
       const can = e.id && e.k !== 'out', open = can && ui.logEd === e.id;
       const vt = ix.p[e.v] && ix.p[e.v].t;
-      const opts = open && e.k !== 'rev' && e.k !== 'resp' ? `<option value="">Zona / hech kim</option>` + gridTeams().filter(t => !vt || t.id !== vt.id).map(t => `<optgroup label="${esc(t.tag)}">${t.players.map(p => `<option value="${p.id}" ${e.a === p.id ? 'selected' : ''}>${esc(t.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('') : '';
+      const opts = open && e.k !== 'rev' && e.k !== 'resp' ? `<option value="">Zona / hech kim</option>` + gridTeams().filter(t => !vt || t.id !== vt.id).map(t => `<optgroup label="${esc(U.tag(t))}">${t.players.map(p => `<option value="${p.id}" ${e.a === p.id ? 'selected' : ''}>${esc(U.tag(t))} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('') : '';
       return `<div class="lg ${e.k} ${can ? 'ed' : ''} ${open ? 'open' : ''}" ${can ? `data-a="logEd" data-id="${e.id}"` : ''}><i>${U.mmss(e.t)}</i>${line(e)}${can ? '<s>✎</s>' : ''}</div>` +
         (open ? `<div class="lged">${e.k !== 'rev' && e.k !== 'resp' ? `<label>Kim ${e.k === 'kill' ? 'o\'ldirdi' : 'nok qildi'}?<select data-le="${e.id}">${opts}</select></label>` : ''}<div class="row"><button class="dng" data-a="logDel" data-id="${e.id}">🗑 O'chirish${e.k === 'kill' ? ' (o\'yinchi tiriladi)' : e.k === 'knock' ? ' (nok bekor)' : ''}</button><button data-a="logEd" data-id="">Yopish</button></div></div>` : '');
     }).join('');
@@ -383,7 +383,7 @@
     const dis = se ? '' : 'disabled';
     const winner = cfg.teams.find(t => (live.teams[t.id] || {}).place === 1);
     const tid = ui.team || (winner && winner.id) || (se && se.t.id) || '';
-    const opts = v => gridTeams().map(t => `<option value="${t.id}" ${t.id === v ? 'selected' : ''}>${esc(t.tag)} — ${esc(t.name)}</option>`).join('');
+    const opts = v => gridTeams().map(t => `<option value="${t.id}" ${t.id === v ? 'selected' : ''}>${esc(U.tag(t))} — ${esc(t.name)}</option>`).join('');
     return `${flowHtml()}<div class="box"><h3>Ekranda ko'rsatish</h3><div class="g2">${tg('ranking', 'Reyting')}${tg('lower', 'Pastki banner')}${tg('wwcd', 'Final jamoalar')}${tg('sound', sh.sound ? '🔊 Ovoz yoqilgan' : '🔇 Ovoz o\'chiq')}${sh.poll ? `<button class="${sh.poll.show ? 'on' : ''}" data-a="pollShow">🗳 Ovoz oynasi</button><button class="${sh.poll.show && sh.poll.all ? 'on' : ''}" data-a="pollAll">📋 Ovoz: hamma jamoa</button>` : ''}</div><p class="hint" style="margin:6px 0 0">Tugmalar: <b>R</b> reyting · <b>B</b> banner · <b>W</b> final · <b>Space</b> davom</p></div>${typeof AutoKill !== 'undefined' && !MOB ? AutoKill.html() : ''}
     ${musicHtml()}
     ${camHtml()}
@@ -428,7 +428,7 @@
       <textarea id="bulk" placeholder="NOT, Old Not, uz, MOLODOY, RAMZES, RUZEN, MUZAFCIK"></textarea><button data-a="bulk">Qo'shish</button></details>
       <div class="row" style="margin-top:8px"><button class="pri" data-a="clipTeams">📋 Nusxalangan ro'yxatni kiritish</button><span class="hint">Botdan yoki agentdan ro'yxatni nusxalang — shu tugma bilan bir bosishda kiriting.</span></div></div>
     <div class="te">${cfg.teams.map(t => `<div class="box"><div class="th">${up(t.logo, 'tlogo', t.id, 'Logo')}
-      <input data-t="tag" data-id="${t.id}" value="${esc(t.tag)}" placeholder="TEG" maxlength="6"><input data-t="name" data-id="${t.id}" value="${esc(t.name)}" placeholder="Jamoa nomi">
+      <input data-t="tag" data-id="${t.id}" value="${esc(U.noTag(t) ? '' : t.tag)}" placeholder="${esc(U.tag(t))}" title="Qisqa nom (teg)" maxlength="6"><input data-t="name" data-id="${t.id}" value="${esc(t.name)}" placeholder="Jamoa nomi">
       <input data-t="flag" data-id="${t.id}" value="${esc(t.flag || '')}" placeholder="uz" maxlength="2" title="Davlat kodi"><button class="dng" data-a="delTeam" data-id="${t.id}">✕</button></div>
       ${t.players.map(p => `<div class="pe">${up(p.photo, 'pphoto', p.id, 'Foto')}<input data-p="name" data-id="${p.id}" value="${esc(p.name)}" placeholder="O'yinchi niki"><button class="dng" data-a="delPl" data-id="${p.id}">✕</button></div>`).join('')}
       <button data-a="addPl" data-id="${t.id}">+ O'yinchi</button></div>`).join('')}</div>`;
@@ -444,15 +444,15 @@
       (m ? `<div class="mapw"><div class="box"><div class="row"><label style="flex:1">Nomi (match xaritasi nomi bilan bir xil bo'lsin)<input data-m="name" value="${esc(m.name)}"></label><span style="width:60px">${up('', 'mapimg', m.id, 'Xarita rasmi')}</span><button class="dng" data-a="mapDel">O'chirish</button></div>
         <div class="mapbox ${ui.routeMode ? 'rt' : ''}" id="mapbox">${m.img ? `<img src="${esc(m.img)}" draggable="false">` : '<div class="hint" style="padding:60px 20px;text-align:center">Xarita rasmi yuklanmagan (kvadrat rasm tavsiya etiladi)</div>'}
           ${m.route ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"><line x1="${m.route[0][0] * 100}" y1="${m.route[0][1] * 100}" x2="${m.route[1][0] * 100}" y2="${m.route[1][1] * 100}" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/><circle cx="${m.route[0][0] * 100}" cy="${m.route[0][1] * 100}" r="1.6" fill="#fff"/></svg>` : ''}
-          ${teams.filter(t => m.drops[t.id]).map(t => `<button class="pin" data-a="mapUnpin" data-id="${t.id}" style="left:${m.drops[t.id][0] * 100}%;top:${m.drops[t.id][1] * 100}%">${t.logo ? `<img src="${esc(t.logo)}">` : ''}<span>${esc(t.tag)}</span></button>`).join('')}</div></div>
-        <div class="box"><h3>Jamoalar (${teams.filter(t => m.drops[t.id]).length}/${teams.length} joylashtirilgan)</h3><div class="chips">${teams.map(t => `<button class="${ui.mapTeam === t.id ? 'on' : ''} ${m.drops[t.id] ? 'done' : ''}" data-a="mapArm" data-id="${t.id}">${esc(t.tag)}${m.drops[t.id] ? ' ✓' : ''}</button>`).join('')}</div></div></div>` : '');
+          ${teams.filter(t => m.drops[t.id]).map(t => `<button class="pin" data-a="mapUnpin" data-id="${t.id}" style="left:${m.drops[t.id][0] * 100}%;top:${m.drops[t.id][1] * 100}%">${t.logo ? `<img src="${esc(t.logo)}">` : ''}<span>${esc(U.tag(t))}</span></button>`).join('')}</div></div>
+        <div class="box"><h3>Jamoalar (${teams.filter(t => m.drops[t.id]).length}/${teams.length} joylashtirilgan)</h3><div class="chips">${teams.map(t => `<button class="${ui.mapTeam === t.id ? 'on' : ''} ${m.drops[t.id] ? 'done' : ''}" data-a="mapArm" data-id="${t.id}">${esc(U.tag(t))}${m.drops[t.id] ? ' ✓' : ''}</button>`).join('')}</div></div></div>` : '');
   }
 
   /* ---------- RESULTS tab ---------- */
   function tbl(rows, live_) {
     const base = {}; if (live_) U.overall(cfg, SH()).forEach(r => { base[r.t.id] = r.total; });   // overall points before this match
-    return `<div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>O'rin</th><th>O'rin ochko</th><th>Kill</th><th>Jami</th>${live_ ? '<th>Umumiy PTS</th>' : ''}</tr>${rows.map((r, i) =>
-      `<tr><td>${i + 1}</td><td class="l">${esc(r.t.tag)} — ${esc(r.t.name)}</td><td>${live_ ? `<input type="number" min="1" data-place="${r.t.id}" value="${r.place || ''}">` : (r.place || '-')}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td>${live_ ? `<td><b>${(base[r.t.id] || 0) + r.total}</b></td>` : ''}</tr>`).join('')}</table></div>`;
+    return `<div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>O'rin</th><th>Ochko</th><th>Kill</th><th>Jami</th>${live_ ? '<th>Umumiy PTS</th>' : ''}</tr>${rows.map((r, i) =>
+      `<tr><td>${i + 1}</td><td class="l">${esc(r.t.name || U.tag(r.t))}</td><td>${live_ ? `<input type="number" min="1" data-place="${r.t.id}" value="${r.place || ''}">` : (r.place || '-')}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td>${live_ ? `<td><b>${(base[r.t.id] || 0) + r.total}</b></td>` : ''}</tr>`).join('')}</table></div>`;
   }
   function resultsHtml() {
     const sh = SH(), tot = U.playerTotals(cfg, sh, null), ov = U.overall(cfg, sh), mp = U.matchPoint(cfg, sh);
@@ -460,14 +460,14 @@
     const mark = r => mp.champ === r.t.id ? ' 🏆' : mp.mp[r.t.id] ? ' <span class="mp">MP</span>' : '';
     return `<div class="cols"><div class="box"><h3>Joriy match №${live.matchNo} (o'rinni qo'lda tuzatish mumkin)</h3>${tbl(U.matchRows(cfg, live), true)}</div>
       <div class="box"><h3>Joriy match — o'yinchi damage (ixtiyoriy)</h3><div class="tw"><table><tr><th class="l">O'yinchi</th><th>Kill</th><th>Nok</th><th>Damage</th></tr>
-      ${U.teams(cfg).map(t => t.players.map(p => { const s = U.P(live, p.id); return `<tr><td class="l">${esc(t.tag)} · ${esc(p.name)}</td><td>${s.k || 0}</td><td>${s.kn || 0}</td><td><input type="number" data-dmg="${p.id}" value="${s.dmg || ''}"></td></tr>`; }).join('')).join('')}</table></div></div></div>
+      ${U.teams(cfg).map(t => t.players.map(p => { const s = U.P(live, p.id); return `<tr><td class="l">${esc(U.tag(t))} · ${esc(p.name)}</td><td>${s.k || 0}</td><td>${s.kn || 0}</td><td><input type="number" data-dmg="${p.id}" value="${s.dmg || ''}"></td></tr>`; }).join('')).join('')}</table></div></div></div>
     <div class="cols"><div class="box"><h3>Umumiy reyting — ${esc(cfg.stage)} (${sh.matches.length} match)</h3>
-      ${mp.on ? `<p class="hint">Match point: <b>${mp.target}</b> ochko. ${mp.champ ? `🏆 Chempion: <b>${esc((ix.t[mp.champ] || {}).name || '')}</b>` : `Match point'dagi jamoalar: <b>${Object.keys(mp.mp).map(id => esc((ix.t[id] || {}).tag)).join(', ') || 'hali yo\'q'}</b>`}</p>` : ''}
-      <div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>WWCD</th><th>O'rin ochko</th><th>Kill</th><th>Jami</th></tr>${ov.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${esc(r.t.tag)} — ${esc(r.t.name)}${mark(r)}</td><td>${r.wwcd}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>
+      ${mp.on ? `<p class="hint">Match point: <b>${mp.target}</b> ochko. ${mp.champ ? `🏆 Chempion: <b>${esc((ix.t[mp.champ] || {}).name || '')}</b>` : `Match point'dagi jamoalar: <b>${Object.keys(mp.mp).map(id => esc(U.tag((ix.t[id] || {})))).join(', ') || 'hali yo\'q'}</b>`}</p>` : ''}
+      <div class="tw"><table><tr><th>#</th><th class="l">Jamoa</th><th>WWCD</th><th>Ochko</th><th>Kill</th><th>Jami</th></tr>${ov.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${esc(r.t.name || U.tag(r.t))}${mark(r)}</td><td>${r.wwcd}</td><td>${r.pp}</td><td>${r.elims}</td><td><b>${r.total}</b></td></tr>`).join('')}</table></div>
       <div class="row" style="margin-top:10px"><select data-u="pngFmt" title="PNG o'lchami">${Object.entries(PNG_FMT).map(([k, v]) => `<option value="${k}" ${(ui.pngFmt || '') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select><button data-a="csvTeams">CSV: jamoalar</button><button data-a="csvPlayers">CSV: o'yinchilar</button></div>
       <h3 style="margin-top:14px">🖼 Natija rasmlari (PNG)</h3>${pngBtns()}</div>
       <div class="box"><h3>O'yinchilar (yakunlangan matchlar)</h3><div class="tw"><table><tr><th>#</th><th class="l">O'yinchi</th><th>Kill</th><th>Nok</th><th>Damage</th><th>O'rt. yashash</th></tr>
-      ${players.slice(0, 30).map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.e.t.tag)} · ${esc(x.e.p.name)}</td><td>${x.s.k}</td><td>${x.s.kn}</td><td>${Math.round(x.s.dmg)}</td><td>${x.s.n ? U.mmss(x.s.surv / x.s.n) : '-'}</td></tr>`).join('')}</table></div></div></div>
+      ${players.slice(0, 30).map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(U.tag(x.e.t))} · ${esc(x.e.p.name)}</td><td>${x.s.k}</td><td>${x.s.kn}</td><td>${Math.round(x.s.dmg)}</td><td>${x.s.n ? U.mmss(x.s.surv / x.s.n) : '-'}</td></tr>`).join('')}</table></div></div></div>
     <div class="box"><h3>Yakunlangan matchlar — ${esc(cfg.stage)}</h3>${hist.matches.map(m => (m.sid || 'main') !== cfg.stageId ? '' : `<details class="fm"><summary>Match ${m.no} — ${esc(m.map || '')} <small>· ${m.at ? new Date(m.at).toLocaleTimeString().slice(0, 5) : ''}</small></summary>${tbl(U.matchRows(cfg, m))}<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="dng" data-a="delMatch" data-id="${esc(U.mid(m))}">🗑 Match ${m.no} natijasini o'chirish</button></div></details>`).join('') || '<p class="hint">Hali yo\'q.</p>'}</div>
     ${hist.trash.length ? `<div class="box"><h3>O'chirilgan natijalar <small>(qaytarish mumkin)</small></h3>${hist.trash.map(m => `<div class="row"><span style="flex:1">Match ${m.no} — ${esc(m.map || '')} <small class="hint">· ${esc((cfg.stages.find(x => x.id === (m.sid || 'main')) || {}).name || '?')} · o'chirildi ${m.deletedAt ? new Date(m.deletedAt).toLocaleString().slice(0, 17) : ''}</small></span><button data-a="undelMatch" data-id="${esc(U.mid(m))}">↩ Qaytarish</button></div>`).join('')}</div>` : ''}`;
   }
@@ -496,7 +496,7 @@
     const st = cfg.flow, used = new Set(st);
     const all = Object.keys(U.FLOW_LABELS).concat(cfg.cards.map(c => 'card:' + c.id));
     const free = all.filter(id => !used.has(id) || id === 'finish' && false);
-    const players = gridTeams().map(t => `<optgroup label="${esc(t.tag)}">${t.players.map(p => `<option value="${p.id}">${esc(t.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+    const players = gridTeams().map(t => `<optgroup label="${esc(U.tag(t))}">${t.players.map(p => `<option value="${p.id}">${esc(U.tag(t))} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
     const sp = (k) => `<select data-sp="${k}"><option value="">— tanlang —</option>${players.replace(new RegExp(`value="${(cfg.sp || {})[k] || '^$'}"`), m => m + ' selected')}</select>`;
     return `<div class="cols"><div class="box"><h3>🎬 Efir tartibi</h3>
       <p class="hint">Jonli bo'limdagi <b>▶ DAVOM ETISH</b> (yoki Space) shu tartibda sahnalarni almashtiradi. Ro'yxat tugagach boshiga qaytadi — keyingi match.</p>
@@ -548,7 +548,7 @@
     <div class="box"><h3>Bosqichlar (kun / guruh / final)</h3><p class="hint">Har bir bosqichning o'z matchlari va o'z jadvali bor. Joriy bosqich ekranda ko'rsatiladi.</p>
       ${cfg.stages.map(s => `<div class="stg ${s.id === cfg.stageId ? 'cur' : ''}"><div class="row"><input data-sn="${s.id}" value="${esc(s.name)}"><button class="${s.id === cfg.stageId ? 'on' : ''}" data-a="stageUse" data-id="${s.id}">${s.id === cfg.stageId ? '● Joriy' : 'Tanlash'}</button>${cfg.stages.length > 1 ? `<button class="dng" data-a="stageDel" data-id="${s.id}">✕</button>` : ''}</div>
         <details><summary>Jamoalar: ${s.teams ? s.teams.filter(id => ix.t[id]).length + ' ta tanlangan' : 'hammasi'} · ${hist.matches.filter(m => (m.sid || 'main') === s.id).length} match</summary>
-        <div class="chips">${cfg.teams.map(t => `<label class="ck"><input type="checkbox" data-st="${t.id}" data-id="${s.id}" ${!s.teams || s.teams.includes(t.id) ? 'checked' : ''}> ${esc(t.tag)}</label>`).join('')}</div>
+        <div class="chips">${cfg.teams.map(t => `<label class="ck"><input type="checkbox" data-st="${t.id}" data-id="${s.id}" ${!s.teams || s.teams.includes(t.id) ? 'checked' : ''}> ${esc(t.name || U.tag(t))}</label>`).join('')}</div>
         <button data-a="stageAll" data-id="${s.id}">Hammasini belgilash</button></details></div>`).join('')}
       <button class="pri" data-a="stageAdd">+ Bosqich qo'shish</button></div></div>
     <div class="cols"><div class="box"><h3>Ochkolar</h3><label>O'rin ochkolari (1-o'rindan boshlab, vergul bilan)<input data-g="place" value="${cfg.points.place.join(', ')}"></label>
@@ -848,7 +848,7 @@
     const rk = U.liveRanking(cfg, live), left = rk.filter(x => !x.out), fi = flowSteps().indexOf('champion');
     const played = Object.values(live.players).some(p => p.st === 'd' || p.k > 0);
     if (!played || rk.length < 2 || left.length !== 1 || fi < 0) return '';
-    return `<button class="pri fwin" data-a="flowGo" data-i="${fi}" style="width:100%;margin-bottom:8px">🏆 Faqat ${esc(left[0].t.tag)} qoldi — Chempion sahnasi</button>`;
+    return `<button class="pri fwin" data-a="flowGo" data-i="${fi}" style="width:100%;margin-bottom:8px">🏆 Faqat ${esc(U.tag(left[0].t))} qoldi — Chempion sahnasi</button>`;
   }
   /* self-test: walks through every scene of the flow, 3 s each, then puts the screen back */
   let testT = 0;
@@ -999,7 +999,7 @@
       return `<button class="pt ${on ? 'on' : ''}" data-a="scene" data-v="${on ? '' : k}" ${ex || ''}><i>${ic}</i><span>${l}</span>${on ? timer : sec ? `<b class="psec">${minLbl(sec)}</b>` : ''}</button>`; };
     const tg = (k, ic, l) => `<button class="pt sw ${sh[k] ? 'on' : ''}" data-a="show" data-v="${k}"><i>${ic}</i><span>${l}<u>${sh[k] ? 'YONIQ' : "O'CHIQ"}</u></span></button>`;
     const m = MU(), tr = U.track(cfg, m.id), se = sel && ix.p[sel], t = Date.now();
-    const players = gridTeams().map(tm => `<optgroup label="${esc(tm.tag)}">${tm.players.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(tm.tag)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+    const players = gridTeams().map(tm => `<optgroup label="${esc(U.tag(tm))}">${tm.players.map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(U.tag(tm))} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
     const bn = (v, ic, l) => { const end = pu.bn[v] > t ? pu.bn[v] : 0;
       return `<button class="pt ${end ? 'on' : ''}" ${se ? '' : 'disabled'} data-a="bn" data-v="${v}"><i>${ic}</i><span>${l}</span>${end ? `<b class="ptm" data-end="${end}"></b>` : ''}</button>`; };
     const z = live.zone, zEnd = z ? z.at + z.sec * 1000 : 0, zOn = zEnd > t, obs = $('#obs');
@@ -1092,7 +1092,7 @@
     km(d) { const id = d.id; act(() => { const p = P(id); p.k = Math.max(0, (p.k || 0) - 1); }); },
     knock(d) { knock(d.id); },
     kill(d) { kill(d.id); },
-    wipe(d) { const t = ix.t[d.id]; if (t && confirm(`${t.tag} jamoasi to'liq yopilsinmi? (zona yoki o'yindan chiqib ketdi — kill hech kimga yozilmaydi)`)) wipe(d.id); },
+    wipe(d) { const t = ix.t[d.id]; if (t && confirm(`${U.tag(t)} jamoasi to'liq yopilsinmi? (zona yoki o'yindan chiqib ketdi — kill hech kimga yozilmaydi)`)) wipe(d.id); },
     skAdd() { const s = { id: U.uid(), name: '', nicks: '', logo: '', logo2: '' }; cfg.streamers.push(s); if (!cfg.streamerId) cfg.streamerId = s.id; saveCfg(); render(); },
     skDel(d) { const s = cfg.streamers.find(x => x.id === d.id); if (!s || !confirm(`"${s.name || 'Strimer'}" o'chirilsinmi?`)) return; cfg.streamers = cfg.streamers.filter(x => x !== s); if (cfg.streamerId === s.id) cfg.streamerId = (cfg.streamers[0] || {}).id || null; saveCfg(); render(); },
     skUse(d) { cfg.streamerId = d.id; saveCfg(); render(); },
@@ -1264,10 +1264,10 @@
     pngOverall() { png('overall'); },
     pngMatch(d) { png('match', d.id); },
     pngFrag(d) { png('frag', d.id); },
-    csvTeams() { csv('standings.csv', [['Rank', 'Tag', 'Team', 'WWCD', 'Place pts', 'Elims', 'Total']].concat(U.overall(cfg, SH()).map((r, i) => [i + 1, r.t.tag, r.t.name, r.wwcd, r.pp, r.elims, r.total]))); },
+    csvTeams() { csv('standings.csv', [['Rank', 'Tag', 'Team', 'WWCD', 'Place pts', 'Elims', 'Total']].concat(U.overall(cfg, SH()).map((r, i) => [i + 1, U.tag(r.t), r.t.name, r.wwcd, r.pp, r.elims, r.total]))); },
     csvPlayers() {
       const tot = U.playerTotals(cfg, SH(), null);
-      csv('players.csv', [['Team', 'Player', 'Elims', 'Knocks', 'Damage', 'Matches', 'Avg survival']].concat(Object.keys(ix.p).map(id => { const s = tot[id] || { k: 0, kn: 0, dmg: 0, surv: 0, n: 0 }; return [ix.p[id].t.tag, ix.p[id].p.name, s.k, s.kn, Math.round(s.dmg), s.n, s.n ? U.mmss(s.surv / s.n) : '']; })));
+      csv('players.csv', [['Team', 'Player', 'Elims', 'Knocks', 'Damage', 'Matches', 'Avg survival']].concat(Object.keys(ix.p).map(id => { const s = tot[id] || { k: 0, kn: 0, dmg: 0, surv: 0, n: 0 }; return [U.tag(ix.p[id].t), ix.p[id].p.name, s.k, s.kn, Math.round(s.dmg), s.n, s.n ? U.mmss(s.surv / s.n) : '']; })));
     }
   };
 
@@ -1440,6 +1440,8 @@
   });
   window.addEventListener('offline', () => { const el = $('#status'); el.className = 'st error'; el.textContent = '● Internet yo\'q — o\'zgarishlar saqlanib turadi'; });
   window.addEventListener('online', () => { const el = $('#status'); el.className = 'st ok'; el.textContent = '● Qayta ulandi — yuborilyapti'; });
+  /* the attacker bar sticks right under the header, whatever its height is on this screen */
+  if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('header').offsetHeight + 'px')).observe($('header'));
   Store.on('config', d => { if (started && d._w !== me) { cfg = U.normConfig(d); ix = U.index(cfg); render(); } });
   Store.on('history', d => { if (started && d._w !== me && (d._s || 0) >= (hist._s || 0)) { hist = U.normHist(d); render(); } });
   Store.on('maps', d => { if (started && d._w !== me) { maps = U.normMaps(d); render(); } });

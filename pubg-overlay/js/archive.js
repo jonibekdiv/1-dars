@@ -32,12 +32,12 @@
       if (mp.champ) { const i = top.findIndex(r => r.t.id === mp.champ), c = U.overall(cfg, sh).find(r => r.t.id === mp.champ); if (i >= 0) top.splice(i, 1); top.unshift(c); top.length = Math.min(3, top.length); }
       hist.matches.forEach(m => {
         const where = `${cfg.title} · match ${m.no}`;
-        Object.keys(m.players || {}).forEach(id => { const e = ix.p[id]; if (!e) return; rec('pk', m.players[id].k || 0, `${e.p.name} (${e.t.tag})`, where); rec('pd', Math.round(+m.players[id].dmg || 0), `${e.p.name} (${e.t.tag})`, where); });
-        Object.keys(m.teams || {}).forEach(id => { const t = ix.t[id]; if (!t) return; const r = m.teams[id]; rec('tk', r.elims || 0, t.name || t.tag, where); rec('tp', U.placePts(cfg, r.place) + (r.elims || 0) * (cfg.points.kill || 0), t.name || t.tag, where); });
+        Object.keys(m.players || {}).forEach(id => { const e = ix.p[id]; if (!e) return; rec('pk', m.players[id].k || 0, `${e.p.name} (${U.tag(e.t)})`, where); rec('pd', Math.round(+m.players[id].dmg || 0), `${e.p.name} (${U.tag(e.t)})`, where); });
+        Object.keys(m.teams || {}).forEach(id => { const t = ix.t[id]; if (!t) return; const r = m.teams[id]; rec('tk', r.elims || 0, t.name || U.tag(t), where); rec('tp', U.placePts(cfg, r.place) + (r.elims || 0) * (cfg.points.kill || 0), t.name || U.tag(t), where); });
       });
       const link = 'table.html?room=' + encodeURIComponent(x.room);
       return `<div class="ar"><h2><a href="${link}">${esc(cfg.title)} ›</a></h2><p class="hint">${esc(U.stage(cfg).name)} · ${hist.matches.length} match</p>
-        <table><tr><th>#</th><th class="l">Jamoa</th><th>Kill</th><th>Jami</th></tr>${top.map((r, i) => `<tr class="${i ? '' : 'top'}"><td class="n">${i ? i + 1 : '🏆'}</td><td class="l"><a class="pl" href="${link}#team=${encodeURIComponent(r.t.id)}">${esc(r.t.name || r.t.tag)}</a></td><td>${r.elims}</td><td class="t">${r.total}</td></tr>`).join('')}</table></div>`;
+        <table><tr><th>#</th><th class="l">Jamoa</th><th>Kill</th><th>Jami</th></tr>${top.map((r, i) => `<tr class="${i ? '' : 'top'}"><td class="n">${i ? i + 1 : '🏆'}</td><td class="l"><a class="pl" href="${link}#team=${encodeURIComponent(r.t.id)}">${esc(r.t.name || U.tag(r.t))}</a></td><td>${r.elims}</td><td class="t">${r.total}</td></tr>`).join('')}</table></div>`;
     }).join('');
     const R = [['pk', 'Bir matchda eng ko\'p kill'], ['pd', 'Eng katta damage'], ['tk', 'Jamoa kill rekordi'], ['tp', 'Eng ko\'p ochko (bir match)']];
     main.innerHTML = cards ? `<h2>Rekordlar</h2><div class="tiles">${R.filter(r => best[r[0]]).map(r => `<div><b>${best[r[0]].v}</b>${r[1]}<br><strong>${esc(best[r[0]].who)}</strong><br><small>${esc(best[r[0]].where)}</small></div>`).join('')}</div>${cards}` : '<p class="hint">Arxivda hali turnir yo\'q. Turnir admini uni Sozlamalar bo\'limida qo\'shadi.</p>';

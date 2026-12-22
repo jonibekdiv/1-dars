@@ -80,3 +80,8 @@ main .hint { color: #fff; opacity: .9; text-shadow: 0 1px 5px #000; }
 .prof { padding: 12px 14px; border-radius: 12px; background: rgba(50, 6, 12, .68); box-shadow: inset 0 0 0 1px rgba(255, 90, 110, .25); }
 .winter .prof { background: rgba(8, 30, 62, .7); box-shadow: inset 0 0 0 1px rgba(160, 220, 255, .35); }
 .prof h2 { font-size: 32px; line-height: 1.05; letter-spacing: .03em; }
+/* team names instead of tags: long ones wrap inside the row */
+.tm { flex-wrap: nowrap; }
+.tm b { min-width: 0; overflow-wrap: anywhere; line-height: 1.1; }
+.tm em { font-size: 12px; flex: none; }
+@media (max-width: 480px) { .tm b { font-size: 17px; } a.tm { min-height: 36px; } }

@@ -428,8 +428,8 @@ const Exporter = (() => {
       return [{ name: 'top-fraggers' + (one ? '-match-' + one.no : ''), opts: Object.assign({}, base, {
         title: 'TOP FRAGGERS', sub: one ? [cfg.stage, 'MATCH ' + one.no, one.map] : [cfg.stage, ms.length + ' MATCH'],
         nameHead: 'PLAYERS', heads: ['TEAM', 'KNOCKS', 'DAMAGE', 'ELIMS.'], first: true,
-        hero: { rank: 1, name: e0.p.name, tag: e0.t.tag, flag: U.flagUrl(e0.t.flag), logo: e0.t.logo, photos: [U.photo(e0.t, e0.p)] },
-        rows: ids.map((id, i) => { const e = ix.p[id], st = tot[id]; return { rank: i + 1, mv: null, flag: U.flagUrl(e.t.flag), logo: e.t.logo, name: e.p.name, team: e.t.name || e.t.tag, cols: [e.t.tag, st.kn, Math.round(st.dmg), st.k] }; })
+        hero: { rank: 1, name: e0.p.name, tag: U.tag(e0.t), flag: U.flagUrl(e0.t.flag), logo: e0.t.logo, photos: [U.photo(e0.t, e0.p)] },
+        rows: ids.map((id, i) => { const e = ix.p[id], st = tot[id]; return { rank: i + 1, mv: null, flag: U.flagUrl(e.t.flag), logo: e.t.logo, name: e.p.name, team: e.t.name || U.tag(e.t), cols: [U.tag(e.t), st.kn, Math.round(st.dmg), st.k] }; })
       }) }];
     }
     const rows = overall ? U.overall(cfg, hist) : U.matchRows(cfg, last), mp = U.matchPoint(cfg, hist), moves = {};
@@ -441,8 +441,8 @@ const Exporter = (() => {
         title: overall ? 'OVERALL RANKING' : 'MATCH RESULTS', first: !pg,
         sub: (overall ? [cfg.stage, 'POST MATCH ' + ms.length] : [cfg.stage, 'MATCH ' + last.no, last.map]).concat(pages > 1 ? [(pg + 1) + '/' + pages] : []),
         note: overall && mp.on && !pg ? 'MATCH POINT TARGET ' + mp.target : '',
-        hero: { rank: off + 1, name: t.name || t.tag, tag: t.tag, flag: U.flagUrl(t.flag), logo: t.logo, photos: t.players.map(p => U.photo(t, p)) },
-        rows: part.map((r, i) => ({ rank: off + i + 1, mv: overall ? (moves[r.t.id] || 0) : null, flag: U.flagUrl(r.t.flag), logo: r.t.logo, tag: r.t.tag, name: r.t.name || r.t.tag, mark: overall && mp.champ === r.t.id ? 'champ' : overall && mp.mp[r.t.id] ? 'mp' : '', cols: [overall ? r.wwcd : (r.wwcd ? '●' : '0'), r.pp, r.elims, r.total] }))
+        hero: { rank: off + 1, name: t.name || U.tag(t), tag: U.tag(t), flag: U.flagUrl(t.flag), logo: t.logo, photos: t.players.map(p => U.photo(t, p)) },
+        rows: part.map((r, i) => ({ rank: off + i + 1, mv: overall ? (moves[r.t.id] || 0) : null, flag: U.flagUrl(r.t.flag), logo: r.t.logo, tag: U.tag(r.t), name: r.t.name || U.tag(r.t), mark: overall && mp.champ === r.t.id ? 'champ' : overall && mp.mp[r.t.id] ? 'mp' : '', cols: [overall ? r.wwcd : (r.wwcd ? '●' : '0'), r.pp, r.elims, r.total] }))
       }) });
     }
     return out;

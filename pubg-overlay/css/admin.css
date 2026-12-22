@@ -412,3 +412,62 @@ button.pnew, button.pmore { width: 100%; min-height: 52px; margin: 8px 0; font-s
   body.mob #undo, #undo { order: 6; padding: 3px 12px; font-size: 0; }
   #undo::before { content: '↶'; font-size: 20px; line-height: 1.1; }
 }
+
+/* ---------- readability: nothing under 12px, no dim text on dark, finger-sized buttons ---------- */
+:root { --mu: #a3b0c0; --red: #ff6478; }
+a { color: #8cc4ff; }
+h3 { font-size: 13px; letter-spacing: .05em; color: #b7c3d2; }
+h3 small { font-size: 12px; text-transform: none; letter-spacing: 0; }
+th { font-size: 12px; letter-spacing: .02em; }
+label, .hint { font-size: 13px; }
+#clock small, .tc .hd .pl, .tc .hd .wipe, .pr .nm i, .tc .hd .no, .log .lg i, .flow .fnow small { font-size: 12px; }
+#tabs .sp { font-style: normal; }
+.tc.out { opacity: .72; }
+.tc .hd .tn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc .hd > *:not(.tn) { flex: none; }
+.tc .hd .el, .log .lg.out { color: var(--red); }
+.tc .hd .wipe, .pr .bd, button.dng { color: var(--red); }
+.pr.d .nm { color: #98a5b5; }
+.pr .mini { color: #c3cedb; }
+.pr .bd.on { background: #d92f45; border-color: #d92f45; }
+.pu h4 em, .pu h4, .pbar small, .pt .psec, .pt.sw u { color: #a3b0c0; }
+.pt.sw u { font-size: 12px; letter-spacing: .4px; }
+.pt.sw.on u { color: #fff; }
+.pbar small { font-size: 12px; letter-spacing: .6px; }
+/* scene tiles: the time goes under the name, so the name is never cut */
+.pt:has(> .psec), .pt:has(> .ptm) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-content: center; }
+.pt:has(> .psec) > i, .pt:has(> .ptm) > i { grid-row: 1 / span 2; align-self: center; }
+.pt > .psec, .pt > .ptm { grid-column: 2; justify-self: start; }
+.flow .fgo small { opacity: 1; }
+.live h3 small, .box small { font-size: 12px; opacity: 1; }
+.pt > .ptm { font-size: 16px; padding: 2px 8px; }
+.pu > a, .pu p > a, #main > a, .live a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 900px) {
+  :root { --ctl: 40px; }
+  #bar { top: var(--hh, 96px); }
+  #tabs { flex-wrap: wrap; justify-content: space-between; gap: 2px; }
+  #tabs button { padding: 0 4px; min-height: var(--ctl); font-size: 13px; }
+  #tabs .sp { display: none; }
+  header .st, .roombtn { font-size: 12px; min-height: 30px; display: inline-flex; align-items: center; }
+  .roombtn[hidden], header .st[hidden] { display: none; }
+  #clock { flex: 1 1 calc(100% - 70px); min-height: var(--ctl); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  #clock small, #clock small:first-child { margin: 0 6px 0 12px; }
+  body.mob #undo, #undo { min-height: var(--ctl); min-width: 52px; }
+  #undo:disabled { opacity: .6; }
+  #atk .hint, body.mob #atk > .hint { font-size: 13px; white-space: normal; line-height: 1.35; }
+  body.mob #atk { height: auto; min-height: 54px; }
+  main button, main select, main input:not([type=checkbox]):not([type=file]):not([type=range]), main summary { min-height: var(--ctl); }
+  main summary { padding: 10px 0; }
+  #rec > .hint { flex: 1 1 0; min-width: 0; }
+  main .row > a, main p > a { display: inline-block; padding: 10px 0; }
+  body.mob #rec .keep, #rec .keep { flex: none; padding: 0 10px; font-size: 13px; }
+  main input[type=checkbox] { width: 20px; height: 20px; }
+  .tc .hd .wipe { padding: 0 10px; }
+  .pr { grid-template-columns: minmax(0, 1fr) 34px 22px 34px 44px 44px; }
+  body.mob .pr { grid-template-columns: minmax(0, 1fr) 34px 22px 34px 50px 50px; gap: 3px; }
+  body.mob .pr .nm, .pr .nm { font-size: 15px; padding: 0 4px; white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
+  th, td { padding: 6px 4px; }
+  th { font-size: 12px; text-transform: none; }
+  td.l { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; min-width: 92px; }
+  td input { width: 52px; }
+}

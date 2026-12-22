@@ -1,5 +1,12 @@
 /* Shared helpers and scoring logic for admin + overlay + public table */
 const U = {
+  /* short team name for narrow places. "TAG" is only the default nobody filled in: then the first word of the name is used */
+  noTag(t) { return !t || /^\s*(tag|teg)?\s*$/i.test(t.tag || ''); },
+  tag(t) {
+    if (!U.noTag(t)) return t.tag;
+    const w = String((t && t.name) || '').trim().split(/[\s_|.-]+/).filter(Boolean), i = w.length > 1 && /^team$/i.test(w[0]) ? 1 : 0;
+    return (w[i] || (t && t.tag) || '?').toUpperCase().slice(0, 6);
+  },
   esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   },

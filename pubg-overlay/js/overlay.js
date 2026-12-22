@@ -29,7 +29,7 @@
   }
   const img = (src, cls) => src ? `<img class="${cls || ''}" src="${esc(src)}" alt="">` : '';
   const flag = (t, cls) => { const u = U.flagUrl(t.flag); return u ? `<img class="${cls || 'fl'}" src="${u}" alt="" onerror="this.style.visibility='hidden'">` : ''; };
-  const logo = (t, cls) => t.logo ? img(t.logo, cls || 'lg') : `<div class="nolg ${cls || ''}">${esc((t.tag || '?').slice(0, 4))}</div>`;
+  const logo = (t, cls) => t.logo ? img(t.logo, cls || 'lg') : `<div class="nolg ${cls || ''}">${esc((U.tag(t) || '?').slice(0, 4))}</div>`;
   /* Liquid band behind a bar: glossy body + drips that stretch and let a drop fall now and then.
      Positions come from the key, so the same bar always drips in the same places (no flicker on re-render). */
   function drips(key, n) {
@@ -109,7 +109,7 @@
     const base = {}; U.overall(cfg, H()).forEach(r => { base[r.t.id] = r.total; });          // points of finished matches
     const pts = r => (base[r.t.id] || 0) + U.placePts(cfg, r.place) + r.elims * (cfg.points.kill || 0);
     setHtml(el.querySelector('.rk-lead'),
-      drips('lead' + lead.t.id, 4) + `<div class="bdg">#1${MP.mp[lead.t.id] ? ' · MP' : ''}</div>${logo(lead.t)}<div class="inf"><div class="tg">${flag(lead.t)}<span>${esc(lead.t.tag)}</span></div>${pips(lead.pl)}</div><div class="el"><b>${lead.elims}</b><small>ELIMS</small></div>`);
+      drips('lead' + lead.t.id, 4) + `<div class="bdg">#1${MP.mp[lead.t.id] ? ' · MP' : ''}</div>${logo(lead.t)}<div class="inf"><div class="tg">${flag(lead.t)}<span>${esc(U.tag(lead.t))}</span></div>${pips(lead.pl)}</div><div class="el"><b>${lead.elims}</b><small>ELIMS</small></div>`);
     // row height: as tall as fits between the chosen top and the bottom edge (the leader card, header and legend take ~175px)
     let top = cfg.layout ? cfg.layout.rankTop : 270;
     const cam = live.show.cam;                                      // a camera frame in the top-right corner pushes the ranking below it
@@ -127,7 +127,7 @@
       d.style.top = i * rh + 'px';
       d.classList.toggle('out', r.out);
       d.classList.toggle('odd', i % 2 === 1);
-      setHtml(d, `<span class="n">${i + 2}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="tg">${esc(r.t.tag)}${MP.mp[r.t.id] ? '<i class="mpt">MP</i>' : ''}</span>${pips(r.pl)}<span class="el">${r.elims}</span><span class="pt">${pts(r)}</span>`);
+      setHtml(d, `<span class="n">${i + 2}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="tg">${esc(U.tag(r.t))}${MP.mp[r.t.id] ? '<i class="mpt">MP</i>' : ''}</span>${pips(r.pl)}<span class="el">${r.elims}</span><span class="pt">${pts(r)}</span>`);
       if (prevElims[r.t.id] !== undefined && r.elims > prevElims[r.t.id]) { d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }
     });
     Object.keys(rows).forEach(id => { if (!keep[id]) { rows[id].remove(); delete rows[id]; } });
@@ -144,7 +144,7 @@
     el.classList.toggle('hide', !live.show.wwcd || !list.length || !!live.show.scene);
     setHtml(el, list.map(r => {
       const pc = w(r) / sum * 100;
-      return `<div class="wc"><div class="top">${logo(r.t)}<div class="mid"><b>${esc(r.t.tag)}</b>${pips(r.pl)}</div>${flag(r.t)}</div><div class="bot"><i class="fill" style="width:${pc.toFixed(1)}%"></i><span>WWCD</span><b>${pc.toFixed(1)}%</b></div></div>`;
+      return `<div class="wc"><div class="top">${logo(r.t)}<div class="mid"><b>${esc(U.tag(r.t))}</b>${pips(r.pl)}</div>${flag(r.t)}</div><div class="bot"><i class="fill" style="width:${pc.toFixed(1)}%"></i><span>WWCD</span><b>${pc.toFixed(1)}%</b></div></div>`;
     }).join(''));
     // a camera in a top corner: the row stands beside it and gets smaller, instead of the camera lying on top of it
     const c = live.show.cam || {}, side = c.on ? { tl: 'left', tr: 'right' }[c.pos] : '', cw = side ? (CAM[c.size] || CAM.m)[0] + 100 : 0;
@@ -179,7 +179,7 @@
   function bannerHtml(b) {
     const pe = b.pid && ix.p[b.pid], t = pe ? pe.t : ix.t[b.tid];
     if (!t) return '';
-    const name = pe ? pe.p.name : (t.name || t.tag);
+    const name = pe ? pe.p.name : (t.name || U.tag(t));
     const ph = pe && U.photo(t, pe.p), pic = pe ? img(ph.src, 'photo' + (ph.def ? ' def' : '')) : logo(t, 'big');
     const L = {
       airdrop: ['AIRDROP', '<em>LOOTED</em>'],
@@ -193,7 +193,7 @@
     }[b.type];
     if (!L) return '';
     return `<div class="bn"><div class="card"><div class="pic">${pic}</div><div class="tx ${L[2] ? 's' : ''}"><b>${L[0]}</b><b>${L[1]}</b></div></div>` +
-      `<div class="nm lqb">${drips('nm' + name, 5)}${pe && t.logo ? img(t.logo, 'tl') : ''}<span class="tt">${esc(pe ? t.tag : '')}</span><span class="nn">${esc(name)}</span>${flag(t)}</div></div>`;
+      `<div class="nm lqb">${drips('nm' + name, 5)}${pe && t.logo ? img(t.logo, 'tl') : ''}<span class="tt">${esc(pe ? U.tag(t) : '')}</span><span class="nn">${esc(name)}</span>${flag(t)}</div></div>`;
   }
   function nextPop() {
     if (popBusy || !popQ.length) return;
@@ -212,7 +212,7 @@
     if (!v || Date.now() - b._in > 9000) return nextElim();
     elimBusy = true;
     const el = $('telim');
-    el.innerHTML = `<div class="te ${a ? '' : 'solo'}">${a ? `<div class="sd">${logo(a)}<span>${esc(a.tag)}</span></div>` : ''}<div class="mid lqb">${drips('te' + v.id, 5)}<b>ELIMINATED</b><span>${a ? '<i></i><i></i><i></i><i></i>' : (b.place ? 'FINISHED #' + esc(b.place) : '')}</span></div><div class="sd v">${logo(v)}<span>${esc(v.tag)}</span></div></div>`;
+    el.innerHTML = `<div class="te ${a ? '' : 'solo'}">${a ? `<div class="sd">${logo(a)}<span>${esc(U.tag(a))}</span></div>` : ''}<div class="mid lqb">${drips('te' + v.id, 5)}<b>ELIMINATED</b><span>${a ? '<i></i><i></i><i></i><i></i>' : (b.place ? 'FINISHED #' + esc(b.place) : '')}</span></div><div class="sd v">${logo(v)}<span>${esc(U.tag(v))}</span></div></div>`;
     el.classList.remove('hide'); sfx('elim');
     setTimeout(() => { el.classList.add('hide'); setTimeout(() => { elimBusy = false; nextElim(); }, 600); }, elimQ.length ? 3200 : 5000);
   }
@@ -228,7 +228,7 @@
     const e = ix.p[b.pid]; if (!e || live.show.scene) return;
     const el = $('mvpc'), ph = U.photo(e.t, e.p);
     el.innerHTML = `<div class="ph">${img(ph.src, ph.def ? 'def' : '')}</div><div class="in"><small>MATCH ${esc(b.no)} ▪ MVP</small><b>${esc(e.p.name)}</b>` +
-      `<span>${e.t.logo ? img(e.t.logo) : ''}${esc(e.t.name || e.t.tag)}</span><div class="st"><u><b>${+b.k || 0}</b>ELIMS</u><u><b>${Math.round(+b.dmg || 0)}</b>DAMAGE</u><u><b>${+b.kn || 0}</b>KNOCKS</u></div></div>`;
+      `<span>${e.t.logo ? img(e.t.logo) : ''}${esc(e.t.name || U.tag(e.t))}</span><div class="st"><u><b>${+b.k || 0}</b>ELIMS</u><u><b>${Math.round(+b.dmg || 0)}</b>DAMAGE</u><u><b>${+b.kn || 0}</b>KNOCKS</u></div></div>`;
     el.classList.remove('hide'); sfx('pop');
     clearTimeout(mvpT); mvpT = setTimeout(() => el.classList.add('hide'), 12000);
   }
@@ -242,7 +242,7 @@
     // a small window with the top three; the whole list only while the admin / streamer has it switched on
     const all = !!p.all, list = U.teams(cfg).filter(t => all || votes[t.id]).sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0)).slice(0, all ? 40 : 3);
     const row = (t, i) => { const pc = total ? Math.round(100 * (votes[t.id] || 0) / total) : 0;
-      return `<div class="pr"><i style="width:${pc}%"></i><em>${i + 1}</em>${t.logo ? img(t.logo) : ''}<b>${esc(t.name || t.tag)}</b><span>${pc}%</span></div>`; };
+      return `<div class="pr"><i style="width:${pc}%"></i><em>${i + 1}</em>${t.logo ? img(t.logo) : ''}<b>${esc(t.name || U.tag(t))}</b><span>${pc}%</span></div>`; };
     el.classList.toggle('all', all);
     setHtml(el, `<h3>KIM YUTADI?</h3>` + (list.length ? `<div class="pl" style="--r:${Math.ceil(list.length / 2)}">${list.map(row).join('')}</div>` : '<p>Hali ovoz yo\'q</p>') +
       `<small>${total} ta ovoz${p.open ? ' ▪ ovoz berish ochiq' : ' ▪ yopildi'}</small>`);
@@ -351,7 +351,7 @@
     const ph = t.players.map(p => U.photo(t, p));
     const mid = Math.floor((ph.length - 1) / 2);
     return `<div class="hero"><div class="ppl">${ph.length ? ph.map((p, i) => `<img class="${p.def ? 'def' : ''}" src="${esc(p.src)}" style="z-index:${10 - Math.abs(i - mid)};height:${100 - Math.abs(i - mid) * 9}%">`).join('') : logo(t)}</div>` +
-      `${plate() ? '<img class="rib" src="img/ribbon.png" alt="">' : ''}<div class="hb lq"><b>${esc(label)}</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div>${extra || ''}</div>`;
+      `${plate() ? '<img class="rib" src="img/ribbon.png" alt="">' : ''}<div class="hb lq"><b>${esc(label)}</b>${flag(t)}<span>${esc(t.name || U.tag(t))}</span></div>${extra || ''}</div>`;
   }
   function table(list, cols, moves, mp, off) {
     off = off || 0;
@@ -362,7 +362,7 @@
     const mark = r => !mp ? '' : mp.champ === r.t.id ? 'champ' : mp.mp[r.t.id] ? 'mp' : '';
     const mv = r => !moves ? '' : moves[r.t.id] > 0 ? '<i class="up"></i>' : moves[r.t.id] < 0 ? '<i class="dn"></i>' : '<i class="eq"></i>';
     const hd = `<div class="tr h"><span></span><span>RANK</span><span></span><span></span><span class="nm">TEAMS</span>${cols.map(c => `<span>${c[0]}</span>`).join('')}</div>`;
-    const row = (r, i) => `<div class="tr ${i === 0 && !off ? 'top1 lqb' : ''} ${mark(r)}" style="animation-delay:${i * 35}ms">${i === 0 && !off ? drips('row' + r.t.id, 6) : ''}<span class="mv">${mv(r)}</span><span class="rk">#${i + 1 + off}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="nm" title="${esc(r.t.tag)}">${esc(r.t.name || r.t.tag)}</span>${cols.map(c => `<span class="${c[2] || ''}">${c[1](r)}</span>`).join('')}</div>`;
+    const row = (r, i) => `<div class="tr ${i === 0 && !off ? 'top1 lqb' : ''} ${mark(r)}" style="animation-delay:${i * 35}ms">${i === 0 && !off ? drips('row' + r.t.id, 6) : ''}<span class="mv">${mv(r)}</span><span class="rk">#${i + 1 + off}</span>${flag(r.t) || '<span></span>'}${r.t.logo ? img(r.t.logo, 'lg') : '<span></span>'}<span class="nm" title="${esc(U.tag(r.t))}">${esc(r.t.name || U.tag(r.t))}</span>${cols.map(c => `<span class="${c[2] || ''}">${c[1](r)}</span>`).join('')}</div>`;
     const colHtml = part => `<div>${hd}${note}${part.map(x => row(x.r, x.i)).join('')}</div>`;
     const items = list.map((r, i) => ({ r, i }));
     return `<div class="tb lq ${two ? 'two' : ''}" style="--th:${th}px">${colHtml(items.slice(0, per))}${two ? colHtml(items.slice(per)) : ''}</div>`;
@@ -384,7 +384,7 @@
     const e = ix.p[pid]; if (!e) return '';
     const tot = U.playerTotals(cfg, H(), live)[pid] || { k: 0, kn: 0, dmg: 0, surv: 0, n: 0 };
     return `<div class="pc lq" style="animation-delay:${i * 90}ms"><div class="ph">${(ph => img(ph.src, ph.def ? 'def' : ''))(U.photo(e.t, e.p))}${withTeam ? `<div class="rkn">#${i + 1}</div>` : ''}</div><div class="nm lqb">${drips('pc' + pid, 4)}${esc(e.p.name)}</div>` +
-      (withTeam ? `<div class="tm">${e.t.logo ? img(e.t.logo) : ''}<span>${esc(e.t.name || e.t.tag)}</span></div>` : '') +
+      (withTeam ? `<div class="tm">${e.t.logo ? img(e.t.logo) : ''}<span>${esc(e.t.name || U.tag(e.t))}</span></div>` : '') +
       `<dl><div>ELIMS<dd>${tot.k}</dd></div><div>DAMAGE<dd>${Math.round(tot.dmg)}</dd></div><div>KNOCKS<dd>${tot.kn}</dd></div><div>AVG. SURV.<dd>${tot.n ? U.mmss(tot.surv / tot.n) : '--:--'}</dd></div></dl></div>`;
   }
   function sceneHtml() {
@@ -406,7 +406,7 @@
       return ranking('OVERALL RANKING', sub([cfg.stage, 'POST MATCH ' + sh.matches.length]), now, [['WWCD', r => r.wwcd], ['PLACE PTS.', r => r.pp], ['ELIMS.', r => r.elims], ['TOTAL PTS.', r => r.total, 'tot']], moves, U.matchPoint(cfg, sh));
     }
     if (s === 'team' && t) {
-      return frame(t.name || t.tag, 'TEAM PERFORMANCE', `<div class="cards"><div class="side">${logo(t)}${flag(t)}</div>${t.players.map((p, i) => playerCard(p.id, i)).join('')}</div>`);
+      return frame(t.name || U.tag(t), 'TEAM PERFORMANCE', `<div class="cards"><div class="side">${logo(t)}${flag(t)}</div>${t.players.map((p, i) => playerCard(p.id, i)).join('')}</div>`);
     }
     if (s === 'mvp') {
       const tot = U.playerTotals(cfg, H(), live);
@@ -418,16 +418,16 @@
       const best = key => ids.slice().sort((a, b) => (tot[b][key] - tot[a][key]))[0];
       const bk = best('k'), bn = best('kn'), bd = best('dmg');
       const rk = U.liveRanking(cfg, live), alive = rk.reduce((n, r) => n + r.alive, 0), teamsLeft = rk.filter(r => !r.out).length, kills = ids.reduce((n, id) => n + tot[id].k, 0);
-      const who = (id, v, unit) => id && v > 0 ? `<b>${esc(ix.p[id].p.name)}</b><em>${esc(ix.p[id].t.tag)} · ${v}${unit}</em>` : '<b>—</b>';
+      const who = (id, v, unit) => id && v > 0 ? `<b>${esc(ix.p[id].p.name)}</b><em>${esc(U.tag(ix.p[id].t))} · ${v}${unit}</em>` : '<b>—</b>';
       const tile = (h, body) => `<div class="stt lq"><small>${h}</small>${body}</div>`;
       const base = {}; U.overall(cfg, H()).forEach(r => { base[r.t.id] = r.total; });
       const proj = U.matchRows(cfg, live).map(r => ({ t: r.t, v: (base[r.t.id] || 0) + r.total })).sort((a, b) => b.v - a.v).slice(0, 8);
       return frame('LIVE STATS', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]),
         `<div class="stats"><div class="stg">${tile('TOP FRAGGER', who(bk, bk ? tot[bk].k : 0, ' kills'))}${tile('MOST KNOCKS', who(bn, bn ? tot[bn].kn : 0, ' knocks'))}${tile('MOST DAMAGE', who(bd, bd ? Math.round(tot[bd].dmg) : 0, ' dmg'))}${tile('ALIVE', `<b>${alive}</b><em>${teamsLeft} teams · ${kills} kills</em>`)}</div>
-        <div class="stp lq"><h3>IF IT ENDED NOW</h3>${proj.map((r, i) => `<div class="tr"><i>${i + 1}</i>${r.t.logo ? logo(r.t) : ''}<b>${esc(r.t.tag || r.t.name)}</b><span>${r.v}</span></div>`).join('')}</div></div>`);
+        <div class="stp lq"><h3>IF IT ENDED NOW</h3>${proj.map((r, i) => `<div class="tr"><i>${i + 1}</i>${r.t.logo ? logo(r.t) : ''}<b>${esc(U.tag(r.t) || r.t.name)}</b><span>${r.v}</span></div>`).join('')}</div></div>`);
     }
     if (s === 'champion' && t) {
-      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `${winter() ? '<img class="pwave jump l" src="img/winter/penguin-samurai-cheer.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-samurai-cheer.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || t.tag)}</span></div></div>`, 'ch');
+      return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `${winter() ? '<img class="pwave jump l" src="img/winter/penguin-samurai-cheer.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-samurai-cheer.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || U.tag(t))}</span></div></div>`, 'ch');
     }
     if (s === 'info' && live.show.info) {
       const inf = live.show.info, W = winter();
@@ -444,8 +444,8 @@
       if (!m) return frame('DROP LOCATIONS', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `<div class="mrot"><div class="mrc lq now"><div class="mn">${esc(want || 'TBA')}</div><div class="mi">${noMap}</div><div class="mm">MATCH ${live.matchNo}</div></div></div>`);
       const ts = U.teams(cfg).filter(t => m.drops[t.id]);
       return frame('DROP LOCATIONS', sub([cfg.stage, 'MATCH ' + live.matchNo, m.name]), `<div class="mapsc"><div class="mbox lq"><div class="mimg"><img src="${esc(m.img)}">` +
-        ts.map((t, i) => `<div class="pin" style="left:${m.drops[t.id][0] * 100}%;top:${m.drops[t.id][1] * 100}%;animation-delay:${i * 60}ms">${logo(t)}<span>${esc(t.tag)}</span></div>`).join('') +
-        `</div></div><div class="mleg lq">${ts.map(t => `<div>${logo(t)}<span>${esc(t.tag)}</span></div>`).join('')}</div></div>`);
+        ts.map((t, i) => `<div class="pin" style="left:${m.drops[t.id][0] * 100}%;top:${m.drops[t.id][1] * 100}%;animation-delay:${i * 60}ms">${logo(t)}<span>${esc(U.tag(t))}</span></div>`).join('') +
+        `</div></div><div class="mleg lq">${ts.map(t => `<div>${logo(t)}<span>${esc(U.tag(t))}</span></div>`).join('')}</div></div>`);
     }
     if (s === 'vs') {
       const a = t, b = ix.t[live.show.sceneTeam2];
@@ -456,7 +456,7 @@
       const avg = r => r.n ? (r.places / r.n).toFixed(1) : '–';
       const st = [['OVERALL RANK', ov.indexOf(ra) + 1, ov.indexOf(rb) + 1, -1, '#'], ['TOTAL PTS.', ra.total, rb.total, 1], ['ELIMS.', ra.elims, rb.elims, 1], ['PLACE PTS.', ra.pp, rb.pp, 1], ['WWCD', ra.wwcd, rb.wwcd, 1], ['AVG. PLACE', avg(ra), avg(rb), -1]];
       if (la || lb) st.push(['THIS MATCH ELIMS', la, lb, 1]);
-      const side = x => `<div class="vt">${logo(x)}<b>${esc(x.name || x.tag)}</b>${flag(x)}</div>`;
+      const side = x => `<div class="vt">${logo(x)}<b>${esc(x.name || U.tag(x))}</b>${flag(x)}</div>`;
       const better = (x, y, dir) => isNaN(+x) || isNaN(+y) || +x === +y ? '' : ((+x - +y) * dir > 0 ? 'win' : '');
       return frame('HEAD TO HEAD', sub([cfg.stage, 'POST MATCH ' + H().matches.length]), `<div class="vs">${side(a)}<div class="vm lq">${st.map(r => `<div class="vr"><b class="${better(r[1], r[2], r[3])}">${r[4] || ''}${r[1]}</b><span>${r[0]}</span><b class="${better(r[2], r[1], r[3])}">${r[4] || ''}${r[2]}</b></div>`).join('')}</div>${side(b)}</div>`);
     }
@@ -472,7 +472,7 @@
       const teamK = e.t.players.reduce((n, p) => n + ((stats[p.id] || {}).k || 0), 0), share = teamK ? Math.round(100 * (v.k || 0) / teamK) : 0;
       const sv = sc === 'match' ? (v.surv != null ? v.surv : v.st === 'd' ? v.dt : live.startedAt ? (Date.now() - live.startedAt) / 1000 : null) : (v.n ? v.surv / v.n : null);
       return frame(sc === 'match' ? 'MATCH MVP' : sc === 'all' ? 'TOURNAMENT MVP' : 'PLAYER SPOTLIGHT', sub([cfg.stage, sc === 'match' ? 'MATCH ' + (matchStats === live.players ? live.matchNo : hm[hm.length - 1].no) : '']),
-        `<div class="mv1"><div class="ph lq">${(ph => img(ph.src, ph.def ? 'def' : ''))(U.photo(e.t, e.p))}</div><div class="inf"><div class="nm">${esc(e.p.name)}</div><div class="tm">${e.t.logo ? img(e.t.logo) : ''}<span>${esc(e.t.name || e.t.tag)}</span>${flag(e.t)}</div>` +
+        `<div class="mv1"><div class="ph lq">${(ph => img(ph.src, ph.def ? 'def' : ''))(U.photo(e.t, e.p))}</div><div class="inf"><div class="nm">${esc(e.p.name)}</div><div class="tm">${e.t.logo ? img(e.t.logo) : ''}<span>${esc(e.t.name || U.tag(e.t))}</span>${flag(e.t)}</div>` +
         `<div class="sts five">${tile(v.k || 0, 'ELIMS')}${tile(Math.round(+v.dmg || 0), 'DAMAGE')}${tile(v.kn || 0, 'KNOCKS')}${tile(share + '%', 'TEAM SHARE')}${sv != null ? tile(U.mmss(sv), sc === 'match' ? 'SURVIVAL' : 'AVG. SURV.') : ''}</div></div></div>`);
     }
 
@@ -493,11 +493,11 @@
       const sp = live.show.split;
       if (winter()) {
         const sideW = (pid, i) => { const e = ix.p[pid], st = e && live.players[pid] || {};
-          return `<div class="cnm lq sp spw" style="left:${WIN.sp[i][0] + 60}px;width:${WIN.sp[i][2] - 120}px"><i class="mic">${e && e.t.logo ? img(e.t.logo) : `<em>${esc(e ? e.t.tag : '?')}</em>`}</i>` +
-            `<div class="nm"><b>${esc(e ? e.p.name : '—')}</b><span>${esc(e ? (e.t.name || e.t.tag) : '')}</span></div>${e ? `<div class="pst"><u><b>${+st.k || 0}</b>KILLS</u><u><b>${Math.round(+st.dmg || 0)}</b>DMG</u></div>` : ''}</div>`; };
+          return `<div class="cnm lq sp spw" style="left:${WIN.sp[i][0] + 60}px;width:${WIN.sp[i][2] - 120}px"><i class="mic">${e && e.t.logo ? img(e.t.logo) : `<em>${esc(e ? U.tag(e.t) : '?')}</em>`}</i>` +
+            `<div class="nm"><b>${esc(e ? e.p.name : '—')}</b><span>${esc(e ? (e.t.name || U.tag(e.t)) : '')}</span></div>${e ? `<div class="pst"><u><b>${+st.k || 0}</b>KILLS</u><u><b>${Math.round(+st.dmg || 0)}</b>DMG</u></div>` : ''}</div>`; };
         return winFrame('sp', WIN.sp, sideW(sp.a, 0) + sideW(sp.b, 1) + '<div class="spvs">VS</div>', `<div class="hd"><h1 style="font-size:58px">SPLIT VIEW</h1><h2>${sub([cfg.stage, 'MATCH ' + live.matchNo])}</h2></div>`);
       }
-      const side = (pid, i) => { const e = ix.p[pid]; return `<div class="cnm lq sp" style="left:${WIN.sp[i][0] + 40}px;width:${WIN.sp[i][2] - 80}px">${e && e.t.logo ? img(e.t.logo) : ''}<b>${esc(e ? e.p.name : '—')}</b>${e ? `<span>${esc(e.t.tag)}</span>` : ''}</div>`; };
+      const side = (pid, i) => { const e = ix.p[pid]; return `<div class="cnm lq sp" style="left:${WIN.sp[i][0] + 40}px;width:${WIN.sp[i][2] - 80}px">${e && e.t.logo ? img(e.t.logo) : ''}<b>${esc(e ? e.p.name : '—')}</b>${e ? `<span>${esc(U.tag(e.t))}</span>` : ''}</div>`; };
       return winFrame('sp', WIN.sp, side(sp.a, 0) + side(sp.b, 1), `<div class="hd"><h1 style="font-size:58px">SPLIT VIEW</h1><h2>${sub([cfg.stage, 'MATCH ' + live.matchNo])}</h2></div>`);
     }
     /* map of match n: the admin's rotation list; if it is empty, the current match uses the live map and
@@ -529,7 +529,7 @@
         const mp = mapOf(name);
         const win = done && U.matchRows(cfg, done).find(r => r.place === 1), wp = win && win.t.players[0];
         cards.push(`<div class="mrc lq ${done ? 'done' : ''} ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(String(name || 'TBA').toUpperCase())}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}>${mp || win ? '' : noMap}</div>` +
-          (win ? `<div class="mw">${wp ? img(U.photo(win.t, wp).src, 'wph') : logo(win.t)}<b>${esc(win.t.name || win.t.tag)}</b><span>WINNER</span></div>` : '') + `<div class="mm">MATCH ${n}</div></div>`);
+          (win ? `<div class="mw">${wp ? img(U.photo(win.t, wp).src, 'wph') : logo(win.t)}<b>${esc(win.t.name || U.tag(win.t))}</b><span>WINNER</span></div>` : '') + `<div class="mm">MATCH ${n}</div></div>`);
       }
       return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + no0 + '–' + (no0 + 4)]), `<div class="mrot">${cards.join('')}</div>`);
     }
@@ -537,7 +537,7 @@
       const ts = U.teams(cfg), per = U.ROSTER_PER, pages = Math.max(1, Math.ceil(ts.length / per)), pg = (Math.min(pages - 1, Math.max(0, +live.show.page || 0)) + rTick) % pages;
       const part = ts.slice(pg * per, (pg + 1) * per);
       return frame('TEAM ROSTER', sub([cfg.stage, pages > 1 ? (pg + 1) + '/' + pages : '']),
-        `<div class="rost">${part.map((t, i) => `<div class="rst lq" style="animation-delay:${i * 90}ms"><div class="rh">${logo(t)}<div><b>${esc(t.name || t.tag)}</b>${flag(t)}</div></div>${t.players.slice(0, 5).map(p => `<div class="rp"><i></i>${esc(p.name)}</div>`).join('')}</div>`).join('')}</div>` +
+        `<div class="rost">${part.map((t, i) => `<div class="rst lq" style="animation-delay:${i * 90}ms"><div class="rh">${logo(t)}<div><b>${esc(t.name || U.tag(t))}</b>${flag(t)}</div></div>${t.players.slice(0, 5).map(p => `<div class="rp"><i></i>${esc(p.name)}</div>`).join('')}</div>`).join('')}</div>` +
         (pages > 1 ? `<div class="dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</div>` : ''));
     }
     if (s === 'sponsors') {
