@@ -409,6 +409,8 @@ img { display: block; object-fit: contain; }
 .sc.art.plate.bp-top .hd h2 { font-size: 26px; margin-top: 4px; }
 /* without a corner logo the title may use the full width */
 .sc.art.plate.bp-top .hd, .sc.art.plate.bp-bottom .hd, .sc.art.plate.bp-none .hd { left: 260px; width: 1400px; }
+.sc.art .spons > img { min-width: 0; object-fit: contain; }   /* many sponsors shrink to fit the bar */
+.sc.art .spons.many { gap: 14px; }
 /* bottom: first item of the sponsor strip */
 .sc .spons .brand, .sc.art .spons .brand { position: static; flex-direction: row; gap: 12px; width: auto; height: 100%; transform: none; padding-right: 30px; margin-right: 6px; border-right: 2px solid rgba(255, 255, 255, .25); font-size: 22px; text-shadow: none; white-space: nowrap; }
 .sc .spons .brand img, .sc.art .spons .brand img { max-height: 50px; max-width: 200px; height: auto; width: auto; filter: none; }
@@ -954,8 +956,12 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
   border-image: url('../img/winter/tile.webp') 64 fill / 16px stretch; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
 .winter .sc > .spons img { height: 40px; max-width: 170px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
 .winter .sc > .spons.p-tl { left: 40px; top: 74px; max-width: 360px; flex-wrap: wrap; justify-content: center; }
-.winter .sc > .spons.p-lv { left: 26px; top: 50%; transform: translateY(-50%); width: 130px; flex-direction: column; padding: 24px 14px; animation: none; }
-.winter .sc > .spons.p-lv img { height: auto; max-height: 64px; max-width: 100px; }
+.winter .sc > .spons.p-lv, .winter .sc > .spons.p-rv { top: 530px; transform: translateY(-50%); width: 184px; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 18px 20px; animation: none; }
+.winter .sc > .spons.p-lv { left: 26px; right: auto; } .winter .sc > .spons.p-rv { right: 26px; left: auto; }
+.winter .sc > .spons.p-lv img, .winter .sc > .spons.p-rv img { height: auto; max-height: var(--lh, 64px); max-width: 142px; min-height: 0; object-fit: contain; }
+.winter .sc > .spons.p-slim { width: 120px; padding: 22px 10px 18px; } .winter .sc > .spons.p-slim.p-rv { right: 12px; } .winter .sc > .spons.p-slim.p-lv { left: 12px; }
+.winter .sc > .spons.p-slim img { max-width: 94px; }
+.winter .sc > .spons.p-bt { left: 50%; right: auto; top: auto; bottom: 14px; transform: translateX(-50%); animation: none; padding: 14px 26px 12px; }
 .winter .sc > .spons .brand { border-right: 0; padding-right: 0; margin-right: 0; }
 .winter .sc { --k: .55; --db: 857px; }
 

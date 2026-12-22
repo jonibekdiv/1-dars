@@ -328,7 +328,7 @@
     const spons = /\bspn\b/.test(cls || '') ? '' : cfg.sponsors.map(s => img(s)).join(''), bb = brandHtml('bottom');
     return `<div class="sc ${plate() ? 'art' : ''} ${plate() && kind === 'rank' ? 'plate' : ''} bp-${esc(cfg.brand.pos)} ${cls || ''}">${backdrop(kind || 'clean')}${brandHtml('top')}` +
       `<div class="hd"><h1 style="font-size:${Math.min(plate() ? 74 : 82, Math.floor(fit / (Math.max(1, String(h1).length) * .8)))}px">${esc(h1)}</h1><h2>${esc(h2)}</h2></div><div class="body">${body}</div>` +
-      (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean || /\bch\b/.test(cls || '') ? '' : mascot()) + '</div>';
+      (spons || bb ? `<div class="spons${cfg.sponsors.length > 5 ? ' many' : ''}">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean || /\bch\b/.test(cls || '') ? '' : mascot()) + '</div>';
   }
   /* Left side: the leading team (player photos, or the logo when there are none) */
   function hero(t, label, extra) {
@@ -603,7 +603,7 @@
     el.classList.toggle('on', !!html);
     fitNames(el);
     snowOn(winter() && !!html);
-    if (!same && html && winter()) placeSpons(el, s);
+    if (!same && html && winter()) placeSpons(el);
   }
   /* team names in the tables: a long name gets a smaller font (down to 55%) before it is cut with "…" */
   const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb,.hero .hb span').forEach(n => { n.__fit = null; }); fitNames(el); } };
@@ -635,18 +635,21 @@
       });
     });
   }
-  /* winter: the sponsor plaque moves around (top-left under the title, or a column on the left edge),
-     never on the penguins' walking line at the bottom; the left column is used only where nothing is in its way */
-  function placeSpons(el, s) {
+  /* winter: the sponsors stand in a column on the right edge (wide, or slim next to a wide scene), then on the left edge;
+     only when both sides are taken do they go to the top-left corner or, if the title is there too, to the bottom */
+  function placeSpons(el) {
     const sp = el.querySelector('.sc > .spons'); if (!sp || el.querySelector('.sc.win')) return;
-    let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const set = p => { sp.classList.remove('p-tl', 'p-lv'); sp.classList.add('p-' + p); };
-    set(h % 2 ? 'lv' : 'tl');
-    if (h % 2) {
-      const r = sp.getBoundingClientRect();
-      const hit = [...el.querySelectorAll('.sc .body *')].some(n => { const q = n.getBoundingClientRect();
-        return q.width > 0 && q.left < r.right + 12 && q.right > r.left - 12 && q.top < r.bottom + 12 && q.bottom > r.top - 12; });
-      if (hit) set('tl');
+    const n = sp.querySelectorAll('img').length || 1;
+    sp.style.setProperty('--lh', Math.min(96, Math.floor((560 - 44) / n) - 16) + 'px');
+    const solid = [...el.querySelectorAll('.sc > .body *, .sc > .hd > *, .sc > .brand')].filter(x => !x.children.length || x.matches('.lq, img, .hero, .tb')).map(x => {
+      if (x.children.length || !x.firstChild || x.matches('.lq')) return x.getBoundingClientRect();
+      const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect();          // the words, not their full-width line
+    });
+    const free = () => { const r = sp.getBoundingClientRect(); return !solid.some(q => q.width > 0 && q.left < r.right + 8 && q.right > r.left - 8 && q.top < r.bottom + 8 && q.bottom > r.top - 8); };
+    for (const p of ['p-rv', 'p-lv', 'p-rv p-slim', 'p-lv p-slim', 'p-tl', 'p-bt']) {
+      if (p === 'p-tl' && n > 4) continue;                       // three rows of logos would reach into the table frame
+      sp.classList.remove('p-rv', 'p-lv', 'p-slim', 'p-tl', 'p-bt'); sp.classList.add(...p.split(' '));
+      if (free()) return;
     }
   }
 
