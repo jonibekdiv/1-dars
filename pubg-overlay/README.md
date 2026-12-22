@@ -123,6 +123,15 @@ admin qaysi varoq ekranda turishini tanlaydi (sahna ochilganda doim 1-varoqdan b
 - **Zaxira nusxa** — hamma narsani bitta faylga yuklab olish va qayta tiklash.
 - **Tomoshabinlar uchun jonli jadval** — `table.html` havolasi, telefonda ochiladi.
 
+### Yangi imkoniyatlar
+
+- **MVP kartasi:** match yakunlanganda eng yaxshi o'yinchi 12 soniya efirda chiqadi (Sozlamalarda o'chiriladi).
+- **Homiylar sahnasi:** "🤝 Homiylar" tugmasi barcha logolarni ekranga chiqaradi.
+- **Story rasm:** natija rasmlarida "1080×1920" tanlansa, Instagram/Telegram story uchun vertikal rasm yaratiladi (pultda "📱 Story").
+- **Jamoa va o'yinchi sahifalari:** `table.html` da jamoa yoki o'yinchi nomi bosiladi; grafik va ulashish tugmasi bor.
+- **Tomoshabinlar ovozi:** adminda "Yangi so'rov" ochiladi, tomoshabinlar `vote.html?room=kod` sahifasida ovoz beradi, foizlar efirda chiqadi. Baza: `sql/votes.sql`. Bir qurilmadan bitta ovoz, lekin brauzerni almashtirib qayta ovoz berish mumkin, shuning uchun natijani mukofot uchun ishlatmang.
+- **Arxiv:** Sozlamalarda "arxivda ko'rinsin" yoqilgan turnirlar `archive.html` sahifasida chempion va rekordlar bilan chiqadi.
+
 ## Internet orqali ishlatish
 
 Tizim Supabase loyihasiga ulangan (`config.js`) va Vercel'da joylashgan:
