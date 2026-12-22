@@ -395,3 +395,36 @@ body.pult:has(#pprev) .pbar { position: static; }
 .news .box { margin: 0; }
 .news a.btn { display: inline-block; padding: 9px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); color: inherit; text-decoration: none; font-weight: 600; }
 button.pnew, button.pmore { width: 100%; min-height: 52px; margin: 8px 0; font-size: 15px; font-weight: 700; }
+/* the "Yangi" cards carry the look of the chosen overlay theme */
+.news { gap: 26px 22px; padding: 10px 8px 24px; }
+.news .box, .pu .news .box { position: relative; isolation: isolate; border: 0; background: none; padding: 16px 18px 18px; }
+.news .box::before { content: ''; position: absolute; z-index: -1; inset: -8px; border-style: solid; border-color: transparent; border-width: 26px 20px 24px; border-image: url('../img/panel.png') 76 44 72 44 fill stretch; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+.news .box h3 { color: #fff; font-size: 15px; letter-spacing: .06em; margin: 0 0 8px; }
+.news .box h3 small { padding: 2px 8px; border-radius: 99px; background: rgba(0, 0, 0, .4); }
+.news .box .hint { color: rgba(255, 255, 255, .78); margin: 0 0 12px; }
+.news .box .row label span { color: #fff; }
+.news button, .news a.btn { min-height: 46px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .42); color: #fff; font-weight: 700; }
+.news a.btn { display: flex; align-items: center; justify-content: center; }
+.news .box > button { width: 100%; }
+.news button.pri, .news button.on { border-color: rgba(255, 255, 255, .22); background: linear-gradient(180deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #f0283f, #d0142c 45%, #810c1b); box-shadow: 0 5px 12px rgba(0, 0, 0, .4); text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.news.ice { gap: 40px 26px; padding-bottom: 40px; }
+.news.ice .box::before { inset: -10px; border-width: 30px; border-image: url('../img/winter/tile.webp') 80 fill / 30px stretch; }
+.news.ice .box::after { content: ''; position: absolute; z-index: -1; left: 16px; right: 16px; top: calc(100% + 1px); height: 30px; background: url('../img/winter/icicles2.webp') 0 0 / auto 100% repeat-x; }
+.news.ice .box h3 { color: #dff5ff; }
+.news.ice button, .news.ice a.btn { border-color: rgba(160, 220, 255, .4); background: rgba(4, 16, 36, .6); }
+.news.ice button.pri, .news.ice button.on { background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #6fc0f5, #2a78c8 50%, #123c6e); }
+.news.ice input[type=checkbox] { accent-color: #2a78c8; }
+@media (max-width: 900px) { .news { grid-template-columns: minmax(0, 1fr); } }
+/* phone header: three tidy rows (sections / status / clock + undo) */
+@media (max-width: 900px) {
+  header { gap: 6px; padding: 8px 10px; }
+  header > .grow { display: none; }
+  #tabs { flex: 0 0 100%; }
+  header .st { font-size: 11px; padding: 4px 8px; }
+  .roombtn { font-size: 12px; padding: 4px 9px; max-width: 27vw; }
+  .roombtn b { overflow: hidden; text-overflow: ellipsis; }
+  #clock { order: 5; flex: 1; min-width: 0; font-size: 14px; padding: 5px 4px; text-align: center; }
+  #clock small { margin-left: 5px; letter-spacing: 0; }
+  body.mob #undo, #undo { order: 6; padding: 3px 12px; font-size: 0; }
+  #undo::before { content: '↶'; font-size: 20px; line-height: 1.1; }
+}

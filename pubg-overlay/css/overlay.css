@@ -1328,31 +1328,44 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #sbrand.sb-bl { left: 30px; bottom: 30px; } #sbrand.sb-br { right: 30px; bottom: 30px; }
 .winter #sbrand { background: linear-gradient(180deg, rgba(22, 52, 92, .85), rgba(8, 22, 44, .85)); border-color: #8fd3ff; }
 
-/* ---------- MVP card after a match, viewer poll, partners scene ---------- */
-#mvpc { position: absolute; left: 30px; top: 560px; width: 560px; height: 230px; display: flex; overflow: hidden; border-radius: 16px; background: linear-gradient(135deg, var(--acc-dd), rgba(10, 10, 14, .94) 70%); border: 2px solid var(--acc); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); color: #fff; font-family: 'Barlow Condensed', sans-serif; transition: transform .5s ease, opacity .5s; }
-#mvpc.hide { transform: translateX(-640px); opacity: 0; }
-#mvpc .ph { width: 190px; flex: none; position: relative; background: var(--acc-a2); }
+/* ---------- MVP card after a match, viewer poll, partners scene: the same liquid / ice artwork as the rest ---------- */
+#mvpc { position: absolute; left: 44px; top: 652px; width: 640px; height: 270px; isolation: isolate; color: #fff; font-family: 'Barlow Condensed', sans-serif; transition: transform .6s cubic-bezier(.2, 1.1, .3, 1), opacity .5s; }
+#mvpc.hide { transform: translateX(-760px); opacity: 0; }
+#mvpc::before, #poll::before, .partners > div::before { content: ''; position: absolute; z-index: -2; inset: -14px -14px -16px; border-style: solid; border-color: transparent; border-width: 34px 26px 32px 26px;
+  border-image: url('../img/panel.png') 76 44 72 44 fill stretch; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .6)); }
+#mvpc .ph { position: absolute; left: 4px; bottom: 2px; width: 236px; height: 330px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 #mvpc .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-#mvpc .ph img.def { object-fit: contain; object-position: bottom; }
-#mvpc .in { flex: 1; min-width: 0; padding: 16px 20px; }
-#mvpc small { display: block; font-size: 22px; font-weight: 700; color: #ffd24a; letter-spacing: 2px; }
-#mvpc .in > b { display: block; font-size: 46px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#mvpc .in > span { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; }
-#mvpc .in > span img { height: 28px; }
-#mvpc .st { display: flex; gap: 10px; margin-top: 12px; }
-#mvpc .st u { text-decoration: none; flex: 1; text-align: center; font-size: 16px; font-weight: 700; background: rgba(255, 255, 255, .09); border-radius: 8px; padding: 4px 0; }
-#mvpc .st u b { display: block; font-size: 34px; line-height: 1; }
-#poll { position: absolute; left: 30px; top: 190px; width: 360px; padding: 14px 16px; border-radius: 14px; background: rgba(10, 10, 14, .9); border: 2px solid var(--acc); color: #fff; font-family: 'Barlow Condensed', sans-serif; }
+#mvpc .ph img.def { object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
+#mvpc .in { position: absolute; left: 236px; right: 14px; top: 8px; bottom: 12px; min-width: 0; }
+#mvpc small { display: block; font-size: 24px; font-weight: 700; color: #ffd24a; letter-spacing: .16em; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+#mvpc .in > b { display: flex; align-items: center; height: 92px; margin: 0 -30px 0 -44px; padding: 0 46px 8px 52px; font-size: 48px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; background: url('../img/ribbon.png') center / 100% 100% no-repeat; text-shadow: 0 3px 8px rgba(0, 0, 0, .55); }
+#mvpc .in > span { display: flex; align-items: center; gap: 10px; height: 36px; font-size: 26px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; overflow: hidden; }
+#mvpc .in > span img { height: 32px; }
+#mvpc .st { display: flex; gap: 10px; margin-top: 8px; }
+#mvpc .st u { text-decoration: none; flex: 1; text-align: center; font-size: 17px; font-weight: 700; letter-spacing: .1em; padding: 6px 0 5px; border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, var(--acc), var(--acc-dd)); box-shadow: 0 5px 12px rgba(0, 0, 0, .45); }
+#mvpc .st u b { display: block; font-size: 38px; line-height: 1; }
+#poll { position: absolute; left: 44px; top: 170px; width: 400px; padding: 4px 12px 8px; isolation: isolate; color: #fff; font-family: 'Barlow Condensed', sans-serif; }
 #poll.hide { display: none; }
-#poll h3 { margin: 0 0 8px; font-size: 30px; font-weight: 800; letter-spacing: 1px; }
-#poll p { margin: 6px 0; font-size: 22px; }
-#poll .pr { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; margin-bottom: 5px; padding: 0 10px; border-radius: 8px; overflow: hidden; background: rgba(255, 255, 255, .08); font-size: 24px; font-weight: 700; }
-#poll .pr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acc); transition: width .6s; }
+#poll h3 { margin: -26px -34px 6px; height: 84px; display: grid; place-items: center; padding-bottom: 8px; font: 400 31px 'Alfa Slab One', 'Rockwell Extra Bold', Georgia, serif; letter-spacing: .04em; background: url('../img/ribbon.png') center / 100% 100% no-repeat; text-shadow: 0 3px 8px rgba(0, 0, 0, .55); }
+#poll p { margin: 6px 0; font-size: 24px; text-align: center; }
+#poll .pr { position: relative; display: flex; align-items: center; gap: 10px; height: 44px; margin-bottom: 7px; padding: 0 12px; border-radius: 10px; overflow: hidden; background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font-size: 28px; font-weight: 800; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
+#poll .pr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, var(--acc-l), var(--acc) 45%, var(--acc-d)); transition: width .6s; }
 #poll .pr img, #poll .pr b, #poll .pr span { position: relative; }
-#poll .pr img { height: 28px; max-width: 40px; }
+#poll .pr img { height: 32px; max-width: 44px; object-fit: contain; }
 #poll .pr span { margin-left: auto; }
-#poll small { display: block; margin-top: 6px; font-size: 18px; opacity: .75; }
-.partners { display: grid; grid-template-columns: repeat(var(--per), 360px); gap: 34px; justify-content: center; align-content: center; height: 100%; }
-.partners > div { height: 210px; display: grid; place-items: center; padding: 22px; border-radius: 18px; background: rgba(12, 12, 16, .86); animation: partin .6s both; }
-.partners img { max-width: 100%; max-height: 165px; }
+#poll small { display: block; margin-top: 8px; text-align: center; font-size: 19px; font-weight: 600; letter-spacing: .06em; opacity: .85; }
+.partners { display: grid; grid-template-columns: repeat(var(--per), 380px); gap: 50px 56px; justify-content: center; align-content: center; height: 100%; }
+.partners > div { position: relative; isolation: isolate; height: 220px; display: grid; place-items: center; padding: 22px; animation: partin .6s both; }
+.partners img { max-width: 100%; max-height: 170px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .5)); }
 @keyframes partin { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+/* winter: carved ice tiles, icicles, gold carved names */
+.winter #mvpc::before, .winter #poll::before, .winter .partners > div::before { inset: -14px; border-width: 40px; border-image: url('../img/winter/tile.webp') 80 fill / 40px stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)) drop-shadow(0 0 12px rgba(120, 210, 255, .35)); }
+.winter #mvpc::after, .winter #poll::after, .winter .partners > div::after { content: ''; position: absolute; z-index: -1; left: 20px; right: 20px; top: calc(100% + 2px); height: 54px; background: var(--icicle) 0 0 / auto 100% repeat-x; }
+.winter #mvpc small { color: #a8e6ff; margin-top: 6px; }
+.winter #mvpc .in > b, .winter #poll h3 { font-family: 'Cinzel Decorative', 'Alfa Slab One', Georgia, serif; font-weight: 900; text-shadow: none; }
+.winter #mvpc .in > b { height: 74px; margin: 2px 0; padding: 0; font-size: 42px; background: linear-gradient(180deg, #fff6cf 0%, #ffd24a 50%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38); }
+.winter #mvpc .st u { background: linear-gradient(180deg, rgba(190, 232, 255, .45), rgba(70, 140, 210, .35) 48%, rgba(20, 60, 110, .55)); box-shadow: inset 0 0 0 1px rgba(190, 235, 255, .5), 0 5px 12px rgba(0, 0, 0, .4); }
+.winter #poll { padding: 10px 14px 12px; }
+.winter #poll h3 { height: 58px; margin: 0 0 6px; padding: 0; font-size: 32px; background: linear-gradient(180deg, #fff 0%, #d7f3ff 45%, #7cc7f0 62%, #eaf8ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38) drop-shadow(0 0 10px rgba(120, 210, 255, .6)); }
+.winter #poll .pr { background: rgba(4, 16, 36, .6); box-shadow: inset 0 0 0 1px rgba(160, 220, 255, .35); }
+.winter #poll .pr i { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, #8fd3ff, #2a78c8 50%, #123c6e); }

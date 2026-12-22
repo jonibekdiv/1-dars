@@ -630,7 +630,7 @@
     const check = (g, v, label) => `<div class="row"><label><span><input type="checkbox" data-g="${g}" ${v ? 'checked' : ''}> ${label}</span></label></div>`;
     const link = (href, label) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
     const has = SH().matches.length;
-    return `<div class="news">
+    return `<div class="news ${cfg.theme === 'winter' ? 'ice' : 'liq'}">
       ${pollHtml()}
       ${box('📱 Story rasmi', has ? 'Instagram va Telegram story uchun vertikal rasm.' : 'Birinchi match yakunlangandan keyin chiqadi.', `<div class="g2"><button class="pri" data-a="story" data-v="overall" ${has ? '' : 'disabled'}>🏆 Umumiy reyting</button><button class="pri" data-a="story" data-v="frag" ${has ? '' : 'disabled'}>🎯 Top fraggers</button></div>`)}
       ${box('🤝 Homiylar ekrani', cfg.sponsors.length ? 'Barcha homiy logolarini efirga chiqaradi.' : "Avval Sozlamalar bo'limida homiy logosini yuklang.", `<button class="${on ? 'on' : 'pri'}" data-a="scene" data-v="${on ? '' : 'sponsors'}" ${cfg.sponsors.length || on ? '' : 'disabled'}>${on ? 'Ekrandan yopish' : "Efirga chiqarish"}</button>`)}

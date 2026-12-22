@@ -62,3 +62,21 @@ a.tm, .tm a, a.pl { color: inherit; text-decoration: none; }
 .ar h2 a { color: inherit; text-decoration: none; }
 .prof a.pl { color: inherit; }
 .prof .fl { width: 28px; height: 19px; vertical-align: middle; margin-right: 4px; }
+/* public pages: the artwork of the stream behind the content */
+body::before { content: ''; position: fixed; z-index: -1; inset: 0; background: linear-gradient(rgba(10, 8, 10, .45), rgba(10, 8, 10, .72)), url('../img/bg-clean.webp') 100% 0 / cover; }
+.winter body::before { background: linear-gradient(rgba(4, 14, 32, .35), rgba(4, 14, 32, .72)), url('../img/winter/bg-blur.webp') 66% 0 / cover; }
+.vl { gap: 10px; }
+.vl button { min-height: 58px; border-radius: 12px; background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 50%), rgba(60, 6, 14, .72); border: 1px solid rgba(255, 90, 110, .38); font: 800 24px 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .03em; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.vl i { opacity: 1; background: linear-gradient(180deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #f0283f, #d0142c 45%, #810c1b); transition: width .6s; }
+.vl button.on { border: 2px solid #ffd24a; }
+.winter .vl button { background: linear-gradient(180deg, rgba(200, 236, 255, .22), rgba(200, 236, 255, 0) 50%), rgba(8, 30, 62, .72); border-color: rgba(160, 220, 255, .5); }
+.winter .vl i { background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #6fc0f5, #2a78c8 50%, #123c6e); }
+.winter .vl button.on { border-color: #ffd24a; }
+.tiles div, .chart, .roster a { background: rgba(50, 6, 12, .62); box-shadow: inset 0 0 0 1px rgba(255, 90, 110, .25); }
+.winter .tiles div, .winter .chart, .winter .roster a { background: rgba(8, 30, 62, .66); box-shadow: inset 0 0 0 1px rgba(160, 220, 255, .35); }
+.tiles b { color: #ffd24a; font-family: 'Barlow Condensed', sans-serif; }
+main h2 { color: #fff; text-shadow: 0 2px 6px #000, 0 0 14px rgba(0, 0, 0, .8); }
+main .hint { color: #fff; opacity: .9; text-shadow: 0 1px 5px #000; }
+.prof { padding: 12px 14px; border-radius: 12px; background: rgba(50, 6, 12, .68); box-shadow: inset 0 0 0 1px rgba(255, 90, 110, .25); }
+.winter .prof { background: rgba(8, 30, 62, .7); box-shadow: inset 0 0 0 1px rgba(160, 220, 255, .35); }
+.prof h2 { font-size: 32px; line-height: 1.05; letter-spacing: .03em; }

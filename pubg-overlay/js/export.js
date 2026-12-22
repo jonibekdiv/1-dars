@@ -314,56 +314,102 @@ const Exporter = (() => {
     }
     return env.blob(cv);
   }
-  /* A vertical 1080x1920 picture for Instagram / Telegram stories, from the same data as the wide one.
-     Instagram covers the top and bottom edges with its own buttons, so everything stays between y=90 and y=1830. */
+  /* A vertical 1080x1920 picture for Instagram / Telegram stories, from the same data as the wide one and with the same artwork.
+     Instagram covers the top and bottom edges with its own buttons, so everything important stays between y=90 and y=1840. */
   async function story(o) {
-    const W = !!o.winter, CIN = W ? `'Cinzel Decorative', ${SLAB}` : SLAB;
-    await env.fonts([`900 80px ${CIN}`, `600 30px ${FONT}`, `800 40px ${FONT}`, `700 40px ${NAMEF}`]);
-    const cv = env.canvas(1080, 1920), c = cv.getContext('2d');
-    const [bg, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? 'img/winter/bg-blur2.webp' : 'img/bg-clean.webp')), load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
+    const W = !!o.winter, CIN = W ? `'Cinzel Decorative', ${SLAB}` : SLAB, I = 'img/winter/';
+    await env.fonts([`900 80px 'Cinzel Decorative'`, `82px ${SLAB}`, `600 30px ${FONT}`, `800 40px ${FONT}`, `700 40px ${NAMEF}`]);
+    const cv = env.canvas(1080, 1920), c = cv.getContext('2d'), rows = o.rows.slice(0, 16);
+    const [bg, frame, plate, ice, dragon, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? I + 'bg-blur.webp' : 'img/bg-clean.webp')), load(W ? I + 'stpw.webp' : 'img/panel.png'), load(W ? I + 'plate.webp' : 'img/ribbon.png'),
+      W ? load(I + 'icicles2.webp') : null, W ? load(I + 'dragon.webp') : null, load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
+    const phs = (o.hero.photos || []).slice(0, 4).map(p => typeof p === 'string' ? { src: p, def: false } : p);
+    const photos = (await Promise.all(phs.map(p => load(p.src)))).map((im, i) => im && { im, def: phs[i].def }).filter(Boolean);
     const sponsors = (await Promise.all(o.sponsors.slice(0, 5).map(load))).filter(Boolean);
-    const rows = o.rows.slice(0, 16), imgs = await Promise.all(rows.map(r => Promise.all([load(r.flag), load(r.logo)])));
+    const imgs = await Promise.all(rows.map(r => Promise.all([load(r.flag), load(r.logo)])));
+    const size = im => [im.naturalWidth || im.width, im.naturalHeight || im.height];
+
+    // background: the liquid frame turned upright, or the ice mountain with the dragon in view
     c.fillStyle = W ? '#0b1f3c' : '#1b1b20'; c.fillRect(0, 0, 1080, 1920);
-    if (bg) { const iw = bg.naturalWidth || bg.width, ih = bg.naturalHeight || bg.height, k = Math.max(1080 / iw, 1920 / ih); c.drawImage(bg, (1080 - iw * k) / 2, (1920 - ih * k) / 2, iw * k, ih * k); }
-    const sh = c.createLinearGradient(0, 0, 0, 1920); sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(.5, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,.65)'); c.fillStyle = sh; c.fillRect(0, 0, 1080, 1920);
-    const acc = W ? '#2a78c8' : '#d0142c';
-    let y = 90;
-    if (brand) { contain(c, brand, 390, y, 300, 130); y += 140; }
-    const bname = o.brand.name ? String(o.brand.title || '').toUpperCase() : '';
-    if (bname) { text(c, bname, 540, y + 20, `800 36px ${FONT}`, 'center', '#fff', 900); y += 56; }
-    text(c, String(o.title).toUpperCase(), 540, y + 50, `900 72px ${CIN}`, 'center', '#fff', 1000); y += 112;
-    text(c, o.sub.filter(Boolean).join('  ▪  '), 540, y + 16, `600 34px ${FONT}`, 'center', W ? '#a8e6ff' : '#ffd0d6', 1000); y += 62;
-    // leader card
-    const g = c.createLinearGradient(60, 0, 1020, 0); g.addColorStop(0, W ? '#3b93e0' : '#f0283f'); g.addColorStop(1, W ? '#123c6e' : '#7c0c1b');
-    c.fillStyle = g; c.fillRect(60, y, 960, 150);
-    text(c, '#' + (o.hero.rank || 1), 140, y + 77, `800 76px ${FONT}`, 'center', '#ffd24a', 140);
-    let x = 225;
-    if (hlogo) { contain(c, hlogo, x, y + 20, 110, 110); x += 130; }
-    if (hflag) { c.drawImage(hflag, x, y + 56, 60, 40); x += 80; }
-    text(c, String(o.hero.name).toUpperCase(), x, y + 77, `800 68px ${FONT}`, 'left', '#fff', 1000 - x);
-    y += 176;
-    // table
-    const heads = o.heads || ['WWCD', 'PLACE', 'ELIMS', 'TOTAL'], at = o.heads ? [640, 762, 874, 976] : [668, 778, 884, 976];
-    const short = h => ({ 'PLACE PTS.': 'PLACE', 'ELIMS.': 'ELIMS', 'TOTAL PTS.': 'TOTAL' }[h] || h);
-    c.fillStyle = 'rgba(8,8,12,.82)'; c.fillRect(60, y, 960, 46);
-    text(c, o.nameHead || 'TEAMS', 250, y + 24, `700 24px ${FONT}`, 'left', '#ffd24a');
-    heads.forEach((h, i) => text(c, short(h), at[i], y + 24, `700 22px ${FONT}`, 'center', '#ffd24a', 108));
-    y += 46;
-    const bottom = sponsors.length ? 1700 : 1810, rh = Math.min(76, Math.floor((bottom - y) / Math.max(1, rows.length))), fs = Math.min(40, Math.round(rh * .56));
-    const nameMax = at[0] - 62 - 250;
+    if (bg && !W && !o.bg) { c.save(); c.translate(1080, 0); c.rotate(Math.PI / 2); c.drawImage(bg, 0, 0, 1920, 1080); c.drawImage(bg, 540, 740, 860, 130, 540, 880, 860, 130); c.restore(); }   // the second copy covers the empty sponsor bar of the wide artwork
+    else if (bg) { const [iw, ih] = size(bg), k = Math.max(1080 / iw, 1920 / ih), fx = W && !o.bg ? .66 : .5; c.drawImage(bg, Math.min(0, Math.max(1080 - iw * k, 540 - iw * k * fx)), (1920 - ih * k) / 2, iw * k, ih * k); }
+    const sh = c.createLinearGradient(0, 0, 0, 1920), dk = W ? '4,16,36' : '0,0,0';
+    sh.addColorStop(0, `rgba(${dk},${W || o.bg ? .5 : .1})`); sh.addColorStop(.35, `rgba(${dk},.1)`); sh.addColorStop(1, `rgba(${dk},.45)`); c.fillStyle = sh; c.fillRect(0, 0, 1080, 1920);
+    if (W) {
+      let k = 77; const rnd = () => (k = (Math.imul(k, 1103515245) + 12345) >>> 0) / 4294967296;
+      c.fillStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 130; i++) { const x = rnd() * 1080, y = rnd() * 1920, r = 1 + rnd() * 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    } else {                                                    // warm glow behind the leader
+      const g = c.createRadialGradient(540, 560, 40, 540, 560, 520); g.addColorStop(0, 'rgba(224,24,48,.55)'); g.addColorStop(1, 'rgba(224,24,48,0)'); c.fillStyle = g; c.fillRect(0, 40, 1080, 1040);
+    }
+
+    // tournament, title
+    const bname = o.brand.name !== false ? String(o.brand.title || '').toUpperCase() : '';
+    shadow(c, 10, 3, 'rgba(0,0,0,.7)');
+    if (brand) contain(c, brand, 390, 84, 300, bname ? 84 : 124);
+    if (bname) { fitText(c, bname, 800, FONT, brand ? 32 : 44, 18, 760); text(c, bname, 540, brand ? 192 : 140, c.font, 'center', '#fff', 760); }
+    noShadow(c);
+    const title = String(o.title).toUpperCase(); let ts = 84; const tf = () => `${W ? '900 ' : ''}${ts}px ${CIN}`;
+    c.font = tf(); while (ts > 40 && c.measureText(title).width > 900) { ts -= 2; c.font = tf(); }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (W) {
+      const g = c.createLinearGradient(0, 262 - ts * .45, 0, 262 + ts * .45); [[0, '#fff'], [.45, '#d7f3ff'], [.62, '#7cc7f0'], [1, '#eaf8ff']].forEach(q => g.addColorStop(q[0], q[1]));
+      shadow(c, 18, 0, 'rgba(120,210,255,.8)'); c.fillStyle = g; c.fillText(title, 540, 262); shadow(c, 0, 3, '#0a1e38'); c.fillText(title, 540, 262);
+    } else { shadow(c, 20, 6, 'rgba(0,0,0,.7)'); c.fillStyle = '#fff'; c.fillText(title, 540, 262); }
+    shadow(c, 8, 2, 'rgba(0,0,0,.8)'); text(c, o.sub.filter(Boolean).join('  ▪  '), 540, 334, `700 34px ${FONT}`, 'center', W ? '#a8e6ff' : '#ffd0d6', 860); noShadow(c);
+
+    // the leader stands behind the ribbon / ice plate
+    const base = 772;
+    if (W && dragon) { shadow(c, 26, 0, 'rgba(120,210,255,.6)'); c.globalAlpha = .9; contain(c, dragon, 90, 366, 900, 400); c.globalAlpha = 1; noShadow(c); }
+    if (photos.length) {
+      const n = photos.length, step = n === 1 ? 0 : Math.min(230, 700 / (n - 1)), mid = (n - 1) / 2;
+      photos.map((p, i) => i).sort((a, b) => Math.abs(b - mid) - Math.abs(a - mid)).forEach(i => {
+        const p = photos[i], [iw, ih] = size(p.im), h = 400 - Math.abs(i - mid) * 26, x = 540 + (i - mid) * step;
+        shadow(c, 18, 6, 'rgba(0,0,0,.6)');
+        if (p.def) { const k = Math.min(h / ih, 340 / iw); c.drawImage(p.im, x - iw * k / 2, base - ih * k, iw * k, ih * k); }
+        else { noShadow(c); const w = n === 1 ? 380 : 260; coverTop(c, p.im, x - w / 2, base - h, w, h); }
+        noShadow(c);
+      });
+    } else if (hlogo) { shadow(c, 24, 6, 'rgba(0,0,0,.6)'); contain(c, hlogo, 340, 390, 400, 340); noShadow(c); }
+    else { shadow(c, 18, 5, 'rgba(0,0,0,.6)'); text(c, String(o.hero.tag || o.hero.name || '').toUpperCase(), 540, 570, `800 190px ${FONT}`, 'center', '#fff', 800); noShadow(c); }
+    const hn = String(o.hero.name).toUpperCase(), rl = '#' + (o.hero.rank || 1);
+    if (W) {
+      shadow(c, 18, 10, 'rgba(0,0,0,.55)'); nine(c, plate, 90, 690, 900, 136, [0, 70, 0, 240], [0, 52, 0, 190]); noShadow(c);
+      text(c, rl, 185, 761, `800 60px ${FONT}`, 'center', '#ffd24a', 100);
+      let x = 296; if (hflag) { c.drawImage(hflag, x, 736, 72, 48); x += 92; }
+      shadow(c, 8, 3); fitText(c, hn, 800, FONT, 68, 28, 930 - x); text(c, hn, x, 762, c.font, 'left', '#fff', 930 - x); noShadow(c);
+    } else {
+      if (plate) { shadow(c, 20, 10, 'rgba(0,0,0,.6)'); c.drawImage(plate, 60, 640, 960, 250); noShadow(c); }
+      fitText(c, hn, 800, FONT, 68, 30, 500); const nf = c.font, nw = Math.min(500, c.measureText(hn).width), all = 120 + (hflag ? 92 : 0) + nw; let x = 540 - all / 2;
+      shadow(c, 10, 4, 'rgba(0,0,0,.6)'); text(c, rl, x, 762, `800 76px ${FONT}`, 'left', '#fff', 100); x += 120;
+      if (hflag) { c.drawImage(hflag, x, 738, 72, 48); x += 92; }
+      text(c, hn, x, 763, nf, 'left', '#fff', 500); noShadow(c);
+    }
+
+    // table inside the liquid / ice frame
+    const n = Math.max(1, rows.length), ty = W ? 846 : 876, end = sponsors.length ? 1716 : 1826, S = W ? [150, 80, 70, 80] : [76, 44, 72, 44], D = W ? [75, 40, 35, 40] : [48, 30, 46, 30];
+    const headH = W ? 84 : 66, foot = W ? 42 : 34, noteH = o.note ? 40 : 0, rh = Math.min(78, Math.floor((end - ty - headH - foot - noteH) / n)), th = headH + noteH + n * rh + foot;
+    shadow(c, 24, 14, 'rgba(0,0,0,.6)'); nine(c, frame, 50, ty, 980, th, S, D); noShadow(c);
+    if (ice) { const [iw, ih] = size(ice), h = 56, w = iw * h / ih; c.save(); c.beginPath(); c.rect(66, ty + th - 5, 948, h); c.clip(); for (let x = 66; x < 1014; x += w) c.drawImage(ice, x, ty + th - 5, w, h); c.restore(); }
+    const heads = o.heads || ['WWCD', 'PLACE', 'ELIMS', 'TOTAL'], byTeam = rows.some(r => r.team), at = byTeam ? [630, 752, 852, 950] : [652, 758, 858, 952], fs = Math.min(42, Math.round(rh * .62)), hy = ty + (W ? 42 : 40);
+    const short = h => ({ 'PLACE PTS.': 'PLACE', 'ELIMS.': 'ELIMS', 'TOTAL PTS.': 'TOTAL' }[h] || h), hc = W ? '#ffd24a' : '#ffb9c1', nameX = 250, nameW = at[0] - (byTeam ? 78 : 48) - nameX;
+    text(c, o.nameHead || 'TEAMS', nameX, hy, `700 24px ${FONT}`, 'left', hc); heads.forEach((h, i) => text(c, short(h), at[i], hy, `700 22px ${FONT}`, 'center', hc, 96));
+    let y = ty + headH;
+    if (o.note) { text(c, o.note, 540, y + 16, `700 26px ${FONT}`, 'center', '#ffd24a', 860); y += noteH; }
     rows.forEach((r, i) => {
-      const cy = y + rh / 2, [fl, lg] = imgs[i];
-      c.fillStyle = r.mark === 'champ' ? 'rgba(255,200,40,.34)' : i % 2 ? 'rgba(14,14,20,.78)' : 'rgba(30,30,40,.78)'; c.fillRect(60, y, 960, rh - 3);
-      c.fillStyle = i === 0 && o.first !== false ? '#ffd24a' : acc; c.fillRect(60, y, 7, rh - 3);
-      text(c, String(r.rank), 112, cy, `800 ${fs}px ${FONT}`, 'center', '#fff', 70);
-      if (fl) c.drawImage(fl, 154, cy - 11, 33, 22);
-      if (lg) contain(c, lg, 196, cy - rh * .38, rh * .7, rh * .76);
-      text(c, String(r.name || r.tag).toUpperCase(), 250, cy + 1, `700 ${fs}px ${NAMEF}`, 'left', r.mark ? '#ffd24a' : '#fff', nameMax);
-      r.cols.forEach((v, j) => text(c, String(v), at[j], cy + 1, `${j === 3 ? 800 : 700} ${fs}px ${FONT}`, 'center', '#fff', 108));
-      y += rh;
+      const cy = y + rh / 2, [fl, lg] = imgs[i], lead = i === 0 && o.first !== false;
+      if (lead && !W) liquid(c, 78, y + 2, 924, rh - 5, 12345 + n, false);
+      else if (lead) { const g = c.createLinearGradient(0, y, 0, y + rh); g.addColorStop(0, 'rgba(190,232,255,.7)'); g.addColorStop(.48, 'rgba(70,140,210,.5)'); g.addColorStop(1, 'rgba(20,60,110,.4)'); c.fillStyle = g; c.fillRect(88, y + 2, 904, rh - 5); }
+      else { if (r.mark) { c.fillStyle = r.mark === 'champ' ? 'rgba(255,210,74,.28)' : 'rgba(255,210,74,.13)'; c.fillRect(88, y + 1, 904, rh - 2); }
+        if (i < n - 1) { c.fillStyle = W ? 'rgba(160,220,255,.22)' : 'rgba(255,255,255,.13)'; c.fillRect(96, y + rh - 1, 888, 1); } }
+      shadow(c, 5, 2, 'rgba(0,0,0,.6)');
+      text(c, '#' + r.rank, 124, cy + 1, `800 ${fs}px ${FONT}`, 'center', '#fff', 64);
+      if (fl) c.drawImage(fl, 160, cy - 12, 36, 24);
+      if (lg) contain(c, lg, 204, cy - rh * .36, 38, rh * .72);
+      const nm = String(r.name || r.tag).toUpperCase() + (r.mark === 'champ' ? ' ★' : '');
+      fitText(c, nm, 700, NAMEF, fs, 17, nameW); text(c, nm, nameX, cy + 1, c.font, 'left', r.mark && !lead ? '#ffd24a' : '#fff', nameW);
+      r.cols.forEach((v, j) => { const t = byTeam && !j ? String(r.team).toUpperCase() : String(v), mw = byTeam && !j ? 150 : 94; fitText(c, t, j === 3 ? 800 : 700, byTeam && !j ? NAMEF : FONT, byTeam && !j ? Math.round(fs * .72) : fs, 14, mw); text(c, t, at[j], cy + 1, c.font, 'center', byTeam && !j && W ? '#cfefff' : '#fff', mw); });
+      noShadow(c); y += rh;
     });
-    if (o.note) text(c, o.note, 540, y + 24, `700 28px ${FONT}`, 'center', '#ffd24a', 940);
-    if (sponsors.length) { const w = 960 / sponsors.length; sponsors.forEach((s, i) => contain(c, s, 60 + i * w + 14, 1732, w - 28, 84)); }
+    if (sponsors.length) { const w = Math.min(230, 900 / sponsors.length), x0 = 540 - w * sponsors.length / 2; shadow(c, 12, 4, 'rgba(0,0,0,.6)'); sponsors.forEach((p, i) => contain(c, p, x0 + i * w + 12, 1768, w - 24, 76)); noShadow(c); }
     return env.blob(cv);
   }
 
