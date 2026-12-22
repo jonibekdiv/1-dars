@@ -571,9 +571,15 @@
     if (!same && html && winter()) placeSpons(el, s);
   }
   /* team names in the tables: a long name gets a smaller font (down to 55%) before it is cut with "…" */
-  const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb').forEach(n => { n.__fit = null; }); fitNames(el); } };
+  const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb,.hero .hb span').forEach(n => { n.__fit = null; }); fitNames(el); } };
   if (document.fonts) { document.fonts.addEventListener('loadingdone', refit); if (document.fonts.ready) document.fonts.ready.then(refit); }
   function fitNames(el) {
+    // the leading team's name on its plate: a smaller font instead of "UZ X GAM…"
+    el.querySelectorAll('.hero .hb span').forEach(n => {
+      if (n.__fit === n.textContent) return; n.__fit = n.textContent; n.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(n).fontSize);
+      for (let k = 1; k >= .45 && n.scrollWidth > n.clientWidth; k -= .04) n.style.fontSize = (base * k).toFixed(1) + 'px';
+    });
     el.querySelectorAll('.tb').forEach(tb => {
       const ns = [...tb.querySelectorAll('.tr:not(.h) .nm')], sig = ns.map(n => n.textContent).join('|');
       if (tb.__fit === sig) return; tb.__fit = sig;
@@ -583,7 +589,7 @@
       // one size for every name of the table (so the column looks even), never below 80%
       let k = 1;
       for (const n of ns) { while (k > .8 && !fits(n)) { k = Math.max(.8, k - .03); n.style.fontSize = (base * k).toFixed(1) + 'px'; } }
-      ns.forEach(n => { n.style.fontSize = (base * k).toFixed(1) + 'px'; });
+      ns.forEach(n => { n.style.fontSize = (base * k).toFixed(1) + 'px'; n.style.textOverflow = fits(n) ? 'clip' : ''; });   // a fitting name never gets "…" for a rounding pixel
       // names still too long at that size: two lines (or smaller) for those only
       ns.filter(n => !fits(n)).forEach(n => {
         const row = n.parentNode.clientHeight || 60;

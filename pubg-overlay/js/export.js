@@ -54,7 +54,7 @@ const Exporter = (() => {
   }
 
   async function ranking(o) {
-    try { await Promise.all([document.fonts.load(`82px ${SLAB}`), document.fonts.load(`700 40px ${FONT}`), document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`700 40px ${NAMEF}`)]); } catch (e) { /* fall back to system fonts */ }
+    try { await Promise.all([document.fonts.load(`82px ${SLAB}`), document.fonts.load(`600 30px ${FONT}`), document.fonts.load(`700 40px ${FONT}`), document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`700 40px ${NAMEF}`)]); } catch (e) { /* fall back to system fonts */ }
     const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080;
     const c = cv.getContext('2d');
     const own = !!o.bg, W = !!o.winter;
