@@ -956,11 +956,11 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter .hero .ppl { top: 85px; }
 
 /* winter sponsor plaque: a small ice panel, placed top-left or as a column on the left edge (never on the penguins' path) */
-.winter .sc > .spons { position: absolute; z-index: 7; margin: 0; height: auto; min-height: 0; padding: 18px 26px 16px; gap: 22px; background: none; border: 0; box-shadow: none; border-radius: 0; animation: rowin .6s .35s both; }
+.winter .sc > .spons { position: absolute; bottom: 14px; z-index: 7; margin: 0; height: auto; min-height: 0; padding: 18px 26px 16px; gap: 22px; background: none; border: 0; box-shadow: none; border-radius: 0; animation: rowin .6s .35s both; }
 .winter .sc > .spons::before { content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-color: transparent; border-width: 16px;
   border-image: url('../img/winter/tile.webp') 64 fill / 16px stretch; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
 .winter .sc > .spons img { height: 40px; max-width: 170px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
-.winter .sc > .spons.p-lv, .winter .sc > .spons.p-rv { top: 530px; transform: translateY(-50%); width: 184px; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 18px 20px; animation: none; }
+.winter .sc > .spons.p-lv, .winter .sc > .spons.p-rv { top: 530px; bottom: auto; transform: translateY(-50%); width: 184px; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 18px 20px; animation: none; }
 .winter .sc > .spons.p-lv { left: 26px; right: auto; } .winter .sc > .spons.p-rv { right: 26px; left: auto; }
 .winter .sc > .spons.p-lv img, .winter .sc > .spons.p-rv img { height: auto; max-height: var(--lh, 64px); max-width: 142px; min-height: 0; object-fit: contain; }
 .winter .sc > .spons.p-slim { width: 120px; padding: 22px 10px 18px; } .winter .sc > .spons.p-slim.p-rv { right: 12px; } .winter .sc > .spons.p-slim.p-lv { left: 12px; }
@@ -1341,8 +1341,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #sbrand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sbrand.sz-s { font-size: 22px; } #sbrand.sz-s img { height: 44px; }
 #sbrand.sz-l { font-size: 40px; } #sbrand.sz-l img { height: 90px; }
-#sbrand.sb-tl { left: 30px; top: 30px; } #sbrand.sb-tr { right: 30px; top: 30px; }
-#sbrand.sb-bl { left: 30px; bottom: 30px; } #sbrand.sb-br { right: 30px; bottom: 30px; }
+#sbrand { left: 30px; top: 30px; max-width: 520px; transform-origin: 0 0; transition: opacity .35s ease; }   /* the place is worked out in placeBadge() */
 .winter #sbrand { background: linear-gradient(180deg, rgba(22, 52, 92, .85), rgba(8, 22, 44, .85)); border-color: #8fd3ff; }
 
 /* ---------- MVP card after a match, viewer poll, partners scene: the same liquid / ice artwork as the rest ---------- */
@@ -1377,6 +1376,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #poll.all .pl { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--r), auto); grid-template-columns: 1fr 1fr; gap: 5px 10px; }
 #poll.all .pr { height: 34px; margin: 0; font-size: 22px; }
 #poll.all .pr em { min-width: 24px; }
+#poll { transition: opacity .45s ease, left .5s var(--ease), top .5s var(--ease); }
 #mvpc:not(.hide) ~ #poll.all { visibility: hidden; }   /* the long list makes room for the MVP card */
 #poll small { display: block; margin-top: 6px; text-align: center; font-size: 16px; font-weight: 600; letter-spacing: .06em; opacity: .85; }
 .partners { display: grid; grid-template-columns: repeat(var(--per), 380px); gap: 50px 56px; justify-content: center; align-content: center; height: 100%; }
@@ -1394,3 +1394,21 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .winter #poll h3 { height: 46px; margin: 0 0 4px; padding: 0; font-size: 26px; background: linear-gradient(180deg, #fff 0%, #d7f3ff 45%, #7cc7f0 62%, #eaf8ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0a1e38) drop-shadow(0 0 10px rgba(120, 210, 255, .6)); }
 .winter #poll .pr { background: rgba(4, 16, 36, .6); box-shadow: inset 0 0 0 1px rgba(160, 220, 255, .35); }
 .winter #poll .pr i { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, #8fd3ff, #2a78c8 50%, #123c6e); }
+
+/* the penguins walk behind the cards, never over the names */
+.sc:not(.plate):not(.win) > .body { z-index: 4; }
+.sc:not(.plate):not(.win) > .mascot, .winter .sc:not(.plate):not(.win) > .mascot.sam { z-index: 3; }
+.winter .sc.lift .pwave.jump { bottom: 88px; }        /* the cheering penguins stand above the sponsor line */
+.winter .sc.wt > .spons.p-rv { top: 430px; }
+/* highlights: the title on the left and the sponsors on the right of the same line; logo and dragon stay off the video */
+.sc.win.hl > .plq, .winter .sc.win.hl > .plq { left: 300px; right: auto; margin: 0; transform: none; width: 560px; bottom: 14px; top: auto; height: 92px; padding: 0 20px; box-sizing: border-box; animation: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sc.win.hl > .plq b { font-size: 46px; line-height: 1; white-space: nowrap; }
+.sc.win.hl > .plq span { font-size: 17px; white-space: nowrap; }
+.sc.win.hl > .spons, .winter .sc.win.hl > .spons { left: 890px; right: auto; transform: none; bottom: 18px; animation: none; }
+.sc.win.hl > .spons .mq, .winter .sc.win.hl > .spons .mq { width: 760px; }
+.sc.win.hl > .brand, .winter .sc.win.hl > .brand { left: 24px; right: auto; max-width: 210px; }
+.winter .sc.hl::before, .winter .sc.hl::after, .winter .sc.hl > .drh { display: none; }
+.winter .sc.win.hl > .plq span { display: none; }
+.sc.win.cas > .cnm:not(.sp) span { margin-top: 0; }
+.sc.win.cas > .cnm:not(.sp) { padding-bottom: 10px; box-sizing: border-box; }
+#sbrand.lo span { display: none; } #sbrand.lo { padding: 8px; }

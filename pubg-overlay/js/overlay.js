@@ -551,7 +551,7 @@
   function winFrame(cls, holes, inner, head) {
     const d = 'M0 0H1920V1080H0Z' + holes.map(h => `M${h[0]} ${h[1]}h${h[2]}v${h[3]}h${-h[2]}Z`).join('');
     const spons = ticker(), bb = brandHtml('bottom');
-    return `<div class="sc win ${cls}"><svg class="cov" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a060d"/><stop offset=".55" stop-color="#14040a"/><stop offset="1" stop-color="#0a0205"/></linearGradient></defs><path fill="url(#wg)" fill-rule="evenodd" d="${d}"/></svg>` +
+    return `<div class="sc win ${cls}" data-holes="${holes.join('|')}"><svg class="cov" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a060d"/><stop offset=".55" stop-color="#14040a"/><stop offset="1" stop-color="#0a0205"/></linearGradient></defs><path fill="url(#wg)" fill-rule="evenodd" d="${d}"/></svg>` +
       holes.map(h => `<div class="hf" style="left:${h[0]}px;top:${h[1]}px;width:${h[2]}px;height:${h[3]}px"></div>`).join('') + brandHtml('top') + (head || '') + inner +
       (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (cls === 'hl' ? '' : mascot()) + '</div>';
   }
@@ -609,17 +609,25 @@
     const same = sceneKey === key;                              // same scene, only numbers changed
     sceneKey = key;
     if (!same && html && booted) sfx(s === 'champion' ? 'champ' : 'scene');
-    if (setHtml(el, html) && same) el.querySelectorAll('.tr,.pc,.champ *,.pin,.hb').forEach(n => { n.style.animation = 'none'; });
+    const redrawn = setHtml(el, html);
+    if (redrawn && same) el.querySelectorAll('.tr,.pc,.champ *,.pin,.hb').forEach(n => { n.style.animation = 'none'; });
     el.classList.toggle('on', !!html);
     el.querySelectorAll('.tk').forEach(t => { if (!t.style.animationDelay) t.style.animationDelay = -(Date.now() / 1000 % parseFloat(t.style.animationDuration)) + 's'; });   // goes on from the same place when the scene is redrawn
     fitNames(el);
     snowOn(winter() && !!html);
-    if (!same && html && winter()) placeSpons(el);
+    if (redrawn && html && winter()) placeSpons(el);          // also after a redraw of the same scene: new elements have lost their place
+    if (!same) settle();
   }
   /* team names in the tables: a long name gets a smaller font (down to 55%) before it is cut with "…" */
-  const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb,.hero .hb span').forEach(n => { n.__fit = null; }); fitNames(el); } };
+  const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb,.hero .hb span,.cas > .cnm b').forEach(n => { n.__fit = null; }); fitNames(el); } };
   if (document.fonts) { document.fonts.addEventListener('loadingdone', refit); if (document.fonts.ready) document.fonts.ready.then(refit); }
   function fitNames(el) {
+    // commentator names: a long one gets a smaller font instead of running over its frame
+    el.querySelectorAll('.cas > .cnm b').forEach(n => {
+      if (n.__fit === n.textContent) return; n.__fit = n.textContent; n.style.fontSize = '';
+      const p = n.parentNode, c = getComputedStyle(p), room = p.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - (winter() ? 44 : 60), base = parseFloat(getComputedStyle(n).fontSize);
+      if (n.scrollWidth > room) n.style.fontSize = Math.max(18, base * room / n.scrollWidth).toFixed(1) + 'px';
+    });
     // the leading team's name on its plate: a smaller font instead of "UZ X GAM…"
     el.querySelectorAll('.hero .hb span').forEach(n => {
       if (n.__fit === n.textContent) return; n.__fit = n.textContent; n.style.fontSize = '';
@@ -677,14 +685,95 @@
     setHtml(el, `<div class="cf"><i class="rec"></i></div>${tag}`);
   }
 
-  /* the streamer's own badge (logo + name) in a corner, on top of the game and the scenes */
-  let sbrand = null;
+  /* ---------- nothing on top of anything ----------
+     The streamer's badge and the poll look for free space by themselves: the wanted corner first, then the
+     nearest free spot; when the space there is narrow the badge gets smaller. All numbers are stage pixels. */
+  const PAD = 14, shown = el => { const c = getComputedStyle(el); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05; };
+  function boxOf(n, pad) {
+    const S = $('stage').getBoundingClientRect(), k = S.width / 1920 || 1, r = n.getBoundingClientRect();
+    return { l: (r.left - S.left) / k - pad, t: (r.top - S.top) / k - pad, r: (r.right - S.left) / k + pad, b: (r.bottom - S.top) / k + pad };
+  }
+  /* what is really drawn in a fullscreen scene: words, pictures, and boxes with a background or a frame */
+  function sceneBoxes() {
+    const out = [], sc = $('scene').querySelector('.sc'); if (!sc) return out;
+    const add = (n, pad) => { const q = boxOf(n, pad); if (q.r - q.l > 2 * pad + 2 && q.b - q.t > 2 * pad + 2 && !(q.r - q.l > 1500 && q.b - q.t > 850)) out.push(q); };
+    (sc.dataset.holes || '').split('|').filter(Boolean).forEach(h => { const [x, y, w, t] = h.split(',').map(Number); out.push({ l: x - 58, t: y - 58, r: x + w + 58, b: y + t + 58 }); });   // camera / game windows with their frames
+    sc.querySelectorAll(sc.dataset.holes ? ':scope > :not(.cov):not(.mascot), :scope > :not(.cov) *' : '.brand, .hd *, .body *, .spons, .drh, .tn').forEach(n => {
+      if (n.closest('.tk') || n.closest('.drh') && !n.matches('.drh')) return;
+      if (n.matches('img, video, canvas, .brand, .spons, .drh')) return add(n, PAD);
+      const c = getComputedStyle(n);
+      if (c.webkitBackgroundClip !== 'text' && c.backgroundImage !== 'none' || !/, 0\)$|transparent/.test(c.backgroundColor) || c.borderImageSource !== 'none' || parseFloat(c.borderTopWidth) > 0 || getComputedStyle(n, '::before').borderImageSource !== 'none') {
+        add(n, PAD);
+        if (winter() && n.matches('.tb, .hero, .lq') && out.length) { const q = boxOf(n, PAD); out.push(Object.assign(q, { b: q.b + 44 })); }       // icicles hang below the frames
+      }
+      if ([...n.childNodes].some(t => t.nodeType === 3 && t.data.trim())) { const g = document.createRange(); g.selectNodeContents(n); add(g, PAD); }
+    });
+    if (sc.querySelector(':scope > .mascot')) out.push({ l: 0, t: 730, r: 1920, b: 1010 });        // the penguins' path
+    return out;
+  }
+  /* the widgets over the game; `keep` also holds the places of those that pop up for a few seconds */
+  function gameBoxes(skip, keep) {
+    const out = [];
+    ['rank', 'cam', 'sk', 'zone', 'telim', 'mvpc', 'poll', 'base'].forEach(id => { const n = $(id); if (id !== skip && n && shown(n) && shown(n.closest('.w'))) out.push(boxOf(n, id === 'cam' ? 46 : id === 'rank' && winter() ? 34 : id === 'zone' || id === 'poll' ? 26 : PAD)); });
+    if (shown($('wwcd'))) [...$('wwcd').children].forEach(n => out.push(boxOf(n, PAD)));
+    out.push({ l: 0, t: 800, r: 650, b: 1080 });                                                       // player banners above the bottom bar
+    if (keep) out.push({ l: 610, t: 170, r: 1310, b: 420 }, winter() ? { l: 0, t: 225, r: 560, b: 380 } : { l: 380, t: 60, r: 960, b: 200 }, { l: 20, t: 570, r: 720, b: 940 });
+    return out;
+  }
+  const clash = (x, y, w, h, bx) => bx.some(q => x < q.r && x + w > q.l && y < q.b && y + h > q.t);
+  /* the free spot nearest to (px, py): along the screen edges of the boxes in the way, so it always sits flush with something */
+  function nearest(px, py, w, h, bx) {
+    const X = [px], Y = [py], M = 24; let best = null;
+    bx.forEach(q => { X.push(q.l - w, q.r); Y.push(q.t - h, q.b); });
+    for (const x of X) { if (x < M || x + w > 1920 - M) continue;
+      for (const y of Y) { if (y < M || y + h > 1080 - M) continue;
+        const d = Math.hypot(x - px, y - py); if ((!best || d < best.d) && !clash(x, y, w, h, bx)) best = { x, y, d }; } }
+    return best;
+  }
+  let sbrand = null, sbWant = '', settling = 0;
   function renderSBrand() {
     const el = $('sbrand'), b = sbrand || {};
     if (!SKEY || b.on === false || (!b.logo && !b.name)) { el.className = 'w hide'; setHtml(el, ''); return; }
-    el.className = 'w sb-' + (/^(tl|tr|bl|br)$/.test(b.pos) ? b.pos : 'tl') + ' sz-' + (/^(s|m|l)$/.test(b.size) ? b.size : 'm');
-    setHtml(el, `${b.logo ? img(b.logo) : ''}${b.name ? `<span>${esc(b.name)}</span>` : ''}`);
+    const z = /^(s|m|l)$/.test(b.size) ? b.size : 'm', moved = sbWant !== (b.pos || 'tl') + z;
+    sbWant = (b.pos || 'tl') + z;
+    el.classList.remove('hide', 'sz-s', 'sz-m', 'sz-l'); el.classList.add('sz-' + z);
+    if (setHtml(el, `${b.logo ? img(b.logo) : ''}${b.name ? `<span>${esc(b.name)}</span>` : ''}`)) el.querySelectorAll('img').forEach(i => { i.onload = () => placeBadge(true); });
+    placeBadge(moved);
   }
+  let sbAt = null;
+  function placeBadge(fresh) {
+    const el = $('sbrand'); if (!SKEY || el.classList.contains('hide') || Date.now() < settling) return;
+    const bx = live.show.scene ? sceneBoxes().concat(shown($('cam')) ? [boxOf($('cam'), 46)] : []) : gameBoxes('', true);
+    if (!el.offsetWidth) return;
+    if (!fresh && sbAt && sbAt.w === el.offsetWidth && !clash(sbAt.x, sbAt.y, sbAt.w * sbAt.k, el.offsetHeight * sbAt.k, bx)) { el.style.opacity = ''; return; }        // still free: it does not jump around
+    let pick = null;
+    for (const only of [false, true]) {                             // no room for the name: the logo alone
+      if (only && !el.querySelector('img')) break;
+      el.classList.toggle('lo', only);
+      const w0 = el.offsetWidth, h0 = el.offsetHeight;
+      for (const k of [1, .85, .7, .55]) {
+        const w = w0 * k, h = h0 * k, p = sbWant.slice(0, 2), n = nearest(p[1] === 'r' ? 1890 - w : 30, p[0] === 'b' ? 1050 - h : 30, w, h, bx);
+        if (n && (!pick || n.d < pick.d - 260)) pick = { x: n.x, y: n.y, d: n.d, k, w: w0 };
+        if (pick && pick.d < 320) break;
+      }
+      if (pick) break;
+    }
+    sbAt = pick;
+    el.style.opacity = pick ? '' : 0;                               // really no room (a full screen): hidden rather than on top of something
+    if (pick) { el.style.left = pick.x + 'px'; el.style.top = pick.y + 'px'; el.style.transform = `scale(${pick.k})`; }
+  }
+  /* a new scene: the badge waits until everything has slid into its place */
+  function settle() {
+    if (!SKEY) return;
+    settling = Date.now() + 1100; $('sbrand').style.opacity = 0;
+    setTimeout(() => placeBadge(true), 1150);
+  }
+  function placePoll() {
+    const el = $('poll'); if (el.classList.contains('hide')) return;
+    const bx = gameBoxes('poll'), w = el.offsetWidth, h = el.offsetHeight, n = nearest(40, 170, w, h, bx) || { x: 40, y: 170 };
+    el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+  }
+  setInterval(() => { if (!booted) return; if (!live.show.scene) placePoll(); placeBadge(); }, 700);
   if (SKEY) Store.on('brand:' + SKEY, d => { sbrand = d; renderSBrand(); });
 
   function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); renderPoll(); }
