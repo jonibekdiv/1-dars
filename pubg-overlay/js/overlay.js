@@ -146,6 +146,10 @@
       const pc = w(r) / sum * 100;
       return `<div class="wc"><div class="top">${logo(r.t)}<div class="mid"><b>${esc(r.t.tag)}</b>${pips(r.pl)}</div>${flag(r.t)}</div><div class="bot"><i class="fill" style="width:${pc.toFixed(1)}%"></i><span>WWCD</span><b>${pc.toFixed(1)}%</b></div></div>`;
     }).join(''));
+    // a camera in a top corner: the row stands beside it and gets smaller, instead of the camera lying on top of it
+    const c = live.show.cam || {}, side = c.on ? { tl: 'left', tr: 'right' }[c.pos] : '', cw = side ? (CAM[c.size] || CAM.m)[0] + 100 : 0;
+    el.style.left = el.style.right = el.style.zoom = '';
+    if (side) { const n = list.length, box = el.firstElementChild, k = Math.min(1, (1920 - cw - 30) / (n * (box ? box.offsetWidth : 284) + (n - 1) * 34)); el.style.zoom = k.toFixed(3); el.style[side] = cw / k + 'px'; }
   }
 
   /* ---------- lower third ---------- */
@@ -238,7 +242,7 @@
     // a small window with the top three; the whole list only while the admin / streamer has it switched on
     const all = !!p.all, list = U.teams(cfg).filter(t => all || votes[t.id]).sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0)).slice(0, all ? 40 : 3);
     const row = (t, i) => { const pc = total ? Math.round(100 * (votes[t.id] || 0) / total) : 0;
-      return `<div class="pr"><i style="width:${pc}%"></i><em>${i + 1}</em>${t.logo ? img(t.logo) : ''}<b>${esc(all ? t.tag || t.name : t.name || t.tag)}</b><span>${pc}%</span></div>`; };
+      return `<div class="pr"><i style="width:${pc}%"></i><em>${i + 1}</em>${t.logo ? img(t.logo) : ''}<b>${esc(t.name || t.tag)}</b><span>${pc}%</span></div>`; };
     el.classList.toggle('all', all);
     setHtml(el, `<h3>KIM YUTADI?</h3>` + (list.length ? `<div class="pl" style="--r:${Math.ceil(list.length / 2)}">${list.map(row).join('')}</div>` : '<p>Hali ovoz yo\'q</p>') +
       `<small>${total} ta ovoz${p.open ? ' ▪ ovoz berish ochiq' : ' ▪ yopildi'}</small>`);
@@ -332,6 +336,8 @@
     const half = n * Math.ceil(14 / n);
     return `<div class="mq"><div class="tk" style="animation-duration:${half * 3}s">${Array.from({ length: half * 2 }, (_, i) => img(S[i % n], i < n ? '' : 'dup')).join('')}</div></div>`;
   }
+  /* a map card without an uploaded picture: a compass instead of an empty black box */
+  const noMap = '<svg class="nomap" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="17" opacity=".45"/><path d="M32 3v9M32 52v9M3 32h9M52 32h9"/><path d="M41 23l-5.500 12.500L23 41l5.500-12.500z" fill="currentColor"/></svg>';
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
@@ -435,7 +441,7 @@
     if (s === 'map') {
       const want = String(live.map || '').toUpperCase();
       const m = maps.list.find(x => x.name === want && x.img) || maps.list.find(x => x.img);
-      if (!m) return frame('DROP LOCATIONS', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), '<div class="info"><div class="ttl">NO MAP IMAGE</div></div>');
+      if (!m) return frame('DROP LOCATIONS', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `<div class="mrot"><div class="mrc lq now"><div class="mn">${esc(want || 'TBA')}</div><div class="mi">${noMap}</div><div class="mm">MATCH ${live.matchNo}</div></div></div>`);
       const ts = U.teams(cfg).filter(t => m.drops[t.id]);
       return frame('DROP LOCATIONS', sub([cfg.stage, 'MATCH ' + live.matchNo, m.name]), `<div class="mapsc"><div class="mbox lq"><div class="mimg"><img src="${esc(m.img)}">` +
         ts.map((t, i) => `<div class="pin" style="left:${m.drops[t.id][0] * 100}%;top:${m.drops[t.id][1] * 100}%;animation-delay:${i * 60}ms">${logo(t)}<span>${esc(t.tag)}</span></div>`).join('') +
@@ -511,7 +517,7 @@
         const name = rotName(n);
         if (!name && n > live.matchNo) break;
         const mp = mapOf(name);
-        cards.push(`<div class="mrc lq ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(name || 'TBA')}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}></div><div class="mm">${n === live.matchNo ? 'HOZIR · ' : ''}MATCH ${n}</div></div>`);
+        cards.push(`<div class="mrc lq ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(name || 'TBA')}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}>${mp ? '' : noMap}</div><div class="mm">${n === live.matchNo ? 'HOZIR · ' : ''}MATCH ${n}</div></div>`);
       }
       return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + live.matchNo]), `<div class="mrot">${cards.join('')}</div>`, 'flt');
     }
@@ -522,8 +528,8 @@
         const done = hm.find(m => m.no === n), name = done && done.map ? String(done.map).toUpperCase() : rotName(n);
         const mp = mapOf(name);
         const win = done && U.matchRows(cfg, done).find(r => r.place === 1), wp = win && win.t.players[0];
-        cards.push(`<div class="mrc lq ${done ? 'done' : ''} ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(String(name || '').toUpperCase())}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}></div>` +
-          (win ? `<div class="mw">${wp ? img(U.photo(win.t, wp).src, 'wph') : logo(win.t)}<b>${esc(win.t.tag)}</b><span>WINNER</span></div>` : '') + `<div class="mm">MATCH ${n}</div></div>`);
+        cards.push(`<div class="mrc lq ${done ? 'done' : ''} ${n === live.matchNo ? 'now' : ''}" style="animation-delay:${cards.length * 80}ms"><div class="mn">${esc(String(name || 'TBA').toUpperCase())}</div><div class="mi" ${mp ? `style="background-image:url('${esc(mp.img)}')"` : ''}>${mp || win ? '' : noMap}</div>` +
+          (win ? `<div class="mw">${wp ? img(U.photo(win.t, wp).src, 'wph') : logo(win.t)}<b>${esc(win.t.name || win.t.tag)}</b><span>WINNER</span></div>` : '') + `<div class="mm">MATCH ${n}</div></div>`);
       }
       return frame('MAP ROTATION', sub([cfg.stage, 'MATCH ' + no0 + '–' + (no0 + 4)]), `<div class="mrot">${cards.join('')}</div>`);
     }
@@ -770,8 +776,15 @@
   }
   function placePoll() {
     const el = $('poll'); if (el.classList.contains('hide')) return;
-    const bx = gameBoxes('poll'), w = el.offsetWidth, h = el.offsetHeight, n = nearest(40, 170, w, h, bx) || { x: 40, y: 170 };
-    el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+    // always in the left column (never over the middle of the game): a long list gets smaller until it fits there
+    const bx = gameBoxes('poll'), w = el.offsetWidth, h = el.offsetHeight + (winter() ? 30 : 0);
+    let at = null;
+    for (let k = 1; k >= .42 && !at; k -= .06) {
+      for (let y = 170; y + h * k <= 1010 && !at; y += 10) if (!clash(40, y, w * k, h * k, bx)) at = { x: 40, y, k };
+      if (!at && 70 + h * k < 170 && !clash(40, 70, w * k, h * k, bx)) at = { x: 40, y: 70, k };
+    }
+    el.style.visibility = at ? '' : 'hidden';                       // e.g. a big camera there: hidden until there is room again
+    if (at) { el.style.left = at.x + 'px'; el.style.top = at.y + 'px'; el.style.transform = at.k < 1 ? `scale(${at.k.toFixed(2)})` : ''; }
   }
   setInterval(() => { if (!booted) return; if (!live.show.scene) placePoll(); placeBadge(); }, 700);
   if (SKEY) Store.on('brand:' + SKEY, d => { sbrand = d; renderSBrand(); });

@@ -944,7 +944,10 @@
   const mmss = sec => sec >= 3600 ? U.hms(sec) : sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : sec + 's';
   /* the OBS address of this tournament, on top of the streamer's remote */
   /* this user's own badge on the overlay (overlay.html?s=<login>): key brand:<login> of the tournament */
-  const myKey = () => ME ? U.loginName(ME.email).toLowerCase().replace(/[^a-z0-9._-]+/g, '-') : '';
+  const brandKey = email => U.loginName(email).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+  const myKey = () => ME ? brandKey(ME.email) : '';
+  /* the OBS address of one streamer: with it the overlay shows that streamer's own logo and name */
+  const streamerUrl = (room, email) => location.href.replace(/admin\.html.*$/, '') + 'overlay.html?room=' + encodeURIComponent(room) + '&s=' + encodeURIComponent(brandKey(email));
   let myBrand = null;
   async function loadMyBrand() { if (myKey()) { myBrand = (await Store.load('brand:' + myKey())) || { name: '', logo: '', pos: 'tl', size: 'm', on: true }; render(); } }
   const saveMyBrand = () => { if (myKey() && myBrand) Store.set('brand:' + myKey(), myBrand); };
@@ -1474,7 +1477,7 @@
   function membersHtml(r, list) {
     const owner = !!(ME && ME.owner), adm = owner || (list || []).some(m => m.email === (ME && ME.email) && m.role === 'admin');
     const rows = (list || []).map(m => { const may = owner || (adm && m.role === 'streamer');
-      return `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(U.loginName(m.email))}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${may ? `<button data-a="roomPw" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Yangi parol berish">🔑 Parol</button><button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`; }).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
+      return `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(U.loginName(m.email))}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${m.role === 'streamer' ? `<button data-a="copy" data-v="${esc(streamerUrl(r, m.email))}" title="Shu strimerning OBS havolasi (o'z logosi bilan)">📺 OBS</button>` : ''}${may ? `<button data-a="roomPw" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Yangi parol berish">🔑 Parol</button><button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`; }).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
     return rows + (adm ? `<div class="madd"><input type="text" autocapitalize="none" spellcheck="false" data-ra="${esc(r)}" placeholder="Login, masalan: jonibek.benayev" value="${esc(ui.add[r] || '')}" autocomplete="off"><input type="text" data-rp="${esc(r)}" placeholder="Parol (kamida 6 belgi)" value="${esc((ui.pw || {})[r] || '')}" autocomplete="off">
       <div class="row">${owner ? `<button data-a="roomAddAdmin" data-r="${esc(r)}" data-role="admin">+ Admin</button>` : ''}<button class="pri" data-a="roomAddAdmin" data-r="${esc(r)}" data-role="streamer">+ Strimer</button></div></div>
       <p class="hint">Har bir foydalanuvchiga o'z paroli. Login va parolni unga o'zingiz yuborasiz — u shu bilan admin sahifasidan kiradi.</p>` : '');
@@ -1491,7 +1494,7 @@
       ${ME.owner ? `<div class="box"><h3>Yangi turnir</h3><div class="row"><input data-u="newRoom" placeholder="Turnir nomi, masalan: ASADBEK SCRIMS" value="${esc(ui.newRoom)}"><button class="pri" data-a="roomNew">+ Ochish</button></div>
         <p class="hint">Har bir turnirning jamoalari, natijalari, OBS havolasi va jadval sahifasi alohida — boshqa turnirlar bilan aralashmaydi.</p></div>` : ''}
       ${!list.length ? `<div class="box"><p>${ME.owner ? 'Hali turnir yo\'q — yuqorida yangisini oching.' : 'Sizga hali turnir biriktirilmagan. Asosiy admin sizning loginingizni (<b>' + esc(U.loginName(ME.email)) + '</b>) turnirga qo\'shishi kerak, keyin sahifani yangilang.'}</p></div>` : ''}
-      <div class="rooms">${list.map((r, i) => { const role = roleOf(i), obsUrl = base + 'overlay.html?room=' + encodeURIComponent(r.room), href = 'admin.html?room=' + encodeURIComponent(r.room);
+      <div class="rooms">${list.map((r, i) => { const role = roleOf(i), obsUrl = role === 'streamer' ? streamerUrl(r.room, ME.email) : base + 'overlay.html?room=' + encodeURIComponent(r.room), href = 'admin.html?room=' + encodeURIComponent(r.room);
         if (role === 'streamer') return `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><span class="rtag streamer">🎮 Strimer</span></div>
           <div class="row"><a class="btn pri" href="${href}&p=1" style="flex:1;text-align:center">🎮 Pultni ochish →</a></div>
           <h3>📺 OBS havolasi</h3><div class="row"><input readonly onclick="this.select()" style="flex:1" value="${esc(obsUrl)}"><button data-a="copy" data-v="${esc(obsUrl)}">📋</button></div>
@@ -1518,7 +1521,7 @@
       const err = await Store.addRoomAdmin(d.r, e, d.role, pw); if (err) return alert(err);
       ui.add[d.r] = ''; ui.pw[d.r] = '';
       const link = location.href.replace(/admin\.html.*$/, '') + 'admin.html';
-      const msg = `Kirish: ${link}\nLogin: ${U.loginName(U.loginEmail(e))}\nParol: ${pw}`;
+      const msg = `Kirish: ${link}\nLogin: ${U.loginName(U.loginEmail(e))}\nParol: ${pw}${d.role === 'streamer' ? `\nOBS havolasi: ${streamerUrl(d.r, U.loginEmail(e))}` : ''}`;
       try { await navigator.clipboard.writeText(msg); } catch (x) { /* not allowed: shown below */ }
       alert(`${d.role === 'streamer' ? 'Strimer' : 'Admin'} qo'shildi. Unga yuboring (nusxalandi):\n\n${msg}`);
       membersChanged();

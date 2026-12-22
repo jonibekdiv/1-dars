@@ -1372,7 +1372,8 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #poll .pr em { position: relative; flex: none; font-style: normal; color: #ffd24a; min-width: 14px; margin-right: 8px; }
 #poll .pr span { margin-left: auto; }
 #poll { padding-bottom: 38px !important; }
-#poll.all { width: 520px; }
+#poll { transform-origin: 0 0; }
+#poll.all { width: 600px; }
 #poll.all .pl { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--r), auto); grid-template-columns: 1fr 1fr; gap: 5px 10px; }
 #poll.all .pr { height: 34px; margin: 0; font-size: 22px; }
 #poll.all .pr em { min-width: 24px; }
@@ -1412,3 +1413,13 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .sc.win.cas > .cnm:not(.sp) span { margin-top: 0; }
 .sc.win.cas > .cnm:not(.sp) { padding-bottom: 10px; box-sizing: border-box; }
 #sbrand.lo span { display: none; } #sbrand.lo { padding: 8px; }
+/* map cards without a picture */
+.mrc .mi { display: grid; place-items: center; }
+.mrc .nomap { width: 130px; height: 130px; color: rgba(255, 190, 200, .5); }
+.winter .mrc .nomap { color: rgba(170, 225, 255, .55); }
+.mrc .mw b { max-width: 92%; font-size: 28px; line-height: 1.05; text-align: center; }
+/* the logo block is a little smaller where the camera frames start right below it */
+.winter .sc.win.cas > .brand, .winter .sc.win.sp > .brand { zoom: .74; }
+/* bigger sponsor logos in the running line */
+.spons .tk img, .winter .sc > .spons.p-bt .tk img { height: 52px; }
+.winter .sc > .spons.p-bt { padding-top: 12px; padding-bottom: 10px; }
