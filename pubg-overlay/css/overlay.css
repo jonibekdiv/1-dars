@@ -1536,3 +1536,19 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .fmv .st u { flex: 1; text-decoration: none; font-size: 18px; font-weight: 700; letter-spacing: .08em; padding: 5px 0; border-radius: 10px; background: rgba(0, 0, 0, .35); } .fmv .st b { display: block; font-size: 36px; line-height: 1; }
 .fmv > em { font-style: normal; margin-top: 10px; padding: 1px 18px 3px; border-radius: 9px; background: #ffd24a; color: #2a1a00; font-size: 30px; font-weight: 800; }
 .gold .mrc .nomap { color: rgba(255, 214, 120, .5); } .neon .mrc .nomap { color: rgba(140, 235, 255, .55); }
+
+/* no bluish greys inside the warm themes; dark letters on the bright gold bars, where white cannot be read */
+.rst .rh .nolg { justify-content: center; }
+#sbrand { background: linear-gradient(180deg, rgba(44, 12, 18, .88), rgba(18, 5, 8, .88)); } .gold #sbrand { background: linear-gradient(180deg, rgba(48, 34, 12, .88), rgba(18, 12, 4, .88)); } .neon #sbrand { background: linear-gradient(180deg, rgba(34, 20, 84, .88), rgba(12, 8, 38, .88)); }
+.mrc .mi { background-color: #16080b; } .gold .mrc .mi { background-color: #171006; } .neon .mrc .mi { background-color: #0f0b2b; }
+.gold { --t-dark: #221502; }
+.gold .tr.top1 > span, .gold .tr.top1 .tot, .gold .pc .nm, .gold .mrc .mn, .gold #qr b, .gold .rk-lead .tg, .gold .rk-lead .el { color: var(--t-dark); text-shadow: 0 1px 0 rgba(255, 240, 200, .55); }
+.gold .rk-lead .el b { text-shadow: 0 1px 0 rgba(255, 240, 200, .55); }
+.gold .tr.top1 .lb::before, .gold .pc .nm .lb::before, .gold .rk-lead .lb::before { background: linear-gradient(180deg, #ffe7a0 0%, #e8b440 48%, #b77c12 100%); }
+.gold .mrc .mn, .gold #qr { background: linear-gradient(180deg, #ffe7a0 0%, #e0a934 60%, #b77c12 100%); } .gold #qr { background: linear-gradient(180deg, #f3cc66 0%, #c98f1e 30%, #3b2604 100%); }
+:root:not(.winter) .bn .pic { background: linear-gradient(160deg, var(--acc-dd), var(--acc-k)); }
+.gold .bn .nm { background: linear-gradient(180deg, #ffe7a0 0%, #e0a934 55%, #b77c12 100%); } .gold .bn .nm .lb::before { background: linear-gradient(180deg, #ffe7a0 0%, #e8b440 48%, #b77c12 100%); }
+.gold .bn .nm .nn, .gold .bn .nm .tt, .gold .te .mid b { color: var(--t-dark); text-shadow: 0 1px 0 rgba(255, 240, 200, .55); }
+.gold .te .mid .lb::before { background: linear-gradient(180deg, #ffe7a0 0%, #e8b440 48%, #b77c12 100%); }
+.gold .rk-lead .pips i.a { background: linear-gradient(180deg, #fff, #fff2cf); box-shadow: 0 0 0 1.5px rgba(60, 36, 0, .55); }
+:root:not(.winter) .rk-foot { padding-bottom: 15px; }

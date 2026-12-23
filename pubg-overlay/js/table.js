@@ -114,9 +114,7 @@
 
   function render() {
     if (!cfg) return;
-    const th = U.setTheme(new URLSearchParams(location.search).get('theme') || cfg.theme);
-    if (th !== 'red') document.documentElement.style.removeProperty('--acc');
-    else document.documentElement.style.setProperty('--acc', cfg.accent && cfg.accent !== '#ff6a1a' ? cfg.accent : '#d0142c');
+    U.setTheme(new URLSearchParams(location.search).get('theme') || cfg.theme);
     $('planTab').hidden = !cfg.sched.length;
     if (location.hash === '#plan' && tab !== 'plan') { tab = 'plan'; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === tab)); }
     const r = route();

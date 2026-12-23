@@ -17,7 +17,7 @@ const Exporter = (() => {
   /* colours of the liquid artwork: red, and its gold and neon versions */
   const PAL = {
     red: { a: '#ff4a5e', b: '#d0142c', c: '#810c1b', d: '#4c0610', e: 'rgba(120,10,25,.75)', f: 'rgba(224,24,48,.55)', f0: 'rgba(224,24,48,0)', s: '#ffd0d6', h: '#ffb9c1' },
-    gold: { a: '#ffe08a', b: '#c98f1e', c: '#7a4f08', d: '#3b2604', e: 'rgba(120,80,10,.75)', f: 'rgba(230,165,40,.5)', f0: 'rgba(230,165,40,0)', s: '#ffe7b0', h: '#ffe08a' },
+    gold: { ink: '#221502', bar: ['#ffe7a0', '#e8b440', '#b77c12'], a: '#ffe08a', b: '#c98f1e', c: '#7a4f08', d: '#3b2604', e: 'rgba(120,80,10,.75)', f: 'rgba(230,165,40,.5)', f0: 'rgba(230,165,40,0)', s: '#ffe7b0', h: '#ffe08a' },
     neon: { a: '#38d8ff', b: '#7a3df0', c: '#c01fa6', d: '#1b0a4a', e: 'rgba(70,20,140,.75)', f: 'rgba(110,60,255,.5)', f0: 'rgba(110,60,255,0)', s: '#bdf6ff', h: '#9ff3ff' }
   };
   let P = PAL.red;
@@ -35,7 +35,9 @@ const Exporter = (() => {
     c.drawImage(im, x + (w - iw * s) / 2, y, iw * s, ih * s);
     c.restore();
   }
+  let ink = null;                                                       // set while a row on the bright gold bar is written: dark letters, no shadow
   function text(c, str, x, y, font, align, color, maxW) {
+    if (ink) { c.save(); c.shadowColor = 'transparent'; const k = ink; ink = null; text(c, str, x, y, font, align, k, maxW); ink = k; c.restore(); c.font = font; return; }
     c.font = font; c.textAlign = align || 'left'; c.fillStyle = color || '#fff'; c.textBaseline = 'middle';
     if (maxW) c.fillText(str, x, y, maxW); else c.fillText(str, x, y);
   }
@@ -46,7 +48,7 @@ const Exporter = (() => {
     const r = Math.min(10, h / 2);
     const body = () => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
     const g = c.createLinearGradient(0, y, 0, y + h);
-    if (W) { g.addColorStop(0, '#8fd3ff'); g.addColorStop(.46, '#2a78c8'); g.addColorStop(1, '#123c6e'); } else { g.addColorStop(0, P.a); g.addColorStop(.46, P.b); g.addColorStop(1, P.c); }
+    if (W) { g.addColorStop(0, '#8fd3ff'); g.addColorStop(.46, '#2a78c8'); g.addColorStop(1, '#123c6e'); } else { g.addColorStop(0, P.bar ? P.bar[0] : P.a); g.addColorStop(.46, P.bar ? P.bar[1] : P.b); g.addColorStop(1, P.bar ? P.bar[2] : P.c); }
     c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 12; c.shadowOffsetY = 4;
     c.fillStyle = g; body(); c.fill(); c.shadowColor = 'transparent';
     // drips: a neck that widens into a rounded tip, plus a separate falling drop
@@ -157,6 +159,7 @@ const Exporter = (() => {
         else { c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(col.mv - 8, cy - 1, 16, 3); }
         c.restore();
       }
+      if (i === 0 && o.first !== false && !W) ink = P.ink || null;
       text(c, '#' + r.rank, col.rk, cy, `800 ${fs}px ${FONT}`, 'center');
       const fw = Math.min(38, th * .66), fh = fw * .66, ls = Math.min(44, th - 10);
       if (fl) c.drawImage(fl, col.fl - fw / 2, cy - fh / 2, fw, fh);
@@ -165,6 +168,7 @@ const Exporter = (() => {
       let nf = fs; c.font = `700 ${nf}px ${NAMEF}`; while (nf > fs * .7 && c.measureText(nm).width > nameMax) { nf -= 1; c.font = `700 ${nf}px ${NAMEF}`; }
       text(c, nm, col.nm, cy + 1, `700 ${nf}px ${NAMEF}`, 'left', r.mark && (i > 0 || o.first === false) ? '#ffd24a' : '#fff', nameMax);
       r.cols.forEach((v, k) => text(c, String(v), col.c[k], cy + 1, `${k === 3 ? 800 : 700} ${fs}px ${FONT}`, 'center'));
+      ink = null;
       if ((i > 0 || o.first === false) && i < n - 1) { c.save(); c.shadowColor = 'transparent'; c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(tx, y + th - 1, tw, 1); c.restore(); }
       y += th + (i === 0 && o.first !== false ? Math.round(th * .45) : 0);
     });
@@ -411,13 +415,14 @@ const Exporter = (() => {
       else { if (r.mark) { c.fillStyle = r.mark === 'champ' ? 'rgba(255,210,74,.28)' : 'rgba(255,210,74,.13)'; c.fillRect(88, y + 1, 904, rh - 2); }
         if (i < n - 1) { c.fillStyle = W ? 'rgba(160,220,255,.22)' : 'rgba(255,255,255,.13)'; c.fillRect(96, y + rh - 1, 888, 1); } }
       shadow(c, 5, 2, 'rgba(0,0,0,.6)');
+      if (lead && !W) ink = P.ink || null;
       text(c, '#' + r.rank, 124, cy + 1, `800 ${fs}px ${FONT}`, 'center', '#fff', 64);
       if (fl) c.drawImage(fl, 160, cy - 12, 36, 24);
       if (lg) contain(c, lg, 204, cy - rh * .36, 38, rh * .72);
       const nm = String(r.name || r.tag).toUpperCase() + (r.mark === 'champ' ? ' ★' : '');
       fitText(c, nm, 700, NAMEF, fs, 17, nameW); text(c, nm, nameX, cy + 1, c.font, 'left', r.mark && !lead ? '#ffd24a' : '#fff', nameW);
       r.cols.forEach((v, j) => { const t = byTeam && !j ? String(r.team).toUpperCase() : String(v), mw = byTeam && !j ? 150 : 94; fitText(c, t, j === 3 ? 800 : 700, byTeam && !j ? NAMEF : FONT, byTeam && !j ? Math.round(fs * .72) : fs, 14, mw); text(c, t, at[j], cy + 1, c.font, 'center', byTeam && !j && W ? '#cfefff' : '#fff', mw); });
-      noShadow(c); y += rh;
+      ink = null; noShadow(c); y += rh;
     });
     if (sponsors.length) { const w = Math.min(230, 900 / sponsors.length), x0 = 540 - w * sponsors.length / 2; shadow(c, 12, 4, 'rgba(0,0,0,.6)'); sponsors.forEach((p, i) => contain(c, p, x0 + i * w + 12, 1768, w - 24, 76)); noShadow(c); }
     return env.blob(cv);

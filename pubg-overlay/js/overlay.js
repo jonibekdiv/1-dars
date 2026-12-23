@@ -48,11 +48,10 @@
 
   /* Accent colour and the shades derived from it (computed here so old OBS browsers need no modern CSS) */
   const theme = () => U.theme(q.get('theme') || cfg.theme), winter = () => theme() === 'winter';
-  const ACC = { winter: '2a78c8', gold: 'b98014', neon: 'b81fb0' };
+  const ACC = { red: 'd0142c', winter: '2a78c8', gold: 'b98014', neon: 'b81fb0' };
   function applyTheme() {
     U.setTheme(theme());
-    let hex = ACC[theme()] || (/^#?([0-9a-f]{6})$/i.exec(cfg.accent || '') || [0, 'd0142c'])[1].toLowerCase();
-    if (hex === 'ff6a1a') hex = 'd0142c';                     // the old default colour
+    const hex = ACC[theme()] || ACC.red;                      // every theme has its own colour, so nothing foreign gets into it
     const n = parseInt(hex, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     const mix = k => `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`;
     const lite = k => `rgb(${Math.round(r + (255 - r) * k)},${Math.round(g + (255 - g) * k)},${Math.round(b + (255 - b) * k)})`;
@@ -828,8 +827,13 @@
     const sc = !!live.show.scene, bx = sc ? sceneBoxes().concat(shown($('cam')) ? [boxOf($('cam'), 46)] : []) : gameBoxes('qr', true), w = el.offsetWidth, h = el.offsetHeight;
     if (qrAt && qrAt.sc === sc && !clash(qrAt.x, qrAt.y, w * qrAt.k, h * qrAt.k, bx)) { el.style.opacity = ''; return; }
     qrAt = null;
-    for (const k of [1, .85, .7]) {                                   // smaller than that a phone cannot read it from the screen
-      const n = nearest(sc ? 1890 - w * k : 40, sc ? 1040 - h * k : 430, w * k, h * k, bx, sc ? null : x => x <= 80 || x + w * k > (shown($('rank')) ? 1380 : 1800));   // never over the middle of the game
+    if (sc) for (const [ax, ay] of [[1, 1], [0, 0]]) for (const k of [1, .92, .85, .78]) {      // a quiet corner first: bottom right, then top left
+      const x = ax ? 1890 - w * k : 40, y = ay ? 1040 - h * k : 30;
+      if (!qrAt && !clash(x, y, w * k, h * k, bx)) qrAt = { x, y, d: 0, k, sc };
+    }
+    const rl = !sc && shown($('rank')) ? boxOf($('rank'), 0).l : 1900;
+    if (!qrAt) for (const k of [1, .85, .7]) {                                   // smaller than that a phone cannot read it from the screen
+      const n = nearest(sc ? 1890 - w * k : 40, sc ? 1040 - h * k : 430, w * k, h * k, bx, sc ? null : x => x <= 80 || x + w * k > rl - 50);   // never over the middle of the game
       if (n && (!qrAt || n.d < qrAt.d - 300)) qrAt = { x: n.x, y: n.y, d: n.d, k, sc };
     }
     el.style.opacity = qrAt ? '' : 0;
