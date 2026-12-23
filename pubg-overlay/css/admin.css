@@ -518,3 +518,13 @@ button.pri:hover, button.on:hover { background: linear-gradient(180deg, #f53a54,
 @keyframes awt { 50% { opacity: .55; } }
 @keyframes asheen { 0% { transform: translateX(-100%); } 35%, 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* themes, autopilot, captains' forms, guesses */
+.thm { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.thm button { padding: 0 0 7px; overflow: hidden; min-height: 0; } .thm img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 6px; } .thm span { font-size: 14px; }
+.box.pilot.on { border-color: var(--ok, #35c06b); }
+.box.pilot > button { width: 100%; min-height: 48px; }
+.cnt { font-style: normal; background: #e0a100; color: #1b1300; border-radius: 9px; padding: 0 7px; font-size: 13px; font-weight: 700; }
+.fcard { border: 1px solid #e0a100; border-radius: 10px; padding: 10px; margin-bottom: 10px; } .fcard img, .fcard .row > i { width: 56px; height: 56px; object-fit: contain; flex: none; font-size: 12px; opacity: .8; } .fcard small { display: block; opacity: .75; } .fcard p { margin: 8px 0; word-break: break-word; }
+.flist > div { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--ln); } .flist span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .flist small { display: block; opacity: .7; } .forms details { margin-top: 10px; }
+.ptop { margin: 10px 0 0; padding-left: 24px; } .ptop li { padding: 3px 0; } .ptop span { opacity: .75; margin-left: 8px; }

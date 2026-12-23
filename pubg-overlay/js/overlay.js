@@ -190,6 +190,9 @@
       domination: ['DOMINATION', `ELIMS <em>${esc(b.v)}</em>`],
       stealer: ['ELIM', '<em>STEALER</em>'],
       firstblood: ['FIRST', '<em>BLOOD</em>'],
+      record: ['TURNIR REKORDI', `<em>${esc(b.v)} KILL</em>`, 1],
+      trecord: ['JAMOA REKORDI', `<em>${esc(b.v)} KILL</em>`, 1],
+      streak: ['KETMA-KET', `<em>${esc(b.v)}-G'ALABA</em>`, 1],
       custom: [esc(b.l1), `<em>${esc(b.l2)}</em>`, Math.max((b.l1 || '').length, (b.l2 || '').length) > 9]
     }[b.type];
     if (!L) return '';
@@ -264,11 +267,13 @@
     fresh.forEach(b => { seen[b.id] = 1; });
     // Old banners are never replayed: not after a (re)load, and not when a whole backlog
     // arrives at once after a lost connection. Nothing pops over a fullscreen scene either.
+    const rare = [];                                                  // records and winning streaks are shown before the ordinary banners
     if (!first && fresh.length <= 5 && !live.show.scene) {
-      fresh.forEach(b => { if (b.type === 'strimer') showSk(b); else if (b.type === 'mvpcard') showMvpCard(b); else (b.type === 'teamelim' ? elimQ : popQ).push(Object.assign({ _in: Date.now() }, b)); });
+      fresh.forEach(b => { if (b.type === 'strimer') showSk(b); else if (b.type === 'mvpcard') showMvpCard(b); else if (/^(t?record|streak)$/.test(b.type)) rare.push(Object.assign({ _in: Date.now() + 6000 }, b)); else (b.type === 'teamelim' ? elimQ : popQ).push(Object.assign({ _in: Date.now() }, b)); });
     }
     // never fall far behind the game: keep only the newest few
     if (popQ.length > 3) popQ.splice(0, popQ.length - 3);
+    popQ.unshift(...rare);
     if (elimQ.length > 3) elimQ.splice(0, elimQ.length - 3);
     if (live.show.scene) { popQ.length = 0; elimQ.length = 0; $('telim').classList.add('hide'); $('pop').classList.remove('on'); $('sk').classList.add('hide'); $('mvpc').classList.add('hide'); }
     nextPop(); nextElim();
@@ -341,12 +346,14 @@
   const noMap = '<svg class="nomap" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="17" opacity=".45"/><path d="M32 3v9M32 52v9M3 32h9M52 32h9"/><path d="M41 23l-5.500 12.500L23 41l5.500-12.500z" fill="currentColor"/></svg>';
   /* gold confetti of the champion scene (moved by CSS only) */
   const conf = () => `<div class="conf">${Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:-${(i * 1.31 % 7).toFixed(2)}s;animation-duration:${(5 + i % 5 * .8).toFixed(1)}s;--dx:${(i % 7 - 3) * 40}px"></i>`).join('')}</div>`;
+  /* a long subtitle stays on one line: tighter letters first, then a smaller font */
+  const subFit = (t, size, room) => t.length * size * .74 <= room ? '' : ` style="white-space:nowrap;letter-spacing:.14em;font-size:${Math.min(size, Math.floor(room / (t.length * .57)))}px"`;
   function frame(h1, h2, body, cls, kind) {
     const corner = cfg.brand.pos === 'tr' || cfg.brand.pos === 'tl';
     const fit = plate() && corner ? 800 : 1240;                // a title next to a corner logo must stay clear of it
     const spons = /\bspn\b/.test(cls || '') ? '' : ticker(), bb = brandHtml('bottom');
     return `<div class="sc ${plate() ? 'art' : ''} ${plate() && kind === 'rank' ? 'plate' : ''} bp-${esc(cfg.brand.pos)} ${cls || ''}">${backdrop(kind || 'clean')}${brandHtml('top')}` +
-      `<div class="hd"><h1 style="font-size:${Math.min(plate() ? 74 : 82, Math.floor(fit / (Math.max(1, String(h1).length) * .8)))}px">${esc(h1)}</h1><h2>${esc(h2)}</h2></div><div class="body">${body}</div>` +
+      `<div class="hd"><h1 style="font-size:${Math.min(plate() ? 74 : 82, Math.floor(fit / (Math.max(1, String(h1).length) * .8)))}px">${esc(h1)}</h1><h2${subFit(String(h2 || ''), plate() && kind === 'rank' ? 33 : 36, plate() ? 840 : 1240)}>${esc(h2)}</h2></div><div class="body">${body}</div>` +
       (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (kind === 'rank' || forceClean || /\bch\b/.test(cls || '') ? '' : mascot()) + '</div>';
   }
   /* Left side: the leading team (player photos, or the logo when there are none) */
@@ -431,6 +438,14 @@
     }
     if (s === 'champion' && t) {
       return frame('CHAMPION OF THE MATCH', sub([cfg.stage, 'MATCH ' + live.matchNo, live.map]), `<div class="rays"></div>${conf()}${winter() ? '<img class="pwave jump l" src="img/winter/penguin-samurai-cheer.webp" alt=""><img class="pwave jump r" src="img/winter/penguin-samurai-cheer.webp" alt="">' : ''}<div class="champ"><div class="bd">${logo(t)}</div><div class="hb lq"><b>WWCD</b>${flag(t)}<span>${esc(t.name || U.tag(t))}</span></div></div>`, 'ch');
+    }
+    if (s === 'finale') {
+      const F = U.finale(cfg, H()), name = t => esc(t.name || U.tag(t));
+      if (!F.top.length) return frame('GRAND FINALE', cfg.stage, '');
+      const step = i => { const r = F.top[i]; return r ? `<div class="fp p${i + 1}"><div class="bd">${logo(r.t)}</div><div class="fs lq"><i>${i + 1}</i><b>${name(r.t)}</b><em>${r.total} PTS</em>${r.wwcd ? `<small>${r.wwcd} × WWCD</small>` : ''}${r.prize ? `<u>${esc(r.prize)}</u>` : ''}</div></div>` : ''; };
+      const e = F.mvp && ix.p[F.mvp.pid], ph = e && U.photo(e.t, e.p);
+      const mvp = e ? `<div class="fmv lq"><small>TOURNAMENT MVP</small><div class="ph">${img(ph.src, ph.def ? 'def' : '')}</div><b>${esc(e.p.name)}</b><span>${e.t.logo ? img(e.t.logo) : ''}${name(e.t)}</span><div class="st"><u><b>${F.mvp.k}</b>ELIMS</u><u><b>${Math.round(F.mvp.dmg)}</b>DAMAGE</u></div>${F.mvpPrize ? `<em>${esc(F.mvpPrize)}</em>` : ''}</div>` : '';
+      return frame('GRAND FINALE', sub([cfg.stage, F.matches + ' MATCH', F.pool && 'PRIZE ' + F.pool]), `<div class="rays"></div>${conf()}<div class="fin ${mvp ? '' : 'solo'}"><div class="fpod">${step(1)}${step(0)}${step(2)}</div>${mvp}</div>`, 'ch');
     }
     if (s === 'info' && live.show.info) {
       const inf = live.show.info, W = winter();
@@ -628,7 +643,7 @@
     const key = [s, live.show.sceneTeam, live.show.sceneTeam2, (live.show.mvp || {}).scope, (live.show.info || {}).kind, (live.show.info || {}).layout, live.show.card, (live.show.split || {}).a, (live.show.split || {}).b, live.show.page || 0].join('|');
     const same = sceneKey === key;                              // same scene, only numbers changed
     sceneKey = key;
-    if (!same && html && booted) sfx(s === 'champion' ? 'champ' : 'scene');
+    if (!same && html && booted) sfx(s === 'champion' || s === 'finale' ? 'champ' : 'scene');
     const redrawn = setHtml(el, html);
     if (redrawn && same) el.querySelectorAll('.tr,.pc,.champ *,.pin,.hb').forEach(n => { n.style.animation = 'none'; });
     el.classList.toggle('on', !!html);
@@ -742,11 +757,12 @@
   }
   const clash = (x, y, w, h, bx) => bx.some(q => x < q.r && x + w > q.l && y < q.b && y + h > q.t);
   /* the free spot nearest to (px, py): along the screen edges of the boxes in the way, so it always sits flush with something */
-  function nearest(px, py, w, h, bx) {
+  function nearest(px, py, w, h, bx, only) {
     const X = [px], Y = [py], M = 24; let best = null;
     bx.forEach(q => { X.push(q.l - w, q.r); Y.push(q.t - h, q.b); });
     for (const x of X) { if (x < M || x + w > 1920 - M) continue;
       for (const y of Y) { if (y < M || y + h > 1080 - M) continue;
+        if (only && !only(x, y)) continue;
         const d = Math.hypot(x - px, y - py); if ((!best || d < best.d) && !clash(x, y, w, h, bx)) best = { x, y, d }; } }
     return best;
   }
@@ -763,7 +779,7 @@
   let sbAt = null;
   function placeBadge(fresh) {
     const el = $('sbrand'); if (!SKEY || el.classList.contains('hide') || Date.now() < settling) return;
-    const bx = live.show.scene ? sceneBoxes().concat(shown($('cam')) ? [boxOf($('cam'), 46)] : []) : gameBoxes('', true);
+    const bx = (live.show.scene ? sceneBoxes().concat(shown($('cam')) ? [boxOf($('cam'), 46)] : []) : gameBoxes('', true)).concat(qrKey && shown($('qr')) ? [boxOf($('qr'), PAD)] : []);
     if (!el.offsetWidth) return;
     if (!fresh && sbAt && sbAt.w === el.offsetWidth && !clash(sbAt.x, sbAt.y, sbAt.w * sbAt.k, el.offsetHeight * sbAt.k, bx)) { el.style.opacity = ''; return; }        // still free: it does not jump around
     let pick = null;
@@ -784,10 +800,42 @@
   }
   /* a new scene: the badge waits until everything has slid into its place */
   function settle() {
+    if (qrKey) { qrWait = Date.now() + 1100; $('qr').style.opacity = 0; setTimeout(placeQr, 1110); }
     if (!SKEY) return;
     settling = Date.now() + 1100; $('sbrand').style.opacity = 0;
     setTimeout(() => placeBadge(true), 1150);
   }
+  /* ---------- QR code: the viewers' page (guesses / table); finds free space like the badge ---------- */
+  const QR = { vote: ["G'OLIBNI TOPING", 'vote.html'], table: ['JONLI JADVAL', 'table.html'] };
+  let qrKey = '', qrAt = null;
+  function qrSvg(url) {
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+  }
+  function renderQr() {
+    const el = $('qr'), k = QR[live.show.qr] ? live.show.qr : '';
+    if (k !== qrKey) {
+      qrKey = k; qrAt = null;
+      if (k) el.innerHTML = `<b>${QR[k][0]}</b><div>${qrSvg(location.href.replace(/overlay\.html.*$/, '') + QR[k][1] + '?room=' + encodeURIComponent(Store.room))}</div><small>Telefon kamerasini tuting</small>`;
+    }
+    el.classList.toggle('hide', !k);
+    if (k) placeQr();
+  }
+  function placeQr() {
+    const el = $('qr'); if (!qrKey || !el.offsetWidth || Date.now() < qrWait) return;
+    const sc = !!live.show.scene, bx = sc ? sceneBoxes().concat(shown($('cam')) ? [boxOf($('cam'), 46)] : []) : gameBoxes('qr', true), w = el.offsetWidth, h = el.offsetHeight;
+    if (qrAt && qrAt.sc === sc && !clash(qrAt.x, qrAt.y, w * qrAt.k, h * qrAt.k, bx)) { el.style.opacity = ''; return; }
+    qrAt = null;
+    for (const k of [1, .85, .7]) {                                   // smaller than that a phone cannot read it from the screen
+      const n = nearest(sc ? 1890 - w * k : 40, sc ? 1040 - h * k : 430, w * k, h * k, bx, sc ? null : x => x <= 80 || x + w * k > (shown($('rank')) ? 1380 : 1800));   // never over the middle of the game
+      if (n && (!qrAt || n.d < qrAt.d - 300)) qrAt = { x: n.x, y: n.y, d: n.d, k, sc };
+    }
+    el.style.opacity = qrAt ? '' : 0;
+    if (qrAt) { el.style.left = qrAt.x + 'px'; el.style.top = qrAt.y + 'px'; el.style.transform = `scale(${qrAt.k})`; }
+  }
+  let qrWait = 0;
   function placePoll() {
     const el = $('poll'); if (el.classList.contains('hide')) return;
     // always in the left column (never over the middle of the game): a long list gets smaller until it fits there
@@ -800,11 +848,11 @@
     el.style.visibility = at ? '' : 'hidden';                       // e.g. a big camera there: hidden until there is room again
     if (at) { el.style.left = at.x + 'px'; el.style.top = at.y + 'px'; el.style.transform = at.k < 1 ? `scale(${at.k.toFixed(2)})` : ''; }
   }
-  setInterval(() => { if (!booted) return; if (!live.show.scene) placePoll(); placeBadge(); }, 700);
+  setInterval(() => { if (!booted) return; if (!live.show.scene) placePoll(); placeQr(); placeBadge(); }, 700);
   async function readBrand() { const d = await Store.brand(SKEY); if (d !== undefined) { sbrand = d; renderSBrand(); } }
   if (SKEY) Store.on('brand:' + SKEY, readBrand);
 
-  function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); renderPoll(); }
+  function renderAll() { renderRank(); renderWwcd(); renderBase(); renderScene(); renderCam(); renderPoll(); renderQr(); }
 
   /* ---------- music (one <audio>; the admin's state decides track, pause, volume, mode) ---------- */
   const au = new Audio(); au.preload = 'auto';

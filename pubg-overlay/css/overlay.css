@@ -705,7 +705,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .mrc { border: 3px solid rgba(255, 255, 255, .55); border-radius: 14px; background: #0c0306; box-shadow: 0 0 0 2px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .5); }
 .mrc .mn { border-radius: 10px 10px 0 0; }
 .mrc .mm { border-radius: 0 0 10px 10px; font-size: 30px; }
-.mrc.now { transform: translateY(-22px) scale(1.1); border-color: #ffd24a; box-shadow: 0 0 36px rgba(224, 20, 44, .65), 0 10px 30px rgba(0, 0, 0, .5); z-index: 2; }
+.mrc.now { transform: translateY(-22px) scale(1.1); border-color: #ffd24a; box-shadow: 0 0 36px var(--t-glow, rgba(224, 20, 44, .65)), 0 10px 30px rgba(0, 0, 0, .5); z-index: 2; }
 .mrc.now { margin: 0 16px; }
 
 /* =====================================================================
@@ -1500,3 +1500,39 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .gold .tr .tot, .gold .stp .tr span, .gold .mv1 .sts b { color: #ffe08a; } .neon .tr .tot, .neon .stp .tr span, .neon .mv1 .sts b { color: #8ff0ff; }
 .gold .conf i:nth-child(3n+1) { background: #ff9d2e; } .neon .conf i { background: #3fe8ff; } .neon .conf i:nth-child(3n) { background: #ff5ed8; } .neon .conf i:nth-child(3n+1) { background: #a78bff; }
 .neon .rays { background: repeating-conic-gradient(rgba(80, 220, 255, .28) 0 9deg, transparent 9deg 24deg); }
+
+/* ---------- QR code of the viewers' page ---------- */
+#qr { position: absolute; width: 214px; padding: 10px 12px 9px; border-radius: 16px; text-align: center; color: #fff; font-family: 'Barlow Condensed', sans-serif; transform-origin: 0 0; background: linear-gradient(180deg, var(--acc), var(--acc-dd)); box-shadow: 0 10px 26px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 255, 255, .28); transition: opacity .4s; z-index: 6; }
+#qr.hide { display: none; }
+#qr b { display: block; font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: .03em; margin-bottom: 8px; white-space: nowrap; }
+#qr div { border-radius: 9px; overflow: hidden; line-height: 0; }
+#qr svg { width: 100%; display: block; }
+#qr small { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; }
+/* ---------- end of the tournament: podium, best player, prizes ---------- */
+.fin { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; gap: 46px; height: 100%; }
+.fpod { display: flex; align-items: flex-end; gap: 16px; }
+.fp { width: 300px; display: flex; flex-direction: column; align-items: center; animation: finup .7s both; }
+.fp.p1 { width: 340px; animation-delay: .9s; } .fp.p2 { animation-delay: .5s; } .fp.p3 { animation-delay: .15s; }
+@keyframes finup { from { transform: translateY(120px); opacity: 0; } }
+.fp .bd { height: 170px; display: grid; place-items: center; margin-bottom: 12px; }
+.fp .bd .lg, .fp .bd .nolg { width: 160px; height: 160px; object-fit: contain; font-size: 52px; border-radius: 20px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
+.fp.p1 .bd { height: 216px; } .fp.p1 .bd .lg, .fp.p1 .bd .nolg { width: 210px; height: 210px; font-size: 66px; }
+.fs { position: relative; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding: 14px 14px 16px; height: 250px; border-radius: 16px; color: #fff; text-align: center; }
+.fp.p1 .fs { height: 340px; } .fp.p3 .fs { height: 216px; }
+.fs i { font: 400 56px/1 'Alfa Slab One', Rockwell, Georgia, serif; font-style: normal; color: #e9edf2; text-shadow: 0 3px 8px rgba(0, 0, 0, .55); }
+.fp.p1 .fs i { font-size: 92px; color: #ffd24a; } .fp.p3 .fs i { color: #f0b183; }
+.fs b { max-width: 100%; margin-top: 6px; font-size: 34px; line-height: 1.02; font-weight: 800; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.fp.p1 .fs b { font-size: 42px; }
+.fs em { font-style: normal; font-size: 28px; font-weight: 700; opacity: .95; margin-top: 4px; }
+.fs small { font-size: 21px; font-weight: 600; opacity: .85; }
+.fs u { text-decoration: none; margin-top: auto; padding: 1px 18px 3px; border-radius: 9px; background: #ffd24a; color: #2a1a00; font-size: 32px; font-weight: 800; white-space: nowrap; }
+.fmv { position: relative; width: 390px; box-sizing: border-box; padding: 16px 20px 18px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; color: #fff; text-align: center; animation: finup .7s 1.2s both; }
+.fmv > small { font-size: 27px; font-weight: 800; letter-spacing: .1em; color: #ffd24a; }
+.fmv .ph { width: 260px; height: 268px; margin: 6px 0 4px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+.fmv .ph img { width: 100%; height: 100%; object-fit: cover; object-position: top; } .fmv .ph img.def { object-fit: contain; object-position: bottom; }
+.fmv > b { max-width: 100%; font-size: 46px; line-height: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmv > span { max-width: 100%; display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 600; white-space: nowrap; overflow: hidden; margin-top: 4px; } .fmv > span img { height: 30px; }
+.fmv .st { display: flex; gap: 12px; width: 100%; margin-top: 10px; }
+.fmv .st u { flex: 1; text-decoration: none; font-size: 18px; font-weight: 700; letter-spacing: .08em; padding: 5px 0; border-radius: 10px; background: rgba(0, 0, 0, .35); } .fmv .st b { display: block; font-size: 36px; line-height: 1; }
+.fmv > em { font-style: normal; margin-top: 10px; padding: 1px 18px 3px; border-radius: 9px; background: #ffd24a; color: #2a1a00; font-size: 30px; font-weight: 800; }
+.gold .mrc .nomap { color: rgba(255, 214, 120, .5); } .neon .mrc .nomap { color: rgba(140, 235, 255, .55); }

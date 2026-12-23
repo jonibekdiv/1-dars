@@ -127,7 +127,11 @@
     // automatic winner: the single team left standing
     all.forEach(x => { if (x.rec.place === 1 && !x.rec.m && (x.tl.out || all.some(y => y !== x && !y.rec.place))) delete x.rec.place; });
     const left = all.filter(x => !x.rec.place);
-    if (left.length === 1 && teams.length > 1 && !left[0].tl.out && !all.some(x => x.rec.place === 1)) left[0].rec.place = 1;
+    if (left.length === 1 && teams.length > 1 && !left[0].tl.out && !all.some(x => x.rec.place === 1)) {
+      left[0].rec.place = 1;
+      const n = cfg.auto.records ? U.streak(SH(), left[0].t.id) + 1 : 0;
+      if (n > 1) banner({ type: 'streak', tid: left[0].t.id, v: n });
+    }
   }
 
   /* ---------- kill / knock logic ---------- */
@@ -142,6 +146,11 @@
     const teamKills = at.players.reduce((s, p) => s + (P(p.id).k || 0), 0);
     if (cfg.auto.firstBlood && totalKills === 1) banner({ type: 'firstblood', pid: credit });
     if (cfg.auto.stealer && knocker && teamOf(knocker) && teamOf(knocker).id !== at.id) banner({ type: 'stealer', pid: credit });
+    if (cfg.auto.records) {                                         // the best result of the earlier matches is beaten right now
+      const R = U.records(hist), others = Object.keys(live.players).some(id => id !== credit && (live.players[id].k || 0) > R.player);
+      if (R.n && R.player >= 3 && A.k === R.player + 1 && !others) banner({ type: 'record', pid: credit, v: A.k });
+      if (R.n && R.team >= 5 && teamKills === R.team + 1 && !cfg.teams.some(t => t.id !== at.id && t.players.reduce((s, p) => s + ((live.players[p.id] || {}).k || 0), 0) > R.team)) banner({ type: 'trecord', tid: at.id, v: teamKills });
+    }
     if (+cfg.auto.rampage && A.k === +cfg.auto.rampage) banner({ type: 'rampage', pid: credit, v: A.k });
     if (+cfg.auto.domination && teamKills === +cfg.auto.domination) banner({ type: 'domination', tid: at.id, v: teamKills });
   }
@@ -344,7 +353,7 @@
   const sceneKey = sh => !sh.scene ? '' : sh.scene + (sh.scene === 'mvp1' ? ':' + ((sh.mvp || {}).scope || '') : sh.scene === 'info' ? ':' + ((sh.info || {}).kind || '') : sh.scene === 'card' ? ':' + (sh.card || '') : '');
   /* ---------- music ---------- */
   const MU = () => Object.assign({ id: null, playing: false, vol: 70, loop: false, mode: 'list', cmd: null }, live.show.music);
-  const MM = [['champion', '🏆 Chempion'], ['soon', 'Tez orada'], ['break', 'Tanaffus'], ['next', 'Keyingi match'], ['results', 'Match natijasi'], ['overall', 'Umumiy reyting'], ['mvp', 'MVP / Top fraggers'], ['team', 'Jamoa statistikasi'], ['vs', 'A vs B'], ['map', 'Xarita (drop)'], ['flight', 'Uchish yo\'li'], ['highlights', 'Highlights'], ['maprot', 'Map Rotation'], ['roster', 'Team Roster'], ['casters', 'Sharhlovchilar'], ['split', 'Split-screen'], ['card', 'Info kartalar']];
+  const MM = [['champion', '🏆 Chempion'], ['finale', '🏁 Turnir yakuni'], ['soon', 'Tez orada'], ['break', 'Tanaffus'], ['next', 'Keyingi match'], ['results', 'Match natijasi'], ['overall', 'Umumiy reyting'], ['mvp', 'MVP / Top fraggers'], ['team', 'Jamoa statistikasi'], ['vs', 'A vs B'], ['map', 'Xarita (drop)'], ['flight', 'Uchish yo\'li'], ['highlights', 'Highlights'], ['maprot', 'Map Rotation'], ['roster', 'Team Roster'], ['casters', 'Sharhlovchilar'], ['split', 'Split-screen'], ['card', 'Info kartalar']];
   function musicHtml() {
     const m = MU(), cur = U.track(cfg, m.id), auto = live.show.autoMusic !== false;
     return `<div class="box music"><h3>🎵 Musiqa (OBS'da chalinadi)</h3>
@@ -423,7 +432,7 @@
 
   /* ---------- TEAMS tab ---------- */
   function teamsHtml() {
-    return `<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Logo va rasmlar avtomatik kichraytiriladi.</span></div>
+    return `${ROLE === 'streamer' ? '' : formsHtml()}<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Logo va rasmlar avtomatik kichraytiriladi.</span></div>
       <details><summary>Ro'yxatdan tez kiritish</summary><p class="hint">Har qatorga: TEG, Jamoa nomi, davlat kodi (uz, tr, id…), o'yinchi1, o'yinchi2, o'yinchi3, o'yinchi4. Bir xil TEG qayta kiritilsa — jamoa yangilanadi (ikki marta qo'shilmaydi). # bilan boshlangan qatorlar o'tkazib yuboriladi. Esport Arena botidagi ro'yxatni shu yerga to'g'ridan-to'g'ri qo'ying.</p>
       <textarea id="bulk" placeholder="NOT, Old Not, uz, MOLODOY, RAMZES, RUZEN, MUZAFCIK"></textarea><button data-a="bulk">Qo'shish</button></details>
       <div class="row" style="margin-top:8px"><button class="pri" data-a="clipTeams">📋 Nusxalangan ro'yxatni kiritish</button><span class="hint">Botdan yoki agentdan ro'yxatni nusxalang — shu tugma bilan bir bosishda kiriting.</span></div></div>
@@ -527,9 +536,8 @@
   function settingsHtml() {
     const base = location.href.replace(/admin\.html.*$/, ''), rq = Store.room !== 'main' ? '?room=' + encodeURIComponent(Store.room) : '';
     const url = `${base}overlay.html${rq}`, pub = `${base}table.html${rq}`;
-    return `<div class="cols"><div class="box"><h3>Brend</h3>
+    return `${themeHtml()}<div class="cols"><div class="box"><h3>Brend</h3>
       <div class="row"><span style="width:64px">${up(cfg.logo, 'logo', '', 'Turnir logosi')}</span><div style="flex:1"><label>Turnir nomi<input data-g="title" value="${esc(cfg.title)}"></label></div></div>
-      <div class="row"><label style="flex:1">Overlay mavzusi<select data-g="theme">${Object.entries(U.THEMES).map(o => `<option value="${o[0]}" ${cfg.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
       <div class="row"><label>Asosiy rang<input type="color" data-g="accent" value="${esc(cfg.accent === '#ff6a1a' ? '#d0142c' : cfg.accent)}"></label>
         <label>O'z fon rasmingiz (ixtiyoriy, 1920×1080)<span class="row" style="margin:0"><span style="width:96px">${up(cfg.bg, 'bg', '', 'Fon rasmi')}</span>${cfg.bg ? '<button class="dng" data-a="delBg">O\'chirish</button>' : ''}</span></label></div>
       <h3 style="margin-top:12px">Logo va nom sahnalarda</h3>
@@ -582,7 +590,8 @@
       <p class="hint">Faqat kill / nok / turg'izish uchun katta tugmali sahifa. Ikkinchi admin telefondan shu havola bilan kirib kill yozadi, siz kompyuterda banner va sahnalarni boshqarasiz. Oddiy havola avvalgidek to'liq panelni ochadi.</p></div></div>
     <div class="cols">${Store.mode === 'supabase' ? `<div class="box"><h3>Turnir jamoasi (admin va strimerlar)</h3><p class="hint"><b>Admin</b> — butun panelni boshqaradi. <b>Strimer</b> — turnirni sharhlab, YouTube / Twitch / TikTok'da strim qiladi. Kirganda OBS havolasi va pult (sahnalar, bannerlar, musiqa) ochiladi — pultni siz bilan birga boshqaradi. Killlarni admin yozadi. Login va parol bering — u shu bilan admin sahifasidan kiradi.${ME && ME.owner ? '' : ' Adminni faqat turnir egasi qo\'shadi, strimerni siz ham qo\'sha olasiz.'}</p>
       ${ui.admins === null ? '<p class="hint">Yuklanmoqda…</p>' : membersHtml(Store.room, ui.admins)}</div>` : ''}
-    <div class="box"><h3>Zaxira nusxa</h3><p class="hint">Barcha jamoalar, rasmlar, xaritalar va natijalar bitta faylda. Turnirdan oldin va keyin saqlab qo'ying.</p>
+    <div class="box"><h3>Zaxira nusxa</h3>${cloudHtml()}
+      <h3 style="margin-top:12px">Fayl</h3><p class="hint">Barcha jamoalar, rasmlar, xaritalar va natijalar bitta faylda. Turnirdan oldin va keyin saqlab qo'ying.</p>
       <div class="row"><button class="pri" data-a="backup">⬇ Zaxira faylini yuklab olish</button><label class="filebtn">⬆ Fayldan tiklash<input type="file" accept=".json,application/json" data-c="restore"></label></div>
       <h3 style="margin-top:12px">Avto-zaxira (har daqiqada, oxirgi 10 ta)</h3>
       ${snapList().length ? snapList().map((x, i) => `<div class="row"><span style="flex:1">${new Date(x.at).toLocaleTimeString()} · ${x.n} match · match №${(x.live && x.live.matchNo) || '?'}</span><button data-a="snapRestore" data-i="${i}">↩ Tiklash</button></div>`).join('') : '<p class="hint">Hali nusxa yo\'q — birinchi o\'zgarishdan keyin paydo bo\'ladi.</p>'}
@@ -591,7 +600,7 @@
   }
 
   /* collapsible boxes: click a heading to fold it; the choice is remembered per browser */
-  const FOLD_DEF = /kamera|strimer|obs ga|tomoshabin|telefon|zaxira|avtomatik|standart personaj|homiylar/i;
+  const FOLD_DEF = /kamera|strimer|obs ga|tomoshabin|telefon|avtomatik|standart personaj|homiylar/i;
   let foldSt = {}; try { foldSt = JSON.parse(localStorage.getItem('pgo:pref:fold') || '{}'); } catch (e) { /* private mode */ }
   function foldApply(root) {
     if (!root) return;
@@ -668,11 +677,16 @@
     const has = SH().matches.length;
     return `<div class="news">
       ${readyHtml()}
+      ${pilotHtml()}
+      ${predHtml()}
+      ${themeHtml()}
+      ${box('🏁 Turnir yakuni', has ? 'TOP-3 jamoa, turnir MVP va sovrinlar bitta sahnada. Sovrinlar Prize Pool kartasidan olinadi.' : 'Birinchi match yakunlangandan keyin chiqadi.', `<button class="${live.show.scene === 'finale' ? 'on' : 'pri'}" data-a="scene" data-v="${live.show.scene === 'finale' ? '' : 'finale'}" ${has ? '' : 'disabled'}>${live.show.scene === 'finale' ? 'Ekrandan yopish' : 'Efirga chiqarish'}</button>`)}
       ${schedHtml()}
       ${pollHtml()}
       ${box('📱 Story rasmi', has ? 'Instagram va Telegram story uchun vertikal rasm.' : 'Birinchi match yakunlangandan keyin chiqadi.', `<div class="g2"><button class="pri" data-a="story" data-v="overall" ${has ? '' : 'disabled'}>🏆 Umumiy reyting</button><button class="pri" data-a="story" data-v="frag" ${has ? '' : 'disabled'}>🎯 Top fraggers</button></div>`)}
       ${box('🤝 Homiylar ekrani', cfg.sponsors.length ? 'Barcha homiy logolarini efirga chiqaradi.' : "Avval Sozlamalar bo'limida homiy logosini yuklang.", `<button class="${on ? 'on' : 'pri'}" data-a="scene" data-v="${on ? '' : 'sponsors'}" ${cfg.sponsors.length || on ? '' : 'disabled'}>${on ? 'Ekrandan yopish' : "Efirga chiqarish"}</button>`)}
       ${box('⭐ MVP kartasi', 'Match yakunlanganda eng yaxshi o\'yinchi efirga chiqadi.', check('mvpCard', cfg.auto.mvpCard, "O'zi chiqsin"))}
+      ${box('🥇 Rekord bannerlari', '"Turnir rekordi: 12 kill" va "Ketma-ket 2-g\'alaba" o\'zi chiqadi.', check('records', cfg.auto.records, "O'zi chiqsin"))}
       ${box('👥 Jamoa va o\'yinchi sahifalari', 'Jadvalda jamoa yoki o\'yinchi nomini bosing.', link('table.html' + rq, 'Jadvalni ochish'))}
       ${box('🗂 Turnirlar arxivi', 'Chempionlar va rekordlar sahifasi.', check('archive', cfg.archive, "Bu turnir arxivda ko'rinsin") + link('archive.html' + rq, 'Arxivni ochish'))}
     </div>`;
@@ -715,7 +729,7 @@
   /* ---------- match end, exports, backup ---------- */
   async function finish(how) {
     if (!U.liveRanking(cfg, live).length) return false;
-    if (!confirm(`Match ${live.matchNo} yakunlansinmi? Natija saqlanadi va yangi match ochiladi.`)) return false;
+    if (how !== 'pilot' && !confirm(`Match ${live.matchNo} yakunlansinmi? Natija saqlanadi va yangi match ochiladi.`)) return false;
     await pumpDone;                                              // everything typed so far is saved first
     const fresh = await Store.loadStrict('live');               // another admin may have finished / changed it meanwhile
     if (fresh.ok && fresh.data && (fresh.data._s || 0) > (server._s || 0) && !pumping) { server = U.normLive(fresh.data); live = U.normLive(U.clone(server)); render(); }
@@ -744,7 +758,7 @@
       if (s && (s.k || s.dmg)) n.banners = [{ id: 'mvp-' + rec.id, type: 'mvpcard', pid: top, no: rec.no, k: s.k, dmg: s.dmg, kn: s.kn }];
       live = n;
     }, true);
-    if (how !== 'flow') { tab = 'results'; $('#main').innerHTML = ''; }
+    if (how !== 'flow' && how !== 'pilot') { tab = 'results'; $('#main').innerHTML = ''; }
     render();
     return true;
   }
@@ -850,7 +864,7 @@
     if (t) {
       if (m.auto && m.id === t.id && m.playing) return null;            // already playing it
       const prev = m.auto ? m.prev : { id: m.id, playing: !!m.playing };
-      return Object.assign(m, { id: t.id, playing: true, cmd: U.uid(), auto: k === 'champion' ? 'once' : 'loop', prev });
+      return Object.assign(m, { id: t.id, playing: true, cmd: U.uid(), auto: k === 'champion' || k === 'finale' ? 'once' : 'loop', prev });
     }
     return m.auto ? musicBack(m) : null;
   }
@@ -922,6 +936,7 @@
       }
       case 'sponsors': case 'highlights': case 'casters': case 'flight': case 'maprot': case 'map': case 'roster': case 'results': case 'overall': return { scene: id, page: 0 };
       case 'top': return { scene: 'mvp' };
+      case 'finale': return SH().matches.length ? { scene: 'finale' } : null;
       case 'stats': return { scene: 'stats' };
       case 'mvp': return { scene: 'mvp1', mvp: { scope: 'match', pid: null } };
       case 'split': return cfg.sp && cfg.sp.a && cfg.sp.b && ix.p[cfg.sp.a] && ix.p[cfg.sp.b] ? { scene: 'split', split: { a: cfg.sp.a, b: cfg.sp.b } } : null;
@@ -971,11 +986,131 @@
   }
   /* "avto": the admin who pressed last moves the screen on by itself after the time of the step */
   setInterval(() => {
-    if (!ready || !cfg.autoFlow || flowBusy || live.show.flowW !== me || !live.show.flowAt) return;
+    if (!ready || !cfg.autoFlow || pilotOn() || flowBusy || live.show.flowW !== me || !live.show.flowAt) return;
     const st = flowSteps(), id = st[live.show.flowI], sec = AUTO_SEC[id];
     if (!id || !sec || Date.now() - live.show.flowAt < sec * 1000) return;
     flowNext();
   }, 1000);
+  /* ---------- autopilot: when one team is left, everything until the break runs by itself ----------
+     champion -> save the match -> MVP -> match results -> overall -> break with the countdown. The browser that switched it
+     on does the work (its panel must stay open); another scene opened by hand stops the run for this match. */
+  const DEV = (() => { try { let d = localStorage.getItem('pgo:device'); if (!d) { d = U.uid() + U.uid() + U.uid(); localStorage.setItem('pgo:device', d); } return d; } catch (e) { return me; } })();
+  let pilotTab = !navigator.locks, pilotBusy = false;               // two panels open in one browser: only one of them works
+  if (navigator.locks) navigator.locks.request('pgo-pilot-' + Store.room, () => new Promise(() => { pilotTab = true; }));
+  const pilotOn = () => !!live.show.pilot;
+  const PILOT = ['champion', 'save', 'mvp', 'results', 'overall', 'break'];
+  const pilotLbl = { wait: "G'olib aniqlandi, chempion sahnasi chiqyapti", champion: 'Chempion efirda', save: 'Natija saqlanyapti', mvp: 'MVP efirda', results: 'Match natijasi efirda', overall: 'Umumiy reyting efirda', break: "Tanaffus. Yangi match boshlansa, o'zi yopiladi" };
+  const pilotSet = o => act(() => { if (live.show.pilot) Object.assign(live.show.pilot, o); }, true);
+  function pilotShow(id) {
+    const o = flowPatch(id); if (!o) return false;
+    const g = id === 'break' && U.nextGames(cfg).find(x => x.at > Date.now() && x.at < Date.now() + 108e5);
+    if (g) o.info.cd = { id: U.uid(), sec: Math.round((g.at - Date.now()) / 1000), at: Date.now() };      // the break lasts until the next planned game
+    flowApply(Math.max(-1, flowSteps().indexOf(id)), o);
+    pilotSet({ step: id, at: Date.now(), key: sceneKey(live.show) });
+    return true;
+  }
+  async function pilotTick() {
+    const p = live.show.pilot;
+    if (!ready || !p || p.dev !== DEV || !pilotTab || pilotBusy || pumping || queue.length) return;
+    pilotBusy = true;
+    try {
+      const gone = Date.now() - (p.at || 0);
+      if (!p.step) {
+        const rk = U.liveRanking(cfg, live), won = rk.filter(x => !x.out).length === 1 && rk.length > 1 && cfg.teams.some(t => (live.teams[t.id] || {}).place === 1);
+        if (won && p.skip !== live.matchNo) pilotSet({ step: 'wait', at: Date.now() });
+        return;
+      }
+      if (p.step === 'wait') {
+        const rk = U.liveRanking(cfg, live);
+        if (rk.filter(x => !x.out).length !== 1) return pilotSet({ step: null });      // the last kill was taken back
+        if (gone > 9000) pilotShow('champion');
+        return;
+      }
+      if (p.step === 'break') {
+        if (sceneKey(live.show) !== p.key) return pilotSet({ step: null });
+        if (live.startedAt) { const mus = sceneMusic(null); act(() => { live.show.scene = null; live.show.sceneEnd = null; if (mus) live.show.music = U.clone(mus); live.show.pilot.step = null; }, true); }
+        return;
+      }
+      if (p.step !== 'save' && sceneKey(live.show) !== p.key) return pilotSet({ step: null, skip: live.matchNo });   // the admin took over
+      if (p.step !== 'save' && gone < (AUTO_SEC[p.step] || 12) * 1000) return;
+      if (p.step === 'results' || p.step === 'overall') {
+        const pg = +live.show.page || 0;
+        if (pg < U.flowPages(cfg, p.step) - 1) { const at = Date.now(); act(() => { live.show.page = pg + 1; live.show.pilot.at = at; }, true); return; }
+      }
+      if (p.step === 'champion') {
+        pilotSet({ step: 'save', at: Date.now(), key: '' });
+        await pumpDone;
+        if (!(await finish('pilot'))) return pilotSet({ step: null });
+        await histQ;
+        pilotShow('mvp');
+        return;
+      }
+      if (p.step === 'save') { if (gone > 20000) pilotSet({ step: null }); return; }    // the page was closed while saving: the admin looks after it
+      const i = PILOT.indexOf(p.step);
+      pilotShow(PILOT[i + 1]);
+    } finally { pilotBusy = false; }
+  }
+  setInterval(pilotTick, 1000);
+  function pilotHtml() {
+    const p = live.show.pilot, mine = p && p.dev === DEV;
+    return `<div class="box pilot ${p ? 'on' : ''}"><h3>✈ Efir avtopiloti</h3><p class="hint">Oxirgi jamoa qolganda o'zi ketma-ket chiqaradi: <b>chempion → natijani saqlash → MVP → match natijasi → umumiy reyting → tanaffus</b>.</p>
+      <button class="${p ? 'on' : 'pri'}" data-a="pilot">${p ? '● Avtopilot YONIQ (o\'chirish)' : '✈ Avtopilotni yoqish'}</button>
+      ${p ? `<p class="hint" style="margin-top:8px">${mine ? (p.step ? '▶ ' + pilotLbl[p.step] + '.' : "Kutyapti: match tugashi bilan ishga tushadi. Shu sahifa ochiq tursin.") : "Boshqa telefon yoki kompyuterda yoqilgan, o'sha yerda panel ochiq turishi kerak."}</p>${mine ? '' : '<button data-a="pilotHere">Shu qurilmaga o\'tkazish</button>'}` : ''}</div>`;
+  }
+  /* ---------- the four looks: one tap ---------- */
+  const themeHtml = () => `<div class="box"><h3>🎨 Overlay mavzusi</h3><div class="thm">${Object.entries(U.THEMES).map(o => `<button class="${cfg.theme === o[0] ? 'on' : ''}" data-a="theme" data-v="${o[0]}"><img src="img/th/${o[0]}.webp" alt=""><span>${cfg.theme === o[0] ? '✔ ' : ''}${o[1].replace(/ \(.*/, '')}</span></button>`).join('')}</div></div>`;
+  /* ---------- viewers: guesses and the QR code ---------- */
+  function predHtml() {
+    const q = live.show.qr, b = ui.pred;
+    return `<div class="box"><h3>🔮 Bashorat o'yini va QR kod</h3><p class="hint">Tomoshabin har match oldidan g'olibni topadi: 1-o'rin 10 ochko, 2–3-o'rin 3 ochko. Match boshlanishi bilan o'zi yopiladi.</p>
+      <div class="row"><label><span><input type="checkbox" data-g="predict" ${cfg.predict ? 'checked' : ''}> Bashorat yoqilgan</span></label></div>
+      <div class="g2"><button class="${q === 'vote' ? 'on' : ''}" data-a="qr" data-v="vote">${q === 'vote' ? 'QR efirda: bashorat' : 'QR: bashorat sahifasi'}</button><button class="${q === 'table' ? 'on' : ''}" data-a="qr" data-v="table">${q === 'table' ? 'QR efirda: jadval' : 'QR: jonli jadval'}</button>
+      <button data-a="pollLink">🔗 Bashorat havolasi</button><button data-a="predTop">🏅 Yetakchilar</button></div>
+      ${b ? (b.top.length ? `<ol class="ptop">${b.top.slice(0, 10).map(x => `<li><b>${esc(x.nick)}</b><span>${x.pts} ochko · ${x.hits} ta to'g'ri</span></li>`).join('')}</ol>` : '<p class="hint" style="margin-top:8px">Hali ochko olgan tomoshabin yo\'q.</p>') + (b.match ? `<p class="hint">Hozirgi matchga ${b.count} ta bashorat.</p>` : '') : ''}</div>`;
+  }
+  /* ---------- captains fill in their team by a link; nothing changes before the admin confirms ---------- */
+  const formUrl = k => location.href.replace(/admin\.html.*$/, '') + 'team.html?room=' + encodeURIComponent(Store.room) + '&k=' + encodeURIComponent(k);
+  const formMsg = f => { const t = ix.t[f.team]; return `${t ? t.name || U.tag(t) : 'Jamoa'} sardoriga: shu havolada jamoa nomi, logosi va o'yinchilar nikini kiriting.\n${formUrl(f.k)}`; };
+  let formsBusy = false;
+  async function loadForms(make) {
+    if (formsBusy || ROLE === 'streamer' || MOB || OP) return;
+    formsBusy = true;
+    const f = await Store.forms(make ? cfg.teams.map(t => t.id) : []); formsBusy = false;
+    if (!f) { if (make) alert("Havolalar olinmadi. Internetni tekshirib, qayta urinib ko'ring."); return; }
+    const was = JSON.stringify(ui.forms || null); ui.forms = f.filter(x => ix.t[x.team]);
+    const n = ui.forms.filter(x => x.status === 'sent').length, b = document.querySelector('#tabs [data-v="teams"]');
+    if (b) b.innerHTML = 'Jamoalar' + (n ? ` <i class="cnt">${n}</i>` : '');
+    if (was !== JSON.stringify(ui.forms)) render();
+  }
+  setInterval(() => { if (ready && !document.hidden) loadForms(); }, 25000);
+  function formsHtml() {
+    const F = ui.forms || [], sent = F.filter(f => f.status === 'sent' && f.data), S = { open: ['—', "to'ldirmagan"], sent: ['🟡', 'yubordi'], ok: ['✅', 'tasdiqlangan'], no: ['↩', 'rad etilgan'] };
+    const card = f => { const t = ix.t[f.team], d = f.data; return `<div class="fcard"><div class="row">${d.logo ? `<img src="${esc(d.logo)}" alt="">` : '<i>logo yo\'q</i>'}<div><b>${esc(d.name)}</b><small>${esc([d.tag, d.flag].filter(Boolean).join(' · '))}</small><small>Hozir: ${esc(t.name || U.tag(t))}</small></div></div>
+      <p>${d.players.map((p, i) => `${i + 1}. ${esc(p)}`).join(' &nbsp; ')}</p><div class="g2"><button class="pri" data-a="formOk" data-id="${esc(f.team)}">✔ Tasdiqlash</button><button data-a="formNo" data-id="${esc(f.team)}">✕ Rad etish</button></div></div>`; };
+    return `<div class="box forms"><h3>🔗 Sardorlar uchun havola ${sent.length ? `<small>${sent.length} ta tekshirish kerak</small>` : ''}</h3>
+      <p class="hint">Sardor jamoa nomi, logosi va o'yinchilar nikini telefonidan o'zi kiritadi. Siz tasdiqlaguningizcha hech narsa o'zgarmaydi. Har jamoaning havolasi alohida, faqat o'sha sardorga yuboring.</p>
+      ${sent.map(card).join('')}
+      ${cfg.teams.length ? `<button class="${F.length ? '' : 'pri'}" data-a="formMake">${F.length ? 'Ro\'yxatni yangilash' : 'Havolalarni yaratish'}</button>` : '<p class="hint">Avval jamoalarni qo\'shing.</p>'}
+      ${F.length ? `<details ${ui.formOpen ? 'open' : ''}><summary data-a="formOpen">Jamoalar havolasi (${F.length})</summary><div class="flist">${F.slice().sort((a, b) => cfg.teams.indexOf(ix.t[a.team]) - cfg.teams.indexOf(ix.t[b.team])).map(f => `<div><span>${S[f.status][0]} ${esc(ix.t[f.team].name || U.tag(ix.t[f.team]))}<small>${S[f.status][1]}</small></span><button data-a="copy" data-v="${esc(formMsg(f))}">📋 Nusxa</button></div>`).join('')}</div></details>` : ''}</div>`;
+  }
+  /* a player keeps his results: the same name first, then the same place in the list; removed ones with results stay */
+  function applyForm(f) {
+    const t = ix.t[f.team], d = f.data, old = t.players.slice(), played = new Set(hist.matches.flatMap(m => Object.keys(m.players || {})).concat(Object.keys(live.players)));
+    const eq = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase(), take = i => old.splice(i, 1)[0];
+    const got = d.players.map(n => { const i = old.findIndex(p => eq(p.name, n)); return i < 0 ? null : take(i); });
+    t.players = d.players.map((n, i) => { const p = got[i] || (old.length ? take(0) : { id: U.uid(), photo: '' }); p.name = n; return p; }).concat(old.filter(p => played.has(p.id)));
+    t.name = d.name; if (d.tag) t.tag = d.tag.toUpperCase().slice(0, 6); if (d.flag) t.flag = d.flag; if (d.logo) t.logo = d.logo;
+    saveCfg(); render();
+  }
+  /* ---------- daily backups in the cloud ---------- */
+  async function loadBackups() { const b = await Store.backups(); ui.backups = b || []; ui.bkErr = !b; if (tab === 'settings') render(); }
+  function cloudHtml() {
+    if (Store.mode !== 'supabase') return '';
+    const L = ui.backups;
+    return `<h3>☁ Bulutdagi nusxalar (har kecha soat 03:00 da o'zi olinadi)</h3>
+      ${!L ? '<p class="hint">Yuklanmoqda…</p>' : ui.bkErr ? '<p class="hint">Ro\'yxat olinmadi.</p>' : L.length ? L.map(b => `<div class="row"><span style="flex:1">${U.day(+new Date(b.at))} ${U.hm(+new Date(b.at))} · ${b.teams} jamoa · ${b.matches} match${b.kind === 'manual' ? ' · qo\'lda' : ''}</span><button data-a="bkRestore" data-id="${b.id}" data-v="${U.day(+new Date(b.at))} ${U.hm(+new Date(b.at))}">↩ Tiklash</button></div>`).join('') : '<p class="hint">Hali nusxa yo\'q.</p>'}
+      <div class="row"><button class="pri" data-a="bkNow">Hozir nusxa olish</button></div><p class="hint">Tiklashdan oldin hozirgi holat ham nusxaga olinadi, shuning uchun ortga qaytish mumkin.</p>`;
+  }
   /* ---------- phone remote ---------- */
   const pu = { key: null, since: 0, bn: {} };          // when the scene on air started (seen from here), banners shown from here
   const minLbl = sec => sec >= 3600 ? Math.floor(sec / 3600) + ' soat' + (sec % 3600 ? ' ' + Math.round(sec % 3600 / 60) + ' min' : '') : +(sec / 60).toFixed(2) + ' min';
@@ -1053,7 +1188,8 @@
       <button class="pgo" data-a="flowNext">▶ DAVOM ETISH<small>keyingi: ${esc(nxt || '—')}</small></button>
       <div class="pg2"><button class="${prevOn ? 'on' : ''}" data-a="pPrev">👁 ${prevOn ? 'Ko\'rinishni yopish' : 'Jonli ko\'rinish'}</button><button data-a="pngOpen">🖼 Natija rasmlari</button></div>
       ${ui.pPng ? `<div class="ppng">${pngBtns()}</div>` : ''}
-      ${ROLE === 'streamer' ? '' : `<button class="pnew ${ui.pNew ? 'on' : ''}" data-a="pNew">✨ Yangi: ovoz, story, homiylar ${ui.pNew ? '▴' : '▾'}</button>${ui.pNew ? newHtml() : ''}`}
+      ${ROLE === 'streamer' ? `<h4>QR kod</h4><div class="pg2">${[['vote', cfg.predict || live.show.poll ? '🔮 Bashorat QR' : ''], ['table', '📊 Jadval QR']].filter(x => x[1]).map(x => `<button class="${live.show.qr === x[0] ? 'on' : ''}" data-a="qr" data-v="${x[0]}">${x[1]}${live.show.qr === x[0] ? ' ✔' : ''}</button>`).join('')}</div>` : ''}
+      ${ROLE === 'streamer' ? '' : `<button class="pnew ${ui.pNew ? 'on' : ''}" data-a="pNew">✨ Avtopilot, QR, mavzu, story ${ui.pNew ? '▴' : '▾'}</button>${ui.pNew ? newHtml() : ''}`}
       <div class="pg2"><button data-a="flowBack">◀ Orqaga</button><button class="${ed ? 'on' : ''}" data-a="pEdit">${ed ? '✔ Tayyor' : '⏱ Vaqtlarni sozlash'}</button></div>
       ${ed ? '<p class="pnote">Sahnani bosing va necha minut turishini yozing. Bir marta yoziladi — eslab qolinadi. ∞ — o\'zingiz yopasiz.</p>' : ''}
       <h4>Sahnalar <em>${ed ? 'vaqtni o\'zgartirish' : 'qayta bossangiz yopiladi'}</em></h4>
@@ -1089,11 +1225,11 @@
     const a = document.activeElement;
     if (stale && !(a && a.tagName === 'SELECT')) render();
   }, 500);
-  const PMAIN = ['info:soon', 'info:break', 'results', 'overall', 'mvp', 'champion'];
+  const PMAIN = ['info:soon', 'info:break', 'results', 'overall', 'mvp', 'champion', 'finale'];
   /* key, icon, label, active key, extra attributes */
   const PT = [['info', '⏳', 'Tez orada', 'info:soon', 'data-k="soon"'], ['info', '☕', 'Tanaffus', 'info:break', 'data-k="break"'], ['info', '⏭', 'Keyingi match', 'info:next', 'data-k="next"'],
     ['flight', '✈', "Uchish yo'li"], ['map', '📍', 'Xarita (drop)'], ['results', '📋', 'Match natijasi'], ['overall', '🏆', 'Umumiy reyting'],
-    ['mvp', '🎯', 'Top fraggers'], ['mvp1', '⭐', 'Match MVP', 'mvp1:match', 'data-s="match"'], ['champion', '🥇', 'Chempion'], ['highlights', '🎞', 'Highlights'],
+    ['mvp', '🎯', 'Top fraggers'], ['mvp1', '⭐', 'Match MVP', 'mvp1:match', 'data-s="match"'], ['champion', '🥇', 'Chempion'], ['finale', '🏁', 'Turnir yakuni'], ['highlights', '🎞', 'Highlights'],
     ['maprot', '🗺', 'Map Rotation'], ['roster', '👥', 'Roster'], ['casters', '🎙', 'Sharhlovchilar'], ['split', '↔', 'Split-screen'], ['sponsors', '🤝', 'Homiylar']];
   function flowHtml() {
     const st = flowSteps(), i = Math.min(live.show.flowI, st.length - 1), cur = i >= 0 ? st[i] : null;
@@ -1139,7 +1275,7 @@
     },
     sdDel(d) { cfg.sched = cfg.sched.filter(g => g.id !== d.id); saveCfg(); render(); },
     story(d) { const was = ui.pngFmt; ui.pngFmt = 'st'; png(d.v).finally(() => { ui.pngFmt = was; }); },
-    tab(d) { tab = d.v; const mn = $('#main'); mn.innerHTML = ''; mn.classList.remove('tin'); void mn.offsetWidth; mn.classList.add('tin'); if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
+    tab(d) { tab = d.v; const mn = $('#main'); mn.innerHTML = ''; mn.classList.remove('tin'); void mn.offsetWidth; mn.classList.add('tin'); if (tab === 'settings') loadBackups(); if (tab === 'teams') loadForms(); if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
     undo: undoLast,
     sel(d) { sel = sel === d.id ? null : d.id; render(); },
     unsel() { sel = null; render(); },
@@ -1203,6 +1339,26 @@
     },
     cardDel(d) { if (!confirm('Karta o\'chirilsinmi?')) return; cfg.cards = cfg.cards.filter(c => c.id !== d.id); cfg.flow = cfg.flow.filter(x => x !== 'card:' + d.id); saveCfg(); render(); },
 
+    pilot() { const on = !live.show.pilot, p = { dev: DEV, step: null, at: Date.now(), skip: null }; act(() => { live.show.pilot = on ? U.clone(p) : null; }); },
+    pilotHere() { pilotSet({ dev: DEV }); },
+    theme(d) { if (cfg.theme === U.theme(d.v)) return; cfg.theme = U.theme(d.v); saveCfg(); render(); },
+    qr(d) { const v = live.show.qr === d.v ? null : d.v; act(() => { live.show.qr = v; }); },
+    async predTop() { const b = await Store.predictBoard(DEV); if (!b) return alert('Yuklanmadi, qayta urinib ko\'ring'); ui.pred = b; render(); },
+    formMake() { ui.formOpen = true; loadForms(true); },
+    formOpen() { ui.formOpen = !ui.formOpen; render(); },
+    async formOk(d) {
+      const f = (ui.forms || []).find(x => x.team === d.id && x.data); if (!f || !ix.t[f.team]) return;
+      const e = await Store.formMark(f.team, 'ok', f.at); if (e) { alert(e); return loadForms(); }
+      applyForm(f); loadForms();
+    },
+    async formNo(d) { const f = (ui.forms || []).find(x => x.team === d.id && x.data); if (!f || !confirm('Rad etilsinmi? Sardor havolada qayta to\'ldira oladi.')) return; const e = await Store.formMark(f.team, 'no', f.at); if (e) alert(e); loadForms(); },
+    async bkNow() { await pumpDone; const e = await Store.backupNow(); if (e) return alert(e); loadBackups(); },
+    async bkRestore(d) {
+      if (!confirm(`${d.v} dagi nusxa tiklansinmi? Hozirgi jamoalar, natijalar va match shu nusxa bilan almashadi.`)) return;
+      const b = await Store.backupGet(d.id); if (!b || !b.config) return alert('Nusxa o\'qilmadi, hech narsa o\'zgarmadi');
+      await pumpDone; const e = await Store.backupNow(); if (e) return alert('Hozirgi holatni saqlab bo\'lmadi, tiklash bekor qilindi: ' + e);
+      applyBackup(b); alert('Tiklandi'); setTimeout(loadBackups, 1500);
+    },
     flowAuto() { cfg.autoFlow = !cfg.autoFlow; saveCfg(); render(); },
     stinger() { act(() => { live.show.stinger = live.show.stinger === false; }); },
     selfTest() { selfTest(); },
@@ -1333,12 +1489,15 @@
     let d; try { d = JSON.parse(await file.text()); } catch (e) { return alert('Fayl o\'qilmadi'); }
     if (!d || !d.config || !d.history) return alert('Bu zaxira fayli emas');
     if (!confirm('Hozirgi BARCHA ma\'lumotlar shu fayldagi bilan almashtiriladi. Davom etilsinmi?')) return;
+    applyBackup(d); alert('Tiklandi');
+  }
+  function applyBackup(d) {
     cfg = U.normConfig(d.config); maps = U.normMaps(d.maps);
     const bm = U.normHist(U.clone(d.history)).matches;
     saveCfg(); saveMaps(); histAct(h => { toTrash(h, h.matches); h.matches = U.clone(bm); });
     const L = U.normLive(d.live); undo = [];
+    L.show.pilot = null;
     act(() => { live = U.clone(L); }, true);
-    alert('Tiklandi');
   }
 
   /* ---------- automatic local snapshots (last 10 of the match state + results), restorable from Settings ---------- */
@@ -1450,6 +1609,8 @@
       else if (k === 'kill') cfg.points.kill = +el.value || 0;
       else if (k === 'mpOn') cfg.matchPoint.on = el.checked;
       else if (k === 'mvpCard') cfg.auto.mvpCard = el.checked;
+      else if (k === 'records') cfg.auto.records = el.checked;
+      else if (k === 'predict') cfg.predict = el.checked;
       else if (k === 'archive') cfg.archive = el.checked;
       else if (k === 'theme') cfg.theme = U.theme(el.value);
       else if (k === 'bpos') cfg.brand.pos = el.value;
@@ -1541,7 +1702,7 @@
       o.title = n.overlay ? `Overlay hozir ${n.overlay} joyda ochiq (OBS yoki brauzer)` : 'OBS\'dagi overlay sahifasi ochiq emas yoki internetdan uzilgan';
     });
     render();
-    hashImport();
+    hashImport(); loadForms();
   }
   /* ---------- tournaments page (owner: all tournaments + their admins; admin: own tournaments) ---------- */
   const base = location.href.replace(/admin\.html.*$/, '');

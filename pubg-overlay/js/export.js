@@ -425,6 +425,57 @@ const Exporter = (() => {
 
   /* What to draw for a result picture, from the tournament data. `hist` holds the matches of the current stage only (U.stageHist).
      kind: 'overall' | 'match' | 'frag'; mid: one match (for 'match' without mid - the last one). Returns [{ name, opts }], one per page. */
+  /* one player's own card (1080x1920): o = {theme, winter, bg, brand, sub, name, photo:{src, def}, team, tlogo, flag, rank, tiles:[[value, label] x4], best, sponsors} */
+  async function player(o) {
+    P = PAL[o.theme] || PAL.red;
+    const W = !!o.winter, CIN = W ? `'Cinzel Decorative', ${SLAB}` : SLAB, I = 'img/winter/';
+    await env.fonts([`900 80px 'Cinzel Decorative'`, `82px ${SLAB}`, `600 30px ${FONT}`, `800 40px ${FONT}`]);
+    const cv = env.canvas(1080, 1920), c = cv.getContext('2d'), size = im => [im.naturalWidth || im.width, im.naturalHeight || im.height];
+    const [bg, frame, plate, brand, photo, tlogo, flag] = await Promise.all([load(o.bg || (W ? I + 'bg-blur.webp' : art(o.theme, 'bg-clean'))), load(W ? I + 'stpw.webp' : art(o.theme, 'panel')), load(W ? I + 'plate.webp' : art(o.theme, 'ribbon')), load(o.brand.logo), load(o.photo.src), load(o.tlogo), load(o.flag)]);
+    c.fillStyle = W ? '#0b1f3c' : P.d; c.fillRect(0, 0, 1080, 1920);
+    if (bg && !W && !o.bg) { c.save(); c.translate(1080, 0); c.rotate(Math.PI / 2); c.drawImage(bg, 0, 0, 1920, 1080);
+      const q = env.canvas(1100, 190), z = q.getContext('2d'); z.drawImage(bg, 420, 660, 1100, 190, 0, 0, 1100, 190);           // covers the empty sponsor bar of the wide artwork, with soft edges
+      z.globalCompositeOperation = 'destination-in'; let m = z.createLinearGradient(0, 0, 1100, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.1, '#000'); m.addColorStop(.9, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); z.fillStyle = m; z.fillRect(0, 0, 1100, 190);
+      m = z.createLinearGradient(0, 0, 0, 190); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.16, '#000'); m.addColorStop(.84, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); z.fillStyle = m; z.fillRect(0, 0, 1100, 190);
+      c.drawImage(q, 420, 850); c.restore(); }
+    else if (bg) { const [iw, ih] = size(bg), k = Math.max(1080 / iw, 1920 / ih), fx = W && !o.bg ? .66 : .5; c.drawImage(bg, Math.min(0, Math.max(1080 - iw * k, 540 - iw * k * fx)), (1920 - ih * k) / 2, iw * k, ih * k); }
+    const g = c.createRadialGradient(540, 760, 60, 540, 760, 620); g.addColorStop(0, W ? 'rgba(120,210,255,.5)' : P.f); g.addColorStop(1, W ? 'rgba(120,210,255,0)' : P.f0); c.fillStyle = g; c.fillRect(0, 140, 1080, 1240);
+    if (W) { const t = c.createLinearGradient(0, 0, 0, 1920); t.addColorStop(0, 'rgba(4,16,36,.72)'); t.addColorStop(.24, 'rgba(4,16,36,.1)'); t.addColorStop(.62, 'rgba(4,16,36,.1)'); t.addColorStop(1, 'rgba(4,16,36,.75)'); c.fillStyle = t; c.fillRect(0, 0, 1080, 1920); }
+    const bname = String(o.brand.title || '').toUpperCase();
+    shadow(c, 10, 3, 'rgba(0,0,0,.7)');
+    if (brand) contain(c, brand, 390, 96, 300, 110);
+    fitText(c, bname, 800, FONT, brand ? 36 : 50, 20, 760); text(c, bname, 540, brand ? 238 : 170, c.font, 'center', '#fff', 760);
+    text(c, String(o.sub || '').toUpperCase(), 540, brand ? 286 : 226, `700 30px ${FONT}`, 'center', W ? '#fff' : P.s, 800); noShadow(c);
+    // the player
+    const base = 1180;
+    if (photo) {
+      const [iw, ih] = size(photo); shadow(c, 34, 10, 'rgba(0,0,0,.65)');
+      if (o.photo.def) { const k = Math.min(840 / ih, 820 / iw); c.drawImage(photo, 540 - iw * k / 2, base - ih * k, iw * k, ih * k); }
+      else { noShadow(c); coverTop(c, photo, 190, base - 840, 700, 840); }
+      noShadow(c);
+    }
+    if (tlogo) { shadow(c, 16, 5, 'rgba(0,0,0,.6)'); contain(c, tlogo, 130, 350, 170, 170); noShadow(c); }
+    if (o.rank) { shadow(c, 14, 5, 'rgba(0,0,0,.7)'); text(c, '#' + o.rank, 860, 410, `96px ${SLAB}`, 'center', '#ffd24a', 260); text(c, 'FRAGGER', 860, 476, `700 30px ${FONT}`, 'center', '#fff', 200); noShadow(c); }
+    // name plate
+    const nm = String(o.name).toUpperCase();
+    shadow(c, 20, 10, 'rgba(0,0,0,.6)');
+    if (W) nine(c, plate, 70, 1090, 940, 160, [0, 70, 0, 240], [0, 58, 0, 200]); else if (plate) c.drawImage(plate, 20, 1030, 1040, 290);
+    noShadow(c); shadow(c, 10, 4, 'rgba(0,0,0,.6)');
+    fitText(c, nm, 800, FONT, 96, 34, W ? 620 : 700); text(c, nm, W ? 620 : 540, 1174, c.font, 'center', '#fff', W ? 620 : 700);
+    if (W && flag) c.drawImage(flag, 132, 1140, 96, 64);
+    const tn = String(o.team).toUpperCase(); fitText(c, tn, 700, FONT, 46, 24, 760); const tw = c.measureText(tn).width, fw = flag && !W ? 74 : 0;
+    if (fw) c.drawImage(flag, 540 - (tw + fw) / 2, 1306, 57, 38);
+    text(c, tn, 540 + fw / 2, 1326, c.font, 'center', W ? '#fff' : P.s, 760); noShadow(c);
+    // numbers
+    const S = W ? [150, 80, 70, 80] : [76, 44, 72, 44], D = W ? [60, 36, 30, 36] : [44, 28, 42, 28];
+    o.tiles.slice(0, 4).forEach((t, i) => {
+      const x = 80 + (i % 2) * 470, y = 1374 + (i >> 1) * 196; shadow(c, 18, 8, 'rgba(0,0,0,.55)'); nine(c, frame, x, y, 450, 186, S, D); noShadow(c);
+      shadow(c, 6, 3, 'rgba(0,0,0,.6)'); text(c, String(t[0]), x + 225, y + (W ? 88 : 76), `800 84px ${FONT}`, 'center', '#fff', 380); text(c, t[1], x + 225, y + (W ? 144 : 134), `700 28px ${FONT}`, 'center', W ? '#ffd24a' : P.h, 380); noShadow(c);
+    });
+    if (o.best) { shadow(c, 8, 3, 'rgba(0,0,0,.8)'); text(c, String(o.best).toUpperCase(), 540, 1804, `700 34px ${FONT}`, 'center', '#ffd24a', 860); noShadow(c); }
+    return env.blob(cv);
+  }
+
   function pictures(U, cfg, hist, kind, mid) {
     const ms = hist.matches, one = mid ? ms.find(m => U.mid(m) === mid) : null;
     if (!ms.length || (mid && !one)) return [];
@@ -457,6 +508,6 @@ const Exporter = (() => {
     }
     return out;
   }
-  return { ranking, story, pictures, env };
+  return { ranking, story, player, pictures, env };
 })();
 if (typeof module !== 'undefined') module.exports = Exporter;

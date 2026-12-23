@@ -39,8 +39,9 @@ const U = {
       brand: { pos: 'tr', size: 'm', name: true },
       layout: { rankTop: 270, twoCol: false },
       streamers: [], streamerId: '',                 // streamers: [{id, name, nicks, logo, logo2}]
-      auto: { mvpCard: true, teamElim: true, stealer: true, firstBlood: true, rampage: 4, domination: 7 },
+      auto: { mvpCard: true, records: true, teamElim: true, stealer: true, firstBlood: true, rampage: 4, domination: 7 },
       zoneShowAt: 10,
+      predict: true,                                 // viewers guess the winner of every match (vote.html)
       flow: null, autoFlow: false,                   // broadcast order (ids of U.FLOW_LABELS / 'card:<id>') and auto-advance
       casters: [{ name: '', sub: 'SHARHLOVCHI' }, { name: '', sub: 'SHARHLOVCHI' }],
       cards: []                                      // info cards: prize pool, rewards...  [{id, h1, h2, big, rows:'Label | Value\n...'}]
@@ -62,7 +63,7 @@ const U = {
     c.casters = [0, 1].map(i => Object.assign({ name: '', sub: 'SHARHLOVCHI' }, (c.casters || [])[i]));
     c.flow = (Array.isArray(c.flow) && c.flow.length ? c.flow : U.FLOW_DEF).filter(x => typeof x === 'string');
     c.sched = (Array.isArray(c.sched) ? c.sched : []).filter(x => x && x.id && +x.at).map(x => ({ id: String(x.id), at: +x.at, name: String(x.name || '').slice(0, 40), map: String(x.map || '').toUpperCase().slice(0, 20) })).sort((a, b) => a.at - b.at).slice(0, 60);   // planned games
-    c.autoFlow = !!c.autoFlow;
+    c.autoFlow = !!c.autoFlow; c.predict = c.predict !== false;
     c.sceneSec = c.sceneSec && typeof c.sceneSec === 'object' ? c.sceneSec : {};   // seconds a scene stays before it closes by itself (0 / none: until closed)
     c.theme = U.theme(c.theme);
     c.music = Array.isArray(c.music) ? c.music : [];               // playlist: [{id, name, url}]
@@ -80,7 +81,7 @@ const U = {
     return {
       matchNo: no || 1, map: 'ERANGEL', startedAt: null,
       players: {}, teams: {}, banners: [], log: [], sk: {},          // sk: kills per streamer in this match
-      show: { ranking: true, lower: true, wwcd: false, sound: false, scene: null, sceneTeam: null, sceneTeam2: null, mvp: null, info: null, autoMusic: true, cam: null, poll: null, skSound: true, stinger: true, card: null, split: null, flowI: -1 },
+      show: { ranking: true, lower: true, wwcd: false, sound: false, scene: null, sceneTeam: null, sceneTeam2: null, mvp: null, info: null, autoMusic: true, cam: null, poll: null, skSound: true, stinger: true, card: null, split: null, flowI: -1, qr: null, pilot: null },
       zone: null, _s: 0
     };
   },
@@ -183,6 +184,27 @@ const U = {
     return acc;
   },
   /* Best player from a {pid: stats} map: elims, then damage, then knocks */
+  /* the best result of the finished matches: one player's and one team's kills in a match */
+  records(hist) {
+    let p = 0, t = 0;
+    hist.matches.forEach(m => { Object.values(m.players || {}).forEach(s => { p = Math.max(p, +s.k || 0); }); Object.values(m.teams || {}).forEach(s => { t = Math.max(t, +s.elims || 0); }); });
+    return { player: p, team: t, n: hist.matches.length };
+  },
+  /* how many matches in a row (the newest ones of the stage) this team has won */
+  streak(hist, tid) {
+    let n = 0;
+    for (let i = hist.matches.length - 1; i >= 0 && ((hist.matches[i].teams || {})[tid] || {}).place === 1; i--) n++;
+    return n;
+  },
+  /* end of the tournament: top three (a match point champion goes first), best player, prizes from the prize card */
+  finale(cfg, hist) {
+    const mp = U.matchPoint(cfg, hist), top = U.overall(cfg, hist).filter(r => r.total || r.n);
+    if (mp.champ) top.sort((a, b) => (b.t.id === mp.champ) - (a.t.id === mp.champ));
+    const ix = U.index(cfg), tot = U.playerTotals(cfg, hist, null), pid = U.bestPlayer(tot, ix);
+    const isP = c => /prize|sovrin|mukofot/i.test(c.h1 + ' ' + c.h2), rows = c => String(c.rows || '').split('\n').map(x => x.split('|').map(y => y.trim())).filter(x => x[0]);
+    const card = cfg.cards.find(isP), R = card ? rows(card) : [], place = n => (R.find(x => new RegExp('^#?' + n + "\\s*([-.)]|st|nd|rd|\\s|$)", 'i').test(x[0])) || [])[1] || '';
+    return { top: top.slice(0, 3).map((r, i) => ({ t: r.t, total: r.total, wwcd: r.wwcd, elims: r.elims, prize: place(i + 1) })), mvp: pid && (tot[pid].k || tot[pid].dmg) ? Object.assign({ pid }, tot[pid]) : null, mvpPrize: (R.find(x => /mvp/i.test(x[0])) || [])[1] || '', pool: card ? card.big : '', matches: hist.matches.length };
+  },
   bestPlayer(stats, ix) {
     return Object.keys(stats).filter(id => ix.p[id]).sort((a, b) =>
       ((stats[b].k || 0) - (stats[a].k || 0)) || ((+stats[b].dmg || 0) - (+stats[a].dmg || 0)) || ((stats[b].kn || 0) - (stats[a].kn || 0)))[0] || null;
@@ -191,7 +213,7 @@ const U = {
   publicConfig(cfg) {
     return {
       title: cfg.title, logo: cfg.logo, accent: cfg.accent, theme: cfg.theme, brand: cfg.brand, stages: cfg.stages, stageId: cfg.stageId,
-      points: cfg.points, matchPoint: cfg.matchPoint, archive: !!cfg.archive, sched: cfg.sched,
+      points: cfg.points, matchPoint: cfg.matchPoint, archive: !!cfg.archive, sched: cfg.sched, predict: cfg.predict !== false,
       teams: cfg.teams.map(t => ({ id: t.id, tag: t.tag, name: t.name, flag: t.flag, logo: t.logo, players: t.players.map(p => ({ id: p.id, name: p.name })) }))
     };
   },
@@ -212,7 +234,7 @@ const U = {
     { id: 'b-champion', name: 'Chempion fanfarasi (tayyor)', url: 'music/champion.mp3', builtin: true },
     { id: 'b-intro', name: 'Strim intro (tayyor)', url: 'music/intro.mp3', builtin: true }
   ],
-  DEF_MUSIC_MAP: { champion: 'b-champion', soon: 'b-lobby', break: 'b-lobby', next: 'b-countdown', results: '', overall: '', mvp: '', team: '', map: '', vs: '', flight: '', highlights: '', maprot: '', casters: '', roster: '', split: '', sponsors: '', card: '' },
+  DEF_MUSIC_MAP: { champion: 'b-champion', finale: 'b-champion', soon: 'b-lobby', break: 'b-lobby', next: 'b-countdown', results: '', overall: '', mvp: '', team: '', map: '', vs: '', flight: '', highlights: '', maprot: '', casters: '', roster: '', split: '', sponsors: '', card: '' },
   /* logins without "@" live in Supabase Auth as <login>@pgo.login; people only ever see the login */
   loginEmail(v) { const l = String(v || '').trim().toLowerCase(); return l.includes('@') ? l : l.replace(/\s+/g, '.') + '@pgo.login'; },
   loginName(e) { return String(e || '').replace(/@pgo\.login$/, ''); },
@@ -223,7 +245,7 @@ const U = {
   FLOW_DEF: ['flight', 'game', 'champion', 'highlights', 'finish', 'mvp', 'results', 'overall', 'maprot', 'casters'],
   FLOW_LABELS: {
     flight: '✈ Uchish yo\'li', game: '🎮 O\'yin (jonli reyting)', champion: '🏆 Match chempioni', highlights: '🎞 Highlights (yozuv)', finish: '💾 Matchni yakunlash va saqlash',
-    mvp: '⭐ Match MVP', results: '📋 Match reytingi', overall: '📊 Umumiy reyting', maprot: '🗺 Map Rotation', casters: '🎙 Ikki sharhlovchi', roster: '👥 Team Roster', sponsors: '🤝 Homiylar',
+    mvp: '⭐ Match MVP', results: '📋 Match reytingi', overall: '📊 Umumiy reyting', finale: '🏁 Turnir yakuni (TOP-3)', maprot: '🗺 Map Rotation', casters: '🎙 Ikki sharhlovchi', roster: '👥 Team Roster', sponsors: '🤝 Homiylar',
     split: '↔ Split-screen', stats: '📈 Jonli statistika va prognoz', map: '📍 Xarita (drop)', top: '🔥 Top fraggers', soon: '⏳ Tez orada (sanoq)', next: '⏭ Keyingi match (sanoq)', break: '☕ Tanaffus (sanoq)'
   },
   flowLabel(c, id) { const k = /^card:(.+)$/.exec(id); if (k) { const x = c.cards.find(y => y.id === k[1]); return x ? '🧾 ' + (x.h1 || 'Karta') : null; } return U.FLOW_LABELS[id] || null; },

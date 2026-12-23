@@ -175,6 +175,46 @@ const Store = (() => {
       window.addEventListener('pagehide', () => pc.postMessage({ id, bye: true }));
     },
     /* viewer voting: one vote per device in one poll; the server checks that the poll is open (sql/votes.sql) */
+    /* ---------- captain's form, prediction game, backups in the cloud (closed tables, reached through functions) ---------- */
+    async rpc(fn, args) {
+      connect();
+      try { const { data, error } = await sb.rpc(fn, args); return error ? { error: error.message } : { data }; } catch (e) { return { error: 'Aloqa yo\'q' }; }
+    },
+    /* links of the captains and what they have sent: [{team, k, status, at, data}] or null */
+    async forms(teams) {
+      if (useSb) { const r = await this.rpc('overlay_forms', { r: room, teams: teams || [] }); return r.data || null; }
+      const f = lsGet('forms') || {}; (teams || []).forEach(t => { if (!Object.values(f).some(x => x.team === t)) f['k' + U.uid() + U.uid()] = { team: t, status: 'open', at: '' }; }); lsSet('forms', f);
+      return Object.keys(f).map(k => Object.assign({ k }, f[k], { data: f[k].status === 'sent' ? f[k].data : null }));
+    },
+    async formGet(k) {
+      if (useSb) { const r = await this.rpc('overlay_form_get', { k }); return r.error ? undefined : r.data; }
+      const f = (lsGet('forms') || {})[k]; return f ? { room, team: f.team, status: f.status, data: f.data } : null;
+    },
+    async formSend(k, d) {
+      if (useSb) { const r = await this.rpc('overlay_form_send', { k, d }); return r.error ? 'Yuborilmadi. Internetni tekshirib, qayta urinib ko\'ring' : r.data || null; }
+      const f = lsGet('forms') || {}; if (!f[k]) return 'Havola eskirgan'; Object.assign(f[k], { status: 'sent', at: String(Date.now()), data: d }); lsSet('forms', f); return null;
+    },
+    async formMark(t, s, ver) {
+      if (useSb) { const r = await this.rpc('overlay_form_mark', { r: room, t, s, ver }); return r.error || r.data || null; }
+      const f = lsGet('forms') || {}, x = Object.values(f).find(y => y.team === t); if (!x || x.at !== ver) return 'Sardor yangi ma\'lumot yubordi, qayta ko\'ring'; x.status = s; lsSet('forms', f); return null;
+    },
+    async predict(device, nick, team) {
+      if (useSb) { const r = await this.rpc('overlay_predict', { r: room, d: device, n: nick, t: team }); return r.error ? 'Bashorat yuborilmadi, qayta urinib ko\'ring' : r.data || null; }
+      const m = (await this.predictBoard(device)).match; if (!m) return 'Bu match uchun bashorat yopildi';
+      const v = lsGet('pred') || {}; (v[m] = v[m] || {})[device] = { nick, team }; lsSet('pred', v); return null;
+    },
+    /* {match (open for guesses, or null), count, mine, me: {pos, pts, hits, n}, top: [...]}; undefined: could not be read */
+    async predictBoard(device) {
+      if (useSb) { const r = await this.rpc('overlay_predict_board', { r: room, d: device }); return r.error ? undefined : r.data; }
+      const v = lsGet('pred') || {}, l = lsGet('live') || {}, h = (lsGet('history') || {}).matches || [], c = U.normConfig(lsGet('config')), key = m => (m.sid || 'main') + ':' + m.no, cur = c.stageId + ':' + l.matchNo;
+      const match = c.predict && !l.startedAt && !Object.values(l.players || {}).some(p => p.st === 'd' || p.k) && !h.some(m => key(m) === cur) ? cur : null, sc = {};
+      h.forEach(m => Object.entries(v[key(m)] || {}).forEach(([d, x]) => { const p = (m.teams[x.team] || {}).place, s = sc[d] = sc[d] || { pts: 0, hits: 0, n: 0 }; s.nick = x.nick; s.n++; if (p === 1) { s.hits++; s.pts += 10; } else if (p === 2 || p === 3) s.pts += 3; }));
+      const top = Object.keys(sc).map(d => Object.assign({ me: d === device }, sc[d])).sort((a, b) => b.pts - a.pts || b.hits - a.hits || a.n - b.n); top.forEach((x, i) => { x.pos = i + 1; });
+      return { match, count: Object.keys(v[match] || {}).length, mine: ((v[match] || {})[device] || {}).team || null, me: top.find(x => x.me) || null, top: top.filter(x => x.pts) };
+    },
+    async backups() { if (!useSb) return []; const r = await this.rpc('overlay_backups_list', { r: room }); return r.data || null; },
+    async backupNow() { if (!useSb) return null; const r = await this.rpc('overlay_backup_now', { r: room }); return r.error || r.data || null; },
+    async backupGet(i) { const r = await this.rpc('overlay_backup_get', { r: room, i: +i }); return r.data || null; },
     async vote(poll, device, team) {
       if (!useSb) { const v = lsGet('votes:' + poll) || {}; if (v[device]) return 'Siz allaqachon ovoz bergansiz'; v[device] = team; lsSet('votes:' + poll, v); return null; }
       connect();

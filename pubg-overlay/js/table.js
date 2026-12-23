@@ -70,6 +70,23 @@
       `<div class="roster">${t.players.map(p => `<a href="#player=${encodeURIComponent(p.id)}">${esc(p.name)} · ${(tot[p.id] || {}).k || 0} kill</a>`).join('')}</div>` +
       (ms.length ? `<table><tr><th class="l">Match</th><th>O'rin</th><th>Kill</th><th>Jami</th></tr>${ms.map(x => `<tr class="${x.place === 1 ? 'top' : ''}"><td class="l">${x.m.no} · ${esc(x.m.map || '')} <small>${esc(stageName(x.m.sid))}</small></td><td>${x.place || '-'}</td><td>${x.kills}</td><td class="t">${x.total}</td></tr>`).join('')}</table>` : '<p class="hint">Hali match yo\'q.</p>') + shareBtn;
   }
+  /* the player's own picture for a story: shared from the phone, or saved as a file */
+  async function playerCard(id, btn) {
+    const e = U.index(cfg).p[id]; if (!e || btn.disabled) return;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Tayyorlanyapti…';
+    try {
+      const ms = hist.matches.filter(m => m.players && m.players[id]).map(m => ({ m, s: m.players[id] })), sum = k => ms.reduce((n, x) => n + (+x.s[k] || 0), 0);
+      const tot = U.playerTotals(cfg, hist, null), all = Object.keys(tot).filter(x => U.index(cfg).p[x]).sort((a, b) => tot[b].k - tot[a].k || tot[b].dmg - tot[a].dmg || tot[b].kn - tot[a].kn), rank = all.indexOf(id) + 1;
+      const best = ms.slice().sort((a, b) => (b.s.k || 0) - (a.s.k || 0))[0];
+      const blob = await Exporter.player({ theme: cfg.theme, winter: cfg.theme === 'winter', brand: { logo: cfg.logo, title: cfg.title }, sub: [cfg.stage, ms.length + ' MATCH'].join('  ▪  '), name: e.p.name, photo: U.photo(e.t, e.p), team: e.t.name || U.tag(e.t), tlogo: e.t.logo, flag: U.flagUrl(e.t.flag),
+        rank: rank && rank <= 10 && tot[id].k ? rank : 0, tiles: [[sum('k'), 'KILL'], [Math.round(sum('dmg')), 'DAMAGE'], [sum('kn'), 'NOK'], [ms.length, 'MATCH']], best: best && best.s.k ? `Eng yaxshi match: ${best.s.k} kill${best.m.map ? ' ▪ ' + best.m.map : ''}` : '' });
+      if (!blob) throw new Error('no picture');
+      const name = String(e.p.name).replace(/[^\w-]+/g, '_').slice(0, 40) + '-story.png', f = new File([blob], name, { type: 'image/png' });
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    } catch (x) { alert('Rasm tayyorlanmadi, qayta urinib ko\'ring'); } finally { btn.disabled = false; btn.textContent = label; }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-card]'); if (b) playerCard(b.dataset.card, b); });
   function playerPage(id) {
     const e = U.index(cfg).p[id];
     if (!e) return '<p class="hint">O\'yinchi topilmadi.</p>';
@@ -78,7 +95,7 @@
     return `<div class="prof">${e.t.logo ? `<img src="${esc(e.t.logo)}" alt="">` : ''}<div><h2>${esc(e.p.name)}</h2><a class="pl" href="#team=${encodeURIComponent(e.t.id)}">${flag(e.t)} ${esc(e.t.name || U.tag(e.t))} ›</a></div></div>` +
       tiles([['Kill', sum('k')], ['Nok', sum('kn')], ['Damage', Math.round(sum('dmg'))], ['Match', ms.length], ['Eng ko\'p kill', Math.max(0, ...ms.map(x => x.s.k || 0))], ['O\'rtacha yashash', surv.length ? U.mmss(surv.reduce((n, x) => n + x.s.surv, 0) / surv.length) : '-']]) +
       chart(ms.map(x => x.s.k || 0), 'Matchlardagi kill') +
-      (ms.length ? `<table><tr><th class="l">Match</th><th>Kill</th><th>Nok</th><th>Damage</th></tr>${ms.map(x => `<tr><td class="l">${x.m.no} · ${esc(x.m.map || '')} <small>${esc(stageName(x.m.sid))}</small></td><td>${x.s.k || 0}</td><td>${x.s.kn || 0}</td><td>${Math.round(+x.s.dmg || 0)}</td></tr>`).join('')}</table>` : '<p class="hint">Hali match yo\'q.</p>') + shareBtn;
+      (ms.length ? `<table><tr><th class="l">Match</th><th>Kill</th><th>Nok</th><th>Damage</th></tr>${ms.map(x => `<tr><td class="l">${x.m.no} · ${esc(x.m.map || '')} <small>${esc(stageName(x.m.sid))}</small></td><td>${x.s.k || 0}</td><td>${x.s.kn || 0}</td><td>${Math.round(+x.s.dmg || 0)}</td></tr>`).join('')}</table><p><button class="share main" data-card="${esc(id)}">📸 Story uchun kartamni olish</button></p>` : '<p class="hint">Hali match yo\'q.</p>') + shareBtn;
   }
   function playersTab() {
     const tot = U.playerTotals(cfg, hist, null), ix = U.index(cfg);
