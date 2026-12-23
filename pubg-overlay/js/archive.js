@@ -20,7 +20,7 @@
     return a.data.map(x => ({ room: x.room, pub: x.data, history: h[x.room] }));
   }
   function show(list) {
-    document.documentElement.classList.toggle('winter', !!list[0] && (list[0].pub || {}).theme === 'winter');   // look of the latest tournament
+    U.setTheme(list[0] && (list[0].pub || {}).theme);   // look of the latest tournament
     const best = {}, rec = (k, v, who, where) => { if (v > 0 && (!best[k] || v > best[k].v)) best[k] = { v, who, where }; };
     const cards = list.map(x => {
       const cfg = U.normConfig(x.pub), hist = U.normHist(x.history), ix = U.index(cfg);

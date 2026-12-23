@@ -47,10 +47,11 @@
   const pips = pl => `<div class="pips">${pl.map(p => `<i class="${p.st === 'd' ? '' : p.st === 'k' ? 'k' : 'a'}"></i>`).join('')}</div>`;
 
   /* Accent colour and the shades derived from it (computed here so old OBS browsers need no modern CSS) */
-  const winter = () => (new URLSearchParams(location.search).get('theme') || cfg.theme) === 'winter';
+  const theme = () => U.theme(q.get('theme') || cfg.theme), winter = () => theme() === 'winter';
+  const ACC = { winter: '2a78c8', gold: 'b98014', neon: 'b81fb0' };
   function applyTheme() {
-    document.documentElement.classList.toggle('winter', winter());
-    let hex = winter() ? '2a78c8' : (/^#?([0-9a-f]{6})$/i.exec(cfg.accent || '') || [0, 'd0142c'])[1].toLowerCase();
+    U.setTheme(theme());
+    let hex = ACC[theme()] || (/^#?([0-9a-f]{6})$/i.exec(cfg.accent || '') || [0, 'd0142c'])[1].toLowerCase();
     if (hex === 'ff6a1a') hex = 'd0142c';                     // the old default colour
     const n = parseInt(hex, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     const mix = k => `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`;
@@ -316,7 +317,7 @@
   let forceClean = false;
   const plate = () => !cfg.bg && !forceClean && !winter();
   function backdrop(kind) {
-    const w = winter(), file = w ? (kind === 'wait' ? 'img/winter/bg-wait.webp' : 'img/winter/bg-blur2.webp') : 'img/bg-' + (kind === 'wait' ? 'clean' : kind) + '.webp';
+    const w = winter(), file = w ? (kind === 'wait' ? 'img/winter/bg-wait.webp' : 'img/winter/bg-blur2.webp') : U.artFile(theme(), 'bg-' + (kind === 'wait' ? 'clean' : kind));
     return `<div class="bg${w && kind !== 'wait' ? ' wblur' : ''}" style="background-image:url('${cfg.bg && !w ? esc(cfg.bg) : file}')"></div>`;
   }
   /* Tournament logo + name: position, size and name visibility are chosen in the admin settings */
@@ -353,7 +354,7 @@
     const ph = t.players.map(p => U.photo(t, p));
     const mid = Math.floor((ph.length - 1) / 2);
     return `<div class="hero"><div class="ppl">${ph.length ? ph.map((p, i) => `<img class="${p.def ? 'def' : ''}" src="${esc(p.src)}" style="z-index:${10 - Math.abs(i - mid)};height:${100 - Math.abs(i - mid) * 9}%">`).join('') : logo(t)}</div>` +
-      `${plate() ? '<img class="rib" src="img/ribbon.png" alt="">' : ''}<div class="hb lq"><b>${esc(label)}</b>${flag(t)}<span>${esc(t.name || U.tag(t))}</span></div>${extra || ''}</div>`;
+      `${plate() ? `<img class="rib" src="${U.artFile(theme(), 'ribbon')}" alt="">` : ''}<div class="hb lq"><b>${esc(label)}</b>${flag(t)}<span>${esc(t.name || U.tag(t))}</span></div>${extra || ''}</div>`;
   }
   function table(list, cols, moves, mp, off) {
     off = off || 0;
@@ -558,10 +559,11 @@
   }
   /* Scenes with "windows": the artwork is drawn around holes, the game / cameras of OBS show through them */
   const WIN = { hl: [[300, 110, 1440, 810]], cas: [[110, 215, 830, 467], [980, 215, 830, 467]], fl: [[60, 300, 700, 394]], sp: [[50, 250, 900, 506], [970, 250, 900, 506]], side: [[900, 250, 940, 529]] };
+  const COVER = { red: ['#2a060d', '#14040a', '#0a0205'], gold: ['#3a2606', '#171006', '#0b0703'], neon: ['#0b2350', '#150a38', '#2c0838'] };
   function winFrame(cls, holes, inner, head) {
     const d = 'M0 0H1920V1080H0Z' + holes.map(h => `M${h[0]} ${h[1]}h${h[2]}v${h[3]}h${-h[2]}Z`).join('');
     const spons = ticker(), bb = brandHtml('bottom');
-    return `<div class="sc win ${cls}" data-holes="${holes.join('|')}"><svg class="cov" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a060d"/><stop offset=".55" stop-color="#14040a"/><stop offset="1" stop-color="#0a0205"/></linearGradient></defs><path fill="url(#wg)" fill-rule="evenodd" d="${d}"/></svg>` +
+    return `<div class="sc win ${cls}" data-holes="${holes.join('|')}"><svg class="cov" viewBox="0 0 1920 1080" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1">${(COVER[theme()] || COVER.red).map((x, i) => `<stop offset="${[0, .55, 1][i]}" stop-color="${x}"/>`).join('')}</linearGradient></defs><path fill="url(#wg)" fill-rule="evenodd" d="${d}"/></svg>` +
       holes.map(h => `<div class="hf" style="left:${h[0]}px;top:${h[1]}px;width:${h[2]}px;height:${h[3]}px"></div>`).join('') + brandHtml('top') + (head || '') + inner +
       (spons || bb ? `<div class="spons">${bb}${spons}</div>` : '') + (cls === 'hl' ? '' : mascot()) + '</div>';
   }
@@ -594,8 +596,9 @@
     }
     drawScene();
   }
-  /* falling snow over the fullscreen scenes of the winter theme (a light canvas, stopped when not needed) */
+  /* small moving lights over the fullscreen scenes: snow (winter), rising gold dust, neon sparks. A light canvas, stopped when not needed */
   let snowRun = false;
+  const DUST = { gold: ['#ffe9a8', '#ffc94a', '#fff6d8'], neon: ['#3fe8ff', '#ff5ed8', '#a78bff'] };
   function snowOn(on) {
     const c = $('snowfx'); c.style.display = on ? 'block' : 'none';
     if (!on || snowRun) return;
@@ -607,6 +610,13 @@
       requestAnimationFrame(loop);
       if (t - last < 33) return; last = t;
       x.clearRect(0, 0, 1920, 1080); x.fillStyle = 'rgba(255,255,255,.85)';
+      const D = DUST[theme()];
+      if (D) {
+        F.forEach((f, i) => { if (i > 70) return; f.y -= f.s * .7; f.x += Math.sin(t / 1400 + f.w) * .5; if (f.y < -10) { f.y = 1090; f.x = Math.random() * 1920; }
+          x.globalAlpha = .25 + .65 * Math.abs(Math.sin(t / 700 + f.w * 3)); x.fillStyle = D[i % 3];
+          if (D === DUST.neon) x.fillRect(f.x, f.y, 2.5, 6 + f.r * 5); else { x.beginPath(); x.arc(f.x, f.y, f.r * .9, 0, 7); x.fill(); } });
+        x.globalAlpha = 1; return;
+      }
       F.forEach(f => { f.y += f.s; f.x += Math.sin(t / 1000 + f.w) * .6; if (f.y > 1090) { f.y = -10; f.x = Math.random() * 1920; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); });
     })(0);
   }
@@ -624,7 +634,7 @@
     el.classList.toggle('on', !!html);
     el.querySelectorAll('.tk').forEach(t => { if (!t.style.animationDelay) t.style.animationDelay = -(Date.now() / 1000 % parseFloat(t.style.animationDuration)) + 's'; });   // goes on from the same place when the scene is redrawn
     fitNames(el);
-    snowOn(winter() && !!html);
+    snowOn(theme() !== 'red' && !!html && (winter() || !el.querySelector('.sc.win')));   // no dust over the game / cameras
     if (redrawn && html && winter()) placeSpons(el);          // also after a redraw of the same scene: new elements have lost their place
     if (!same) settle();
   }

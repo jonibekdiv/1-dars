@@ -14,6 +14,14 @@ const Exporter = (() => {
     blob: cv => new Promise(res => { try { cv.toBlob(res, 'image/png'); } catch (e) { res(null); } })
   };
   const load = src => env.load(src);
+  /* colours of the liquid artwork: red, and its gold and neon versions */
+  const PAL = {
+    red: { a: '#ff4a5e', b: '#d0142c', c: '#810c1b', d: '#4c0610', e: 'rgba(120,10,25,.75)', f: 'rgba(224,24,48,.55)', f0: 'rgba(224,24,48,0)', s: '#ffd0d6', h: '#ffb9c1' },
+    gold: { a: '#ffe08a', b: '#c98f1e', c: '#7a4f08', d: '#3b2604', e: 'rgba(120,80,10,.75)', f: 'rgba(230,165,40,.5)', f0: 'rgba(230,165,40,0)', s: '#ffe7b0', h: '#ffe08a' },
+    neon: { a: '#38d8ff', b: '#7a3df0', c: '#c01fa6', d: '#1b0a4a', e: 'rgba(70,20,140,.75)', f: 'rgba(110,60,255,.5)', f0: 'rgba(110,60,255,0)', s: '#bdf6ff', h: '#9ff3ff' }
+  };
+  let P = PAL.red;
+  const art = (theme, name) => theme === 'gold' || theme === 'neon' ? `img/${theme}/${name}.webp` : 'img/' + name + (/^bg/.test(name) ? '.webp' : '.png');
   const FONT = "'Barlow Condensed', 'Arial Narrow', sans-serif", NAMEF = "'Saira Extra Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif", SLAB = "'Alfa Slab One', Rockwell, Georgia, serif";
   function contain(c, im, x, y, w, h) {
     if (!im) return;
@@ -38,19 +46,19 @@ const Exporter = (() => {
     const r = Math.min(10, h / 2);
     const body = () => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
     const g = c.createLinearGradient(0, y, 0, y + h);
-    if (W) { g.addColorStop(0, '#8fd3ff'); g.addColorStop(.46, '#2a78c8'); g.addColorStop(1, '#123c6e'); } else { g.addColorStop(0, '#ff4a5e'); g.addColorStop(.46, '#d0142c'); g.addColorStop(1, '#810c1b'); }
+    if (W) { g.addColorStop(0, '#8fd3ff'); g.addColorStop(.46, '#2a78c8'); g.addColorStop(1, '#123c6e'); } else { g.addColorStop(0, P.a); g.addColorStop(.46, P.b); g.addColorStop(1, P.c); }
     c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 12; c.shadowOffsetY = 4;
     c.fillStyle = g; body(); c.fill(); c.shadowColor = 'transparent';
     // drips: a neck that widens into a rounded tip, plus a separate falling drop
     const n = W ? 0 : Math.max(3, Math.round(w / 110));   // winter: a clean ice bar, no drips
     for (let i = 0; i < n; i++) {
       const cx = x + w * (.07 + .86 * (i + .15 + rnd() * .7) / n), dw = 10 + rnd() * 9, dh = 12 + rnd() * 22, top = y + h - 3;
-      const dg = c.createLinearGradient(cx - dw / 2, 0, cx + dw / 2, 0); dg.addColorStop(0, '#810c1b'); dg.addColorStop(.4, '#d0142c'); dg.addColorStop(1, '#4c0610');
+      const dg = c.createLinearGradient(cx - dw / 2, 0, cx + dw / 2, 0); dg.addColorStop(0, P.c); dg.addColorStop(.4, P.b); dg.addColorStop(1, P.d);
       c.fillStyle = dg; c.beginPath();
       c.moveTo(cx - dw * .9, top); c.quadraticCurveTo(cx - dw * .35, top + 2, cx - dw * .32, top + dh * .55);
       c.quadraticCurveTo(cx - dw * .52, top + dh, cx, top + dh); c.quadraticCurveTo(cx + dw * .52, top + dh, cx + dw * .32, top + dh * .55);
       c.quadraticCurveTo(cx + dw * .35, top + 2, cx + dw * .9, top); c.closePath(); c.fill();
-      if (rnd() > .45) { const dy = top + dh + 6 + rnd() * 16, rr = dw * .3; const rg = c.createRadialGradient(cx - rr * .3, dy - rr * .3, 1, cx, dy, rr * 1.2); rg.addColorStop(0, '#ff4a5e'); rg.addColorStop(1, '#4c0610'); c.fillStyle = rg; c.beginPath(); c.ellipse(cx, dy, rr, rr * 1.2, 0, 0, Math.PI * 2); c.fill(); }
+      if (rnd() > .45) { const dy = top + dh + 6 + rnd() * 16, rr = dw * .3; const rg = c.createRadialGradient(cx - rr * .3, dy - rr * .3, 1, cx, dy, rr * 1.2); rg.addColorStop(0, P.a); rg.addColorStop(1, P.d); c.fillStyle = rg; c.beginPath(); c.ellipse(cx, dy, rr, rr * 1.2, 0, 0, Math.PI * 2); c.fill(); }
     }
     // gloss + sheen
     const gl = c.createLinearGradient(0, y, 0, y + h * .5); gl.addColorStop(0, 'rgba(255,255,255,.5)'); gl.addColorStop(1, 'rgba(255,255,255,.04)');
@@ -61,12 +69,13 @@ const Exporter = (() => {
   }
 
   async function ranking(o) {
+    P = PAL[o.theme] || PAL.red;
     if (o.winter && !o.bg) return winter(o);
     await env.fonts([`82px ${SLAB}`, `600 30px ${FONT}`, `700 40px ${FONT}`, `800 40px ${FONT}`, `700 40px ${NAMEF}`]);
     const cv = env.canvas(1920, 1080);
     const c = cv.getContext('2d');
     const own = !!o.bg, W = !!o.winter;
-    const [bg, ribbon, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? 'img/winter/bg-blur2.webp' : 'img/bg-rank.webp')), load(own || W ? '' : 'img/ribbon.png'), load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
+    const [bg, ribbon, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? 'img/winter/bg-blur2.webp' : art(o.theme, 'bg-rank'))), load(own || W ? '' : art(o.theme, 'ribbon')), load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
     const phs = o.hero.photos.slice(0, 5).map(p => typeof p === 'string' ? { src: p, def: false } : p);
     const photos = (await Promise.all(phs.map(p => load(p.src)))).map((im, i) => im && { im, def: phs[i].def }).filter(Boolean);
     const sponsors = (await Promise.all(o.sponsors.slice(0, 6).map(load))).filter(Boolean);
@@ -101,7 +110,7 @@ const Exporter = (() => {
 
     // leading team
     const hx = 174, hy = 242, hw = 862, hh = 657;
-    if (own) { c.shadowColor = 'transparent'; const g = c.createLinearGradient(0, hy, 0, hy + hh); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(1, W ? 'rgba(18,60,110,.75)' : 'rgba(120,10,25,.75)'); c.fillStyle = g; c.fillRect(hx, hy, hw, hh); c.shadowColor = 'rgba(0,0,0,.55)'; }
+    if (own) { c.shadowColor = 'transparent'; const g = c.createLinearGradient(0, hy, 0, hy + hh); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(1, W ? 'rgba(18,60,110,.75)' : P.e); c.fillStyle = g; c.fillRect(hx, hy, hw, hh); c.shadowColor = 'rgba(0,0,0,.55)'; }
     c.save(); c.beginPath(); c.rect(hx, hy, hw, hh); c.clip();
     if (photos.length) {
       const n = photos.length, mid = Math.floor((n - 1) / 2), w = hw * (n === 1 ? .52 : .30), step = w * .70, total = step * (n - 1) + w, x0 = hx + (hw - total) / 2;
@@ -111,13 +120,13 @@ const Exporter = (() => {
         else coverTop(c, p.im, x0 + i * step, hy + hh - h, w, h); });
     } else if (hlogo) contain(c, hlogo, hx + hw * .2, hy + 40, hw * .6, hh * .62);
     else if (o.hero.tag) {
-      const pnl = await load('img/panel.png');
+      const pnl = await load(art(o.theme, 'panel'));
       if (pnl) c.drawImage(pnl, hx + hw / 2 - 190, hy + 40, 380, 300);
       text(c, String(o.hero.tag).toUpperCase(), hx + hw / 2, hy + 192, `800 120px ${FONT}`, 'center', '#fff', 320);
     }
     c.restore();
     if (ribbon) c.drawImage(ribbon, 315, 705, 605, 213);
-    else { const g = c.createLinearGradient(315, 0, 920, 0); if (W) { g.addColorStop(0, '#8fd3ff'); g.addColorStop(.4, '#2a78c8'); g.addColorStop(1, '#123c6e'); } else { g.addColorStop(0, '#ff4a5e'); g.addColorStop(.4, '#d0142c'); g.addColorStop(1, '#810c1b'); } c.fillStyle = g; c.fillRect(330, 752, 580, 110); }
+    else { const g = c.createLinearGradient(315, 0, 920, 0); if (W) { g.addColorStop(0, '#8fd3ff'); g.addColorStop(.4, '#2a78c8'); g.addColorStop(1, '#123c6e'); } else { g.addColorStop(0, P.a); g.addColorStop(.4, P.b); g.addColorStop(1, P.c); } c.fillStyle = g; c.fillRect(330, 752, 580, 110); }
     // "#1 | flag NAME" centred on the ribbon
     c.font = `700 54px ${NAMEF}`; const nameW = Math.min(360, c.measureText(o.hero.name.toUpperCase()).width);
     const tot = 96 + 24 + (hflag ? 60 + 18 : 0) + nameW; let x = 618 - tot / 2;
@@ -143,7 +152,7 @@ const Exporter = (() => {
       if (r.mark && (i > 0 || o.first === false)) { c.save(); c.shadowColor = 'transparent'; c.fillStyle = r.mark === 'champ' ? 'rgba(255,210,74,.28)' : 'rgba(255,210,74,.13)'; c.fillRect(tx, y + 1, tw, th - 2); c.restore(); }
       if (r.mv !== null) {
         c.save(); c.shadowColor = 'transparent';
-        if (r.mv > 0) { c.fillStyle = '#ff4a5e'; c.beginPath(); c.moveTo(col.mv - 8, cy + 6); c.lineTo(col.mv + 8, cy + 6); c.lineTo(col.mv, cy - 7); c.fill(); }
+        if (r.mv > 0) { c.fillStyle = P.a; c.beginPath(); c.moveTo(col.mv - 8, cy + 6); c.lineTo(col.mv + 8, cy + 6); c.lineTo(col.mv, cy - 7); c.fill(); }
         else if (r.mv < 0) { c.fillStyle = '#9aa0aa'; c.beginPath(); c.moveTo(col.mv - 8, cy - 6); c.lineTo(col.mv + 8, cy - 6); c.lineTo(col.mv, cy + 7); c.fill(); }
         else { c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(col.mv - 8, cy - 1, 16, 3); }
         c.restore();
@@ -317,10 +326,11 @@ const Exporter = (() => {
   /* A vertical 1080x1920 picture for Instagram / Telegram stories, from the same data as the wide one and with the same artwork.
      Instagram covers the top and bottom edges with its own buttons, so everything important stays between y=90 and y=1840. */
   async function story(o) {
+    P = PAL[o.theme] || PAL.red;
     const W = !!o.winter, CIN = W ? `'Cinzel Decorative', ${SLAB}` : SLAB, I = 'img/winter/';
     await env.fonts([`900 80px 'Cinzel Decorative'`, `82px ${SLAB}`, `600 30px ${FONT}`, `800 40px ${FONT}`, `700 40px ${NAMEF}`]);
     const cv = env.canvas(1080, 1920), c = cv.getContext('2d'), rows = o.rows.slice(0, 16);
-    const [bg, frame, plate, ice, dragon, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? I + 'bg-blur.webp' : 'img/bg-clean.webp')), load(W ? I + 'stpw.webp' : 'img/panel.png'), load(W ? I + 'plate.webp' : 'img/ribbon.png'),
+    const [bg, frame, plate, ice, dragon, brand, hflag, hlogo] = await Promise.all([load(o.bg || (W ? I + 'bg-blur.webp' : art(o.theme, 'bg-clean'))), load(W ? I + 'stpw.webp' : art(o.theme, 'panel')), load(W ? I + 'plate.webp' : art(o.theme, 'ribbon')),
       W ? load(I + 'icicles2.webp') : null, W ? load(I + 'dragon.webp') : null, load(o.brand.logo), load(o.hero.flag), load(o.hero.logo)]);
     const phs = (o.hero.photos || []).slice(0, 4).map(p => typeof p === 'string' ? { src: p, def: false } : p);
     const photos = (await Promise.all(phs.map(p => load(p.src)))).map((im, i) => im && { im, def: phs[i].def }).filter(Boolean);
@@ -338,7 +348,7 @@ const Exporter = (() => {
       let k = 77; const rnd = () => (k = (Math.imul(k, 1103515245) + 12345) >>> 0) / 4294967296;
       c.fillStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 130; i++) { const x = rnd() * 1080, y = rnd() * 1920, r = 1 + rnd() * 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
     } else {                                                    // warm glow behind the leader
-      const g = c.createRadialGradient(540, 560, 40, 540, 560, 520); g.addColorStop(0, 'rgba(224,24,48,.55)'); g.addColorStop(1, 'rgba(224,24,48,0)'); c.fillStyle = g; c.fillRect(0, 40, 1080, 1040);
+      const g = c.createRadialGradient(540, 560, 40, 540, 560, 520); g.addColorStop(0, P.f); g.addColorStop(1, P.f0); c.fillStyle = g; c.fillRect(0, 40, 1080, 1040);
     }
 
     // tournament, title
@@ -354,7 +364,7 @@ const Exporter = (() => {
       const g = c.createLinearGradient(0, 262 - ts * .45, 0, 262 + ts * .45); [[0, '#fff'], [.45, '#d7f3ff'], [.62, '#7cc7f0'], [1, '#eaf8ff']].forEach(q => g.addColorStop(q[0], q[1]));
       shadow(c, 18, 0, 'rgba(120,210,255,.8)'); c.fillStyle = g; c.fillText(title, 540, 262); shadow(c, 0, 3, '#0a1e38'); c.fillText(title, 540, 262);
     } else { shadow(c, 20, 6, 'rgba(0,0,0,.7)'); c.fillStyle = '#fff'; c.fillText(title, 540, 262); }
-    shadow(c, 8, 2, 'rgba(0,0,0,.8)'); text(c, o.sub.filter(Boolean).join('  ▪  '), 540, 334, `700 34px ${FONT}`, 'center', W ? '#a8e6ff' : '#ffd0d6', 860); noShadow(c);
+    shadow(c, 8, 2, 'rgba(0,0,0,.8)'); text(c, o.sub.filter(Boolean).join('  ▪  '), 540, 334, `700 34px ${FONT}`, 'center', W ? '#a8e6ff' : P.s, 860); noShadow(c);
 
     // the leader stands behind the ribbon / ice plate
     const base = 772;
@@ -390,7 +400,7 @@ const Exporter = (() => {
     shadow(c, 24, 14, 'rgba(0,0,0,.6)'); nine(c, frame, 50, ty, 980, th, S, D); noShadow(c);
     if (ice) { const [iw, ih] = size(ice), h = 56, w = iw * h / ih; c.save(); c.beginPath(); c.rect(66, ty + th - 5, 948, h); c.clip(); for (let x = 66; x < 1014; x += w) c.drawImage(ice, x, ty + th - 5, w, h); c.restore(); }
     const heads = o.heads || ['WWCD', 'PLACE', 'ELIMS', 'TOTAL'], byTeam = rows.some(r => r.team), at = byTeam ? [630, 752, 852, 950] : [652, 758, 858, 952], fs = Math.min(42, Math.round(rh * .62)), hy = ty + (W ? 42 : 40);
-    const short = h => ({ 'PLACE PTS.': 'PLACE', 'ELIMS.': 'ELIMS', 'TOTAL PTS.': 'TOTAL' }[h] || h), hc = W ? '#ffd24a' : '#ffb9c1', nameX = 250, nameW = at[0] - (byTeam ? 78 : 48) - nameX;
+    const short = h => ({ 'PLACE PTS.': 'PLACE', 'ELIMS.': 'ELIMS', 'TOTAL PTS.': 'TOTAL' }[h] || h), hc = W ? '#ffd24a' : P.h, nameX = 250, nameW = at[0] - (byTeam ? 78 : 48) - nameX;
     text(c, o.nameHead || 'TEAMS', nameX, hy, `700 24px ${FONT}`, 'left', hc); heads.forEach((h, i) => text(c, short(h), at[i], hy, `700 22px ${FONT}`, 'center', hc, 96));
     let y = ty + headH;
     if (o.note) { text(c, o.note, 540, y + 16, `700 26px ${FONT}`, 'center', '#ffd24a', 860); y += noteH; }
@@ -419,7 +429,7 @@ const Exporter = (() => {
     const ms = hist.matches, one = mid ? ms.find(m => U.mid(m) === mid) : null;
     if (!ms.length || (mid && !one)) return [];
     const last = one || ms[ms.length - 1], overall = kind === 'overall';
-    const base = { winter: cfg.theme === 'winter', brand: { logo: cfg.logo, title: cfg.title, pos: cfg.brand.pos, size: cfg.brand.size, name: cfg.brand.name }, sponsors: cfg.sponsors, bg: cfg.bg };
+    const base = { theme: cfg.theme, winter: cfg.theme === 'winter', brand: { logo: cfg.logo, title: cfg.title, pos: cfg.brand.pos, size: cfg.brand.size, name: cfg.brand.name }, sponsors: cfg.sponsors, bg: cfg.bg };
     if (kind === 'frag') {
       const ix = U.index(cfg), tot = U.playerTotals(cfg, one ? { matches: [one] } : hist, null);
       const ids = Object.keys(tot).filter(id => ix.p[id] && (tot[id].k || tot[id].dmg || tot[id].kn)).sort((a, b) => (tot[b].k - tot[a].k) || (tot[b].dmg - tot[a].dmg) || (tot[b].kn - tot[a].kn)).slice(0, 10);

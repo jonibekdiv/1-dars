@@ -129,3 +129,20 @@ main .hint { color: #fff; opacity: .9; text-shadow: 0 1px 5px #000; }
 @keyframes tsheen { 0% { transform: translateX(-100%); } 35%, 100% { transform: translateX(100%); } }
 @media (max-width: 480px) { #tabs button { font-size: 15px; letter-spacing: .03em; padding: 11px 6px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- themes "gold" and "neon" (same switch as the overlay) ---------- */
+.gold { --acc: #b98014; --bg: #120d06; --p: #231a0c; --ln: rgba(255, 214, 120, .2); --tx: #fff8e6; --mu: #d9c394; }
+.neon { --acc: #a826c4; --bg: #0a0720; --p: #17103c; --ln: rgba(130, 200, 255, .22); --tx: #f2f0ff; --mu: #b3b4ea; }
+.gold body { background: var(--bg); } .neon body { background: var(--bg); }
+.gold body::before { background: linear-gradient(rgba(16, 10, 2, .35), rgba(12, 8, 2, .78)), url('../img/gold/bg-clean.webp') 100% 0 / cover; }
+.neon body::before { background: linear-gradient(rgba(8, 5, 30, .3), rgba(8, 5, 30, .74)), url('../img/neon/bg-clean.webp') 100% 0 / cover; }
+.gold header { background: rgba(18, 13, 6, .94); border-bottom-color: #ffd24a; } .neon header { background: rgba(10, 7, 32, .94); border-bottom-color: #3fe8ff; }
+.gold #brand b { background: linear-gradient(180deg, #fffbe9, #ffcf5a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.neon #brand b { background: linear-gradient(100deg, #7df3ff, #ff8be4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gold #tabs button.on, .gold tr.top td.n, .gold .share { background: linear-gradient(180deg, #f3c34b, #a66f0e); color: #1c1203; }
+.neon #tabs button.on, .neon tr.top td.n, .neon .share { background: linear-gradient(100deg, #1688c9, #a826c4); }
+.gold .vl button, .gold .tiles div, .gold .chart, .gold .roster a, .gold .prof { background: rgba(38, 26, 8, .8); border-color: rgba(255, 214, 120, .4); box-shadow: inset 0 0 0 1px rgba(255, 214, 120, .28); }
+.neon .vl button, .neon .tiles div, .neon .chart, .neon .roster a, .neon .prof { background: rgba(24, 14, 66, .8); border-color: rgba(120, 220, 255, .4); box-shadow: inset 0 0 0 1px rgba(120, 220, 255, .3); }
+.gold .vl i { background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 48%), linear-gradient(180deg, #d39a2a, #7a4f08); } .neon .vl i { background: linear-gradient(100deg, #1688c9, #a826c4); }
+.gold .next { background: linear-gradient(100deg, rgba(150, 100, 14, .92), rgba(38, 26, 8, .92)); box-shadow: inset 0 0 0 1px rgba(255, 224, 140, .55); } .neon .next { background: linear-gradient(100deg, rgba(18, 110, 170, .92), rgba(110, 22, 140, .92)); box-shadow: inset 0 0 0 1px rgba(140, 230, 255, .55); }
+.gold .pod a { background: linear-gradient(180deg, rgba(92, 62, 12, .94), rgba(24, 16, 5, .95)); } .neon .pod a { background: linear-gradient(180deg, rgba(58, 30, 130, .94), rgba(14, 8, 44, .95)); }

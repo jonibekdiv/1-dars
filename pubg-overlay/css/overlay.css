@@ -7,6 +7,7 @@
   --line: rgba(255, 255, 255, .13);
   --txt: #ffffff; --mut: #e3b5bb;
   --ok: #37d67a; --bad: #ff4b4b;
+  --im-panel: url('../img/panel.png'); --im-ribbon: url('../img/ribbon.png');
   --rh: 32px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --panel: linear-gradient(150deg, var(--acc-d), var(--acc-dd) 55%, var(--acc-k));
@@ -333,7 +334,7 @@ img { display: block; object-fit: contain; }
 #rank::before, .wc::before, #zone::before, .te::before, #base::before, .bn::before, .lq::before {
   content: ''; position: absolute; z-index: -1; left: -12px; right: -12px; top: -15px; bottom: -13px;
   border-style: solid; border-width: 30px 22px 28px 22px; border-radius: 0;
-  border-image: url('../img/panel.png') 76 44 72 44 fill stretch;
+  border-image: var(--im-panel) 76 44 72 44 fill stretch;
   background: none; box-shadow: none; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55));
 }
 .glossy { background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 48%), linear-gradient(100deg, var(--acc-l), var(--acc) 40%, var(--acc-d)); }
@@ -385,7 +386,7 @@ img { display: block; object-fit: contain; }
 
 /* --- scene panels: same frame, the "#1 / WWCD" label uses the liquid ribbon --- */
 .lq::before { left: -14px; right: -14px; top: -17px; bottom: -15px; }
-.hb::before { border: 0; border-image: none; background: url('../img/ribbon.png') center / 100% 100% no-repeat; left: -46px; right: -46px; top: -34px; bottom: -36px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .5)); }
+.hb::before { border: 0; border-image: none; background: var(--im-ribbon) center / 100% 100% no-repeat; left: -46px; right: -46px; top: -34px; bottom: -36px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .5)); }
 .sc.plate .hb::before { display: none; }
 .pc .ph { border-radius: 12px 12px 0 0; }
 
@@ -422,7 +423,7 @@ img { display: block; object-fit: contain; }
 
 /* a team without a logo: its tag on a piece of the liquid panel instead of a flat grey box */
 .hero .ppl .nolg, .champ .bd .nolg, .cards .side .nolg, .vt .nolg, .mv1 .ph .nolg {
-  background: url('../img/panel.png') center / 100% 100% no-repeat; border: 0; border-radius: 0;
+  background: var(--im-panel) center / 100% 100% no-repeat; border: 0; border-radius: 0;
   text-shadow: 0 4px 16px rgba(0, 0, 0, .6); letter-spacing: .02em; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .5)); }
 .hero .ppl .nolg { width: 380px; height: 300px; font-size: 120px; margin: 40px auto auto; }
 
@@ -558,7 +559,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #cam .cf { position: absolute; inset: 0; isolation: isolate; }
 #cam .cf::before {                                   /* the glossy frame sits outside the picture, nothing covers the face */
   content: ''; position: absolute; z-index: -1; left: -22px; right: -22px; top: -30px; bottom: -28px;
-  border-style: solid; border-width: 30px 22px 28px 22px; border-image: url('../img/panel.png') 76 44 72 44 stretch;
+  border-style: solid; border-width: 30px 22px 28px 22px; border-image: var(--im-panel) 76 44 72 44 stretch;
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .55));
 }
 #cam .cf::after { content: ''; position: absolute; inset: 0; border-radius: 4px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18), inset 0 0 26px rgba(0, 0, 0, .45); }
@@ -1348,13 +1349,13 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #mvpc { position: absolute; left: 44px; top: 652px; width: 640px; height: 270px; isolation: isolate; color: #fff; font-family: 'Barlow Condensed', sans-serif; transition: transform .6s cubic-bezier(.2, 1.1, .3, 1), opacity .5s; }
 #mvpc.hide { transform: translateX(-760px); opacity: 0; }
 #mvpc::before, #poll::before, .partners > div::before { content: ''; position: absolute; z-index: -2; inset: -14px -14px -16px; border-style: solid; border-color: transparent; border-width: 34px 26px 32px 26px;
-  border-image: url('../img/panel.png') 76 44 72 44 fill stretch; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .6)); }
+  border-image: var(--im-panel) 76 44 72 44 fill stretch; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .6)); }
 #mvpc .ph { position: absolute; left: 4px; bottom: 2px; width: 236px; height: 330px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 #mvpc .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 #mvpc .ph img.def { object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
 #mvpc .in { position: absolute; left: 236px; right: 14px; top: 8px; bottom: 12px; min-width: 0; }
 #mvpc small { display: block; font-size: 24px; font-weight: 700; color: #ffd24a; letter-spacing: .16em; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
-#mvpc .in > b { display: flex; align-items: center; height: 92px; margin: 0 -30px 0 -44px; padding: 0 46px 8px 52px; font-size: 48px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; background: url('../img/ribbon.png') center / 100% 100% no-repeat; text-shadow: 0 3px 8px rgba(0, 0, 0, .55); }
+#mvpc .in > b { display: flex; align-items: center; height: 92px; margin: 0 -30px 0 -44px; padding: 0 46px 8px 52px; font-size: 48px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; background: var(--im-ribbon) center / 100% 100% no-repeat; text-shadow: 0 3px 8px rgba(0, 0, 0, .55); }
 #mvpc .in > span { display: flex; align-items: center; gap: 10px; height: 36px; font-size: 26px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; overflow: hidden; }
 #mvpc .in > span img { height: 32px; }
 #mvpc .st { display: flex; gap: 10px; margin-top: 8px; }
@@ -1362,7 +1363,7 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 #mvpc .st u b { display: block; font-size: 38px; line-height: 1; }
 #poll { position: absolute; left: 40px; top: 170px; width: 330px; padding: 4px 12px 8px; isolation: isolate; color: #fff; font-family: 'Barlow Condensed', sans-serif; }
 #poll.hide { display: none; }
-#poll h3 { margin: -26px -34px 4px; height: 72px; display: grid; place-items: center; padding-bottom: 8px; font: 400 26px 'Alfa Slab One', 'Rockwell Extra Bold', Georgia, serif; letter-spacing: .04em; background: url('../img/ribbon.png') center / 100% 100% no-repeat; text-shadow: 0 3px 8px rgba(0, 0, 0, .55); }
+#poll h3 { margin: -26px -34px 4px; height: 72px; display: grid; place-items: center; padding-bottom: 8px; font: 400 26px 'Alfa Slab One', 'Rockwell Extra Bold', Georgia, serif; letter-spacing: .04em; background: var(--im-ribbon) center / 100% 100% no-repeat; text-shadow: 0 3px 8px rgba(0, 0, 0, .55); }
 #poll p { margin: 6px 0; font-size: 24px; text-align: center; }
 #poll .pr { position: relative; display: flex; align-items: center; gap: 10px; height: 38px; margin-bottom: 6px; padding: 0 10px; border-radius: 9px; overflow: hidden; background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font-size: 24px; font-weight: 800; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
 #poll .pr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, var(--acc-l), var(--acc) 45%, var(--acc-d)); transition: width .6s; }
@@ -1477,3 +1478,25 @@ img.def { object-fit: contain !important; object-position: 50% 100% !important; 
 .sc:not(.wt) > .body > .sch > div { border: 0; padding: 4px 0; max-width: 270px; }
 .sc:not(.wt) > .body > .sch ~ .info { padding-top: 150px; gap: 26px; }
 .winter .tb.two .tr.h span { font-size: 14px; }
+
+/* =====================================================================
+   THEMES "gold" (molten gold on black) and "neon" (cyan / magenta city). Same layout as the red
+   theme; the artwork is img/gold and img/neon, the shades of the accent come from applyTheme()
+   ===================================================================== */
+.gold { --im-panel: url('../img/gold/panel.webp'); --im-ribbon: url('../img/gold/ribbon.webp'); --mut: #ecd9a6; --ink: #17120a; --ink2: #1d1710; --t-hi: #ffe7a3; --t-row1: rgba(58, 38, 8, .96); --t-row2: rgba(16, 10, 3, .96); --t-glow: rgba(255, 190, 60, .5); }
+.neon { --im-panel: url('../img/neon/panel.webp'); --im-ribbon: url('../img/neon/ribbon.webp'); --mut: #c4c6ff; --ink: #0c0a24; --ink2: #120e30; --t-hi: #9ff3ff; --t-row1: rgba(28, 12, 70, .96); --t-row2: rgba(9, 6, 32, .96); --t-glow: rgba(60, 220, 255, .55); }
+.gold .rk-rows, .neon .rk-rows { background: linear-gradient(180deg, var(--t-row1), var(--t-row2)); }
+.gold .rk-head, .gold .rk-foot, .gold .te .mid span, .gold .bn .tx em, .neon .rk-head, .neon .rk-foot, .neon .te .mid span, .neon .bn .tx em { color: var(--t-hi); }
+.gold .rk-lead .pips i.a { background: linear-gradient(180deg, #fff, #ffe9b0); } .neon .rk-lead .pips i.a { background: linear-gradient(180deg, #fff, #b8f4ff); }
+.gold .sc.win > .hf, .neon .sc.win > .hf { border-color: var(--t-hi); box-shadow: 0 0 0 2px rgba(255, 255, 255, .12), 0 0 34px var(--t-glow), inset 0 0 22px rgba(0, 0, 0, .5); }
+.gold .sc { background: #16110a; } .neon .sc { background: #0d0a26; }
+.gold .sc.win, .neon .sc.win { background: transparent; }
+.gold .sc h1 { background: linear-gradient(180deg, #fffbe9 8%, #ffd970 46%, #c98a1a 78%, #ffe39a); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 0 #3b2604) drop-shadow(0 8px 16px rgba(0, 0, 0, .7)); }
+.neon .sc h1 { background: linear-gradient(100deg, #7df3ff 10%, #fff 48%, #ff8be4 90%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 16px rgba(80, 200, 255, .7)) drop-shadow(0 4px 10px rgba(0, 0, 0, .7)); }
+.gold .sc h2 { color: #ffe7b0; } .neon .sc h2 { color: #bdf6ff; }
+.neon .rk-lead, .neon #base .lg, .neon .pc .nm, .neon .tr.top1 .lb, .neon .rk-lead .lb { --acc-l: #38d8ff; --acc: #7a3df0; --acc-d: #c01fa6; }
+.gold .info .cd b, .gold .cdl { color: #ffe08a; text-shadow: 0 0 40px rgba(255, 190, 60, .45), 0 8px 26px rgba(0, 0, 0, .6); }
+.neon .info .cd b { color: #fff; text-shadow: 0 0 26px rgba(63, 232, 255, .8), 0 0 60px rgba(255, 60, 210, .6); }
+.gold .tr .tot, .gold .stp .tr span, .gold .mv1 .sts b { color: #ffe08a; } .neon .tr .tot, .neon .stp .tr span, .neon .mv1 .sts b { color: #8ff0ff; }
+.gold .conf i:nth-child(3n+1) { background: #ff9d2e; } .neon .conf i { background: #3fe8ff; } .neon .conf i:nth-child(3n) { background: #ff5ed8; } .neon .conf i:nth-child(3n+1) { background: #a78bff; }
+.neon .rays { background: repeating-conic-gradient(rgba(80, 220, 255, .28) 0 9deg, transparent 9deg 24deg); }

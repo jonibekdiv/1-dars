@@ -11,7 +11,7 @@
 
   function render() {
     if (!cfg) return;
-    document.documentElement.classList.toggle('winter', cfg.theme === 'winter');
+    U.setTheme(cfg.theme);
     let html;
     if (!poll) html = '<p class="hint">Hozircha so\'rov yo\'q. Birozdan so\'ng qayta kiring.</p>';
     else {

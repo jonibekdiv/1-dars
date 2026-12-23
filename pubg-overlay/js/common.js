@@ -7,6 +7,13 @@ const U = {
     const w = String((t && t.name) || '').trim().split(/[\s_|.-]+/).filter(Boolean), i = w.length > 1 && /^team$/i.test(w[0]) ? 1 : 0;
     return (w[i] || (t && t.tag) || '?').toUpperCase().slice(0, 6);
   },
+  /* looks of the overlay and the public pages. dir: folder with the theme's own artwork */
+  THEMES: { red: 'Suyuq qizil', winter: 'Qish (qor, ajdarho, pingvin)', gold: 'Oltin final', neon: 'Neon shahar' },
+  ART: { red: 'img/', gold: 'img/gold/', neon: 'img/neon/' },
+  artFile(theme, name) { return theme === 'gold' || theme === 'neon' ? U.ART[theme] + name + '.webp' : 'img/' + name + (/^bg/.test(name) ? '.webp' : '.png'); },
+  theme(v) { return Object.prototype.hasOwnProperty.call(U.THEMES, v) ? v : 'red'; },
+  /* the class on <html> that switches the styles */
+  setTheme(v) { v = U.theme(v); Object.keys(U.THEMES).forEach(k => document.documentElement.classList.toggle(k, k !== 'red' && k === v)); return v; },
   esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   },
@@ -57,7 +64,7 @@ const U = {
     c.sched = (Array.isArray(c.sched) ? c.sched : []).filter(x => x && x.id && +x.at).map(x => ({ id: String(x.id), at: +x.at, name: String(x.name || '').slice(0, 40), map: String(x.map || '').toUpperCase().slice(0, 20) })).sort((a, b) => a.at - b.at).slice(0, 60);   // planned games
     c.autoFlow = !!c.autoFlow;
     c.sceneSec = c.sceneSec && typeof c.sceneSec === 'object' ? c.sceneSec : {};   // seconds a scene stays before it closes by itself (0 / none: until closed)
-    c.theme = c.theme === 'winter' ? 'winter' : 'red';
+    c.theme = U.theme(c.theme);
     c.music = Array.isArray(c.music) ? c.music : [];               // playlist: [{id, name, url}]
     c.musicMap = Object.assign({}, U.DEF_MUSIC_MAP, c.musicMap);     // scene -> track that starts by itself
     c.chars = Array.isArray(c.chars) ? c.chars.slice(0, 4) : [];   // admin's own default characters (empty = built-in)
