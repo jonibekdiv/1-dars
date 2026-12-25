@@ -432,7 +432,7 @@
 
   /* ---------- TEAMS tab ---------- */
   function teamsHtml() {
-    return `${ROLE === 'streamer' ? '' : formsHtml()}<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><label class="filebtn">📁 Fayldan kiritish<input type="file" multiple data-c="tfiles" accept=".json,.xlsx,.csv,.tsv,.txt,.zip,image/*"></label><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Fayl: JSON, Excel, CSV yoki ZIP. Logolarni ham birga tanlang: rasm nomi jamoa nomi yoki tegi bilan bir xil bo'lsin.</span></div>
+    return `${ROLE === 'streamer' ? '' : codesHtml() + formsHtml()}<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><label class="filebtn">📁 Fayldan kiritish<input type="file" multiple data-c="tfiles" accept=".json,.xlsx,.csv,.tsv,.txt,.zip,image/*"></label><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Fayl: JSON, Excel, CSV yoki ZIP. Logolarni ham birga tanlang: rasm nomi jamoa nomi yoki tegi bilan bir xil bo'lsin.</span></div>
       <details><summary>Ro'yxatdan tez kiritish</summary><p class="hint">Har qatorga: TEG, Jamoa nomi, davlat kodi (uz, tr, id…), o'yinchi1, o'yinchi2, o'yinchi3, o'yinchi4. Bir xil TEG qayta kiritilsa — jamoa yangilanadi (ikki marta qo'shilmaydi). # bilan boshlangan qatorlar o'tkazib yuboriladi. Esport Arena botidagi ro'yxatni shu yerga to'g'ridan-to'g'ri qo'ying.</p>
       <textarea id="bulk" placeholder="NOT, Old Not, uz, MOLODOY, RAMZES, RUZEN, MUZAFCIK"></textarea><button data-a="bulk">Qo'shish</button></details>
       <div class="row" style="margin-top:8px"><button class="pri" data-a="clipTeams">📋 Nusxalangan ro'yxatni kiritish</button><span class="hint">Botdan yoki agentdan ro'yxatni nusxalang — shu tugma bilan bir bosishda kiriting.</span></div></div>
@@ -1065,7 +1065,25 @@
   }
   /* ---------- captains fill in their team by a link; nothing changes before the admin confirms ---------- */
   const formUrl = k => location.href.replace(/admin\.html.*$/, '') + 'team.html?room=' + encodeURIComponent(Store.room) + '&k=' + encodeURIComponent(k);
-  const formMsg = f => { const t = ix.t[f.team]; return `${t ? t.name || U.tag(t) : 'Jamoa'} sardoriga: shu havolada jamoa nomi, logosi va o'yinchilar nikini kiriting.\n${formUrl(f.k)}`; };
+  const formMsg = f => { const t = ix.t[f.team]; return `${t ? t.name || U.tag(t) : 'Jamoa'} sardoriga: shu havolada jamoa nomi, logosi va o'yinchilar nikini kiriting. Room ID, parol va jamoangiz statistikasi ham shu yerda chiqadi.\n${formUrl(f.k)}`; };
+  /* ---------- room ID and password of each match: only the captains see them, on their own page ---------- */
+  async function loadCodes() {
+    if (ROLE === 'streamer' || MOB || OP) return;
+    const c = await Store.codes(); if (!c) { if (!ui.codes) { ui.codesErr = true; if (tab === 'teams') render(); } return; }
+    ui.codesErr = false; const was = JSON.stringify(ui.codes || null); ui.codes = {};
+    c.forEach(x => { ui.codes[x.no] = x; });
+    if (was !== JSON.stringify(ui.codes) && tab === 'teams') render();
+  }
+  const codeMsg = (n, x, map) => `🎮 ${cfg.title}: ${n}-match${map ? ' (' + map + ')' : ''}\nRoom ID: ${x.id}\nParol: ${x.pw}`;
+  function codesHtml() {
+    if (ui.codesErr) return '<div class="box"><h3>🔑 Room ID va parol</h3><p class="hint">Bu bo\'lim hali bazaga ulanmagan yoki internet yo\'q. sql/codes.sql ishga tushirilganini tekshiring.</p></div>';
+    const rot = String(cfg.rot || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean), C = ui.codes || {};
+    const count = Math.min(30, Math.max(rot.length || cfg.sched.length || 4, live.matchNo, ...Object.keys(C).map(Number)));
+    return `<div class="box codes"><h3>🔑 Room ID va parol</h3><p class="hint">Saqlagan zahotingiz sardorlar o'z havolasida ko'radi. Tomoshabinlarga ko'rinmaydi. 12 soatdan keyin o'zi o'chadi.</p>
+      ${Array.from({ length: count }, (_, i) => i + 1).map(n => { const s = C[n], map = rot[n - 1] || (n === live.matchNo ? live.map : ''), v = k => ui['r' + k + n] !== undefined ? ui['r' + k + n] : s ? s[k === 'id' ? 'id' : 'pw'] : '';
+        return `<div class="crow ${n === live.matchNo ? 'now' : ''}"><b>${n}-match<small>${esc(map)}${s ? ' · ✅ yuborilgan' : ''}</small></b><input data-u="rid${n}" value="${esc(v('id'))}" placeholder="Room ID" inputmode="numeric" autocomplete="off" aria-label="${n}-match Room ID"><input data-u="rpw${n}" value="${esc(v('pw'))}" placeholder="Parol" autocomplete="off" aria-label="${n}-match parol"><button class="pri" data-a="codeSave" data-v="${n}">Saqlash</button>${s ? `<button data-a="copy" data-v="${esc(codeMsg(n, s, map))}">📋</button>` : '<span></span>'}</div>`; }).join('')}
+      <p class="hint">Bo'sh qoldirib «Saqlash» bosilsa, o'sha match paroli o'chadi.</p></div>`;
+  }
   let formsBusy = false;
   async function loadForms(make) {
     if (formsBusy || ROLE === 'streamer' || MOB || OP) return;
@@ -1077,7 +1095,7 @@
     if (b) b.innerHTML = 'Jamoalar' + (n ? ` <i class="cnt">${n}</i>` : '');
     if (was !== JSON.stringify(ui.forms)) render();
   }
-  setInterval(() => { if (ready && !document.hidden) loadForms(); }, 25000);
+  setInterval(() => { if (ready && !document.hidden) { loadForms(); if (tab === 'teams') loadCodes(); } }, 25000);
   function formsHtml() {
     const F = ui.forms || [], sent = F.filter(f => f.status === 'sent' && f.data), S = { open: ['—', "to'ldirmagan"], sent: ['🟡', 'yubordi'], ok: ['✅', 'tasdiqlangan'], no: ['↩', 'rad etilgan'] };
     const card = f => { const t = ix.t[f.team], d = f.data; return `<div class="fcard"><div class="row">${d.logo ? `<img src="${esc(d.logo)}" alt="">` : '<i>logo yo\'q</i>'}<div><b>${esc(d.name)}</b><small>${esc([d.tag, d.flag].filter(Boolean).join(' · '))}</small><small>Hozir: ${esc(t.name || U.tag(t))}</small></div></div>
@@ -1270,7 +1288,7 @@
     },
     sdDel(d) { cfg.sched = cfg.sched.filter(g => g.id !== d.id); saveCfg(); render(); },
     story(d) { const was = ui.pngFmt; ui.pngFmt = 'st'; png(d.v).finally(() => { ui.pngFmt = was; }); },
-    tab(d) { tab = d.v; const mn = $('#main'); mn.innerHTML = ''; mn.classList.remove('tin'); void mn.offsetWidth; mn.classList.add('tin'); if (tab === 'settings') loadBackups(); if (tab === 'teams') loadForms(); if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
+    tab(d) { tab = d.v; const mn = $('#main'); mn.innerHTML = ''; mn.classList.remove('tin'); void mn.offsetWidth; mn.classList.add('tin'); if (tab === 'settings') loadBackups(); if (tab === 'teams') { loadForms(); loadCodes(); } if (tab === 'settings' && Store.mode === 'supabase') Store.roomAdmins(Store.room).then(a => { ui.admins = a; if (tab === 'settings') render(); }); render(); },
     undo: undoLast,
     sel(d) { sel = sel === d.id ? null : d.id; render(); },
     unsel() { sel = null; render(); },
@@ -1339,6 +1357,11 @@
     theme(d) { if (cfg.theme === U.theme(d.v)) return; cfg.theme = U.theme(d.v); saveCfg(); render(); },
     qr(d) { const v = live.show.qr === d.v ? null : d.v; act(() => { live.show.qr = v; }); },
     async predTop() { const b = await Store.predictBoard(DEV); if (!b) return alert('Yuklanmadi, qayta urinib ko\'ring'); ui.pred = b; render(); },
+    async codeSave(d) {
+      const n = +d.v, s = (ui.codes || {})[n] || {}, rid = String(ui['rid' + n] !== undefined ? ui['rid' + n] : s.id || '').trim(), pass = String(ui['rpw' + n] !== undefined ? ui['rpw' + n] : s.pw || '').trim();
+      const e = await Store.codeSet(n, rid, pass); if (e) return alert(e);
+      delete ui['rid' + n]; delete ui['rpw' + n]; await loadCodes(); render();
+    },
     formMake() { ui.formOpen = true; loadForms(true); },
     formOpen() { ui.formOpen = !ui.formOpen; render(); },
     async formOk(d) {

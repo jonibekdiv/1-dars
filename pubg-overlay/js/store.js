@@ -180,6 +180,19 @@ const Store = (() => {
       connect();
       try { const { data, error } = await sb.rpc(fn, args); return error ? { error: error.message } : { data }; } catch (e) { return { error: 'Aloqa yo\'q' }; }
     },
+    /* room ID and password of the matches: null = could not be read */
+    async codes() {
+      if (useSb) { const r = await this.rpc('overlay_codes', { r: room }); return r.data || null; }
+      const c = lsGet('codes') || {}; return Object.keys(c).map(n => Object.assign({ no: +n }, c[n])).filter(x => x.at > Date.now() - 432e5);
+    },
+    async codeSet(n, rid, pass) {
+      if (useSb) { const r = await this.rpc('overlay_code_set', { r: room, n, rid, pass }); return r.error ? 'Saqlanmadi: ' + r.error : r.data || null; }
+      const c = lsGet('codes') || {}; if (rid || pass) c[n] = { id: rid, pw: pass, at: Date.now() }; else delete c[n]; lsSet('codes', c); return null;
+    },
+    async codesGet(k) {
+      if (useSb) { const r = await this.rpc('overlay_codes_get', { k }); return r.data || null; }
+      return (lsGet('forms') || {})[k] ? this.codes() : [];
+    },
     /* links of the captains and what they have sent: [{team, k, status, at, data}] or null */
     async forms(teams) {
       if (useSb) { const r = await this.rpc('overlay_forms', { r: room, teams: teams || [] }); return r.data || null; }

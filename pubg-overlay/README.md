@@ -66,6 +66,10 @@ Turnirlar sahifasida **+ Yangi turnir ochish** (faqat asosiy admin). 6 qadam: Tu
 - **Kartalar** tartibi Map Rotation'ga, jadvalga va keyingi matchning xaritasiga o'zi o'tadi.
 - Ochilgan turnirda ham shu fayllarni **Jamoalar → 📁 Fayldan kiritish** bilan yuklash mumkin: bor jamoa yangilanadi, yangisi qo'shiladi.
 
+### 🔑 Room ID va parol, jamoa statistikasi
+**Jamoalar → 🔑 Room ID va parol**: har bir match uchun ID va parol yozib **Saqlash** bosiladi. Sardorlar ularni o'z maxfiy havolasida ko'radi (tomoshabinlarga ko'rinmaydi, 12 soatdan keyin o'chadi). O'sha sahifada jamoaning umumiy o'rni, hozirgi match holati, har bir matchdagi o'rni/killi/bali va o'yinchilar killari jadvali chiqadi.
+Bazaga bir marta `sql/codes.sql` ni ishga tushirish kerak (`sql/extras.sql` dan keyin).
+
 ### 🎬 Efir ketma-ketligi (admin faqat "Davom etish" bosadi)
 Jonli bo'limning tepasida katta **▶ DAVOM ETISH** tugmasi (yoki **Space**) bor. U sahnalarni **Efir** bo'limida belgilangan tartibda almashtiradi:
 Uchish yo'li → O'yin → Match chempioni → Highlights → *Matchni yakunlash (natija saqlanadi, yangi match ochiladi)* → Match MVP → Match reytingi → Umumiy reyting → Map Rotation → Ikki sharhlovchi → (keyingi match: boshiga qaytadi).

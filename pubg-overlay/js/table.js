@@ -64,8 +64,9 @@
     const ms = hist.matches.filter(m => m.teams && m.teams[id]).map(m => { const r = m.teams[id], pp = U.placePts(cfg, r.place), kills = r.elims || 0; return { m, place: r.place, kills, total: pp + kills * (cfg.points.kill || 0) }; });
     let sum = 0; const cum = ms.map(x => (sum += x.total));
     const places = ms.filter(x => x.place), tot = U.playerTotals(cfg, hist, null);
+    const sh = U.stageHist(cfg, hist), rows = U.overall(cfg, sh), rank = sh.matches.length ? rows.findIndex(r => r.t.id === id) + 1 : 0;
     return `<div class="prof">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<div><h2>${esc(t.name || U.tag(t))}</h2>${flag(t)} ${esc(U.tag(t) || '')}</div></div>` +
-      tiles([['Jami ochko', sum], ['Match', ms.length], ['Kill', ms.reduce((n, x) => n + x.kills, 0)], ['WWCD', ms.filter(x => x.place === 1).length], ['O\'rtacha o\'rin', places.length ? (places.reduce((n, x) => n + x.place, 0) / places.length).toFixed(1) : '-']]) +
+      tiles([['Umumiy o\'rin', rank ? rank + ' / ' + rows.length : '-'], ['Jami ochko', sum], ['Match', ms.length], ['Kill', ms.reduce((n, x) => n + x.kills, 0)], ['WWCD', ms.filter(x => x.place === 1).length], ['O\'rtacha o\'rin', places.length ? (places.reduce((n, x) => n + x.place, 0) / places.length).toFixed(1) : '-']]) +
       chart(cum, 'Ochkolar o\'sishi') +
       `<div class="roster">${t.players.map(p => `<a href="#player=${encodeURIComponent(p.id)}">${esc(p.name)} · ${(tot[p.id] || {}).k || 0} kill</a>`).join('')}</div>` +
       (ms.length ? `<table><tr><th class="l">Match</th><th>O'rin</th><th>Kill</th><th>Jami</th></tr>${ms.map(x => `<tr class="${x.place === 1 ? 'top' : ''}"><td class="l">${x.m.no} · ${esc(x.m.map || '')} <small>${esc(stageName(x.m.sid))}</small></td><td>${x.place || '-'}</td><td>${x.kills}</td><td class="t">${x.total}</td></tr>`).join('')}</table>` : '<p class="hint">Hali match yo\'q.</p>') + shareBtn;

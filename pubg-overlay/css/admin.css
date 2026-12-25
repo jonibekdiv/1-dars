@@ -529,6 +529,13 @@ button.pri:hover, button.on:hover { background: linear-gradient(180deg, #f53a54,
 .flist > div { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--ln); } .flist span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .flist small { display: block; opacity: .7; } .forms details { margin-top: 10px; }
 .ptop { margin: 10px 0 0; padding-left: 24px; } .ptop li { padding: 3px 0; } .ptop span { opacity: .75; margin-left: 8px; }
 
+.crow { display: grid; grid-template-columns: minmax(90px, 130px) minmax(0, 1fr) minmax(0, 1fr) auto 44px; gap: 6px; align-items: center; margin-bottom: 6px; }
+.crow b small { display: block; font-weight: 400; color: var(--mu); font-size: 12px; }
+.crow.now b { color: var(--acc); }
+.crow input { min-height: 40px; font-size: 16px; min-width: 0; }
+.crow button { min-height: 40px; }
+@media (max-width: 700px) { .crow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .crow b { grid-column: 1 / -1; } }
+
 /* ---------- new tournament, step by step (js/setup.js) ---------- */
 .wnew { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 18px; }
 .wnew > div b { display: block; font-size: 20px; }

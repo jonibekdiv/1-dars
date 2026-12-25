@@ -213,7 +213,7 @@ const U = {
   publicConfig(cfg) {
     return {
       title: cfg.title, logo: cfg.logo, accent: cfg.accent, theme: cfg.theme, brand: cfg.brand, stages: cfg.stages, stageId: cfg.stageId,
-      points: cfg.points, matchPoint: cfg.matchPoint, archive: !!cfg.archive, sched: cfg.sched, predict: cfg.predict !== false,
+      points: cfg.points, matchPoint: cfg.matchPoint, archive: !!cfg.archive, sched: cfg.sched, predict: cfg.predict !== false, rot: cfg.rot || '',
       teams: cfg.teams.map(t => ({ id: t.id, tag: t.tag, name: t.name, flag: t.flag, logo: t.logo, players: t.players.map(p => ({ id: p.id, name: p.name })) }))
     };
   },
