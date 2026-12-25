@@ -1731,7 +1731,7 @@
   function membersHtml(r, list) {
     const owner = !!(ME && ME.owner), adm = owner || (list || []).some(m => m.email === (ME && ME.email) && m.role === 'admin');
     const rows = (list || []).map(m => { const may = owner || (adm && m.role === 'streamer');
-      return `<div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(U.loginName(m.email))}</code><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span>${m.role === 'streamer' ? `<button data-a="copy" data-v="${esc(streamerUrl(r, m.email))}" title="Shu strimerning OBS havolasi (o'z logosi bilan)">📺 OBS</button>` : ''}${may ? `<button data-a="roomPw" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Yangi parol berish">🔑 Parol</button><button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}">✕</button>` : ''}</div>`; }).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
+      return `<div class="mrow"><div class="mwho"><b>${esc(U.loginName(m.email))}</b><span class="rtag ${m.role}">${RL[m.role] || esc(m.role)}</span></div><div class="row">${m.role === 'streamer' ? `<button data-a="copy" data-v="${esc(streamerUrl(r, m.email))}" title="Shu strimerning OBS havolasi (o'z logosi bilan)">📺 OBS</button>` : ''}${may ? `<button data-a="roomPw" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Yangi parol berish">🔑 Parol</button><button class="dng" data-a="roomDelAdmin" data-r="${esc(r)}" data-v="${esc(m.email)}" title="Turnirdan chiqarish">✕</button>` : ''}</div></div>`; }).join('') || '<p class="hint">Hali hech kim qo\'shilmagan — faqat siz boshqarasiz.</p>';
     return rows + (adm ? `<div class="madd"><input type="text" autocapitalize="none" spellcheck="false" data-ra="${esc(r)}" placeholder="Login, masalan: jonibek.benayev" value="${esc(ui.add[r] || '')}" autocomplete="off"><input type="text" data-rp="${esc(r)}" placeholder="Parol (kamida 6 belgi)" value="${esc((ui.pw || {})[r] || '')}" autocomplete="off">
       <div class="row">${owner ? `<button data-a="roomAddAdmin" data-r="${esc(r)}" data-role="admin">+ Admin</button>` : ''}<button class="pri" data-a="roomAddAdmin" data-r="${esc(r)}" data-role="streamer">+ Strimer</button></div></div>
       <p class="hint">Har bir foydalanuvchiga o'z paroli. Login va parolni unga o'zingiz yuborasiz — u shu bilan admin sahifasidan kiradi.</p>` : '');
@@ -1756,7 +1756,7 @@
           <h3>📺 OBS havolasi</h3><div class="row"><input readonly onclick="this.select()" style="flex:1" value="${esc(obsUrl)}"><button data-a="copy" data-v="${esc(obsUrl)}">📋</button></div>
           <p class="hint">OBS → Sources → + → <b>Browser</b>. URL ga shu havolani qo'ying, o'lchami <b>1920 × 1080</b>.</p></div>`;
         return `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><code>${esc(r.room)}</code></div>
-        <div class="row"><a class="btn pri" href="${href}${QS.has('m') ? '&m=' + encodeURIComponent(QS.get('m')) : ''}">Boshqarish →</a>
+        <div class="row rgo"><a class="btn pri" href="${href}${QS.has('m') ? '&m=' + encodeURIComponent(QS.get('m')) : ''}">Boshqarish →</a>
           <a class="btn" href="${href}&p=1">🎮 Pult</a>
           <button data-a="copy" data-v="${esc(obsUrl)}">OBS havolasi</button>
           <button data-a="copy" data-v="${esc(base + 'table.html?room=' + encodeURIComponent(r.room))}">Jadval havolasi</button></div>

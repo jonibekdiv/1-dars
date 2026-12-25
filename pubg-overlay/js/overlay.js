@@ -653,13 +653,19 @@
     if (!same) settle();
   }
   /* team names in the tables: a long name gets a smaller font (down to 55%) before it is cut with "…" */
-  const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb,.hero .hb span,.cas > .cnm b').forEach(n => { n.__fit = null; }); fitNames(el); } };
+  const refit = () => { const el = $('scene'); if (el) { el.querySelectorAll('.tb,.hero .hb span,.cas > .cnm b,.cnm.sp:not(.spw) b').forEach(n => { n.__fit = null; }); fitNames(el); } };
   if (document.fonts) { document.fonts.addEventListener('loadingdone', refit); if (document.fonts.ready) document.fonts.ready.then(refit); }
   function fitNames(el) {
     // commentator names: a long one gets a smaller font instead of running over its frame
     el.querySelectorAll('.cas > .cnm b').forEach(n => {
       if (n.__fit === n.textContent) return; n.__fit = n.textContent; n.style.fontSize = '';
       const p = n.parentNode, c = getComputedStyle(p), room = p.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - (winter() ? 44 : 60), base = parseFloat(getComputedStyle(n).fontSize);
+      if (n.scrollWidth > room) n.style.fontSize = Math.max(18, base * room / n.scrollWidth).toFixed(1) + 'px';
+    });
+    // split-screen names: the logo and the tag next to the nick keep their place
+    el.querySelectorAll('.cnm.sp:not(.spw) b').forEach(n => {
+      if (n.__fit === n.textContent) return; n.__fit = n.textContent; n.style.fontSize = '';
+      const p = n.parentNode, side = [...p.children].filter(x => x !== n).reduce((w, x) => w + (x.offsetWidth || 62) + 16, 0), room = p.clientWidth - side - 60, base = parseFloat(getComputedStyle(n).fontSize);
       if (n.scrollWidth > room) n.style.fontSize = Math.max(18, base * room / n.scrollWidth).toFixed(1) + 'px';
     });
     // the leading team's name on its plate: a smaller font instead of "UZ X GAM…"

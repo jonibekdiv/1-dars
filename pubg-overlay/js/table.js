@@ -50,7 +50,7 @@
   const stageName = sid => (cfg.stages.find(s => s.id === (sid || 'main')) || {}).name || '';
   const tiles = a => `<div class="tiles">${a.map(x => `<div><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>`;
   function chart(vals, title) {
-    if (!vals.length) return '';
+    if (vals.length < 2) return '';                                 // one point is not a line
     const W = 640, H = 220, max = Math.max(1, ...vals), x = i => vals.length === 1 ? W / 2 : 30 + i * (W - 60) / (vals.length - 1), y = v => H - 34 - v / max * (H - 70);
     const every = Math.ceil(vals.length / 12);
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}"><text x="12" y="20">${esc(title)}</text>` +

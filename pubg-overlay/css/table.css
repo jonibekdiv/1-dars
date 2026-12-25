@@ -167,3 +167,7 @@ main .hint { color: #fff; opacity: .9; text-shadow: 0 1px 5px #000; }
 .lg-up { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; } .lg-up .pic { width: 104px; height: 104px; flex: none; border-radius: 16px; border: 2px dashed rgba(255, 255, 255, .35); display: grid; place-items: center; overflow: hidden; background: rgba(0, 0, 0, .3); font-size: 34px; } .lg-up img { width: 100%; height: 100%; object-fit: contain; } .lg-up label { flex: 1; min-height: 50px; display: grid; place-items: center; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .3); font-weight: 700; cursor: pointer; } .lg-up input { position: absolute; opacity: 0; width: 1px; height: 1px; } .lg-up label:focus-within { outline: 3px solid #fff; }
 .pb { list-style: none; margin: 0; padding: 0; } .pb li { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 11px; margin-bottom: 6px; background: rgba(0, 0, 0, .28); font-size: 19px; } .pb li.me { box-shadow: inset 0 0 0 2px #ffd24a; } .pb i { font-style: normal; font-weight: 800; min-width: 30px; color: #ffd24a; } .pb b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pb small { opacity: .75; } .pb em { font-style: normal; font-weight: 800; }
 .share { min-height: 46px; } p > .share.main { width: 100%; }
+
+/* room between a table and the buttons under it; readable chart labels on a phone */
+main p:has(> .share) { margin: 14px 0 0; }
+@media (max-width: 480px) { .chart text { font-size: 22px; } }
