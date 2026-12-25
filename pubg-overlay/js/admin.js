@@ -432,7 +432,7 @@
 
   /* ---------- TEAMS tab ---------- */
   function teamsHtml() {
-    return `${ROLE === 'streamer' ? '' : formsHtml()}<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Logo va rasmlar avtomatik kichraytiriladi.</span></div>
+    return `${ROLE === 'streamer' ? '' : formsHtml()}<div class="box"><div class="row"><button class="pri" data-a="addTeam">+ Jamoa qo'shish</button><label class="filebtn">📁 Fayldan kiritish<input type="file" multiple data-c="tfiles" accept=".json,.xlsx,.csv,.tsv,.txt,.zip,image/*"></label><button data-a="demo">Namuna (16 jamoa)</button><span class="hint">Jami: ${cfg.teams.length} jamoa. Fayl: JSON, Excel, CSV yoki ZIP. Logolarni ham birga tanlang: rasm nomi jamoa nomi yoki tegi bilan bir xil bo'lsin.</span></div>
       <details><summary>Ro'yxatdan tez kiritish</summary><p class="hint">Har qatorga: TEG, Jamoa nomi, davlat kodi (uz, tr, id…), o'yinchi1, o'yinchi2, o'yinchi3, o'yinchi4. Bir xil TEG qayta kiritilsa — jamoa yangilanadi (ikki marta qo'shilmaydi). # bilan boshlangan qatorlar o'tkazib yuboriladi. Esport Arena botidagi ro'yxatni shu yerga to'g'ridan-to'g'ri qo'ying.</p>
       <textarea id="bulk" placeholder="NOT, Old Not, uz, MOLODOY, RAMZES, RUZEN, MUZAFCIK"></textarea><button data-a="bulk">Qo'shish</button></details>
       <div class="row" style="margin-top:8px"><button class="pri" data-a="clipTeams">📋 Nusxalangan ro'yxatni kiritish</button><span class="hint">Botdan yoki agentdan ro'yxatni nusxalang — shu tugma bilan bir bosishda kiriting.</span></div></div>
@@ -752,7 +752,8 @@
     const mus = live.show.scene === 'champion' ? sceneMusic(null) : null;     // the fanfare ends with the champion scene
     act(() => {
       const n = U.defLive(no);
-      n.map = live.map; if (live.resp !== undefined) n.resp = live.resp; n.show = Object.assign({}, live.show, { scene: live.show.scene === 'champion' ? null : live.show.scene, wwcd: false });
+      n.map = String(cfg.rot || '').split(',')[no - 1]?.trim().toUpperCase() || live.map;                    // the planned map of the next match
+      if (live.resp !== undefined && n.map === live.map) n.resp = live.resp; n.show = Object.assign({}, live.show, { scene: live.show.scene === 'champion' ? null : live.show.scene, wwcd: false });
       if (mus) n.show.music = U.clone(mus);
       const top = cfg.auto.mvpCard && U.bestPlayer(rec.players, ix), s = top && rec.players[top];
       if (s && (s.k || s.dmg)) n.banners = [{ id: 'mvp-' + rec.id, type: 'mvpcard', pid: top, no: rec.no, k: s.k, dmg: s.dmg, kn: s.kn }];
@@ -770,41 +771,35 @@
   function csv(name, rows) {
     download(name, new Blob(['﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }));
   }
-  /* A team list: one team per line "TAG, Team name, uz, Nick1, Nick2, Nick3, Nick4" (tabs from a spreadsheet work too,
-     "#" lines are notes), or JSON [{tag, name, flag, players: ["Nick", …]}]. The same tag again updates that team. */
-  function parseTeams(txt) {
-    txt = String(txt || '').replace(/^\uFEFF/, '').trim();
-    if (/^[\[{]/.test(txt)) {
-      try {
-        let j = JSON.parse(txt); if (!Array.isArray(j)) j = j.teams || [];
-        return j.filter(t => t && (t.tag || t.name)).map(t => ({ tag: String(t.tag || t.name).trim(), name: String(t.name || t.tag).trim(), flag: String(t.flag || t.country || '').trim().toLowerCase(),
-          players: (t.players || []).map(p => String(typeof p === 'string' ? p : (p && (p.name || p.nick)) || '').trim()).filter(Boolean) }));
-      } catch (e) { return []; }
-    }
-    return txt.split(/\r?\n/).filter(l => l.trim() && !/^\s*#/.test(l))
-      .map(l => l.split(l.includes('\t') ? '\t' : ',').map(x => x.trim()))
-      .filter(a => a[0]).map(a => ({ tag: a[0], name: a[1] || a[0], flag: (a[2] || '').toLowerCase(), players: a.slice(3).filter(Boolean) }));
-  }
+  /* A team list as text or JSON (see Setup.parse). The same team again is updated, not added twice. */
   function importTeams(txt, ask) {
-    const list = parseTeams(txt);
-    if (!list.length) { alert('Ro\'yxat topilmadi. Har qatorda: TEG, Jamoa nomi, uz, Nik1, Nik2, Nik3, Nik4'); return false; }
-    const has = t => cfg.teams.some(x => String(x.tag).toUpperCase() === t.tag.toUpperCase());
-    const nNew = list.filter(t => !has(t)).length;
+    const r = Setup.parse(txt);
+    if (!r.teams.length) { alert(r.error || 'Ro\'yxat topilmadi. Har qatorda: TEG, Jamoa nomi, uz, Nik1, Nik2, Nik3, Nik4'); return false; }
+    return importList(r.teams, ask);
+  }
+  function importList(list, ask, note) {
+    const has = t => cfg.teams.some(x => Setup.same(x, t)), nNew = list.filter(t => !has(t)).length;
     if (ask && !confirm(`${list.length} ta jamoa topildi (yangi: ${nNew}, yangilanadi: ${list.length - nNew}).\nXona: ${Store.room}\n\n` +
-      list.slice(0, 20).map(t => `${t.tag} — ${t.name} (${t.players.length})`).join('\n') + (list.length > 20 ? '\n…' : '') + '\n\nKiritilsinmi?')) return false;
-    let add = 0, upd = 0;
-    list.forEach(a => {
-      const tag = a.tag.toUpperCase().slice(0, 8), t = cfg.teams.find(x => String(x.tag).toUpperCase() === tag);
-      if (!t) { cfg.teams.push(newTeam(tag, a.name, a.flag, a.players.length ? a.players : null)); add++; return; }
-      // same tag again (the list pasted once more): update it, players with the same name keep their photo
-      if (a.name) t.name = a.name;
-      if (a.flag) t.flag = a.flag;
-      if (a.players.length) t.players = a.players.map(n => t.players.find(p => p.name.toLowerCase() === n.toLowerCase()) || { id: U.uid(), name: n, photo: '' });
-      upd++;
-    });
+      list.slice(0, 20).map(t => `${t.tag ? t.tag + ' — ' : ''}${t.name} (${t.players.length})`).join('\n') + (list.length > 20 ? '\n…' : '') + '\n\nKiritilsinmi?')) return false;
+    list.forEach(t => { if (!t.players.length && !has(t)) t.players = [1, 2, 3, 4].map(n => ({ name: 'Player ' + n, photo: '' })); });
+    const m = Setup.merge(cfg.teams, list);
     saveCfg(); tab = 'teams'; render();
-    setTimeout(() => alert(`✔ Qo'shildi: ${add} ta jamoa, yangilandi: ${upd} ta.`), 50);
+    setTimeout(() => alert(`✔ Qo'shildi: ${m.add} ta jamoa, yangilandi: ${m.upd} ta.${note ? '\n' + note : ''}`), 50);
     return true;
+  }
+  /* files on the "Jamoalar" tab: a list (JSON, Excel, CSV, ZIP) and / or logos named after the teams */
+  async function importFiles(files) {
+    const o = await Setup.read(files), img = (b, px) => readImage(b, px, px > 1000 ? .86 : .82), er = o.errors, mi = {};
+    let left = o.imgs;
+    if (o.teams.length) { const to = { teams: o.teams, info: {}, maps: maps.list.map(m => m.name) }; left = await Setup.attach(to, left, img, er); Object.assign(mi, to.mapImgs); }
+    const n0 = left.length, to = { teams: cfg.teams.map(t => { t._ok = 1; return t; }), info: {}, maps: maps.list.map(m => m.name) };
+    if (!o.teams.length) left = await Setup.attach(to, left, img, er);
+    cfg.teams.forEach(t => delete t._ok); Object.assign(mi, to.mapImgs || {});
+    Object.keys(mi).forEach(k => { const m = maps.list.find(x => x.name === k); if (m) m.img = mi[k]; else maps.list.push({ id: U.uid(), name: k, img: mi[k], drops: {} }); });
+    if (Object.keys(mi).length) saveMaps();
+    const note = (left.length ? 'Egasi topilmagan rasmlar: ' + left.slice(0, 8).map(f => f.name.split('/').pop()).join(', ') + '\n' : '') + er.slice(0, 5).join('\n');
+    if (o.teams.length) return importList(o.teams, true, note);
+    saveCfg(); render(); alert((n0 > left.length ? `✔ ${n0 - left.length} ta rasm joylandi.\n` : '') + (note || (n0 ? '' : 'Faylda jamoalar ro\'yxati topilmadi.')));
   }
   /* admin.html#import=… from the bot: "z" + base64url(deflate-raw(text)) or "t" + base64url(text) */
   async function hashImport() {
@@ -1560,6 +1555,7 @@
     const el = e.target, d = el.dataset;
     if (d.psel) { sel = el.value || null; render(); return; }
     if (d.c === 'music') { const fs = [...el.files]; el.value = ''; if (fs.length) uploadMusic(fs); return; }
+    if (d.c === 'tfiles') { const fs = [...el.files]; el.value = ''; if (fs.length) importFiles(fs); return; }
     if (d.c === 'restore') { if (el.files[0]) restore(el.files[0]); el.value = ''; return; }
     if (d.sd) {
       const g = cfg.sched.find(x => x.id === d.id); if (!g) return;
@@ -1633,6 +1629,7 @@
     cur = p ? p.id : null; kb = '';
   }
   document.addEventListener('keydown', e => {
+    if (!started) return;                                          // the tournaments page has no match to control
     const a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing) { e.preventDefault(); undoLast(); return; }
     if (e.key === 'Escape') { if (typing) a.blur(); sel = null; cur = null; kb = ''; render(); return; }
@@ -1725,10 +1722,11 @@
     const roleOf = i => ME.owner ? 'owner' : ((members[i] || []).find(m => m.email === ME.email) || {}).role || 'admin';
     $('#main').innerHTML = `<div class="pick"><div class="phd"><h2>Turnirlar</h2><span class="hint">${esc(U.loginName(ME.email))} · ${ME.owner ? '<b>asosiy admin</b>' : list.length && list.every((r, i) => roleOf(i) === 'streamer') ? 'strimer' : 'turnir admini'}</span><button data-a="logout">Chiqish</button></div>
       ${msg ? `<div class="box warn">${esc(msg)}</div>` : ''}
-      ${ME.owner ? `<div class="box"><h3>Yangi turnir</h3><div class="row"><input data-u="newRoom" placeholder="Turnir nomi, masalan: ASADBEK SCRIMS" value="${esc(ui.newRoom)}"><button class="pri" data-a="roomNew">+ Ochish</button></div>
+      ${ME.owner ? `<div class="box wnew"><div><b>Yangi turnir</b><span>Nomi, jamoalar, kartalar, mukofot va strimer: hammasi birma-bir so'raladi. Tayyor faylingiz bo'lsa, bir marta yuklaysiz.</span></div><button class="pri" data-a="roomSetup">+ Yangi turnir ochish</button>
+        <details><summary>Tez ochish (faqat nom yoki nusxa)</summary><div class="row"><input data-u="newRoom" placeholder="Turnir nomi, masalan: ASADBEK SCRIMS" value="${esc(ui.newRoom)}"><button class="pri" data-a="roomNew">+ Ochish</button></div>
         ${list.length ? `<label>Avvalgi turnirdan nusxa olish<select data-u="copyRoom"><option value="">Yo'q, bo'sh turnir</option>${list.slice().reverse().map(r => `<option value="${esc(r.room)}" ${ui.copyRoom === r.room ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label><p class="hint">Nusxada jamoalar, o'yinchilar, logolar, homiylar, xaritalar va sozlamalar o'tadi. Natijalar, o'yin sanalari va strimerlar o'tmaydi.</p>` : ''}
-        <p class="hint">Har bir turnirning jamoalari, natijalari, OBS havolasi va jadval sahifasi alohida — boshqa turnirlar bilan aralashmaydi.</p></div>` : ''}
-      ${!list.length ? `<div class="box"><p>${ME.owner ? 'Hali turnir yo\'q — yuqorida yangisini oching.' : 'Sizga hali turnir biriktirilmagan. Asosiy admin sizning loginingizni (<b>' + esc(U.loginName(ME.email)) + '</b>) turnirga qo\'shishi kerak, keyin sahifani yangilang.'}</p></div>` : ''}
+        <p class="hint">Har bir turnirning jamoalari, natijalari, OBS havolasi va jadval sahifasi alohida — boshqa turnirlar bilan aralashmaydi.</p></details></div>` : ''}
+      ${!list.length ? `<div class="box"><p>${ME.owner ? 'Hali turnir yo\'q. Yuqoridagi tugma bilan yangisini oching.' : 'Sizga hali turnir biriktirilmagan. Asosiy admin sizning loginingizni (<b>' + esc(U.loginName(ME.email)) + '</b>) turnirga qo\'shishi kerak, keyin sahifani yangilang.'}</p></div>` : ''}
       <div class="rooms">${list.map((r, i) => { const role = roleOf(i), obsUrl = role === 'streamer' ? streamerUrl(r.room, ME.email) : base + 'overlay.html?room=' + encodeURIComponent(r.room), href = 'admin.html?room=' + encodeURIComponent(r.room);
         if (role === 'streamer') return `<div class="box room"><div class="rhd"><b>${esc(r.name)}</b><span class="rtag streamer">🎮 Strimer</span></div>
           <div class="row"><a class="btn pri" href="${href}&p=1" style="flex:1;text-align:center">🎮 Pultni ochish →</a></div>
@@ -1761,6 +1759,7 @@
   }
   AdminAPI.copyOf = copyOf;
   Object.assign(A, {
+    roomSetup() { Setup.open($('#main'), { rooms: ROOMS || [], base, image: readImage, copyOf, streamerUrl, download, close: () => picker() }); },
     async roomNew() { const n = ui.newRoom.trim(); if (!n) return; const r = await Store.createRoom(n); if (r.error) return alert(r.error);
       const from = ui.copyRoom; ui.newRoom = ''; ui.copyRoom = '';
       let msg = '';

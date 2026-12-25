@@ -58,6 +58,14 @@ Misol: `011 A 032 K` — 1-jamoaning 1-o'yinchisi 3-jamoaning 2-o'yinchisini o'l
 | Tez orada, Keyingi match, Tanaffus | Sanoq taymeri (daqiqa) bilan tanaffus ekrani |
 | 🔊 Ovoz | Banner va sahnalarda qisqa ovoz effekti (OBS'da "Control audio via OBS" ni belgilang) |
 
+### 🧭 Yangi turnir ochish (qadam-baqadam)
+Turnirlar sahifasida **+ Yangi turnir ochish** (faqat asosiy admin). 6 qadam: Turnir → Jamoalar → Kartalar → Ball va mukofot → Strimer → Tekshirish. Faqat nomi shart, qolganini keyin ham to'ldirsa bo'ladi. Oxirgi tugma bosilmaguncha bazaga hech narsa yozilmaydi; yarim qolgan ish shu brauzerda saqlanadi (parollarsiz).
+- **Bitta fayl bilan:** JSON, Excel (.xlsx), CSV, TXT yoki hammasi ichida bo'lgan ZIP. Namunani 2-qadamdagi **⬇ Namuna JSON** beradi. JSON'da `tournament`, `maps`, `points`, `casters`, `teams` bo'lishi mumkin, faqat `teams` bo'lsa ham o'qiladi.
+- **Logolar:** rasm nomi jamoa nomi yoki tegi (`alpha.png`), yoki tartib raqami (`1.png`) bilan bir xil. O'yinchi rasmi nik bilan, karta rasmi karta nomi bilan (`erangel.jpg`).
+- **Matn:** har qatorda `TEG, Nomi, uz, Nik1, Nik2, Nik3, Nik4` yoki jamoa nomi, ostida niklar, orasida bo'sh qator.
+- **Kartalar** tartibi Map Rotation'ga, jadvalga va keyingi matchning xaritasiga o'zi o'tadi.
+- Ochilgan turnirda ham shu fayllarni **Jamoalar → 📁 Fayldan kiritish** bilan yuklash mumkin: bor jamoa yangilanadi, yangisi qo'shiladi.
+
 ### 🎬 Efir ketma-ketligi (admin faqat "Davom etish" bosadi)
 Jonli bo'limning tepasida katta **▶ DAVOM ETISH** tugmasi (yoki **Space**) bor. U sahnalarni **Efir** bo'limida belgilangan tartibda almashtiradi:
 Uchish yo'li → O'yin → Match chempioni → Highlights → *Matchni yakunlash (natija saqlanadi, yangi match ochiladi)* → Match MVP → Match reytingi → Umumiy reyting → Map Rotation → Ikki sharhlovchi → (keyingi match: boshiga qaytadi).
