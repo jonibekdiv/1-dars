@@ -50,6 +50,18 @@ module.exports = async (req, res) => {
     if (!u.ok) return res.status(401).json({ error: 'login' });
     user = await u.json();
   } catch (e) { return res.status(502).json({ error: 'auth_unreachable' }); }
+  // the key costs money: the caller must be real tournament staff (owner, admin or streamer), not just any signed-in account.
+  // RLS already limits these rows to the caller, so a non-empty answer means they belong to at least one tournament.
+  try {
+    const h = { apikey: SB_KEY, Authorization: 'Bearer ' + tok };
+    const [am, ow] = await Promise.all([
+      fetch(SB_URL + '/rest/v1/overlay_room_admins?select=room&limit=1', { headers: h }),
+      fetch(SB_URL + '/rest/v1/overlay_owners?select=email&limit=1', { headers: h })
+    ]);
+    if (!am.ok || !ow.ok) return res.status(502).json({ error: 'auth_unreachable' });
+    const staff = ((await am.json()) || []).length || ((await ow.json()) || []).length;
+    if (!staff) return res.status(403).json({ error: 'not_staff' });
+  } catch (e) { return res.status(502).json({ error: 'auth_unreachable' }); }
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
   const images = (Array.isArray(body.images) ? body.images : []).filter(x => typeof x === 'string' && x.length < 600000).slice(0, 8);
   const roster = (Array.isArray(body.roster) ? body.roster : []).map(x => typeof x === 'object' && x ? { name: String(x.name || '').slice(0, 40), tag: String(x.tag || '').slice(0, 12) } : { name: String(x).slice(0, 40), tag: '' }).filter(r => r.name).slice(0, 240);

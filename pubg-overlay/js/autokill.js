@@ -297,7 +297,7 @@ const AutoKill = (() => {
       const ros = AdminAPI.roster(), names = [...new Map(ros.map(r => [r.name, { name: r.name, tag: r.tag }])).values()];
       const r = await fetch('/api/read-feed', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (await Store.token()) }, body: JSON.stringify({ images: imgs, roster: names }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw Object.assign(new Error(j.error === 'no_key' ? 'AI kaliti Vercel\'da sozlanmagan (ANTHROPIC_API_KEY)' : j.error === 'daily_cap' ? 'AI kunlik limiti tugadi' : j.error === 'login' ? 'Admin sifatida qayta kiring' : 'AI xatosi: ' + (j.error || r.status)), { off: r.status === 503 || r.status === 429 || r.status === 401 });
+      if (!r.ok) throw Object.assign(new Error(j.error === 'no_key' ? 'AI kaliti Vercel\'da sozlanmagan (ANTHROPIC_API_KEY)' : j.error === 'daily_cap' ? 'AI kunlik limiti tugadi' : j.error === 'login' ? 'Admin sifatida qayta kiring' : j.error === 'not_staff' ? 'Bu hisob turnir xodimi emas' : 'AI xatosi: ' + (j.error || r.status)), { off: r.status === 503 || r.status === 429 || r.status === 401 || r.status === 403 });
       st.aiN = j.used || (st.aiN + imgs.length); st.aiErr = ''; st.aiOk = Date.now();
       (j.rows || []).forEach(aiApply);
     } catch (e) { st.aiErr = e.message; if (e.off) { st.ai = false; put('ai', false); } }
