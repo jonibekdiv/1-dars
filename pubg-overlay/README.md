@@ -107,7 +107,7 @@ Sozlash (bir marta): Anthropic'dan API kalit oling → Vercel loyihasi → Setti
 Panelda **bugungi AI xarajati** (dollarda, taxminiy, shu qurilmada hisoblanadi) ko'rinadi.
 
 ### ▶ Demo match (mijozga ko'rsatish)
-`demo.html` havolasini ochsangiz, 22 ta soxta jamoa bilan match o'zi o'ynaydi: jadval va bannerlar jonli efirdagidek ishlaydi. Login kerak emas, hammasi faqat shu brauzerda qoladi va haqiqiy turnirlarga tegmaydi.
+`demo.html` havolasini ochsangiz, 22 ta soxta jamoa bilan match o'zi o'ynaydi: killar tez yoziladi, barcha ekranlar navbat bilan ochiladi (tugma bilan ham ochsa bo'ladi), bannerlar jonli efirdagidek ishlaydi. Login kerak emas, hammasi faqat shu brauzerda qoladi va haqiqiy turnirlarga tegmaydi.
 
 ### Kill / nok tez kiritish
 - **📌 Hujumchi qoladi**: hujumchi kill'dan keyin ham tanlangan turadi, ketma-ket killarni bosaverasiz (Esc — tozalash). O'chirilsa, har kill'dan keyin o'zi tozalanadi. Har bir admin uchun alohida eslab qolinadi.

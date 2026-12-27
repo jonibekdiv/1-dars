@@ -1817,6 +1817,15 @@
   document.addEventListener('input', e => { if (e.target.dataset.ra) ui.add[e.target.dataset.ra] = e.target.value; if (e.target.dataset.rp) (ui.pw = ui.pw || {})[e.target.dataset.rp] = e.target.value; });
   async function membersChanged() { if (started) { ui.admins = await Store.roomAdmins(Store.room); render(); } else picker(); }
 
+  /* demo.html drives its hidden panel through this: screens and "finish match" (only with ?demo=1, never on a real tournament) */
+  if (QS.get('demo') === '1') window.DemoAPI = {
+    scene(d, t1, t2) { ui.team = t1 || ''; ui.team2 = t2 || ''; A.scene(d); },
+    finish() {                                       // made-up damage, so the result screens do not show 0
+      act(() => { for (const id in ix.p) { const p = P(id); p.dmg = (p.k || 0) * 105 + (p.kn || 0) * 45 + 40; } });
+      return finish('pilot');
+    }
+  };
+
   /* after signing in: pick a tournament, or open the one in the address */
   async function enter() {
     ME = await Store.me();
