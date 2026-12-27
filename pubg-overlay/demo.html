@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo match</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#12090a;color:#fff;font:15px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#1d0f11;border-bottom:1px solid #4a1b20}
+  header b{letter-spacing:.06em}
+  header span{opacity:.7;flex:1;min-width:160px}
+  button{font:inherit;color:#fff;background:#8f1620;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+  #stage{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3b1a1d,#0d0607 70%)}
+  #screen{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #engine{position:fixed;left:-9999px;top:0;width:1280px;height:800px;border:0;visibility:hidden}
+  @media (orientation:portrait){#stage::after{content:'📱 Telefonni yonga buring';position:absolute;left:0;right:0;top:18%;text-align:center;opacity:.75}}
+</style>
+</head>
+<body>
+<header>
+  <b>DEMO MATCH</b>
+  <span id="info">Yuklanmoqda…</span>
+  <button id="pause">⏸ To'xtatish</button>
+  <button id="again">↻ Boshidan</button>
+</header>
+<div id="stage"><iframe id="screen" title="Efir ekrani"></iframe></div>
+<iframe id="engine" title="" aria-hidden="true" tabindex="-1"></iframe>
+<script src="js/demo.js"></script>
+</body>
+</html>

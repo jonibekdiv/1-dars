@@ -104,6 +104,11 @@ Jonli bo'limning o'ng tomonida. O'yinga tegmaydi: faqat ekrandagi kill yozuvlari
 Avto-kill panelida **🧠 AI yordami** tugmasi. Yoqilsa, mahalliy o'quvchi ishonchsiz o'qigan YANGI qatorlargina serverdagi `api/read-feed.js` funksiyasiga ketadi (avval tez model, ikkilansa kuchliroq model). Javob o'yinchi ismlari ro'yxati bilan solishtiriladi, knock yoki kill esa o'sha o'yin qoidasi bilan aniqlanadi.
 Sozlash (bir marta): Anthropic'dan API kalit oling → Vercel loyihasi → Settings → Environment Variables → `ANTHROPIC_API_KEY` (kalitni chatga yozmang) → qayta deploy. Ixtiyoriy: `AI_MODEL`, `AI_MODEL_STRONG`, `AI_DAILY_CAP` (kuniga qator limiti, standart 3000). Faqat kirgan admin ishlata oladi; internet (Supabase) rejimi kerak.
 
+Panelda **bugungi AI xarajati** (dollarda, taxminiy, shu qurilmada hisoblanadi) ko'rinadi.
+
+### ▶ Demo match (mijozga ko'rsatish)
+`demo.html` havolasini ochsangiz, 22 ta soxta jamoa bilan match o'zi o'ynaydi: jadval va bannerlar jonli efirdagidek ishlaydi. Login kerak emas, hammasi faqat shu brauzerda qoladi va haqiqiy turnirlarga tegmaydi.
+
 ### Kill / nok tez kiritish
 - **📌 Hujumchi qoladi**: hujumchi kill'dan keyin ham tanlangan turadi, ketma-ket killarni bosaverasiz (Esc — tozalash). O'chirilsa, har kill'dan keyin o'zi tozalanadi. Har bir admin uchun alohida eslab qolinadi.
 - **Oxirgi hujumchilar**: qidirish satri ostida oxirgi 5 ta hujumchi turadi, bir bosishda tanlanadi.

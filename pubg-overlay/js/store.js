@@ -4,11 +4,12 @@
 const Store = (() => {
   const C = window.OVERLAY_CONFIG || {};
   const q = new URLSearchParams(location.search);
-  const roomParam = (q.get('room') || '').toLowerCase();
+  const demo = q.get('demo') === '1';      // demo.html: a made-up match that lives only in this browser and never reaches the server
+  const roomParam = demo ? '' : (q.get('room') || '').toLowerCase();
   // a team list opened from the bot (admin.html#import=…) carries no ?room: it goes to the room this browser used last
   const lastRoom = (() => { try { if (roomParam) localStorage.setItem('pgo:lastRoom', roomParam); return localStorage.getItem('pgo:lastRoom') || ''; } catch (e) { return ''; } })();
-  const room = roomParam || (/^#import=/.test(location.hash) && lastRoom) || C.room || 'main';
-  const useSb = !!(C.supabaseUrl && C.supabaseKey && window.supabase);
+  const room = demo ? 'demo' : roomParam || (/^#import=/.test(location.hash) && lastRoom) || C.room || 'main';
+  const useSb = !demo && !!(C.supabaseUrl && C.supabaseKey && window.supabase);
   const realtime = !window.OVERLAY_NO_REALTIME;      // the public page only polls, to keep realtime slots free
   const TABLE = 'overlay_state', KEYS = ['config', 'live', 'history', 'maps'];
   const listeners = {}, pending = {}, busy = {};

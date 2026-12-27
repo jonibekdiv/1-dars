@@ -12,6 +12,7 @@ const AutoKill = (() => {
   const put = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch (e) { /* private mode */ } };
   st.mode = get('mode', 'confirm'); st.ai = get('ai', false); if (st.ai === true) st.ai = 'help';      // false | 'help' (only unsure rows) | 'main' (every new row)
   st.aiN = 0; st.aiBusy = 0; st.aiErr = '';
+  const costKey = () => 'cost:' + new Date().toISOString().slice(0, 10);   // AI money spent today, counted on this device
   // kill-feed area as fractions of the frame (left side, under the team list) — the admin can redraw it
   let area = get('area', { x: 0, y: .3, w: .5, h: .16 });
 
@@ -299,6 +300,7 @@ const AutoKill = (() => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw Object.assign(new Error(j.error === 'no_key' ? 'AI kaliti Vercel\'da sozlanmagan (ANTHROPIC_API_KEY)' : j.error === 'daily_cap' ? 'AI kunlik limiti tugadi' : j.error === 'login' ? 'Admin sifatida qayta kiring' : j.error === 'not_staff' ? 'Bu hisob turnir xodimi emas' : 'AI xatosi: ' + (j.error || r.status)), { off: r.status === 503 || r.status === 429 || r.status === 401 || r.status === 403 });
       st.aiN = j.used || (st.aiN + imgs.length); st.aiErr = ''; st.aiOk = Date.now();
+      if (j.cost > 0) put(costKey(), get(costKey(), 0) + j.cost);
       (j.rows || []).forEach(aiApply);
     } catch (e) { st.aiErr = e.message; if (e.off) { st.ai = false; put('ai', false); } }
     st.aiBusy--; AdminAPI.render();
@@ -422,7 +424,7 @@ const AutoKill = (() => {
       <div class="row">${st.on ? '<button data-ak="stop">⏹ To\'xtatish</button>' : '<button class="pri" data-ak="start" style="flex:1">🖥 Ekranni ulash</button>'}<button data-ak="area" ${st.on ? '' : 'disabled'}>▭ Joyni belgilash</button></div>
       <div class="row"><button class="${st.mode === 'confirm' ? 'on' : ''}" data-ak="mode" data-v="confirm">✋ Tasdiqlab</button><button class="${st.mode === 'auto' ? 'on' : ''}" data-ak="mode" data-v="auto">⚡ To'liq avto</button></div>
       <div class="row"><button class="${!st.ai ? 'on' : ''}" data-ak="ai" data-v="" title="Faqat kompyuterdagi o'quvchi">AI o'chiq</button><button class="${st.ai === 'help' ? 'on' : ''}" data-ak="ai" data-v="help" title="Kompyuter tushunmagan qatorlarni Claude o'qiydi (arzon)">🧠 Yordamchi</button><button class="${st.ai === 'main' ? 'on' : ''}" data-ak="ai" data-v="main" title="Har bir yangi qatorni Claude o'qiydi, kompyuter tasdiqlaydi (eng aniq)">🧠 Asosiy (aniq)</button></div>
-      ${st.ai && st.aiN ? `<p class="hint" style="margin:2px 0">AI bugun ${st.aiN} qator o'qidi</p>` : ''}
+      ${get(costKey(), 0) || (st.ai && st.aiN) ? `<p class="hint" style="margin:2px 0">${st.aiN ? `AI bugun ${st.aiN} qator o'qidi. ` : ''}${get(costKey(), 0) ? `Bugungi xarajat (shu qurilmada): ≈ $${get(costKey(), 0).toFixed(3)}` : ''}</p>` : ''}
       ${st.aiErr ? `<p class="hint bad" style="margin:2px 0">⚠ ${esc(st.aiErr)}</p>` : ''}
       <div id="akStat" class="hint" style="margin:4px 0">${statHtml()}</div>
       ${st.on ? `<img id="akPrev" class="akprev" src="${st.prev || ''}" alt="">` : ''}

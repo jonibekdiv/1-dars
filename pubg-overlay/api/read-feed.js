@@ -6,6 +6,13 @@ const SB_URL = process.env.SUPABASE_URL || 'https://rohzlcbvbjbfvobqpwdi.supabas
 const SB_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvaHpsY2J2YmpiZnZvYnFwd2RpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MjY5NDAsImV4cCI6MjExMDMwMjk0MH0.dVxi6tOdQzoDkY6_wZKdX5HTSSbSzYNaHrezCduLCQs';
 const FAST = process.env.AI_MODEL || 'claude-haiku-5-5', STRONG = process.env.AI_MODEL_STRONG || 'claude-sonnet-5-5';
 const CAP = +process.env.AI_DAILY_CAP || 3000;                 // rows per admin per day
+const PRICE = { 'claude-haiku-5-5': [0.1, 0.5], 'claude-sonnet-5-5': [2, 10] };   // US dollars per million tokens: input, output
+const usd = (model, u) => { const p = PRICE[model]; return p && u ? ((u.input_tokens || 0) * p[0] + (u.output_tokens || 0) * p[1]) / 1e6 : 0; };
+/* Reading one feed row needs no long thinking. These models refuse `temperature`, and each turns thinking off its own way. */
+const TUNE = {
+  'claude-haiku-5-5': { thinking: { type: 'disabled' }, output_config: { effort: 'low' } },
+  'claude-sonnet-5-5': { thinking: { type: 'between_tools' }, output_config: { effort: 'low' }, fallbacks: 'default' }
+};
 const used = new Map();                                        // userId -> { day, n }   (per server instance: a soft limit)
 
 const PROMPT = roster => `Each image is ONE row of the kill feed of a PUBG Mobile esports broadcast, cut from the observer screen and enlarged.
@@ -24,10 +31,11 @@ async function ask(model, images, roster) {
   const content = images.map(d => { const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(d); return m && { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }; }).filter(Boolean);
   if (!content.length) return { rows: [] };
   content.push({ type: 'text', text: PROMPT(roster) });
+  const tune = TUNE[model] || {};
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 160 * images.length + 80, temperature: 0, messages: [{ role: 'user', content }] })
+    headers: Object.assign({ 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, tune.fallbacks ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}),
+    body: JSON.stringify(Object.assign({ model, max_tokens: 160 * images.length + 80, messages: [{ role: 'user', content }] }, tune))
   });
   const j = await r.json();
   if (!r.ok) throw new Error((j.error && j.error.message) || 'AI error ' + r.status);
@@ -72,14 +80,17 @@ module.exports = async (req, res) => {
   u.n += images.length; used.set(user.id, u);
   try {
     let { rows, usage } = await ask(FAST, images, roster);
+    let cost = usd(FAST, usage);
     // doubtful rows are asked again with the stronger model
     const known = new Set(roster.map(r => r.name.toLowerCase()));
     const off = n => n && n !== '?' && n !== 'null' && known.size && !known.has(String(n).toLowerCase());   // a name that is not on the list = probably misread
     const weak = images.map((_, i) => i).filter(i => { const r = rows.find(x => x.i === i); return !r || (r.conf || 0) < .8 || r.victim === '?' || r.attacker === '?' || off(r.victim) || off(r.attacker); });
     if (weak.length && STRONG && STRONG !== FAST) {
-      const again = await ask(STRONG, weak.map(i => images[i]), roster);
+      // the second opinion is a bonus: if it fails, the first reading still goes back
+      const again = await ask(STRONG, weak.map(i => images[i]), roster).catch(() => ({ rows: [] }));
+      cost += usd(STRONG, again.usage);
       again.rows.forEach((r, k) => { const i = weak[k]; rows = rows.filter(x => x.i !== i).concat(Object.assign({}, r, { i, strong: true })); });
     }
-    res.status(200).json({ rows, used: u.n, cap: CAP, usage });
+    res.status(200).json({ rows, used: u.n, cap: CAP, usage, cost });
   } catch (e) { res.status(502).json({ error: String(e.message || e).slice(0, 200) }); }
 };
