@@ -44,7 +44,17 @@ const RB = (() => { const F = [], K = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1],
   const vat = (c, ax) => { for (let k = 0; k < 24; k++) if (K[k >> 2][0] === ax && V[k][0] === c[0] && V[k][1] === c[1] && V[k][2] === c[2]) return k; }, pos = k => V[k].map((v, a) => a === K[k >> 2][0] ? v : v * .8), tri = (a, b, c) => { const A = pos(a), B1 = pos(b), C = pos(c), u = B1.map((q, i) => q - A[i]), w = C.map((q, i) => q - A[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; n[0] * A[0] + n[1] * A[1] + n[2] * A[2] + n[0] * C[0] + n[1] * C[1] + n[2] * C[2] > 0 ? idx.push(a, b, c) : idx.push(a, c, b); };
   for (let ax = 0; ax < 3; ax++) { const b = (ax + 1) % 3, c = (ax + 2) % 3; for (const sb of [-1, 1]) for (const sc of [-1, 1]) { const p = [0, 0, 0], q = [0, 0, 0]; p[ax] = -1; q[ax] = 1; p[b] = q[b] = sb; p[c] = q[c] = sc; tri(vat(p, b), vat(q, b), vat(q, c)); tri(vat(p, b), vat(q, c), vat(p, c)); } }
   for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) tri(vat([x, y, z], 0), vat([x, y, z], 1), vat([x, y, z], 2)); return { K, idx: [...g0.index.array, ...idx] }; })();
-let ROUND = true;
+let ROUND = true, CURV = false;
+/* Burchaklari chinakam yumaloq hajm (bino devori, karniz): uf(tomon uzunligi, ulush) -> tekstura u */
+function rGeo(w, h, d, uf = (L, f) => f, vf = v => v) {
+  const r = Math.min(1.1, Math.min(w, d) * .11), S = 5, b = Math.min(.1, h * .3), R = [], X = w / 2 - r, Z = d / 2 - r, sd = [[-X, d / 2, X, d / 2, 0, w, X, Z], [w / 2, Z, w / 2, -Z, 1, d, X, -Z], [X, -d / 2, -X, -d / 2, 2, w, -X, -Z], [-w / 2, -Z, -w / 2, Z, 3, d, -X, Z]];
+  for (const [x0, z0, x1, z1, k, L, cx, cz] of sd) { const a = k * Math.PI / 2, nx = Math.sin(a), nz = Math.cos(a), u0 = uf(L, r / L), u1 = uf(L, 1 - r / L); R.push([x0, z0, nx, nz, u0, 1], [x1, z1, nx, nz, u1, 1]); for (let i = 1; i <= S; i++) { const q = a + i / S * Math.PI / 2; R.push([cx + r * Math.sin(q), cz + r * Math.cos(q), Math.sin(q), Math.cos(q), u1, i < S]); } }
+  const n = R.length, P = [], N = [], U = [], I = [], row = (y, ins, ny, v) => { const q = Math.sqrt(1 - ny * ny); for (const [x, z, nx, nz, u] of R) { P.push(x - nx * ins, y, z - nz * ins); N.push(nx * q, ny, nz * q); U.push(u, vf(v)); } };
+  row(-h / 2, 0, 0, 0); row(h / 2 - b, 0, .1, 1 - b / h); row(h / 2, b, .75, 1); for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { if (!R[i][5]) continue; const j = (i + 1) % n, a = k * n; I.push(a + i, a + j, a + n + j, a + i, a + n + j, a + n + i); }
+  for (const s of h < 1.8 ? [1, -1] : [1]) { const c = P.length / 3; P.push(0, s * h / 2, 0); N.push(0, s, 0); U.push(0, 0); for (const [x, z, nx, nz] of R) { const q = s > 0 ? b : 0; P.push(x - nx * q, s * h / 2, z - nz * q); N.push(0, s, 0); U.push(0, 0); } for (let i = 0; i < n; i++) { const j = (i + 1) % n; s > 0 ? I.push(c, c + 1 + i, c + 1 + j) : I.push(c, c + 1 + j, c + 1 + i); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+}
+const curvy = (w, h, d) => CURV && ROUND && Math.min(w, d) > 3.4 && h > .1;
 function boxGeo(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), m = Math.min(w, h, d); if (!ROUND || m < .11) return g; const r = Math.min(.17, m * .24), P = g.attributes.position, U = g.attributes.uv, D = [w, h, d]; for (let k = 0; k < 24; k++) { const ax = RB.K[k >> 2][0], [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1]; for (const [a, q] of [[ua, 0], [va, 1]]) { P.array[k * 3 + a] -= Math.sign(P.array[k * 3 + a]) * r; const u = U.array[k * 2 + q]; U.array[k * 2 + q] = u + (u > .5 ? -1 : 1) * r / D[a]; } } g.setIndex(RB.idx); return g; }
 const _c = new THREE.Color(), _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _n = new THREE.Matrix3();
 class Batch {
@@ -60,9 +70,10 @@ class Batch {
     if (g.index) for (const q of g.index.array) this.i.push(b + q); else for (let k = 0; k < P.count; k++) this.i.push(b + k);
     return this;
   }
-  box(x, y, z, w, h, d, color, ry = 0) { return this.add(boxGeo(w, h, d), x, y + h / 2, z, color, ry); }
+  box(x, y, z, w, h, d, color, ry = 0) { return this.add(curvy(w, h, d) ? rGeo(w, h, d) : boxGeo(w, h, d), x, y + h / 2, z, color, ry); }
   /* Devor: teksturasi metrda o'lchanadi (tw x th metr = bitta takror) */
   wall(x, y, z, w, h, d, color, tw, th) {
+    if (curvy(w, h, d)) return this.add(rGeo(w, h, d, (L, f) => Math.round(L / tw * 4) / 4 * f, v => h / th * v), x, y + h / 2, z, color);
     const g = boxGeo(w, h, d), U = g.attributes.uv;
     for (let k = 0; k < 24; k++) { const f = k >> 2, L = f < 2 ? d : w, H = f === 2 || f === 3 ? 0 : h; U.setXY(k, Math.round(L / tw * 4) / 4 * U.getX(k), H / th * U.getY(k)); }
     return this.add(g, x, y + h / 2, z, color);

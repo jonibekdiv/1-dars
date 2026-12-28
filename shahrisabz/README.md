@@ -8,6 +8,8 @@ Qor yog'ayotgan Shahrisabzda taksi haydash haqidagi 3D brauzer o'yini. `index.ht
 - **Mashinalar:** 17 xil. Avtosalonda taksi uchun 12 tasini sotib olsa bo'ladi.
 - **Boshlanish:** Maqom Plaza mehmonxonasi oldidan, 1 000 000 so'm bilan. Hovlida eng qimmat mashinalar turadi, ularga o'tirish mumkin.
 - **Shahar:** Shahrisabzning haqiqiy ko'chalari, daryolari, bog'lari va binolari o'rni OpenStreetMap bo'yicha (taxminan 4,8 × 5,6 km). Yodgorliklar qo'lda modellangan, xaritada yo'q uylar umumiy namunalar bilan to'ldirilgan.
+- **Navro'z bog'i:** gulli ravoqlar xiyoboni, favvora, sumalak qozoni, lolalar, karusel, yozgi sahna, hovuz. Bog' ichidagi narsalar taxminiy.
+- **Bayroq halqasi:** Ipak yo'li va Fusunkor chorrahasi ustida, yonida ko'k peshtoqli bino.
 - **Avtobuslar:** 6 ta (telefonda 2 ta), bekatlarda to'xtaydi. Marshrut raqamlari o'ylab topilgan.
 - **Jarimalar:** O'zbekistonda 2026-yil 1-sentyabrdan amal qilgan miqdorlar (BHM 440 000 so'm), 50% chegirma bilan ushlanadi, 12 balldan oshsa guvohnoma olinadi.
   - tezlik: 20 km/soatgacha 440 000, 40 gacha 2 200 000, 60 gacha 3 960 000, undan ortiq 6 600 000
@@ -26,6 +28,7 @@ WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani
 - `js/people.js`: odamlar va harakatlar
 - `assets/map.js`: OpenStreetMap ma'lumotidan tayyorlangan xarita
 - `js/roads.js`: ko'chalar tarmog'i, marshrut, svetofor va kameralar
+- `js/navroz.js`: Navro'z bog'i, bayroq halqasi, aloqa binosi
 - `js/world.js`: shahar, osmon, kun va tun
 - `js/game.js`: fizika, trafik, taksi (`FARE`, `VIP`), vazifalar (`MISSIONS`), do'konlar (`POI`)
 - `assets/`: tayyor tekstura va odam ma'lumotlari
