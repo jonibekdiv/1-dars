@@ -3,7 +3,8 @@
 Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilgan.
 
 - O'yinni ochish: shu papkadagi `index.html`.
-- Sahifa: https://claude.ai/artifact/C5t7XHoi5iScATy1SU1HJy
+- Ochiq sayt (hamma uchun): https://shahrisabz-taxi.vercel.app (Vercel, loyiha `shahrisabz-taxi`, `claude/project-thread-ognwnu` tarmog'idan qo'lda joylanadi)
+- Sinov sahifasi (faqat egasiga): https://claude.ai/artifact/C5t7XHoi5iScATy1SU1HJy
 - Asl kod: `jonibekdiv/1-dars`, `claude/project-thread-ognwnu` branchi (undan oldingisi `claude/bold-sagan-uumkjv`), `shahrisabz/` papkasi (`main` da yo'q).
 - Oldingi ish suhbati: "Instagram reel" (nomi boshqacha, lekin ichida taksi o'yini).
 
