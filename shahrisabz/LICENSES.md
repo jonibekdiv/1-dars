@@ -29,3 +29,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## OpenStreetMap
+
+`assets/map.js` © OpenStreetMap contributors. Ma'lumotlar Open Database License (ODbL) 1.0 asosida tarqatiladi: https://www.openstreetmap.org/copyright
+
+Shahrisabz hududidagi ko'chalar, binolar, suv va yashil hududlar metr koordinatalariga o'tkazilib, soddalashtirilgan. Ushbu hosila ma'lumotlar ham ODbL 1.0 asosida taqdim etiladi.

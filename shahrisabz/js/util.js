@@ -8,7 +8,8 @@ let seed = 7;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const rr = (a, b) => a + rnd() * (b - a);
 const pick = a => a[Math.floor(rnd() * a.length)];
-const MOBILE = matchMedia('(pointer: coarse)').matches;
+const COARSE = matchMedia('(pointer: coarse)').matches; let QL = ''; try { QL = localStorage.getItem('shahrisabz-grafika') || ''; } catch { }
+const MOBILE = QL ? QL === 'past' : COARSE || (navigator.hardwareConcurrency || 8) < 4; /* past sifat: telefon va kuchsiz kompyuterlar */
 
 /* Joylashtirish matritsasi: binolar mahalliy koordinatada quriladi (old tomoni +z) */
 let BASE = new THREE.Matrix4();
@@ -18,21 +19,33 @@ const CELL = 20;
 function hashAdd(c) {
   for (let i = Math.floor(c.x0 / CELL); i <= Math.floor(c.x1 / CELL); i++)
     for (let j = Math.floor(c.z0 / CELL); j <= Math.floor(c.z1 / CELL); j++) {
-      const k = i + ',' + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c);
+      const k = (i + 2000) * 8192 + j + 2000; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c);
     }
 }
+/* burilgan to'siq: markaz, yarim o'lchamlar, burchak */
+const baseR = () => Math.atan2(BASE.elements[8], BASE.elements[0]), baseS = () => hyp(BASE.elements[0], BASE.elements[2]);
+const at0 = (x, z) => { const p = new THREE.Vector3(x, 0, z).applyMatrix4(BASE); return [p.x, p.z]; };
+let noCol = false;
 function col(x, z, w, d, h) {
-  const a = new THREE.Vector3(x - w / 2, 0, z - d / 2).applyMatrix4(BASE), b = new THREE.Vector3(x + w / 2, 0, z + d / 2).applyMatrix4(BASE);
-  const c = { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), h };
-  colliders.push(c); hashAdd(c);
+  if (noCol) return;
+  const [px, pz] = at0(x, z), r = baseR(), k = baseS(), c = Math.cos(r), s = Math.sin(r), hw = w / 2 * k, hd = d / 2 * k, ex = Math.abs(c) * hw + Math.abs(s) * hd, ez = Math.abs(s) * hw + Math.abs(c) * hd;
+  const o = { x: px, z: pz, c, s, hw, hd, h: h * k, x0: px - ex, x1: px + ex, z0: pz - ez, z1: pz + ez };
+  colliders.push(o); hashAdd(o);
 }
-const near = (x, z) => grid.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)) || [];
-function place(x, z, r, fn) {
-  const old = BASE;
-  BASE = old.clone().multiply(new THREE.Matrix4().makeRotationY(r)).setPosition(new THREE.Vector3(x, 0, z).applyMatrix4(old));
-  fn(); BASE = old;
+const inBox = (c, x, z, m = 0) => { const dx = x - c.x, dz = z - c.z; return Math.abs(dx * c.c - dz * c.s) < c.hw + m && Math.abs(dx * c.s + dz * c.c) < c.hd + m; };
+const NONE = [], near = (x, z) => grid.get((Math.floor(x / CELL) + 2000) * 8192 + Math.floor(z / CELL) + 2000) || NONE;
+function place(x, z, r, fn, k = 1) {
+  const old = BASE, m = new THREE.Matrix4().makeRotationY(r); if (k !== 1) m.scale(new THREE.Vector3(k, k, k)); m.setPosition(x, 0, z);
+  BASE = old.clone().multiply(m); fn(); BASE = old;
 }
 
+/* Qirralari yumaloqlangan quti: normallar qirra bo'ylab silliq o'tadi */
+const RB = (() => { const F = [], K = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]], idx = []; const g0 = new THREE.BoxGeometry(2, 2, 2), P = g0.attributes.position; const V = []; for (let k = 0; k < 24; k++) V.push([P.getX(k), P.getY(k), P.getZ(k)]);
+  const vat = (c, ax) => { for (let k = 0; k < 24; k++) if (K[k >> 2][0] === ax && V[k][0] === c[0] && V[k][1] === c[1] && V[k][2] === c[2]) return k; }, pos = k => V[k].map((v, a) => a === K[k >> 2][0] ? v : v * .8), tri = (a, b, c) => { const A = pos(a), B1 = pos(b), C = pos(c), u = B1.map((q, i) => q - A[i]), w = C.map((q, i) => q - A[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; n[0] * A[0] + n[1] * A[1] + n[2] * A[2] + n[0] * C[0] + n[1] * C[1] + n[2] * C[2] > 0 ? idx.push(a, b, c) : idx.push(a, c, b); };
+  for (let ax = 0; ax < 3; ax++) { const b = (ax + 1) % 3, c = (ax + 2) % 3; for (const sb of [-1, 1]) for (const sc of [-1, 1]) { const p = [0, 0, 0], q = [0, 0, 0]; p[ax] = -1; q[ax] = 1; p[b] = q[b] = sb; p[c] = q[c] = sc; tri(vat(p, b), vat(q, b), vat(q, c)); tri(vat(p, b), vat(q, c), vat(p, c)); } }
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) tri(vat([x, y, z], 0), vat([x, y, z], 1), vat([x, y, z], 2)); return { K, idx: [...g0.index.array, ...idx] }; })();
+let ROUND = true;
+function boxGeo(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), m = Math.min(w, h, d); if (!ROUND || m < .11) return g; const r = Math.min(.17, m * .24), P = g.attributes.position, U = g.attributes.uv, D = [w, h, d]; for (let k = 0; k < 24; k++) { const ax = RB.K[k >> 2][0], [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1]; for (const [a, q] of [[ua, 0], [va, 1]]) { P.array[k * 3 + a] -= Math.sign(P.array[k * 3 + a]) * r; const u = U.array[k * 2 + q]; U.array[k * 2 + q] = u + (u > .5 ? -1 : 1) * r / D[a]; } } g.setIndex(RB.idx); return g; }
 const _c = new THREE.Color(), _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _n = new THREE.Matrix3();
 class Batch {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; }
@@ -47,10 +60,10 @@ class Batch {
     if (g.index) for (const q of g.index.array) this.i.push(b + q); else for (let k = 0; k < P.count; k++) this.i.push(b + k);
     return this;
   }
-  box(x, y, z, w, h, d, color, ry = 0) { return this.add(new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, color, ry); }
+  box(x, y, z, w, h, d, color, ry = 0) { return this.add(boxGeo(w, h, d), x, y + h / 2, z, color, ry); }
   /* Devor: teksturasi metrda o'lchanadi (tw x th metr = bitta takror) */
   wall(x, y, z, w, h, d, color, tw, th) {
-    const g = new THREE.BoxGeometry(w, h, d), U = g.attributes.uv;
+    const g = boxGeo(w, h, d), U = g.attributes.uv;
     for (let k = 0; k < 24; k++) { const f = k >> 2, L = f < 2 ? d : w, H = f === 2 || f === 3 ? 0 : h; U.setXY(k, Math.round(L / tw * 4) / 4 * U.getX(k), H / th * U.getY(k)); }
     return this.add(g, x, y + h / 2, z, color);
   }
@@ -65,7 +78,7 @@ class Batch {
     const r1 = alongX ? [-k, h, 0] : [0, h, -k], r2 = alongX ? [k, h, 0] : [0, h, k];
     const a = [-W, 0, -D], b = [W, 0, -D], c = [W, 0, D], e = [-W, 0, D];
     const t = alongX ? [e, c, r2, e, r2, r1, b, a, r1, b, r1, r2, c, b, r2, a, e, r1] : [e, c, r2, c, b, r1, c, r1, r2, b, a, r1, a, e, r2, a, r2, r1];
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.flat(), 3)); g.computeVertexNormals();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.flat(), 3)); g.computeVertexNormals(); { const N = g.attributes.normal, M = {}; t.forEach((v, i) => { const q = M[v] ||= [0, 0, 0]; for (let a = 0; a < 3; a++) q[a] += N.array[i * 3 + a]; }); t.forEach((v, i) => { const q = M[v], l = hyp(q[0], q[1], q[2]) || 1; for (let a = 0; a < 3; a++) N.array[i * 3 + a] = N.array[i * 3 + a] * .5 + q[a] / l * .5; }); N.needsUpdate = true; } /* yumshoq tizma */
     return this.add(g, x, y, z, color);
   }
   geo() {
@@ -75,6 +88,26 @@ class Batch {
     return g;
   }
 }
+
+/* Katta to'plamni hududlarga bo'lish: uzoqdagilari chizilmaydi */
+const CH = 240, CG = new Map();
+const chKey = (x, z) => Math.floor(x / CH) + ',' + Math.floor(z / CH);
+function split(b, mat, cast, far = 1) {
+  const cells = new Map(), P = b.p, I = b.i; for (let t = 0; t < I.length; t += 3) { const k = chKey((P[I[t] * 3] + P[I[t + 1] * 3] + P[I[t + 2] * 3]) / 3, (P[I[t] * 3 + 2] + P[I[t + 1] * 3 + 2] + P[I[t + 2] * 3 + 2]) / 3); let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(I[t], I[t + 1], I[t + 2]); }
+  const map = new Int32Array(P.length / 3);
+  for (const [k, L] of cells) { map.fill(-1); let n = 0; const id = [], ix = new Uint32Array(L.length); for (let i = 0; i < L.length; i++) { const v = L[i]; if (map[v] < 0) { map[v] = n++; id.push(v); } ix[i] = map[v]; }
+    const g = new THREE.BufferGeometry(), f = (src, s) => { const a = new Float32Array(n * s); for (let i = 0; i < n; i++) for (let q = 0; q < s; q++) a[i * s + q] = src[id[i] * s + q]; return new THREE.BufferAttribute(a, s); };
+    g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(b.n, 3)); g.setAttribute('color', f(b.c, 3)); g.setAttribute('uv', f(b.u, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = cast; m.matrixAutoUpdate = false; addChunk(k, m, far); }
+}
+function addChunk(k, m, far, lod = 0) { let c = CG.get(k); if (!c) { const [i, j] = k.split(',').map(Number); CG.set(k, c = { g: new THREE.Group(), x: (i + .5) * CH, z: (j + .5) * CH, L: [] }); c.g.matrixAutoUpdate = false; scene.add(c.g); } m.matrixAutoUpdate = false; c.g.add(m); c.L.push({ m, far, lod }); }
+/* bir xil narsalar: matritsalar ro'yxatidan hududma-hudud; low — uzoqdan ko'rinadigan sodda shakl */
+function scatter(parts, L, far, cast = true, low = null) {
+  const cells = new Map(); for (const m of L) { const k = chKey(m.elements[12], m.elements[14]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m); }
+  for (const [k, M] of cells) for (const [set, lod] of low ? [[parts, 1], [low, 2]] : [[parts, 0]]) for (const [g, mat, tint] of set) { const q = new THREE.InstancedMesh(g, mat, M.length); M.forEach((m, i) => { q.setMatrixAt(i, m); if (tint && m.c) q.setColorAt(i, m.c); }); q.castShadow = cast && lod < 2; q.receiveShadow = true; q.computeBoundingSphere(); addChunk(k, q, far, lod); }
+}
+const VIEW = MOBILE ? 400 : 660, LODD = MOBILE ? 20 : 95;
+function cullChunks(x, z) { for (const c of CG.values()) { const d = hyp(Math.max(0, Math.abs(c.x - x) - CH / 2), Math.max(0, Math.abs(c.z - z) - CH / 2)); if (!(c.g.visible = d < VIEW)) continue; for (const o of c.L) o.m.visible = d < VIEW * o.far && (!o.lod || (o.lod === 1) === (d < LODD)); } }
 
 /* O'tkir uchli sharqona ravoq */
 function archPath(P, w, h, x = 0, y = 0) {

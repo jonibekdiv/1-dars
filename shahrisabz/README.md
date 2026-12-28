@@ -6,17 +6,26 @@ Qor yog'ayotgan Shahrisabzda taksi haydash haqidagi 3D brauzer o'yini. `index.ht
 - **Buyurtmalar:** Start, Comfort, Biznes va VIP. Yo'lovchi kutadi, mashinaga chiqadi, yo'lda gaplashadi, manzilda tushadi. Baho va choychaqa haydashingizga bog'liq.
 - **Mashhur mehmonlar:** 7 ta o'ylab topilgan qahramon (kino yulduzlari, strimer, blogerlar, sportchi). Ularni tashish yoki ko'chada selfi olish mumkin.
 - **Mashinalar:** 17 xil. Avtosalonda taksi uchun 12 tasini sotib olsa bo'ladi.
-- **Qoidalar:** svetofor, tezlik kameralari (60 km/soat), YPX bayonnomasi, 12 ball tizimi.
-- **Joylar:** Oqsaroy, Amir Temur haykali, Ko'k Gumbaz, Dorus-Saodat, Chorsu, jome masjidi, bozor, bog'. Binolar taxminiy modellar, xarita soddalashtirilgan.
+- **Boshlanish:** Maqom Plaza mehmonxonasi oldidan, 1 000 000 so'm bilan. Hovlida eng qimmat mashinalar turadi, ularga o'tirish mumkin.
+- **Shahar:** Shahrisabzning haqiqiy ko'chalari, daryolari, bog'lari va binolari o'rni OpenStreetMap bo'yicha (taxminan 4,8 × 5,6 km). Yodgorliklar qo'lda modellangan, xaritada yo'q uylar umumiy namunalar bilan to'ldirilgan.
+- **Avtobuslar:** 6 ta (telefonda 2 ta), bekatlarda to'xtaydi. Marshrut raqamlari o'ylab topilgan.
+- **Jarimalar:** O'zbekistonda 2026-yil 1-sentyabrdan amal qilgan miqdorlar (BHM 440 000 so'm), 50% chegirma bilan ushlanadi, 12 balldan oshsa guvohnoma olinadi.
+  - tezlik: 20 km/soatgacha 440 000, 40 gacha 2 200 000, 60 gacha 3 960 000, undan ortiq 6 600 000
+  - qizil chiroq yoki YPX talabini bajarmaslik 1 320 000, qarama-qarshi bo'lak 4 400 000, hodisa joyidan ketish 6 600 000
+  - manbalar: [gazeta.uz](https://www.gazeta.uz/oz/2026/09/04/jarimalar/), [kun.uz](https://kun.uz/news/2026/09/07/jarima-ballari-qanday-qoidabuzarliklar-uchun-hisoblanadi-va-qachon-haydovchilik-huquqidan-mahrum-qilinish-mumkin)
+- **Antiradar:** kameradan 380 m oldin ogohlantiradi. Kameralar joylashuvi o'yin uchun tanlangan, haqiqiy emas.
+- **Grafika:** bosh sahifadagi tugma bilan «past» yoki «yuqori».
 
 ## Boshqaruv
-WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani qabul qilish, N: rad etish, C: salon kamerasi, Shift: yugurish, Probel: sakrash va qo'l tormozi, H: signal, R: radio, M: xarita, P: pauza. Telefonda ekrandagi tugmalar chiqadi.
+WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani qabul qilish, N: rad etish, C: salon kamerasi, Shift: yugurish, Probel: sakrash va qo'l tormozi, H: signal, R: radio, T: antiradar, M: xarita, P: pauza. Telefonda ekrandagi tugmalar chiqadi.
 
 ## Fayllar
 - `js/util.js`, `js/materials.js`: geometriya, teksturalar, materiallar
 - `js/gfx.js`: chiroqlar nuri, qor, ho'l yo'l aksi, kino effektlari
 - `js/cars.js`: mashinalar (`CARS` ga yangi model qo'shiladi)
 - `js/people.js`: odamlar va harakatlar
+- `assets/map.js`: OpenStreetMap ma'lumotidan tayyorlangan xarita
+- `js/roads.js`: ko'chalar tarmog'i, marshrut, svetofor va kameralar
 - `js/world.js`: shahar, osmon, kun va tun
 - `js/game.js`: fizika, trafik, taksi (`FARE`, `VIP`), vazifalar (`MISSIONS`), do'konlar (`POI`)
 - `assets/`: tayyor tekstura va odam ma'lumotlari

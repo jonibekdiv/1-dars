@@ -18,6 +18,6 @@ SND.win = () => [523, 659, 784, 1046, 1318].forEach((f, i) => SND.on && SND.tone
 SND.fail = () => [330, 262, 196].forEach((f, i) => SND.on && SND.tone(f, .5, .16, 'triangle', SND.a.currentTime + i * .18));
 SND.hit = v => { SND.noise(.25, Math.min(.6, v * .04), 500); SND.tone(70, .2, Math.min(.5, v * .03)); };
 /* radio: usul (doira) + pentaton emas, frigiycha bezakli kuy; har safar boshqacha */
-const SC = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16]; let mel = 4;
+const SCALE = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16]; let mel = 4;
 SND.tick = car => { if (!SND.on || !car || !SND.radio) { if (SND.on) SND.next = Math.max(SND.next, SND.a.currentTime + .05); return; } while (SND.next < SND.a.currentTime + .25) { const s = SND.step++ % 12, t = SND.next, R = SND.rg; if ([0, 3, 7].includes(s)) SND.tone(82, .28, .7, 'sine', t, R); if ([2, 5, 6, 9, 11].includes(s)) SND.noise(.07, .4, 2600, t, R); if (s === 10) SND.noise(.05, .25, 4200, t, R);
-  if (s % 2 === 0 ? Math.random() < .85 : Math.random() < .35) { mel = clamp(mel + Math.floor(Math.random() * 5) - 2, 0, 9); if (s === 0) mel = [0, 4, 7][Math.floor(Math.random() * 3)]; const f = 220 * 2 ** (SC[mel] / 12); SND.tone(f, .5, .2, 'sawtooth', t, R); SND.tone(f * 2, .3, .08, 'triangle', t, R); } if (s === 0) SND.tone(110, 1.6, .16, 'sawtooth', t, R); SND.next += .15; } };
+  if (s % 2 === 0 ? Math.random() < .85 : Math.random() < .35) { mel = clamp(mel + Math.floor(Math.random() * 5) - 2, 0, 9); if (s === 0) mel = [0, 4, 7][Math.floor(Math.random() * 3)]; const f = 220 * 2 ** (SCALE[mel] / 12); SND.tone(f, .5, .2, 'sawtooth', t, R); SND.tone(f * 2, .3, .08, 'triangle', t, R); } if (s === 0) SND.tone(110, 1.6, .16, 'sawtooth', t, R); SND.next += .15; } };
