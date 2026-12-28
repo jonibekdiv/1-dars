@@ -43,7 +43,7 @@ function roadside() {
         place(q[0], q[1], Math.atan2(q[2], q[3]), () => { B.plain.cyl(.25, 0, 0, .1, .16, 8.6, 0x9b9a94, 7).box(.25, 8, 0, 1.7, .1, .1, 0x5b4634); for (const o of [-.5, .25, 1]) B.plain.cyl(o, 8.1, 0, .04, .05, .16, 0xe8e8e0, 5); col(.25, 0, .3, .3, 8); });
         if (pr && hyp(pr[0] - q[0], pr[1] - q[1]) < 46) { const k = chKey(q[0], q[1]); if (!wires.has(k)) wires.set(k, []); const W = wires.get(k); for (const o of [-.75, 0, .75]) for (let i = 0; i < 5; i++) for (const t of [i / 5, (i + 1) / 5]) W.push(lerp(pr[0] + pr[2][0] * o, q[0] + N[0] * o, t), 8.25 - 2.6 * t * (1 - t), lerp(pr[1] + pr[2][1] * o, q[1] + N[1] * o, t)); } pr = [q[0], q[1], N]; } } }
   const wm = new THREE.LineBasicMaterial({ color: 0x1b1d22 }); for (const [k, W] of wires) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(W, 3)); addChunk(k, new THREE.LineSegments(g, wm), .45); }
-  const pg = new THREE.SphereGeometry(1, 12, 6, 0, TAU, 0, Math.PI / 2), PP = pg.attributes.position; for (let i = 0; i < PP.count; i++) { const k = 1 + .13 * Math.sin(PP.getX(i) * 9 + PP.getZ(i) * 5) + .08 * Math.sin(PP.getZ(i) * 17); PP.setXYZ(i, PP.getX(i) * k, PP.getY(i) * k, PP.getZ(i) * k); } pg.computeVertexNormals();
+  const pg = new THREE.SphereGeometry(1, ...(MOBILE ? [7, 3] : ORTA ? [9, 4] : [12, 6]), 0, TAU, 0, Math.PI / 2), PP = pg.attributes.position; for (let i = 0; i < PP.count; i++) { const k = 1 + .13 * Math.sin(PP.getX(i) * 9 + PP.getZ(i) * 5) + .08 * Math.sin(PP.getZ(i) * 17); PP.setXYZ(i, PP.getX(i) * k, PP.getY(i) * k, PP.getZ(i) * k); } pg.computeVertexNormals();
   scatter([[pg, winter(new THREE.MeshStandardMaterial({ roughness: 1 }), 'pile')]], pile, .3, false);
   /* svetoforlar */
   const LB = [0, 1, 2, 3].map(() => [new Batch(), new Batch(), new Batch()]);
@@ -403,9 +403,9 @@ function roundPoly(p) { /* ko'pburchak burchaklarini yoy bilan silliqlash: [x, z
   for (let i = 0; i < m; i++) { const a = P[(i + m - 1) % m], b = P[i], c = P[(i + 1) % m], la = hyp(a[0] - b[0], a[1] - b[1]), lc = hyp(c[0] - b[0], c[1] - b[1]), r = Math.min(1.3, la * .35, lc * .35), A = [b[0] + (a[0] - b[0]) * r / la, b[1] + (a[1] - b[1]) * r / la], C = [b[0] + (c[0] - b[0]) * r / lc, b[1] + (c[1] - b[1]) * r / lc]; for (let k = 0; k < 4; k++) { const t = k / 4, u = 1 - t; V.push([u * u * A[0] + 2 * u * t * b[0] + t * t * C[0], u * u * A[1] + 2 * u * t * b[1] + t * t * C[1], 1]); } V.push([C[0], C[1], 0]); } return V;
 }
 const OSMN = [0, 0];
-function osmBuildings() {
+async function osmBuildings() {
   const L = [...NAMED.keys(), ...MAP.bl.filter(b => !NAMED.has(b))]; OSMN[1] = L.length;
-  for (const ob of L) { const nm = NAMED.get(ob); const area0 = centre(ob[2])[2]; if (area0 < 14) continue; const p = area0 > 5000 ? null : fitPoly(ob[2]); if (!p) { if (nm) civic(nm.lb, nm.x, nm.z, nm.o.W, nm.o.D, nm.o.fl, { ...nm.o }); continue; } OSMN[0]++; const n = p.length / 2, [cx, cz, area] = centre(p); let A = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; A += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
+  let nq = 0; for (const ob of L) { if (++nq % 150 === 0) await nafas(); const nm = NAMED.get(ob); const area0 = centre(ob[2])[2]; if (area0 < 14) continue; const p = area0 > 5000 ? null : fitPoly(ob[2]); if (!p) { if (nm) civic(nm.lb, nm.x, nm.z, nm.o.W, nm.o.D, nm.o.fl, { ...nm.o }); continue; } OSMN[0]++; const n = p.length / 2, [cx, cz, area] = centre(p); let A = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; A += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
     const fl = nm ? (area < 90 ? 1 : area < 240 ? 2 : 3) : area < 170 ? 1 : area < 420 ? 2 : area < 900 ? 3 : 4; if (nm) belgi(nm.lb, p, (n === 4 ? fl * 3.2 + 1.1 : fl * 3.2 + 1.3), nm.o);
     if (n === 4) { const w = hyp(p[2] - p[0], p[3] - p[1]), d = hyp(p[4] - p[2], p[5] - p[3]); let r = Math.atan2(-(p[3] - p[1]), p[2] - p[0]), W = w, D = d; if (d > w) { W = d; D = w; r += Math.PI / 2; } const s = snap(cx, cz), sx = Math.sin(r), sz = Math.cos(r); if (sx * (s.x - cx) + sz * (s.z - cz) < 0) r += Math.PI; fill(cx, cz, W + 1.5, D + 1.5, r);
       if (area < 260 && !nm) { const m = new THREE.Matrix4().makeRotationY(r); m.scale(new THREE.Vector3(W / 11, area < 40 ? .8 : 1, D / 8)); m.setPosition(cx, 0, cz); HOUSES.push(m); place(cx, cz, r, () => col(0, 0, W, D, 5)); } else place(cx, cz, r, () => flat(W, D, nm ? fl : D > 24 ? 2 : fl, !!nm)); continue; }
@@ -424,8 +424,8 @@ function blockLots() { /* bo'sh joylarni hovli, do'kon va ko'p qavatli uylar bil
   const row = (e, ex, kind, W0, W1, D, p) => { for (const s of [-1, 1]) for (let d = e.ta + 1; d < e.len - e.tb - 6;) { const W = kind === 'f' ? 54 : rr(W0, W1); if (d + W > e.len - e.tb + 3) break; if (rnd() < p && put(e, s, d + W / 2, W, D, ex, kind)) d += W + .2; else d += kind === 'f' ? 14 : 4; } };
   const by = E.slice().sort((a, b) => b.c - a.c); for (const e of by) { if (e.c >= 2) { row(e, 3, 'f', 0, 0, 17, .16); row(e, 0, 's', 24, 30, 13, .85); } else if (e.c) row(e, -2.4, 's', 22, 27, 13, .3); }
   for (const e of by) row(e, e.c > 1 ? -2 : e.c ? -1.5 : 0, 'h', 14, 18.5, 22, .97); for (const e of by) { row(e, e.c > 1 ? 13 : 22.4, 'h', 14, 18.5, 22, .85); }
-  const same = f => { const s = seed; const a = proto(() => f(true)), z = seed; seed = s; const b = proto(() => f(false)); seed = z; return [a, b]; };
-  for (const L of HV) { const [a, b] = same(q => hovli(16, 21.4, q)); scatter(a, L, .95, true, b); } for (const L of SV) { const f = rnd() < .5 ? 2 : 1; scatter(proto(() => shops(26, 11, f)), L, .95); } FV.forEach((L, i) => scatter(proto(() => flat(52, 13, [4, 5, 3, 9][i])), L, 1));
+  const same = f => { const s = seed; const a = proto(() => f(true)), z = seed; seed = s; ROUND = false; const b = proto(() => f(false)); ROUND = true; seed = z; return [a, b]; }, ikki = (f, L, far) => { const [a, b] = same(f); scatter(a, L, far, true, b); };
+  for (const L of HV) { const [a, b] = same(q => hovli(16, 21.4, q)); scatter(a, L, .95, true, b); } for (const L of SV) { const f = rnd() < .5 ? 2 : 1; ikki(() => shops(26, 11, f), L, .95); } FV.forEach((L, i) => ikki(() => flat(52, 13, [4, 5, 3, 9][i]), L, 1));
   for (const L of HV) for (let i = 0; i < L.length; i += 7) { const e = L[i].elements; CHIM.push([e[12], 6.4, e[14]]); } const G = [[], [], []]; for (const m of HOUSES) { m.c = new THREE.Color().setHSL(.09, .12, rr(.78, .97)); G[zone(m.elements[12], m.elements[14]) % 3].push(m); } for (const L of G) { const [a, b] = same(q => house(11, 8, q)); scatter(a, L, .95, true, b); }
   return [HV, SV, FV, G].map(q => q.reduce((s, l) => s + l.length, 0));
 }
@@ -522,9 +522,10 @@ function setTime(t, px, pz) {
 }
 
 let WSTAT = null;
-function buildWorld() {
-  landmarks(); CURV = true; civics(); osmBuildings(); CURV = false; minoralar(); roads(); busStops(); oqsaroy(); jomeMasjid(); kokGumbaz(); dorusSaodat(); chorsu(); choyxona(); zapravka(); supermarket(); muzey(); zooQur(); avtosalon(); bozor(); park(); maqomPlaza(); rayhon(); navroz(); uy(); roadside(); greens(); CURV = true; WSTAT = blockLots(); CURV = false; buildLand(); buildTrees(); buildLamps();
-  for (const k in B) { if (B[k].p.length) split(B[k], MAT[k], !['road', 'mark', 'pave', 'glow', 'lit', 'glass', 'sgn'].includes(k), k === 'mark' ? .55 : 1); B[k] = null; }
+async function buildWorld(foiz) {
+  const Q = [landmarks, async () => { CURV = true; civics(); await osmBuildings(); CURV = false; }, minoralar, roads, busStops, oqsaroy, jomeMasjid, kokGumbaz, dorusSaodat, chorsu, choyxona, zapravka, supermarket, muzey, zooQur, avtosalon, bozor, park, maqomPlaza, rayhon, navroz, uy, roadside, greens, () => { CURV = true; WSTAT = blockLots(); CURV = false; }, buildLand, buildTrees, buildLamps];
+  for (let i = 0; i < Q.length; i++) { await Q[i](); foiz(i / Q.length); await nafas(); }
+  for (const k in B) { await nafas(); if (B[k].p.length) split(B[k], MAT[k], !['road', 'mark', 'pave', 'glow', 'lit', 'glass', 'sgn'].includes(k), k === 'mark' ? .55 : 1); B[k] = null; }
   /* qatnov qismiga chiqib qolgan to'siqlar mashinani to'xtatmasin */
   const off = new Set(); for (const e of E) for (let d = 1; d < e.len; d += 2) for (const s of [-1, 1]) { const q = at(e, d, s * e.H / 2); for (const c of near(q[0], q[1])) if (c.h > .3 && !off.has(c) && inBox(c, q[0], q[1], .9)) off.add(c); }
   for (const c of off) c.h = -1; WSTAT.off = off.size;

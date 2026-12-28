@@ -44,14 +44,14 @@ function sozChiz() { $('zT').replaceChildren(...SOZ.map(([n, i], k) => { const b
     else { const q = document.createElement('button'); q.textContent = a; q.onclick = () => { const s = OPT.sifat; Object.assign(OPT, OPT0, { sifat: s }); saqlaOpt(); qolla(); sozChiz(); }; r.append(q); } return r; })); }
 const saqlaOpt = () => { try { localStorage.setItem('shahrisabz-sozlama', JSON.stringify(OPT)); } catch { } };
 function ozgar(k, v) { if (OPT[k] === v) return; OPT[k] = v; saqlaOpt(); if (k === 'sifat') { try { localStorage.setItem('shahrisabz-grafika', v); } catch { } if (zOld !== 'title') save(); location.reload(); return; } qolla(k); if (!$('soz').hidden) { const y = $('zL').scrollTop; sozChiz(); $('zL').scrollTop = y; } if (k === 'rul' && v === 'qiya') qiyaYoq(); }
-const PR0 = () => Math.min(devicePixelRatio, MOBILE ? 1.3 : 1.5), UZOQ = { yaqin: .82, orta: 1, uzoq: 1.3 };
+const UZOQ = { yaqin: .82, orta: 1, uzoq: 1.3 };
 function qolla(k) { const h = (...a) => !k || a.includes(k), c = document.body.classList;
   if (h('rul', 'tugma', 'tomon', 'olcham', 'shaffof')) { ekran = OPT.tugma === 'doim' || OPT.tugma === 'avto' && touch; c.toggle('tch', ekran); for (const r of ['strelka', 'rul', 'joystik']) c.toggle('r-' + r, OPT.rul === r); c.toggle('almash', OPT.tomon === 'chap'); document.body.style.setProperty('--tk', OPT.olcham); document.body.style.setProperty('--to', OPT.shaffof); rulNol(); }
   if (h('kompyuter')) rulX = 0;
   if (h('tiniq')) { PR = OPT.tiniq === 'avto' ? PR0() : Math.max(.5, { past: .6, orta: .85, yuqori: 1.25 }[OPT.tiniq] * PR0()); resize(); }
   if (h('masofa')) { VIEW = Math.round((MOBILE ? 400 : 660) * { yaqin: .55, orta: .78, uzoq: 1 }[OPT.masofa]); scene.fog.far = OPT.masofa === 'yaqin' ? VIEW * 1.05 : 620; culT = 0; }
   if (h('qor')) { flakes.visible = OPT.qor !== 'yoq'; flakes.geometry.setDrawRange(0, Math.round(flakes.geometry.attributes.position.count * (OPT.qor === 'oz' ? .3 : 1))); }
-  if (h('soya')) sunL.castShadow = !!OPT.soya; if (h('aks')) refl.on = !MOBILE && !ORTA && !!OPT.aks; if (h('fps')) $('fps').hidden = !OPT.fps;
+  if (h('soya')) soyaHol(!!OPT.soya); if (h('aks')) refl.on = !MOBILE && !ORTA && !!OPT.aks; if (h('fps')) $('fps').hidden = !OPT.fps;
   if (h('ovoz')) SND.m?.gain.setTargetAtTime(OPT.ovoz * .625, SND.a.currentTime, .05);
   if (h('vaqt')) vaqtTick(); }
 function vaqtTick() { if (OPT.vaqt === 'kun' && (S.t > 17 || S.t < 8)) S.t = 8; else if (OPT.vaqt === 'tun' && S.t > 5 && S.t < 20.5) S.t = 20.5; }

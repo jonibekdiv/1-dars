@@ -1,5 +1,5 @@
 /* Grafika yadrosi: ko'cha chiroqlari nuri, qorli materiallar, ho'l yo'l aksi, yog'ayotgan qor va kino effektlari */
-const NL = MOBILE ? 5 : 10;
+const NL = MOBILE ? 3 : ORTA ? 5 : 10;
 const lit = { uL: { value: [...Array(NL)].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: new THREE.Color(1, .68, .36) }, uT: { value: 0 }, uSnow: { value: 1 }, uNight: { value: 0 } };
 const LU = s => Object.assign(s.uniforms, lit);
 THREE.ShaderChunk.lights_pars_begin += `\nuniform vec4 uL[${NL}];uniform vec3 uLc;`;
@@ -10,18 +10,19 @@ for(int i=0;i<${NL};i++){ if(uL[i].w<=0.)continue; vec3 lv=(viewMatrix*vec4(uL[i
 ` + THREE.ShaderChunk.lights_fragment_end;
 THREE.MeshStandardMaterial.prototype.onBeforeCompile = LU;
 
-const photo = (n, i) => { const t = _tx(PHOTO[n][i], !i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE ? 4 : 8; return t; };
+const photo = (n, i) => { const t = _tx(PHOTO[n][i], !i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE ? 2 : ORTA ? 4 : 8; return t; };
 var imgLeft = 0;
-function _tx(src, srgb) { const t = new THREE.Texture(), i = new Image(); i.onload = () => { t.image = i; t.needsUpdate = true; imgLeft--; }; i.onerror = () => imgLeft--; imgLeft++; i.src = src; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
+function _tx(src, srgb) { const t = new THREE.Texture(), i = new Image(); const ok = () => { t.image = i; t.needsUpdate = true; imgLeft--; }; i.onload = () => i.decode ? i.decode().then(ok, ok) : ok(); i.onerror = () => imgLeft--; imgLeft++; i.src = src; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
 const PH = {}; for (const k in PHOTO) PH[k] = [photo(k, 0), photo(k, 1)];
 
-const NOISE = `float hh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){return ns(p)*.5+ns(p*2.03+3.1)*.28+ns(p*4.1+7.7)*.15+ns(p*8.3)*.07;}\n`;
+/* tayyor shovqin rasmi: har piksel uchun o'nlab hisob o'rniga bitta o'qish (tez chiziladi va tez yig'iladi) */
+const NOI = (() => { const N = 512, d = new Uint8Array(N * N), O = [[32, .5], [64, .28], [128, .15], [256, .07]]; const L = O.map(([n]) => Float32Array.from({ length: n * n }, Math.random)); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 0; O.forEach(([n, w], k) => { const u = x / N * n, t = y / N * n, i = u | 0, j = t | 0; let f = u - i, g = t - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const A = L[k], a = j * n, b = (j + 1) % n * n, c = (i + 1) % n; v += w * ((A[a + i] * (1 - f) + A[a + c] * f) * (1 - g) + (A[b + i] * (1 - f) + A[b + c] * f) * g); }); d[y * N + x] = v * 255; }
+  const t = new THREE.DataTexture(d, N, N, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
+const NOISE = `uniform sampler2D tNo;\nfloat fb(vec2 p){return texture2D(tNo,p*.03125).r;}\n#define ns(p) fb(p)\n`;
 /* m: material, k: turi. Barcha sirtlarda dunyo koordinatasi bo'yicha detal va qor */
 const WORN = ['banna', 'romb', 'girih', 'kufi', 'naqsh'];
 function winter(m, k) {
-  m.onBeforeCompile = s => { LU(s); s.uniforms.tP = { value: PH.plaster[0] }; s.uniforms.tPn = { value: PH.plaster[1] }; s.uniforms.tSn = { value: PH.snow[0] }; s.uniforms.tSnn = { value: PH.snow[1] }; s.uniforms.tA = { value: PH.asphalt[0] }; s.uniforms.tAn = { value: PH.asphalt[1] }; s.uniforms.tRo = { value: PH.roof[0] }; Object.assign(s.uniforms, refl.u);
+  m.onBeforeCompile = s => { LU(s); s.uniforms.tNo = { value: NOI }; s.uniforms.tP = { value: PH.plaster[0] }; s.uniforms.tPn = { value: PH.plaster[1] }; s.uniforms.tSn = { value: PH.snow[0] }; s.uniforms.tSnn = { value: PH.snow[1] }; s.uniforms.tA = { value: PH.asphalt[0] }; s.uniforms.tAn = { value: PH.asphalt[1] }; s.uniforms.tRo = { value: PH.roof[0] }; Object.assign(s.uniforms, refl.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP,vWN;varying vec4 vRP;varying vec2 vRd;uniform mat4 uRM;').replace('#include <begin_vertex>', `#include <begin_vertex>
       mat4 MM=modelMatrix;\n#ifdef USE_INSTANCING\nMM=modelMatrix*instanceMatrix;\n#endif\nvWP=(MM*vec4(position,1.)).xyz;vWN=mat3(MM)*objectNormal;vRP=uRM*vec4(vWP,1.);vRd=uv;`);
     const P = '#include <common>\nvarying vec3 vWP,vWN;varying vec4 vRP;varying vec2 vRd;uniform sampler2D tP,tPn,tSn,tSnn,tA,tAn,tRo,tR;uniform float uRk,uNight,uSnow;float sSnow=0.,sWet=0.,sRef=0.;vec3 sN=vec3(0.);\n' + NOISE;
@@ -98,8 +99,10 @@ const post = { q: null };
    if(aoK>0.){float a=0.;for(int i=0;i<4;i++){a+=texture2D(ao,u+px*(vec2(mod(float(i),2.),floor(float(i)/2.))*2.-1.)*1.3).r;}o*=mix(1.,a*.25,aoK);}
    o+=texture2D(b,u).rgb*mix(.05,.13,nk);o*=ex;o=aces(o);float l=dot(o,vec3(.2126,.7152,.0722));o=mix(vec3(l),o,1.08);o=mix(o,o*vec3(.93,.99,1.09),(1.-l)*.5);o=mix(o,o*vec3(1.06,1.01,.93),l*.6);o=pow(o,vec3(.4545));o=mix(o,o*o*(3.-2.*o),.28);o*=1.-r*mix(.62,.95,nk);o+=(fract(sin(dot(gl_FragCoord.xy+ti,vec2(12.9898,78.233)))*43758.5)-.5)*.026;o=mix(o,vec3(1.),fl);gl_FragColor=vec4(o,1.);}`, { t: U(), b: U(), ao: U(), tD: U(), px: U(new THREE.Vector2()), ex: U(1), ti: U(0), sp: U(0), nk: U(0), aoK: U(1), fl: U(0) });
   post.fin = fin; const H = { type: THREE.HalfFloatType, depthBuffer: false };
-  post.size = (w, h) => { post.dispose?.(); const rt = post.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE || ORTA ? 2 : 4 }); if (!MOBILE && !ORTA) { rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); post.ao = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false }); } post.m = [1, 2, 3, 4, 5].map(i => new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), H)); post.up = post.m.slice(0, 4).map(r => r.clone()); post.dispose = () => { for (const r of [rt, post.ao, ...post.m, ...post.up]) r?.dispose(); rt.depthTexture?.dispose(); }; };
+  post.size = (w, h) => { post.dispose?.(); const rt = post.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE || ORTA || post.oddiy ? 2 : 4 }); if (!MOBILE && !ORTA && !post.oddiy) { rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); post.ao = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false }); } post.m = [1, 2, 3, 4, 5].map(i => new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), H)); post.up = post.m.slice(0, 4).map(r => r.clone()); post.dispose = () => { for (const r of [rt, post.ao, ...post.m, ...post.up]) r?.dispose(); rt.depthTexture?.dispose(); }; };
   const pass = (r, m, t) => { q.material = m; r.setRenderTarget(t); r.render(sc, cm); };
+  /* effekt dasturlarini oldindan yig'ish */
+  post.warm = r => { const h = [post.m[0], post.m[1]]; for (const [m, t] of [[dnM, h[0]], [upM, h[1]], [fin, null], ...(post.ao ? [[aoM, post.ao]] : [])]) { q.material = m; r.setRenderTarget(t); r.compile(sc, cm); } r.setRenderTarget(null); };
   post.render = (r, scn, c, k) => { const rt = post.rt, w = rt.width, h = rt.height; r.setRenderTarget(rt); r.render(scn, c); const au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     if (post.ao) { const u = aoM.uniforms, t = Math.tan(c.fov * Math.PI / 360); u.tD.value = rt.depthTexture; u.px.value.set(2 / w, 2 / h); u.pr.value.set(t * c.aspect, t, 0, 0); u.nr.value = c.near; u.fr.value = c.far; pass(r, aoM, post.ao); }
     let s = rt.texture; post.m.forEach((m, i) => { dnM.uniforms.t.value = s; dnM.uniforms.px.value.set(.5 / m.width, .5 / m.height); dnM.uniforms.th.value = i ? 0 : k.th ?? 1; pass(r, dnM, m); s = m.texture; });

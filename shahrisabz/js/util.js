@@ -11,8 +11,11 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 const COARSE = matchMedia('(pointer: coarse)').matches; let QL = ''; try { QL = localStorage.getItem('shahrisabz-grafika') || ''; } catch { }
 const OPT0 = { rul: 'strelka', kompyuter: 'klav', sez: 1, kam: 1, tugma: 'avto', tomon: 'ong', olcham: 1, shaffof: .8, abs: 1, tsc: 1, sh: 1, titra: 1, sifat: '', yorug: 1, tiniq: 'avto', masofa: 'uzoq', qor: 'kop', soya: 1, aks: 1, xira: 1, fps: 0, ovoz: .8, dvig: .8, musiqa: .8, kuzat: 'orta', vaqt: 'oddiy', shimol: 0 }, OPT = { ...OPT0 };
 try { const q = JSON.parse(localStorage.getItem('shahrisabz-sozlama') || '{}'); for (const k in OPT0) if (typeof q[k] === typeof OPT0[k]) OPT[k] = q[k]; } catch { }
-const MOBILE = QL ? QL === 'past' : COARSE || (navigator.hardwareConcurrency || 8) < 4; /* past sifat: telefon va kuchsiz kompyuterlar */
-OPT.sifat = QL || (MOBILE ? 'past' : 'yuqori'); const ORTA = OPT.sifat === 'orta';
+/* videokarta nomiga qarab boshlang'ich sifat: noutbukdagi o'rnatilgan videokarta "yuqori"ni ko'tara olmaydi */
+const GPU = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('webgl2', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; } catch { return ''; } })();
+const KUCH = COARSE || (navigator.hardwareConcurrency || 8) < 4 || /swiftshader|llvmpipe|basic render|(^|[^U])HD Graphics|Mali|Adreno|PowerVR/i.test(GPU) ? 'past' : /RTX|GTX (9[6-9]|1[06])\d|Radeon (RX|Pro) \d|Arc.{0,6} [AB]\d|Apple M\d/i.test(GPU) ? 'yuqori' : 'orta';
+const MOBILE = (QL || KUCH) === 'past';
+OPT.sifat = QL || KUCH; const ORTA = OPT.sifat === 'orta';
 
 /* Joylashtirish matritsasi: binolar mahalliy koordinatada quriladi (old tomoni +z) */
 let BASE = new THREE.Matrix4();
@@ -47,7 +50,7 @@ const RB = (() => { const F = [], K = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1],
   const vat = (c, ax) => { for (let k = 0; k < 24; k++) if (K[k >> 2][0] === ax && V[k][0] === c[0] && V[k][1] === c[1] && V[k][2] === c[2]) return k; }, pos = k => V[k].map((v, a) => a === K[k >> 2][0] ? v : v * .8), tri = (a, b, c) => { const A = pos(a), B1 = pos(b), C = pos(c), u = B1.map((q, i) => q - A[i]), w = C.map((q, i) => q - A[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; n[0] * A[0] + n[1] * A[1] + n[2] * A[2] + n[0] * C[0] + n[1] * C[1] + n[2] * C[2] > 0 ? idx.push(a, b, c) : idx.push(a, c, b); };
   for (let ax = 0; ax < 3; ax++) { const b = (ax + 1) % 3, c = (ax + 2) % 3; for (const sb of [-1, 1]) for (const sc of [-1, 1]) { const p = [0, 0, 0], q = [0, 0, 0]; p[ax] = -1; q[ax] = 1; p[b] = q[b] = sb; p[c] = q[c] = sc; tri(vat(p, b), vat(q, b), vat(q, c)); tri(vat(p, b), vat(q, c), vat(p, c)); } }
   for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) tri(vat([x, y, z], 0), vat([x, y, z], 1), vat([x, y, z], 2)); return { K, idx: [...g0.index.array, ...idx] }; })();
-let ROUND = true, CURV = false;
+let ROUND = true, CURV = false; const YUMA = MOBILE ? .5 : ORTA ? .3 : .16; /* shundan ingichka qirralar yumaloqlanmaydi: farqi ko'rinmaydi, uchburchak esa 4 barobar kam */
 /* Burchaklari chinakam yumaloq hajm (bino devori, karniz): uf(tomon uzunligi, ulush) -> tekstura u */
 function rGeo(w, h, d, uf = (L, f) => f, vf = v => v) {
   const r = Math.min(1.1, Math.min(w, d) * .11), S = 5, b = Math.min(.1, h * .3), R = [], X = w / 2 - r, Z = d / 2 - r, sd = [[-X, d / 2, X, d / 2, 0, w, X, Z], [w / 2, Z, w / 2, -Z, 1, d, X, -Z], [X, -d / 2, -X, -d / 2, 2, w, -X, -Z], [-w / 2, -Z, -w / 2, Z, 3, d, -X, Z]];
@@ -58,7 +61,7 @@ function rGeo(w, h, d, uf = (L, f) => f, vf = v => v) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
 }
 const curvy = (w, h, d) => CURV && ROUND && Math.min(w, d) > 3.4 && h > .1;
-function boxGeo(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), m = Math.min(w, h, d); if (!ROUND || m < .11) return g; const r = Math.min(.17, m * .24), P = g.attributes.position, U = g.attributes.uv, D = [w, h, d]; for (let k = 0; k < 24; k++) { const ax = RB.K[k >> 2][0], [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1]; for (const [a, q] of [[ua, 0], [va, 1]]) { P.array[k * 3 + a] -= Math.sign(P.array[k * 3 + a]) * r; const u = U.array[k * 2 + q]; U.array[k * 2 + q] = u + (u > .5 ? -1 : 1) * r / D[a]; } } g.setIndex(RB.idx); return g; }
+function boxGeo(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), m = Math.min(w, h, d); if (!ROUND || m < YUMA) return g; const r = Math.min(.17, m * .24), P = g.attributes.position, U = g.attributes.uv, D = [w, h, d]; for (let k = 0; k < 24; k++) { const ax = RB.K[k >> 2][0], [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1]; for (const [a, q] of [[ua, 0], [va, 1]]) { P.array[k * 3 + a] -= Math.sign(P.array[k * 3 + a]) * r; const u = U.array[k * 2 + q]; U.array[k * 2 + q] = u + (u > .5 ? -1 : 1) * r / D[a]; } } g.setIndex(RB.idx); return g; }
 const _c = new THREE.Color(), _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _n = new THREE.Matrix3();
 class Batch {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; }
@@ -106,12 +109,14 @@ class Batch {
 /* Katta to'plamni hududlarga bo'lish: uzoqdagilari chizilmaydi */
 const CH = 240, CG = new Map();
 const chKey = (x, z) => Math.floor(x / CH) + ',' + Math.floor(z / CH);
+/* og'ir ish orasida sahifaga nafas berish: brauzer "javob bermayapti" demaydi, foiz yangilanadi */
+const nafas = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 function split(b, mat, cast, far = 1) {
   const cells = new Map(), P = b.p, I = b.i; for (let t = 0; t < I.length; t += 3) { const k = chKey((P[I[t] * 3] + P[I[t + 1] * 3] + P[I[t + 2] * 3]) / 3, (P[I[t] * 3 + 2] + P[I[t + 1] * 3 + 2] + P[I[t + 2] * 3 + 2]) / 3); let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(I[t], I[t + 1], I[t + 2]); }
   const map = new Int32Array(P.length / 3);
   for (const [k, L] of cells) { map.fill(-1); let n = 0; const id = [], ix = new Uint32Array(L.length); for (let i = 0; i < L.length; i++) { const v = L[i]; if (map[v] < 0) { map[v] = n++; id.push(v); } ix[i] = map[v]; }
     const g = new THREE.BufferGeometry(), f = (src, s) => { const a = new Float32Array(n * s); for (let i = 0; i < n; i++) for (let q = 0; q < s; q++) a[i * s + q] = src[id[i] * s + q]; return new THREE.BufferAttribute(a, s); };
-    g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(b.n, 3)); g.setAttribute('color', f(b.c, 3)); g.setAttribute('uv', f(b.u, 2)); g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ix) : ix, 1)); if (MOBILE) ixcham(g);
+    g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(b.n, 3)); g.setAttribute('color', f(b.c, 3)); g.setAttribute('uv', f(b.u, 2)); g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ix) : ix, 1)); ixcham(g);
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = cast; m.matrixAutoUpdate = false; addChunk(k, m, far); }
 }
 /* telefon xotirasi: normal va rang ixcham saqlanadi, videokartaga yuborilgach asl nusxa bo'shatiladi */
@@ -123,11 +128,13 @@ function addChunk(k, m, far, lod = 0) { let c = CG.get(k); if (!c) { const [i, j
 /* bir xil narsalar: matritsalar ro'yxatidan hududma-hudud; low — uzoqdan ko'rinadigan sodda shakl */
 function scatter(parts, L, far, cast = true, low = null) {
   const cells = new Map(); for (const m of L) { const k = chKey(m.elements[12], m.elements[14]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m); }
-  for (const [k, M] of cells) for (const [set, lod] of low ? [[parts, 1], [low, 2]] : [[parts, 0]]) for (const [g, mat, tint] of set) { const q = new THREE.InstancedMesh(g, mat, M.length); M.forEach((m, i) => { q.setMatrixAt(i, m); if (tint && m.c) q.setColorAt(i, m.c); }); q.castShadow = cast && lod < 2; q.receiveShadow = true; q.computeBoundingSphere(); addChunk(k, q, far, lod); }
+  for (const [k, M] of cells) for (const [set, lod] of low ? [[parts, 1], [low, 2]] : [[parts, 0]]) for (const [g, mat, tint] of set) { const q = new THREE.InstancedMesh(g, mat, M.length); M.forEach((m, i) => { q.setMatrixAt(i, m); if (tint && m.c) q.setColorAt(i, m.c); }); q.castShadow = cast; q.receiveShadow = true; q.computeBoundingSphere(); if (lod) { q.M = M; q.tint = tint; } addChunk(k, q, far, lod); }
 }
 let VIEW = MOBILE ? 400 : 660;
-const LODD = MOBILE ? 20 : 95;
-function cullChunks(x, z) { for (const c of CG.values()) { const d = hyp(Math.max(0, Math.abs(c.x - x) - CH / 2), Math.max(0, Math.abs(c.z - z) - CH / 2)); if (!(c.g.visible = d < VIEW)) continue; for (const o of c.L) o.m.visible = d < VIEW * o.far && (!o.lod || (o.lod === 1) === (d < LODD)); } }
+const LODD = MOBILE ? 26 : ORTA ? 45 : 75;
+/* har bir daraxt va uy alohida: yaqindagisi batafsil, uzoqdagisi sodda shaklda */
+function lodBol(o, x, z) { const q = o.m, y = o.lod === 1; let n = 0; for (const m of q.M) if (hyp(m.elements[12] - x, m.elements[14] - z) < LODD === y) { q.setMatrixAt(n, m); if (q.tint && m.c) q.setColorAt(n, m.c); n++; } q.count = n; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; return n > 0; }
+function cullChunks(x, z) { for (const c of CG.values()) { const d = hyp(Math.max(0, Math.abs(c.x - x) - CH / 2), Math.max(0, Math.abs(c.z - z) - CH / 2)); if (!(c.g.visible = d < VIEW)) continue; for (const o of c.L) { if (!(o.m.visible = d < VIEW * o.far) || !o.lod) continue; if (d < LODD) { o.m.visible = lodBol(o, x, z); o.b = 1; } else { if (o.b) { lodBol(o, 1e6, 1e6); o.b = 0; } o.m.visible = o.lod === 2; } } } }
 
 /* O'tkir uchli sharqona ravoq */
 function archPath(P, w, h, x = 0, y = 0) {
