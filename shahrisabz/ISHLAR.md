@@ -1,0 +1,41 @@
+# Shahrisabz Taxi: ishlar daftari
+
+Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilgan.
+
+- O'yinni ochish: shu papkadagi `index.html`.
+- Sahifa: https://claude.ai/artifact/C5t7XHoi5iScATy1SU1HJy
+- Asl kod: `jonibekdiv/1-dars`, `claude/project-thread-ognwnu` branchi (undan oldingisi `claude/bold-sagan-uumkjv`), `shahrisabz/` papkasi (`main` da yo'q).
+- Oldingi ish suhbati: "Instagram reel" (nomi boshqacha, lekin ichida taksi o'yini).
+
+## Talablar
+- Javoblar o'zbekcha. Asosiysi realizm: quticha yoki Minecraft ko'rinishi bo'lmasin.
+- three.js PBR materiallar, yumaloq shakllar, yumshoq soyalar, tuman, zarrachalar, silliq kamera.
+- Hamma o'ynay olsin: kompyuter va telefon.
+- 1 000 000 so'm bilan, Maqom Plaza oldidan boshlansin, oldida eng qimmat mashinalar tursin.
+- Jarimalar O'zbekistondagi haqiqiy miqdorlarda, mashinada antiradar, dumaloq xarita.
+- Shahar foydalanuvchi xaritasidagi qizil chiziq ichini to'liq qamrasin, joylar haqiqiy xaritaga mos bo'lsin.
+- Mashhur odamlar o'ylab topilgan qahramonlar bo'lib qoladi, mashina logotiplari ishlatilmaydi.
+
+## Qilingan ishlar
+1. Birinchi versiya: 3D shahar, yodgorliklar, trafik, vazifalar.
+2. Qishki shahar, realistik odamlar, 17 xil mashina, taksi buyurtmalari.
+3. v3: OpenStreetMap ko'chalari, Maqom Plaza, avtobuslar, antiradar, 2026-yil jarimalari, tungi Oqsaroy.
+4. Navro'z bog'i, Ipak yo'li va Fusunkor chorrahasi ustidagi bayroq halqasi, orqasidagi bino, yumaloq burchakli uylar.
+
+5. 2026-yil dekabridagi xarita bo'yicha binolar: 1349 tadan 1277 tasi o'yinda, muassasalar nomi o'z binosida, 3 ta aloqa minorasi, sport maydonchalari. Shahar ichida aynan 2026-yilda ochilgan bino haqida aniq manba topilmagan.
+6. Poyga vazifasi tuzatildi: start va birinchi nuqta to'g'ri yo'lakka ko'chdi (marshrut 8,2 km o'rniga 6,8 km), poyga vaqtida trafik siyraklashadi, vaqt 660 soniya. Avtomatik haydashda 3 tadan 3 tasi 489-597 soniyada yutildi (tuzatishdan oldin hech biri yutmagan).
+
+## Qolgan ishlar
+- [ ] Haqiqiy telefonda sinash (faqat telefon o'lchamidagi ekranda sinalgan).
+- [ ] 2026-yilda qurilgan binolar: egasi nomi, mo'ljali va rasmini yuborsa, o'xshatib quriladi.
+- [ ] Sahifani hammaga ochish: egasi sahifadagi **Share** tugmasi orqali qiladi.
+
+## Aniqlashtirish kerak
+- Navro'z bog'ining aniq o'rni va ko'rinishi (hozir taxminiy, 2-3 ta rasm kerak).
+- Halqa va binodagi haqiqiy yozuvlar (hozir "SHAHRISABZ" va "ALOQA MARKAZI", taxminiy).
+- Bozor, do'kon va yoqilg'i shoxobchalari joyi taxminiy; kameralar va avtobus raqamlari o'ylab topilgan.
+
+## Texnik eslatmalar
+- Yig'ish (build) yo'q: oddiy skriptlar, umumiy global nomlar. `js/*.js` to'g'ridan-to'g'ri tahrirlanadi.
+- Koordinata (metr): `x=(lon-66.829)*86440`, `z=(39.0606-lat)*111000`. Chegara: x -2140..2640, z -2140..3490.
+- Saqlash kaliti `shahrisabz-3`. OpenStreetMap mualliflari ko'rsatilishi shart (ODbL).
