@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Shahrisabz: ochiq shahar</title>
+<meta name="claude:search" content="Shahrisabz shahrida o'tadigan 3D ochiq dunyo o'yini. O'yinchi piyoda yuradi, mashina haydaydi, vazifalarni bajaradi, taksichilik qiladi va tarixiy yodgorliklarni kezadi. Open-world city driving game in the browser with missions, traffic, day and night.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700&family=Unbounded:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="O'yin maydoni"></canvas>
+
+<div id="hud" hidden>
+  <div id="mis"><b id="mt"></b><span id="md"></span><i id="tm"></i></div>
+  <div id="top"><b id="money"></b><span id="clock"></span><div class="bar"><small>To'qlik</small><u><i id="food"></i></u></div><div id="stars" aria-label="Qidiruv darajasi"></div></div>
+  <div id="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8z"/><circle cx="12" cy="9" r="3"/></svg><span></span><p></p></div>
+  <div id="toast"></div>
+  <div id="say"><b></b><span></span></div>
+  <div id="tip"></div>
+  <canvas id="map" width="300" height="300"></canvas>
+  <div id="loc"><b>Shahrisabz</b><span id="street"></span></div>
+  <div id="spd"><b id="kmh">0</b><span>km/soat</span><div class="bar"><small id="fuelT"></small><u><i id="fuel"></i></u></div></div>
+  <div id="menuBtns"><button id="bMap">Xarita</button><button id="bPause">Pauza</button></div>
+  <div id="touch">
+    <div id="joy"><i></i></div>
+    <div id="tb"><button data-k="KeyE" class="act">Amal</button><button data-k="KeyF" class="car">Mashina</button><button data-k="Space" id="tJump">Sakrash</button><button data-k="ShiftLeft" id="tRun">Yugur</button><button data-k="KeyS" id="tBrake">Tormoz</button><button data-k="KeyW" id="tGas">Gaz</button><button data-k="KeyH" id="tHorn">Signal</button></div>
+  </div>
+</div>
+
+<div id="big" hidden><canvas id="bm" width="1000" height="1200"></canvas><div><b>Shahar xaritasi</b><p>Nuqtani bosing: yo'l ko'k chiziq bilan ko'rsatiladi.</p><ul id="legend"></ul><button id="bmX">Yopish</button></div></div>
+<div id="shop" hidden><div><b id="sT"></b><p id="sP"></p><ul id="sL"></ul><button id="sX">Chiqish</button></div></div>
+
+<div id="title">
+  <h1>Shahrisabz</h1>
+  <p>Ochiq shahar o'yini. Oqsaroydan Ko'k Gumbazgacha kezing, mashina haydang, vazifalarni bajaring.</p>
+  <div id="btns" hidden><button id="go">O'yinni boshlash</button><button id="fresh" hidden>Yangidan boshlash</button></div>
+  <div id="load">Shahar qurilmoqda…</div>
+  <dl id="keys"><dt>W A S D</dt><dd>yurish, haydash</dd><dt>Sichqoncha</dt><dd>atrofga qarash</dd><dt>F</dt><dd>mashinaga o'tirish, tushish</dd><dt>E</dt><dd>amal, suhbat</dd><dt>Shift</dt><dd>yugurish</dd><dt>Probel</dt><dd>sakrash, qo'l tormozi</dd><dt>H</dt><dd>signal</dd><dt>R</dt><dd>radio</dd><dt>M</dt><dd>xarita</dd><dt>P</dt><dd>pauza</dd></dl>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/world.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
