@@ -1,0 +1,38 @@
+{
+ "name": "Shahrisabz Taxi",
+ "short_name": "Shahrisabz Taxi",
+ "description": "Shahrisabz Taxi: brauzerda bepul 3D taksi o'yini. Qorli Shahrisabzning haqiqiy ko'chalarida taksi haydang, yo'lovchi tashing, Oqsaroy, Ko'k Gumbaz va hayvonot bog'ini kezing.",
+ "lang": "uz",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0d1b2e",
+ "theme_color": "#0d1b2e",
+ "icons": [
+  {
+   "src": "rasm/belgi-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "rasm/belgi-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "rasm/belgi-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "rasm/belgi-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

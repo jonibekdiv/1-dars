@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shahrisabz-taxi.vercel.app/sitemap.xml
