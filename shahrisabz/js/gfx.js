@@ -42,6 +42,7 @@ function winter(m, k) {
     } else {
       const det = k === 'plain' || k === 'dome';
       col = `vec3 N=normalize(vWN),an=abs(N);vec2 tq=an.y>.6?vWP.xz:an.x>an.z?vWP.zy:vWP.xy;float n=fb(tq*.9),n2=fb(vWP.xz*1.3+vWP.y*.2);
+      ${k === 'loy' ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.13,1.,.80),diffuseColor.rgb,.28);' : ''}
       ${k === 'plain' ? `if(an.y>.35&&an.y<.98&&vWP.y>2.4){float al=abs(N.x)>abs(N.z)?vWP.z:vWP.x,up=abs(N.x)>abs(N.z)?vWP.x:vWP.z;diffuseColor.rgb*=texture2D(tRo,vec2(al,up)*.42).rgb*1.7;}else{vec3 pl=texture2D(tP,tq*.27).rgb;diffuseColor.rgb*=.62+pl.g*.62;diffuseColor.rgb*=.86+.2*n;float st=fb(vec2(tq.x*1.3,tq.y*.4));diffuseColor.rgb*=1.-.1*smoothstep(.45,.85,st)*step(an.y,.5);}sN=texture2D(tPn,tq*.27).xyz*2.-1.;` : k === 'dome' ? '' : 'diffuseColor.rgb*=.84+.26*n;'}
       diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,1.1+n*.6,vWP.y+.15+an.y*.6));
       sSnow=uSnow*max(smoothstep(.58,.86,N.y+(n2-.5)*${k === 'dome' ? '.75' : '.45'}),step(an.y,.5)*smoothstep(.22+n2*.28,.02,vWP.y)*.9);${k === 'leaf' ? 'sSnow=0.;' : ''}
@@ -49,7 +50,7 @@ function winter(m, k) {
       nor = det && k === 'plain' ? 'if(sSnow<.5){vec3 aa=abs(vWN);vec3 t=aa.y>.6?vec3(sN.x,0.,-sN.y):aa.x>aa.z?vec3(0.,sN.y,sN.x):vec3(sN.x,sN.y,0.);normal=normalize(normal+(viewMatrix*vec4(t,0.)).xyz*.35);}' : '';
     }
     if (WORN.includes(k)) col += 'float er=smoothstep(.565,.61,fb(tq*.21+vec2(3.1,7.7))*.72+fb(tq*1.1)*.28);vec3 br=vec3(.60,.43,.27)*(.72+.45*fb(tq*vec2(2.,6.)));diffuseColor.rgb=mix(diffuseColor.rgb,br,er*(1.-sSnow));';
-    if (k === 'brick' || k === 'tile' || WORN.includes(k)) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.42)*uNight*(.8*exp(-max(vWP.y,0.)*.045)+.06)*(1.-.75*step(.6,abs(normalize(vWN).y)));'); /* tungi yoritish */
+    if (k === 'brick' || k === 'loy' || k === 'tile' || WORN.includes(k)) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.42)*uNight*(.8*exp(-max(vWP.y,0.)*.045)+.06)*(1.-.75*step(.6,abs(normalize(vWN).y)));'); /* tungi yoritish */
     if (k === 'stuc' || k === 'romb') s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.56)*uNight*(.34*exp(-max(vWP.y,0.)*.09)+.07)*(1.-.8*step(.6,abs(normalize(vWN).y)));');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', P).replace('#include <color_fragment>', '#include <color_fragment>\n{' + col + '}').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + nor)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,sSnow);${k === 'road' || k === 'mark' ? 'roughnessFactor=mix(mix(.46,.2,sRef),.88,sSnow);' : k === 'pave' ? 'roughnessFactor=mix(.5,.9,sSnow);' : ''}`)
@@ -59,7 +60,7 @@ function winter(m, k) {
 }
 
 /* ---------- Yo'ldagi aks (tekis ko'zgu, past o'lchamda) ---------- */
-const refl = { on: !MOBILE, u: { tR: { value: null }, uRM: { value: new THREE.Matrix4() }, uRk: { value: 0 } }, cam: new THREE.PerspectiveCamera() };
+const refl = { on: !MOBILE && !ORTA, u: { tR: { value: null }, uRM: { value: new THREE.Matrix4() }, uRk: { value: 0 } }, cam: new THREE.PerspectiveCamera() };
 refl.render = (r, scn, c, hide) => {
   if (!refl.on) { refl.u.uRk.value = 0; return; } refl.rt ||= new THREE.WebGLRenderTarget(640, 320, { type: THREE.HalfFloatType });
   const v = refl.cam, y = .06, p = c.position, d = _v.set(0, 0, -1).applyQuaternion(c.quaternion); v.position.set(p.x, 2 * y - p.y, p.z); v.up.set(0, -1, 0).applyQuaternion(c.quaternion); v.up.y *= -1; v.up.set(0, 1, 0).applyQuaternion(c.quaternion); v.up.y *= -1; v.lookAt(p.x + d.x, 2 * y - p.y - d.y, p.z + d.z); v.projectionMatrix.copy(c.projectionMatrix); v.updateMatrixWorld(); v.projectionMatrixInverse.copy(c.projectionMatrixInverse);
@@ -97,7 +98,7 @@ const post = { q: null };
    if(aoK>0.){float a=0.;for(int i=0;i<4;i++){a+=texture2D(ao,u+px*(vec2(mod(float(i),2.),floor(float(i)/2.))*2.-1.)*1.3).r;}o*=mix(1.,a*.25,aoK);}
    o+=texture2D(b,u).rgb*mix(.05,.13,nk);o*=ex;o=aces(o);float l=dot(o,vec3(.2126,.7152,.0722));o=mix(vec3(l),o,1.08);o=mix(o,o*vec3(.93,.99,1.09),(1.-l)*.5);o=mix(o,o*vec3(1.06,1.01,.93),l*.6);o=pow(o,vec3(.4545));o=mix(o,o*o*(3.-2.*o),.28);o*=1.-r*mix(.62,.95,nk);o+=(fract(sin(dot(gl_FragCoord.xy+ti,vec2(12.9898,78.233)))*43758.5)-.5)*.026;o=mix(o,vec3(1.),fl);gl_FragColor=vec4(o,1.);}`, { t: U(), b: U(), ao: U(), tD: U(), px: U(new THREE.Vector2()), ex: U(1), ti: U(0), sp: U(0), nk: U(0), aoK: U(1), fl: U(0) });
   post.fin = fin; const H = { type: THREE.HalfFloatType, depthBuffer: false };
-  post.size = (w, h) => { post.dispose?.(); const rt = post.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 }); if (!MOBILE) { rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); post.ao = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false }); } post.m = [1, 2, 3, 4, 5].map(i => new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), H)); post.up = post.m.slice(0, 4).map(r => r.clone()); post.dispose = () => { for (const r of [rt, post.ao, ...post.m, ...post.up]) r?.dispose(); rt.depthTexture?.dispose(); }; };
+  post.size = (w, h) => { post.dispose?.(); const rt = post.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE || ORTA ? 2 : 4 }); if (!MOBILE && !ORTA) { rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); post.ao = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false }); } post.m = [1, 2, 3, 4, 5].map(i => new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), H)); post.up = post.m.slice(0, 4).map(r => r.clone()); post.dispose = () => { for (const r of [rt, post.ao, ...post.m, ...post.up]) r?.dispose(); rt.depthTexture?.dispose(); }; };
   const pass = (r, m, t) => { q.material = m; r.setRenderTarget(t); r.render(sc, cm); };
   post.render = (r, scn, c, k) => { const rt = post.rt, w = rt.width, h = rt.height; r.setRenderTarget(rt); r.render(scn, c); const au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     if (post.ao) { const u = aoM.uniforms, t = Math.tan(c.fov * Math.PI / 360); u.tD.value = rt.depthTexture; u.px.value.set(2 / w, 2 / h); u.pr.value.set(t * c.aspect, t, 0, 0); u.nr.value = c.near; u.fr.value = c.far; pass(r, aoM, post.ao); }

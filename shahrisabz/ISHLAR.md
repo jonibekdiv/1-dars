@@ -33,6 +33,17 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
    - Zapravkalar: Lukoil va janubdagi AYOQSH xaritadagi o'rnida, qolgan ikkitasi taxminiy. Do'konlar: Korzinka va Mediapark.
 9. Telefon uchun moslandi: yotiq va tik ekran, barmoq uchun kattaroq tugmalar, to'liq ekran, kerakli tugma sariq bo'lib yonadi, yengilroq mashina modellari va soyalar, kamroq xotira. Emulyatorda sinaldi, haqiqiy telefonda hali sinalmagan.
 
+10. Shahar va mashina realroq qilindi:
+   - Odamlar yo'lakda yuradi, yo'lni faqat svetoforli o'tish joyida kesib o'tadi (o'lchovda boshlanish joyida 38% yo'lda edi, endi 0%).
+   - Oqsaroy ro'parasidagi Amir Temur haykali baland granit poydevorda, charxpalak olib tashlandi, o'rnida favvorali bog'.
+   - Mashinaga o'tirish: eshik oshiq-moshiqda ochiladi, haydovchi egilib kiradi, kuzov prujinada cho'kadi (`js/eshik.js`). F ikkinchi marta bosilsa, tez o'tiradi.
+   - Kunduz va tun yorug'roq, kun uzunroq. Chorsu, Koba madrasasi, Dorus-Saodat qayta qurildi. Amir Temur dahmasi, Oq Saroy, Chambil va Tumor mehmonxonalari, Kesh Palace o'z joyida.
+   - Taxminiy: binolar surat va xaritaga qarab qo'lda qurilgan, o'lcham va bezak aniq nusxa emas.
+11. Yangi boshqaruv va sozlamalar (`js/boshqaruv.js`): yozuvsiz pedallar va belgilar, pastda spidometr, uzatma va aylanish chizig'i, ABS, TSC, SH, mashina holati va ta'mir (X), yo'lga qaytish (B), sozlamalar (O).
+   - Rul turi: strelka, aylanma rul, joystik, qiyshaytirish; kompyuterda klaviatura yoki sichqoncha.
+   - Grafika, yorug'lik, tiniqlik, masofa, qor, soya, ovozlar, kamera, kun vaqti, tugma o'lchami va tomoni sozlanadi va saqlanadi.
+   - Qiyshaytirish haqiqiy telefonda hali sinalmagan (emulyatorda sezgich yo'q).
+
 ## Qolgan ishlar
 - [ ] Haqiqiy telefonda sinash (faqat telefon o'lchamidagi ekranda sinalgan).
 - [ ] 2026-yilda qurilgan binolar: egasi nomi, mo'ljali va rasmini yuborsa, o'xshatib quriladi.

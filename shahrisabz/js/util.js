@@ -9,7 +9,10 @@ const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 42
 const rr = (a, b) => a + rnd() * (b - a);
 const pick = a => a[Math.floor(rnd() * a.length)];
 const COARSE = matchMedia('(pointer: coarse)').matches; let QL = ''; try { QL = localStorage.getItem('shahrisabz-grafika') || ''; } catch { }
+const OPT0 = { rul: 'strelka', kompyuter: 'klav', sez: 1, kam: 1, tugma: 'avto', tomon: 'ong', olcham: 1, shaffof: .8, abs: 1, tsc: 1, sh: 1, titra: 1, sifat: '', yorug: 1, tiniq: 'avto', masofa: 'uzoq', qor: 'kop', soya: 1, aks: 1, xira: 1, fps: 0, ovoz: .8, dvig: .8, musiqa: .8, kuzat: 'orta', vaqt: 'oddiy', shimol: 0 }, OPT = { ...OPT0 };
+try { const q = JSON.parse(localStorage.getItem('shahrisabz-sozlama') || '{}'); for (const k in OPT0) if (typeof q[k] === typeof OPT0[k]) OPT[k] = q[k]; } catch { }
 const MOBILE = QL ? QL === 'past' : COARSE || (navigator.hardwareConcurrency || 8) < 4; /* past sifat: telefon va kuchsiz kompyuterlar */
+OPT.sifat = QL || (MOBILE ? 'past' : 'yuqori'); const ORTA = OPT.sifat === 'orta';
 
 /* Joylashtirish matritsasi: binolar mahalliy koordinatada quriladi (old tomoni +z) */
 let BASE = new THREE.Matrix4();

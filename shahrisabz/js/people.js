@@ -71,5 +71,5 @@ function temurStatue() {
   for (let i = 0; i < P.count; i++) { const y = P.getY(i), a = Math.atan2(P.getX(i), P.getZ(i)), k = 1 + (y < .9 ? .06 * Math.sin(a * 11) : 0); P.setXYZ(i, P.getX(i) * k, y, P.getZ(i) * k * .8); } robe.computeVertexNormals();
   b.add(robe).add(new THREE.CylinderGeometry(.285, .285, .08, 24).scale(1, 1, .82), 0, 1, 0).add(new THREE.CylinderGeometry(.125, .118, .1, 18), 0, top - .05, hz).add(new THREE.ConeGeometry(.11, .2, 18), 0, top + .08, hz).add(new THREE.ConeGeometry(.06, .15, 10), 0, top - .29, hz + .08, 0, Math.PI);
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; b.add(new THREE.ConeGeometry(.026, .09, 4), Math.sin(a) * .115, top + .03, hz + Math.cos(a) * .115); } { const q = new THREE.BoxGeometry(.035, .95, .05); q.rotateZ(.25); b.add(q, .36, .62, .05); }
-  BASE = keep; t.add(new THREE.Mesh(b.geo(), br)); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(3); g.position.set(26, 4.75, 205); scene.add(g); return g;
+  BASE = keep; t.add(new THREE.Mesh(b.geo(), br)); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(3.9); g.position.set(TM.x, TM.h, TM.z); scene.add(g); return g;
 }

@@ -236,7 +236,7 @@ function navbat(r) {
 let hipV = null; const RM = new THREE.Matrix4(), rP = new THREE.Vector3(), rQ = new THREE.Quaternion(), rS = new THREE.Vector3(), rF = new THREE.Vector3();
 function minish(r) {
   KOL.q = null; KOL.back = { x: P.x, z: P.z, h: P.h }; P.rd = r; P.ride = 1e9; P.rt = 0; P.vx = P.vz = P.vy = 0; if (!r.always) { r.run = true; r.t = 0; r.len = r.Tp; }
-  if (r.boat) { const b = KOL.boat; [b.x, b.z, b.h] = b.home; b.v = b.w = 0; boatsTick(0); toast('Suv velosipedi', touch ? "Joystik: oldinga va burilish. Qirg'oqda «Amal»: tushish" : "W: pedal, A/D: burilish, S: orqaga. Qirg'oqda E: tushish"); } else toast(r.nm, touch ? "Kamera tugmasi: o'z ko'zingiz bilan ko'rish" : "C: o'z ko'zingiz bilan ko'rish"); 
+  if (r.boat) { const b = KOL.boat; [b.x, b.z, b.h] = b.home; b.v = b.w = 0; boatsTick(0); toast('Suv velosipedi', ekran ? "Joystik: oldinga va burilish. Qirg'oqda «Amal»: tushish" : "W: pedal, A/D: burilish, S: orqaga. Qirg'oqda E: tushish"); } else toast(r.nm, ekran ? "Kamera tugmasi: o'z ko'zingiz bilan ko'rish" : "C: o'z ko'zingiz bilan ko'rish"); 
   if (!hipV) { const p = body.position.clone(), q = body.quaternion.clone(); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); sit(body); body.updateMatrixWorld(true); hipV = body.bones[0].getWorldPosition(v3(0, 0, 0)).negate(); body.position.copy(p); body.quaternion.copy(q); }
   r.seat(RM).decompose(rP, rQ, rS); rF.set(0, 0, 1).applyQuaternion(rQ); yaw = Math.atan2(rF.x, rF.z) + Math.PI; if (!r.chase && !r.always) yaw += r.mix < 1 ? Math.PI * .5 : Math.PI * .8; pitch = r.lap ? .62 : r.chase ? .2 : .08; KOL.y0 = Math.atan2(rF.x, rF.z) + Math.PI; lookT = r.chase ? -9 : now; KOL.lp = rP.clone(); KOL.ct = null; document.body.classList.add('attr'); SND.noise(.15, .25, 420);
 }

@@ -160,18 +160,19 @@ function drawCar(S, deco) {
 
 /* ---------- Material ---------- */
 const carU = { night: { value: 0 }, snow: { value: 1 } }, carTex = {}, carGeos = {};
-const CAR_FRAG = `varying vec3 vOP,vON;uniform sampler2D tS,tSm,tT,tTm,tE,tEm;uniform vec4 bS,bT,bE;uniform float uN,uBr,uSn,uHead,uCow;vec4 cM;float cSnow;
+const CAR_FRAG = `varying vec3 vOP,vON;uniform sampler2D tS,tSm,tT,tTm,tE,tEm;uniform vec4 bS,bT,bE;uniform float uN,uBr,uSn,uHead,uCow,uDm;uniform vec4 uDr,uDt;uniform vec2 uDw;vec4 cM;float cSnow;
 float cH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float cN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cH(i),cH(i+vec2(1,0)),f.x),mix(cH(i+vec2(0,1)),cH(i+vec2(1,1)),f.x),f.y);}
 vec4 carC(){vec3 n=normalize(vON),a=abs(n);vec2 us=(vOP.zy-bS.xy)/bS.zw,ut=(vOP.xz-bT.xy)/bT.zw,ue=(vOP.xy-bE.xy)/bE.zw;ue.x=clamp(ue.x,.004,.996)*.5;vec2 uf=ue,ur=ue+vec2(.5,0.);
  vec4 s=texture2D(tS,us),sm=texture2D(tSm,us),t=texture2D(tT,ut),tm=texture2D(tTm,ut),f=texture2D(tE,uf),fm=texture2D(tEm,uf),r=texture2D(tE,ur),rm=texture2D(tEm,ur);
  bool e=a.z>.58&&a.z>a.x*.9&&(vOP.y<uCow||a.z>a.y*1.15);bool sd=a.x>.45&&a.x>a.y*.62;vec4 c;if(e){c=vOP.z>0.?f:r;cM=vOP.z>0.?fm:rm;}else if(sd){c=s;cM=sm;}else{c=t;cM=tm;}return c;}`;
 function carMat(type, color, deco, kind) { /* kind: 0 kuzov, 1 oyna, 2 uzoq */
   const key = type + (deco || ''), S = CARS[type], T = carTex[key] ||= drawCar(S, deco), C = new THREE.Color(color), hs = C.getHSL({}), metal = hs.s < .12 && hs.l > .8 ? 0 : .42;
-  const m = new THREE.MeshStandardMaterial({ color, roughness: .24, metalness: metal, side: kind === 0 ? THREE.DoubleSide : THREE.FrontSide, transparent: kind === 1, depthWrite: kind !== 1 }); m.u = { uBr: { value: 0 }, uSn: { value: .3 } };
+  const m = new THREE.MeshStandardMaterial({ color, roughness: .24, metalness: metal, side: kind === 0 ? THREE.DoubleSide : THREE.FrontSide, transparent: kind === 1, depthWrite: kind !== 1 }); m.u = { uBr: { value: 0 }, uSn: { value: .3 }, uDm: { value: 0 }, uDr: { value: new THREE.Vector4() }, uDt: { value: new THREE.Vector4() }, uDw: { value: new THREE.Vector2() } };
   m.onBeforeCompile = s => { LU(s); Object.assign(s.uniforms, { tS: { value: T.side[0] }, tSm: { value: T.side[1] }, tT: { value: T.top[0] }, tTm: { value: T.top[1] }, tE: { value: T.ends[0] }, tEm: { value: T.ends[1] }, bS: { value: new THREE.Vector4(...T.vb[0]) }, bT: { value: new THREE.Vector4(...T.vb[1]) }, bE: { value: new THREE.Vector4(...T.vb[2]) }, uCow: { value: shape(S).belt(S.ws[0]) + .02 }, uN: carU.night, ...m.u });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP,vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP=position;vON=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + CAR_FRAG)
-      .replace('#include <map_fragment>', `vec4 cc=carC();${kind === 0 ? 'if(cM.g>.5)discard;' : kind === 1 ? 'if(cM.g<.5)discard;' : ''}
+      .replace('#include <map_fragment>', `if(uDm>.5){float q=(vOP.z-uDr.x)/(uDr.y-uDr.x),i=clamp(q,0.,.9999)*3.,tp=i<1.?mix(uDt.x,uDt.y,i):i<2.?mix(uDt.y,uDt.z,i-1.):mix(uDt.z,uDt.w,i-2.);bool dr=q>0.&&q<1.&&vOP.x*uDr.w>.2&&vOP.y>uDr.z&&vOP.y<tp&&length(vec2(vOP.z+uDw.x,vOP.y-uDw.y))>uDw.y+.1;if(dr==(uDm<1.5))discard;}
+      vec4 cc=carC();${kind === 0 ? 'if(cM.g>.5)discard;' : kind === 1 ? 'if(cM.g<.5)discard;' : ''}
       float isP=smoothstep(.02,.4,cM.r),chr=(1.-isP)*(1.-cM.g)*(1.-step(.2,cM.b))*smoothstep(.45,.7,cc.g);diffuseColor.rgb=mix(cc.rgb,cc.rgb*diffuseColor.rgb,isP);
       float gr=cN(vOP.zy*7.)*.6+cN(vOP.xy*19.)*.4,dirt=smoothstep(.62,.18,vOP.y+gr*.22)*.55*(1.-cM.g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.22,.21),dirt);
       cSnow=uSn*smoothstep(.62,.9,normalize(vON).y+(cN(vOP.xz*9.)-.5)*.35)*smoothstep(1.02-uSn,1.1-uSn*.7,cN(vOP.xz*3.)*.5+cN(vOP.xz*13.)*.3+.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.96),cSnow);
@@ -196,13 +197,13 @@ function cabinGeo(S) {
 }
 const wheelPos = S => [S.W * .22, SEAT + .5 + S.dy, seatZ(S) + .5];
 function extraGeo(S) { /* ko'zgu, raqam ramkasi, eshik tutqichi, antenna */
-  const p = new Batch(), t = new Batch(), z = S.ws[0] - .3, f = shape(S), y = f.belt(z) + .075, x = f.sideX(z, y - .1);
-  for (const s of [-1, 1]) { const m = rbox(.19, .125, .09, .045); m.rotateY(s * .12); (S.key === 'damas' || S.key === 'jiguli' ? t : p).add(m, s * (x + .1), y, z, 0xffffff); const g = new THREE.PlaneGeometry(.15, .095); g.rotateY(Math.PI); t.add(g, s * (x + .1), y, z - .053, 0xb9c8d4); t.box(s * (x + .01), y - .05, z + .01, .08, .035, .05, 0x15171a); }
+  const p = new Batch(), t = new Batch(), z = S.ws[0] - .3, f = shape(S), y = f.belt(z) + .075, x = f.sideX(z, y - .1), mir = [{}, {}];
+  for (const s of [-1, 1]) { const i0 = [p.i.length, t.i.length], m = rbox(.19, .125, .09, .045); m.rotateY(s * .12); (S.key === 'damas' || S.key === 'jiguli' ? t : p).add(m, s * (x + .1), y, z, 0xffffff); const g = new THREE.PlaneGeometry(.15, .095); g.rotateY(Math.PI); t.add(g, s * (x + .1), y, z - .053, 0xb9c8d4); t.box(s * (x + .01), y - .05, z + .01, .08, .035, .05, 0x15171a); mir[0][s] = [i0[0], p.i.length - i0[0]]; mir[1][s] = [i0[1], t.i.length - i0[1]]; }
   if (S.rails) for (const s of [-1, 1]) { const a = S.rg[1] + .1, b = S.ws[1] - .1, n = 10, X = (S.W / 2 - S.tumble * (S.H - f.belt(0)) - .1), c = new THREE.CatmullRomCurve3([...Array(n + 1)].map((_, i) => { const z = lerp(a, b, i / n); return new THREE.Vector3(s * X, f.top(z) + (i && i < n ? .035 : -.03), z); })); t.add(new THREE.TubeGeometry(c, 20, .015, 6), 0, 0, 0, 0xa6abb1); }
   if (S.spare) { const c = new THREE.CylinderGeometry(.4, .4, .24, 28); c.rotateX(Math.PI / 2); t.add(c, 0, 1.06, S.zR - .12, 0x15161a); const d = new THREE.CylinderGeometry(.33, .33, .02, 28); d.rotateX(Math.PI / 2); t.add(d, 0, 1.06, S.zR - .245, 0xb9bec4); }
   if (S.hatch && !S.spare) { const g = rbox(S.W * .62, .035, .2, .015); p.add(g, 0, f.top(S.rg[1]) + .012, S.rg[1] - .02, 0xffffff); }
   { const c = new THREE.CylinderGeometry(.02, .02, .12, 10, 1, true); c.rotateX(Math.PI / 2); t.add(c, .45, .235, S.zR + .06, 0x777a80); }
-  const G = p.geo(); if (!p.p.length) G.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)); t.p.length && 0; const c = t.c; for (let i = 0; i < c.length; i += 3) if (c[i] > .99 && c[i + 1] > .99) c[i] = c[i + 1] = c[i + 2] = .012; return [G, t.geo()];
+  const G = p.geo(); if (!p.p.length) G.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)); t.p.length && 0; const c = t.c; for (let i = 0; i < c.length; i += 3) if (c[i] > .99 && c[i + 1] > .99) c[i] = c[i + 1] = c[i + 2] = .012; return Object.assign([G, t.geo()], { mir });
 }
 function wheelGeo(kind) { /* radius 1, eni alohida masshtablanmaydi */
   const b = new Batch(), W = .095, tyre = new THREE.LatheGeometry([[.66, -W * .8], [.72, -W * 1.02], [.86, -W * 1.06], [.95, -W * .96], [.99, -W * .72], [1, -W * .3], [1, W * .3], [.99, W * .72], [.95, W * .96], [.86, W * 1.06], [.72, W * 1.02], [.66, W * .8]].map(p => new THREE.Vector2(...p)), MOBILE ? 20 : 36); tyre.rotateZ(-Math.PI / 2); b.add(tyre, 0, 0, 0, 0x131416);

@@ -111,9 +111,29 @@ function oqsaroy() { /* 1380–1404-yillar: peshtoqning ikki qanoti, oralig'i 22
     }
     for (let i = 0; i < 16; i++) B.brick.wall(rr(-34, 34), 0, -24 - rr(0, 12), rr(3, 8), rr(.4, 1.4), 1.2, 0xdccbb0, 2.5, 2.5);
   });
-  addPlace('temur', 'Amir Temur haykali', 26, 205, 26, "Sohibqiron Amir Temur 1336-yilda Shahrisabz yaqinida tug'ilgan."); SPOTS.push([26, 222, 14, 8]);
-  place(26, 205, 0, () => { B.pave.cyl(0, 0, 0, 38, 38, .06, 0xd8d0c4, 48, 60, 1).cyl(0, 0, 0, 8, 8.4, .5, 0xd8d0c4, 36, 14, 1).cyl(0, .5, 0, 6.4, 6.6, .4, 0xe6dfd4, 36, 10, 1); B.plain.box(0, .9, 0, 3.6, 3.6, 3.6, 0x7a3b30).box(0, 4.5, 0, 4, .3, 4, 0x8c4a3d).box(0, .9, 0, 4.2, .5, 4.2, 0x5f2c24); col(0, 0, 4.2, 4.2, 11); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3; if (Math.cos(a) > .8) continue; bench(Math.sin(a) * 20, Math.cos(a) * 20, a + Math.PI); } });
+  temurMaydoni();
 }
+/* Amir Temur haykali maydoni: qizil granit zinapoya, yuqoriga torayib boruvchi baland poydevor. Haykal saroyga orqa o'girib, janubga qaraydi */
+const TM = { x: 26, z: 201, h: 10.9 };
+function temurMaydoni() {
+  addPlace('temur', 'Amir Temur haykali', TM.x, TM.z, 30, "Oqsaroy ro'parasidagi baland granit poydevorli bronza haykal. Sohibqiron 1336-yilda Shahrisabz yaqinida tug'ilgan."); SPOTS.push([26, 226, 11, 9], [30, 172, 6, 4]);
+  for (const [x, z, q] of [[34, 62, 20], [34, 88, 19], [33, 114, 19], [31, 140, 19], [28, 166, 20], [26, 200, 34], [26, 236, 20], [26, 262, 17]]) gaps.push([x, z, q]);
+  place(TM.x, TM.z, 0, () => {
+    B.pave.cyl(0, 0, 0, 30, 30, .07, 0xd8d0c4, 64, 60, 1); for (let i = 0; i < 4; i++) { const g = new THREE.RingGeometry(12.4 + i * 5, 12.9 + i * 5, 64); g.rotateX(-Math.PI / 2); B.pave.add(g, 0, .09, 0, 0x9c6a5c); }
+    const G = [0x8e4a3e, 0x9a5446], n = 9; for (let i = 0; i < n; i++) { const w = 19 - i * 1.15, d = 17 - i * 1.15; B.plain.box(0, i * .24, 0, w, .26, d, G[i % 2]); col(0, 0, w, d, (i + 1) * .24); } /* zinapoya */
+    const y = n * .24, P4 = (y0, h, w1, w0, c) => { const g = new THREE.CylinderGeometry(w1 * Math.SQRT1_2, w0 * Math.SQRT1_2, h, 4, 1).toNonIndexed(); g.rotateY(Math.PI / 4); g.computeVertexNormals(); B.stuc.add(g, 0, y0 + h / 2, 0, c); };
+    B.plain.box(0, y, 0, 6.6, .5, 6.6, 0x7b3d33); P4(y + .5, .5, 5.2, 6, 0xa98478); P4(y + 1, 6.6, 3.5, 4.7, 0xc2a196); P4(y + 7.6, .35, 4, 3.6, 0xa98478); P4(y + 7.95, .75, 3.5, 3.7, 0xc2a196); col(0, 0, 5.6, 5.6, 16); TM.h = y + 8.7;
+    for (const q of [2.6, 4.4, 6.2]) P4(y + q, .05, 4.72 - (q - 1) * .18, 4.72 - (q - 1) * .18, 0x94766c);
+    const t = putSign('AMIR TEMUR', 2.9, .5, '', '#6b4a1c', 0, y + 2.1, 2.29); t.rotation.x = -.09; t.updateMatrix(); const u = putSign('1336 – 1405', 1.9, .34, '', '#6b4a1c', 0, y + 1.55, 2.34); u.rotation.x = -.09; u.updateMatrix();
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) place(sx * 13.6, sz * 12.6, 0, () => gulzor(5.4, 5.4)); /* burchak gulzorlari */
+    for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * TAU; if (Math.abs(Math.sin(a)) < .3) continue; bench(Math.sin(a) * 25.6, Math.cos(a) * 25.6, a + Math.PI); chiroqcha(Math.sin(a + .13) * 26.4, Math.cos(a + .13) * 26.4); }
+  });
+  /* saroydan haykalgacha xiyobon: gulzorlar, past archalar, chiroqlar */
+  for (const [z0, z1] of [[58, 88], [99, 121], [124, 148]]) for (const s of [-1, 1]) { const zm = (z0 + z1) / 2, x = lerp(37, 28.5, (zm - 45) / 120) + s * 9; place(x, zm, .07, () => { gulzor(4.4, z1 - z0); for (let k = -1; k < 2; k++) trees.push([...at0(s * 5.6, k * (z1 - z0) * .36), rr(.34, .44), 1]); chiroqcha(-s * 3.4, -(z1 - z0) * .3); chiroqcha(-s * 3.4, (z1 - z0) * .3); }); }
+}
+/* qishki gulzor: tosh hoshiya, tuproq, past butalar va qizil-sariq gulkaram */
+function gulzor(w, d) { B.stuc.box(0, 0, 0, w + .4, .34, d + .4, 0xb9b0a2); B.plain.box(0, .2, 0, w, .2, d, 0x4a3a2c); const nx = Math.max(2, Math.round(w / .95)), nz = Math.max(2, Math.round(d / .95)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const e = i === 0 || j === 0 || i === nx - 1 || j === nz - 1; if (!e && rnd() < .35) continue; const g = new THREE.IcosahedronGeometry(e ? .46 : .3, 1), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const q = 1 + .16 * Math.sin(P.getX(k) * 23 + P.getY(k) * 31 + P.getZ(k) * 17); P.setXYZ(k, P.getX(k) * q, P.getY(k) * q * .8, P.getZ(k) * q); } B.plain.add(g, (i + .5) / nx * w - w / 2 + rr(-.1, .1), e ? .55 : .5, (j + .5) / nz * d - d / 2 + rr(-.1, .1), e ? 0x33513a : [0x7d2f45, 0x3d5a40, 0x9a7a3a, 0x5a3f62][Math.floor(rnd() * 4)]); } }
+function chiroqcha(x, z) { B.plain.cyl(x, 0, z, .05, .09, 3.1, 0x22262b, 8).cyl(x, 0, z, .15, .19, .35, 0x22262b, 10).cyl(x, 3.52, z, .02, .24, .16, 0x22262b, 10); B.glow.add(new THREE.SphereGeometry(.2, 12, 8), x, 3.3, z, 0xffd9a0); }
 function jomeMasjid() {
   addPlace('masjid', "Qunduzak masjidi", -281, 1238, 26, "XIX asrda qurilgan, yaqinda qayta tiklangan masjid. Ko'k Gumbaz ro'parasida.");
   B.pave.quad(-303, 1214, -258, 1262, .05, 0xe4d9c4, .2); SPOTS.push([-262, 1238, 5, 5]);
@@ -144,26 +164,55 @@ function dorusSaodat() { /* Jahongir maqbarasi — konussimon gumbaz, Hazrati Im
   addPlace('saodat', 'Dorus-Saodat majmuasi', 70, 1176, 34, "Temuriylar xilxonasi: Jahongir maqbarasi va Hazrati Imom masjidi."); SPOTS.push([42, 1180, 8, 6]);
   place(60, 1176, .25, () => B.pave.quad(-24, -36, 34, 40, .05, 0xdcc7a4, .2));
   place(73, 1187, -Math.PI / 2, () => {
-    B.brick.wall(0, 0, 0, 17, 17, 17, 0xf3e0c4, 2.5, 2.5); for (const r of [0, 1, 2, 3]) place(0, 0, r * Math.PI / 2, () => { B.brick.add(archGeo(8, 13, .3), 0, .3, 8.5, 0xcdae84, 0, .4, .4); B.tile.add(archGeo(4.4, 7, .2), 0, .3, 8.75, 0xffffff, 0, .5, .5); if (!r) B.plain.add(archGeo(2.6, 4.6, .2), 0, .3, 8.9, 0x4d321c); });
-    B.brick.cyl(0, 17, 0, 7, 7.6, 5, 0xf3e0c4, 16, 14, 2); B.tile.cyl(0, 21.6, 0, 7.15, 7.15, .8, 0xffffff, 16, 24, .5); B.brick.cyl(0, 22.4, 0, .2, 7, 10, 0xd9bd92, 16, 12, 4); B.gold.cyl(0, 32.2, 0, .05, .1, 1.6, 0xe0b04a, 6); col(0, 0, 17, 17, 22);
+    /* saqlanib qolgan qanot: baland, yemirilgan g'isht ustun, ichida konussimon ko'p qirrali gumbaz */
+    const C = 0xe9d0a6, C2 = 0xd6b98c, C3 = 0xf2dfbd; B.loy.wall(0, 0, 0, 15.5, 13, 15.5, C, 2.5, 2.5); for (const r of [0, 1, 2, 3]) place(0, 0, r * Math.PI / 2, () => { B.loy.add(archGeo(7.4, 10.6, .3), 0, .3, 7.75, C2, 0, .4, .4); B.loy.add(archGeo(5.4, 8.6, .16), 0, .3, 8, C3, 0, .4, .4); if (!r) { B.plain.add(archGeo(2.2, 4, .2), 0, .1, 8.15, 0x4d321c); B.lattice.add(archGeo(1.8, 1.5, .1), 0, 4.6, 8.2, 0xffffff, 0, .6, .6); } });
+    B.loy.wall(0, 13, 0, 14, 1.6, 14, C2, 2.5, 2.5); B.loy.cyl(0, 14.6, 0, 6, 6.3, 5.4, C3, 16, 13, 2.2); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; B.plain.add(archGeo(1.3, 2.8, .12), Math.sin(a) * 5.98, 15.6, Math.cos(a) * 5.98, 0x3d3226, a); }
+    for (let i = 0; i < 9; i++) B.loy.cyl(0, 20 + i * 1.02, 0, 6.05 - (i + 1) * .64, 6.2 - i * .64, 1.04, i % 2 ? C2 : C, 16, 12, .5); B.loy.cyl(0, 29.1, 0, .06, .5, 1.3, C2, 16, 2, .5);
+    /* yemirilgan ustun va burchak minorasi */ const X = -5.2, Z = 10.8; B.loy.wall(X, 0, Z, 10.6, 15, 6.4, C, 2.5, 2.5); [[9.8, 5.2], [8.8, 4.2], [7.2, 3.2], [5.4, 2.2], [3.2, 1.5]].forEach(([w, h], i) => { const y = [15, 20.2, 24.4, 27.6, 29.8][i]; B.loy.wall(X - (10.6 - w) * .42, y, Z - i * .22, w, h, 6 - i * .75, i % 2 ? C2 : C, 2.5, 2.5); }); B.loy.add(archGeo(4.6, 9, .3), X, 2, Z + 3.2, C2, 0, .4, .4); B.loy.add(archGeo(3.4, 7.4, .2), X, 2, Z + 3.45, C3, 0, .4, .4); B.romb.wall(X, 11.6, Z + 3.24, 9.6, 2.6, .12, 0xffffff, 2.6, 2.6);
+    for (let i = 0; i < 7; i++) B.loy.wall(X + 5 + i * .42, 13.5 + i * 1.35, Z - .4, 1.1 + i * .5, 1.36, 4.6 - i * .4, i % 2 ? C : C2, 2.5, 2.5); /* qulagan ravoq qoldig'i */ B.loy.cyl(X - 5.6, 0, Z + 2.6, 2.1, 2.5, 17, C, 20, 6, 7); B.tile.cyl(X - 5.6, 9.2, Z + 2.6, 2.33, 2.36, 1, 0xffffff, 20, 14, 1); B.romb.cyl(X - 5.6, 10.4, Z + 2.6, 2.26, 2.33, 4.6, 0xffffff, 20, 4, 1.4); B.loy.cyl(X - 5.9, 17, Z + 2.4, 1.3, 2, 1.7, C2, 9, 5, .8);
+    col(0, 0, 15.5, 15.5, 22); col(X, Z, 10.6, 6.4, 30); col(X - 5.6, Z + 2.6, 4.4, 4.4, 18); for (let i = 0; i < 9; i++) B.loy.wall(X + rr(-6, 9), 0, Z + rr(4.4, 7), rr(.8, 2), rr(.25, .8), rr(.6, 1.2), C2, 2.5, 2.5);
   });
   place(66, 1163, -Math.PI / 2, () => { /* Hazrati Imom: ustunli ayvon */
     B.plain.box(0, 0, 0, 30, .7, 20, 0xcdbb9a).box(0, .7, -5, 28, 6.5, 9, 0xf4ead6); B.tile.wall(0, 6.3, -.4, 28, .9, .2, 0xffffff, .9, .9); niches(-.5, -12, 12, 5, 2.6, 4.6, .8, 0x6b431f);
     for (let i = 0; i < 6; i++) for (const z of [4, 8.6]) B.plain.cyl(-12.5 + i * 5, .7, z, .17, .3, 6, 0x70451f, 10).box(-12.5 + i * 5, 6.4, z, .9, .4, .9, 0x5d3717);
     B.plain.box(0, 7, 2, 31, .5, 22, 0x7a4c22); B.plain.roof(0, 7.5, 2, 30, 21, 1.6, 0x9d8a6b); dome(0, 8, -5, 4.2, 0x1390ab, 0, 2.2); col(0, -5, 28, 9, 8);
   }, .7);
+  /* Amir Temur dahmasi: g'isht devor, yog'och soyabon, yer osti xonasiga zina va tosh sag'ana */
+  addPlace('dahma', 'Amir Temur dahmasi', 121, 1211, 10, "Sohibqiron o'zi uchun qurdirgan yer osti maqbarasi. 1943-yilda topilgan, ichida tosh sag'ana bor.", false); SPOTS.push([112, 1213, 2.5, 3]); gaps.push([115, 1211, 9]);
+  place(121, 1211, -Math.PI / 2 + .25, () => { const C = 0xe6cda6; B.pave.quad(-5.5, -5.5, 5.5, 7, .05, 0xdcc7a4, .2); for (const [x, z, w, d] of [[0, -4.2, 9, .6], [-4.2, 0, .6, 9], [4.2, 0, .6, 9], [-3, 4.2, 3, .6], [3, 4.2, 3, .6]]) { B.loy.wall(x, 0, z, w, 1.5, d, C, 2.5, 2.5); B.loy.wall(x, 1.5, z, w + .2, .16, d + .2, 0xcfae80, 2.5, 2.5); col(x, z, w, d, 1.6); }
+    for (const x of [-1.7, 1.7]) for (const z of [3.2, 5.2]) B.plain.cyl(x, 0, z, .11, .15, 3, 0x6b431f, 10).box(x, 2.7, z, .5, .3, .5, 0x5d3717); B.plain.box(0, 3, 4.2, 4.6, .2, 3.2, 0x7a4c22); B.plain.roof(0, 3.2, 4.2, 4.6, 3.2, .8, 0x8f6b3f, .3); for (const s of [-1, 1]) B.lattice.box(s * 1.35, 0, 4.7, .9, 2, .08, 0x9a6632, -s * .9);
+    B.plain.box(0, .06, -.4, 4.4, .05, 5.4, 0x0b0a09); for (let i = 0; i < 5; i++) B.stuc.box(0, .07, 1.9 - i * .55, 2.2, .3 - i * .055, .5, 0xbfb29c); for (const [x, z, w, d] of [[-2.35, -.4, .3, 5.8], [2.35, -.4, .3, 5.8], [0, -3.25, 5, .3]]) { B.stuc.box(x, 0, z, w, .55, d, 0xcdbfa6); col(x, z, w, d, .6); } B.stuc.box(0, .1, -1.9, 1.3, .62, 2.3, 0xb8b2a6).box(0, .72, -1.9, 1.5, .16, 2.5, 0xa39c8f); col(0, -1.9, 1.5, 2.5, .9); label('AMIR TEMUR DAHMASI', 0, 2.72, 5.85, 3.4, .42); });
   for (const [a, b] of [[44, 1150], [40, 1200], [96, 1160], [100, 1190], [52, 1206]]) trees.push([a, b, rr(1.2, 1.7)]);
 }
 function chorsu() {
-  addPlace('chorsu', 'Chorsu savdo gumbazi', -182, 765, 22, "Eski shahar chorrahasidagi XVIII asr usti yopiq savdo rastasi."); SPOTS.push([-182, 786, 7, 5]);
-  place(-182, 765, .12, () => {
-    for (const r of [0, 1, 2, 3]) place(0, 0, r * Math.PI / 2, () => { B.brick.add(portalGeo(12, 9.5, 5.4, 7.2, 8), 0, 0, 5, 0xffffff, 0, .4, .4); B.tile.wall(0, 8, 13.05, 11, .9, .15, 0xffffff, .9, .9); for (const s of [-1, 1]) col(s * 4.4, 9, 3.2, 8, 9); dome(8.6, 6.5, 8.6, 2.6, 0xc9a77c, 0, 1, 0xe4cba2, 'brick'); B.brick.wall(8.6, 0, 8.6, 6.4, 6.5, 6.4, 0xeed8b4, 2.5, 2.5); col(8.6, 8.6, 6.4, 6.4, 8); });
-    B.brick.cyl(0, 9.5, 0, 7, 7.4, 3, 0xf0dcc0, 12, 14, 1.2); B.brick.wall(0, 9.4, 0, 14, .4, 14, 0xf0dcc0, 2.5, 2.5); dome(0, 12.5, 0, 6.3, 0xd2b084, 0, 1.8, 0xf0dcc0, 'brick');
+  addPlace('chorsu', 'Chorsu savdo gumbazi', -182, 765, 22, "Eski shahar chorrahasidagi XVIII asr usti yopiq savdo rastasi."); SPOTS.push([-182, 786, 7, 5]); gaps.push([-182, 772, 36]);
+  place(-182, 765, .12, () => { /* bezaksiz sarg'ish g'isht: to'rt baland peshtoq, yonlarida ikkitadan yopiq ravoq, past keng gumbaz */
+    const C = 0xe6cda6, C2 = 0xd9bd92, C3 = 0xf0dcbb; for (const r of [0, 1, 2, 3]) place(0, 0, r * Math.PI / 2, () => {
+      B.loy.add(portalGeo(9.6, 10.4, 5, 7.6, 7.4), 0, 0, 5.4, C3, 0, .4, .4); B.loy.wall(0, 10.4, 12.2, 9.9, .35, 1.5, C2, 2.5, 2.5); for (const s of [-1, 1]) { col(s * 3.65, 9.1, 2.3, 7.4, 10); B.loy.add(archGeo(1.25, 2.6, .1), s * 3.65, 5.9, 12.76, C2, 0, .4, .4); B.loy.add(archGeo(1.25, 3.4, .1), s * 3.65, 1, 12.76, C2, 0, .4, .4); }
+      B.loy.wall(8.1, 0, 8.1, 6.6, 7.1, 6.6, C, 2.5, 2.5).wall(8.1, 7.1, 8.1, 6.9, .3, 6.9, C2, 2.5, 2.5); col(8.1, 8.1, 6.6, 6.6, 7.4); for (const i of [0, 1]) { B.loy.add(archGeo(2, 4.7, .16), 6.7 + i * 2.7, .9, 11.36, C3, 0, .4, .4); B.loy.add(archGeo(1.5, 4.1, .1), 6.7 + i * 2.7, 1, 11.48, 0xb99a70, 0, .4, .4); B.loy.add(archGeo(2, 4.7, .16), 11.36, .9, 6.7 + i * 2.7, C3, Math.PI / 2, .4, .4); B.loy.add(archGeo(1.5, 4.1, .1), 11.48, 1, 6.7 + i * 2.7, 0xb99a70, Math.PI / 2, .4, .4); } });
+    B.loy.wall(0, 7.3, 0, 15.6, 2.6, 15.6, C, 2.5, 2.5); B.loy.cyl(0, 9.9, 0, 7.5, 7.9, 2.6, C3, 16, 16, 1.2); B.loy.cyl(0, 12.4, 0, 7.75, 7.6, .3, C2, 32, 16, .3); for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * TAU; B.plain.add(archGeo(.85, 1.6, .1), Math.sin(a) * 7.62, 10.35, Math.cos(a) * 7.62, 0x4a3b2a, a); }
+    { const g = new THREE.SphereGeometry(7.4, 40, 14, 0, TAU, 0, Math.PI / 2); g.scale(1, .68, 1); B.loy.add(g, 0, 12.6, 0, C3, 0, 18, 5); } B.loy.cyl(0, 17.4, 0, .8, 1.05, .8, C2, 12, 3, .4); B.loy.add(new THREE.SphereGeometry(.8, 14, 8, 0, TAU, 0, Math.PI / 2), 0, 18.2, 0, C3, 0, 2, 1);
   });
+  koba();
   addPlace('hammom', 'Qadimgi hammom', -166, 619, 16, "XV asrdan qolgan sharqona hammom.", false);
-  place(-166, 619, .2, () => { B.brick.wall(0, 0, 0, 20, 4.6, 19, 0xf0dcc0, 2.5, 2.5); for (const [x, z, r] of [[0, 0, 4.6], [-6.6, -6, 2.4], [6.6, -6, 2.4], [-6.6, 6, 2.4], [6.6, 6, 2.4]]) dome(x, 4.6, z, r, 0xd2b084, 0, .8, 0xf0dcc0, 'brick'); B.brick.add(portalGeo(6, 6.4, 3, 4.6, 1), 0, 0, 9.4, 0xffffff, 0, .4, .4); label('HAMMOM', 0, 5.7, 10.45, 3, .5); col(0, 0, 20, 20, 6); });
+  place(-166, 619, .2, () => { B.loy.wall(0, 0, 0, 20, 4.6, 19, 0xf0dcc0, 2.5, 2.5); for (const [x, z, r] of [[0, 0, 4.6], [-6.6, -6, 2.4], [6.6, -6, 2.4], [-6.6, 6, 2.4], [6.6, 6, 2.4]]) dome(x, 4.6, z, r, 0xd2b084, 0, .8, 0xf0dcc0, 'loy'); B.loy.add(portalGeo(6, 6.4, 3, 4.6, 1), 0, 0, 9.4, 0xffffff, 0, .4, .4); label('HAMMOM', 0, 5.7, 10.45, 3, .5); col(0, 0, 20, 20, 6); });
   addPlace('malik', 'Malik Ashtar masjidi', -248, 342, 16, "Mahalla ichidagi eski masjid.", false);
-  place(-248, 342, Math.PI / 2, () => { B.brick.wall(0, 0, 0, 24, 6, 19, 0xffffff, 2.5, 2.5); pishtoq(8.6, 11, 9.4, 5.4, 7.2, 1.6); dome(0, 6, -1, 5.6, 0x1390ab, 0, 2.6, 0xffffff, 'tile'); minaret(16.5, 6, 20, 1.3, 0x1390ab); col(0, 0, 24, 20, 8); });
+  place(-248, 342, Math.PI / 2, () => { B.loy.wall(0, 0, 0, 24, 6, 19, 0xffffff, 2.5, 2.5); pishtoq(8.6, 11, 9.4, 5.4, 7.2, 1.6); dome(0, 6, -1, 5.6, 0x1390ab, 0, 2.6, 0xffffff, 'tile'); minaret(16.5, 6, 20, 1.3, 0x1390ab); col(0, 0, 24, 20, 8); });
+}
+/* Koba madrasasi (karvonsaroy): bir qavatli, ichki hovlili, kirish peshtoqi koshinli; hozir milliy taomlar oshxonasi */
+const KB = { x: -111, z: 609, r: -Math.PI / 2 - .18 };
+function koba() {
+  addPlace('koba', 'Koba madrasasi', KB.x, KB.z, 24, "XVI asr karvonsaroy madrasasi. Hozir hovlisida milliy taomlar oshxonasi ishlaydi."); SPOTS.push([KB.x, KB.z, 5, 5]); gaps.push([KB.x - 22, KB.z - 4, 15]);
+  place(KB.x, KB.z, KB.r, () => {
+    const C = 0xefd9b0, C2 = 0xe0c494, W = 35, T = 6.4, H = 5, h = W / 2; B.pave.quad(-h - 2, -h - 2, h + 2, h + 5, .05, 0xdcc7a4, .2);
+    const qanot = (r, kir) => place(0, 0, r, () => { for (const [x, w] of kir ? [[-(h + 2.2) / 2, h - 2.2], [(h + 2.2) / 2, h - 2.2]] : [[0, W]]) { B.loy.wall(x, 0, h - T / 2, w, H, T, C, 2.5, 2.5); col(x, h - T / 2, w, T, H); B.loy.wall(x, H, h - T / 2, w + .2, .3, T + .3, C2, 2.5, 2.5); B.naqsh.wall(x, H - .75, h + .03, w - .6, .55, .1, 0xffffff, .9, .9); }
+      const n = 5; for (const s of [-1, 1]) for (let i = 0; i < n - 1; i++) { const x = s * (4.9 + i * 2.9); /* tashqi: koshin ustida panjara deraza */ B.loy.add(archGeo(2, 3.3, .12), x, .45, h, C2, 0, .4, .4); B.lattice.add(archGeo(.95, 1.5, .08), x, 1.5, h + .1, 0x3f8fc0, 0, .7, .7); if (x * s < h - T) { B.loy.add(archGeo(2.2, 3.6, .14), x, .1, h - T - .14, C2, Math.PI, .4, .4); B.plain.add(archGeo(1.05, 2.3, .08), x, .1, h - T - .22, 0x5b3418, Math.PI); B.naqsh.wall(x, 3.8, h - T - .06, 2.2, .5, .1, 0xffffff, .8, .8); } }
+      for (let i = 0; i < 5; i++) { if (kir && i === 2) continue; const g = new THREE.SphereGeometry(1.9, 20, 8, 0, TAU, 0, Math.PI / 2); g.scale(1, .55, 1); B.loy.add(g, -11 + i * 5.5, H + .3, h - T / 2, C2, 0, 5, 1.4); } });
+    qanot(0, true); for (const r of [1, 2, 3]) qanot(r * Math.PI / 2, false);
+    /* peshtoq */ B.loy.add(portalGeo(9, 8.6, 4.4, 6.4, 2.6), 0, 0, h - 1.4, C, 0, .4, .4); for (const s of [-1, 1]) { B.naqsh.wall(s * 3.35, .7, h + 1.23, .8, 7.1, .1, 0xffffff, .8, .8); col(s * 3.35, h - .1, 2.3, 2.6, 8); } B.tile.wall(0, 7.1, h + 1.23, 8.4, .9, .1, 0xffffff, .9, .9); B.loy.wall(0, 8.6, h - .1, 9.3, .35, 2.9, C2, 2.5, 2.5); for (const s of [-1, 1]) B.lattice.box(s * 2.0, 0, h + .3, .12, 3.5, 1.5, 0x9a6632, s * .25); label('KOBA MADRASASI', 0, 5.45, h + 1.4, 3.6, .55);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) { const g = new THREE.SphereGeometry(3, 24, 10, 0, TAU, 0, Math.PI / 2); g.scale(1, .72, 1); B.loy.cyl(x * (h - 3.4), H + .3, z * (h - 3.4), 3, 3.1, .8, C, 24, 7, .4); B.loy.add(g, x * (h - 3.4), H + 1.1, z * (h - 3.4), C2, 0, 8, 2); }
+    /* hovli: so'rilar va dasturxon */ for (const [x, z] of [[-6, -5.5], [6, -5.5], [-6, 4], [6, 4]]) { B.plain.box(x, .38, z, 3, .14, 2.4, 0x7a4c22).box(x, .52, z, 2.8, .07, 2.2, 0xa8283a).box(x, .6, z, 1.2, .24, .8, 0x8a5a30).box(x, .84, z, 1.3, .03, .9, 0xe9e2d0); for (const a of [-1.3, 1.3]) for (const b of [-1, 1]) B.plain.cyl(x + a, 0, z + b, .06, .07, .4, 0x5d3717, 6); B.plain.box(x, .59, z - 1.12, 3, .5, .08, 0x7a4c22); col(x, z, 3, 2.4, .6); } B.stuc.cyl(0, 0, -.6, 1.5, 1.6, .6, 0xcbb894, 8); B.plain.cyl(0, .5, -.6, 1.3, 1.3, .12, 0x9cc3d4, 8); col(0, -.6, 2.6, 2.6, .7);
+  });
 }
 function choyxona() { const T = LOT.choy; addPlace('choyxona', 'Milliy choyxona', T.x, T.z, 30, "Osh, somsa, kabob va ko'k choy."); SPOTS.push([...loc(T, 0, 20), 8, 7]);
   place(T.x, T.z, T.r, () => { B.pave.quad(-32, -24, 32, 26, .05, 0xd9cdb8, .2);
@@ -193,21 +242,16 @@ function bozor() { [[LOT.boz1, 'chbozor', 'Chorsu bozori', 'CHORSU BOZORI', "Mev
       for (let i = 0; i < 12; i++) { const x = -40 + i * 7.2; B.plain.box(x, 0, z, 5.6, .95, 2.4, 0x8a6238).box(x, .95, z, 5.8, .08, 2.6, pick([0xe8e2d4, 0x3c7a58, 0x9c2c34])); for (let k = 0; k < 4; k++) B.plain.add(new THREE.ConeGeometry(.62, .7, 9), x - 2 + k * 1.35, 1.35, z + rr(-.3, .3), pick(fr)); col(x, z, 5.6, 2.4, 1); } }
       place(0, 57, 0, () => { B.brick.add(portalGeo(20, 11, 9, 8.6, 2), 0, 0, 0, 0xffffff, 0, .4, .4); B.tile.wall(0, 9, 2.05, 19, 1.5, .1, 0xffffff, 1.5, 1.5); for (const s of [-1, 1]) { col(s * 7.3, 1, 5.4, 2, 11); dome(s * 8.4, 11, 1, 1.5, 0x1390ab, 0, .8); } });
     label(lb, 0, 9.75, 59.2, 11, 1.2); }); }, .72); }); }
-const wheel = { g: new THREE.Group(), x: 300, z: -66, r: 19, y: 22, cabs: [] };
-function park() {
-  addPlace('park', "Madaniyat va istirohat bog'i", 300, -66, 60, "Charxpalak, xiyobon va soya-salqin daraxtlar."); SPOTS.push([300, -48, 9, 8], [285, -100, 12, 5]);
-  place(wheel.x - 240, wheel.z - 160, 0, () => {
-    B.pave.quad(176, 153, 304, 167, .05, 0xdccbb0, .25).quad(233, 96, 247, 224, .055, 0xdccbb0, .25); B.pave.cyl(240, 0, 160, 20, 20, .08, 0xdccbb0, 40, 40, 1);
-    const wb = new Batch(), R = wheel.r, keep = BASE; BASE = new THREE.Matrix4();
-    for (const z of [-1.4, 1.4]) { for (const r of [R, R * .62]) wb.add(new THREE.TorusGeometry(r, .16, 6, 60), 0, 0, z, 0xf2f2f2); for (let i = 0; i < 12; i++) { const g = new THREE.BoxGeometry(.16, R, .16); g.translate(0, R / 2, 0); g.rotateZ(i / 12 * TAU); wb.add(g, 0, 0, z, i % 2 ? 0x1b9aaa : 0xf2b632); } }
-    { const g = new THREE.CylinderGeometry(.7, .7, 4, 16); g.rotateX(Math.PI / 2); wb.add(g, 0, 0, 0, 0xc81e2c); }
-    const w = new THREE.Mesh(wb.geo(), MAT.plain); w.castShadow = true; wheel.g.add(w); wheel.rot = w; wheel.g.position.set(wheel.x, wheel.y, wheel.z); scene.add(wheel.g);
-    for (let i = 0; i < 12; i++) { const c = new Batch(); c.box(0, -2.2, 0, 1.9, .9, 1.9, [0xc81e2c, 0x1b9aaa, 0xf2b632][i % 3]).box(0, -.3, 0, 2.1, .14, 2.1, 0xf2f2f2); for (const a of [-.9, .9]) for (const b of [-.9, .9]) c.box(a, -1.4, b, .07, 1.2, .07, 0xdddddd); const m = new THREE.Mesh(c.geo(), MAT.plain); wheel.g.add(m); wheel.cabs.push(m); } BASE = keep;
-    for (const z of [-3, 3]) for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(.35, .5, 24, 10); g.rotateZ(s * .4); B.plain.add(g, 240 + s * 4.8, 11, 160 + z, 0xe8e8e8); }
-    B.plain.box(240, 0, 160, 6, .5, 5, 0x9aa0a4); for (const s of [-1, 1]) col(240 + s * 9, 160, 1.4, 8, 6);
-    B.plain.cyl(205, 0, 190, 14, 14.4, .5, 0xd8cbb2, 40); B.dome.cyl(205, .3, 190, 13.2, 13.2, .22, 0x2a8fa8, 40); col(205, 190, 24, 24, .6);
-    for (let i = 0; i < 46; i++) { const a = rr(178, 302), b = rr(98, 222); if (hyp(a - 240, b - 160) > 27 && hyp(a - 205, b - 190) > 18 && Math.abs(b - 160) > 10 && Math.abs(a - 240) > 10) trees.push([...at0(a, b), rr(.8, 1.5), rnd() < .3 ? 1 : 0]); }
-    for (let i = 0; i < 4; i++) { bench(228, 110 + i * 9, Math.PI / 2); bench(190 + i * 10, 150, 0); }
+const PK = { x: 304, z: -67 };
+function park() { /* aylana xiyobonlari xaritadan (MAP.foot); markazda uch qavatli favvora, atrofida gulzor va soyabonli o'rindiqlar */
+  addPlace('park', "Madaniyat va istirohat bog'i", PK.x, PK.z, 60, "Oqsaroy sharqidagi halqa xiyobonli bog'. Markazida favvora va gulzorlar."); SPOTS.push([PK.x, PK.z + 13, 5, 6], [PK.x - 14, PK.z - 30, 6, 4]); gaps.push([PK.x, PK.z, 20]);
+  place(PK.x, PK.z, 0, () => {
+    B.pave.cyl(0, 0, 0, 18, 18, .07, 0xdccbb0, 56, 36, 1); const hv = (r, y, h, q = .38) => { const g = new THREE.LatheGeometry([[r - q, 0], [r - q, h], [r - q * .2, h + .06], [r + .06, h], [r, h * .8], [r + .05, 0]].map(p => new THREE.Vector2(...p)).reverse(), 40); B.stuc.add(g, 0, y, 0, 0xd8cdbb); };
+    hv(6, 0, .62); B.dome.cyl(0, .05, 0, 5.7, 5.7, .36, 0x9cc3d4, 40); B.stuc.cyl(0, .3, 0, .42, .7, 1.5, 0xcfc3b0, 16); const kosa = (y, r) => { B.stuc.add(new THREE.LatheGeometry([[.3, 0], [r * .55, .12], [r * .92, .4], [r, .52], [r * .93, .5], [0, .34]].map(p => new THREE.Vector2(...p)), 36), 0, y, 0, 0xd8cdbb); B.dome.cyl(0, y + .37, 0, r * .9, r * .9, .06, 0xb9d6e2, 30); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, h = rr(.15, .6), g = new THREE.ConeGeometry(.04, h, 5); g.rotateX(Math.PI); B.lit.add(g, Math.sin(a) * r * .97, y + .46 - h / 2, Math.cos(a) * r * .97, 0xcfe6f2); } };
+    kosa(1.7, 2.5); B.stuc.cyl(0, 2, 0, .26, .42, 1.3, 0xcfc3b0, 14); kosa(3.1, 1.5); B.stuc.cyl(0, 3.4, 0, .16, .28, .9, 0xcfc3b0, 12); B.stuc.add(new THREE.SphereGeometry(.36, 14, 10), 0, 4.55, 0, 0xd8cdbb); col(0, 0, 9.4, 9.4, .9); place(0, 0, Math.PI / 4, () => col(0, 0, 9.4, 9.4, .9)); col(0, 0, 1.4, 1.4, 5);
+    for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; place(Math.sin(a) * 13.2, Math.cos(a) * 13.2, a, () => { gulzor(4.6, 1.7); bench(0, -2.2, Math.PI); chiroqcha(3.2, 0); }); }
+    for (const a of [.55, 2.4, 4.4]) place(Math.sin(a) * 28, Math.cos(a) * 28, a, () => { B.pave.cyl(0, 0, 0, 4, 4, .1, 0xd8cbb2, 24, 8, 1); for (let i = 0; i < 6; i++) { const q = i / 6 * TAU; B.plain.cyl(Math.sin(q) * 3, 0, Math.cos(q) * 3, .09, .11, 2.7, 0x6b431f, 8); } B.plain.cyl(0, 2.7, 0, .15, 3.7, 1.5, 0x3a6f78, 6).cyl(0, 2.6, 0, 3.2, 3.2, .14, 0x6b431f, 6); bench(0, -1.4); bench(0, 1.4, Math.PI); });
+    for (let i = 0; i < 60; i++) { const a = rr(0, TAU), q = rr(21, 76), x = Math.sin(a) * q, z = Math.cos(a) * q; if (occ[oc(PK.x + x, PK.z + z)] === 4 || [.55, 2.4, 4.4].some(k => hyp(Math.sin(k) * 28 - x, Math.cos(k) * 28 - z) < 6)) continue; trees.push([...at0(x, z), rr(.8, 1.5), rnd() < .35 ? 1 : 0]); }
   });
 }
 /* Maqom Plaza: burchakli ikki qanot, sakkiz qirrali markaz, oq ganch va qizg'ish poydevor */
@@ -301,7 +345,7 @@ function civic(lb, x, z, W, D, fl, o = {}) {
 function landmarks() {
   const R = (x, z, w, d, r = 0) => fill(x, z, w, d, r);
   gaps.push([RING.x, RING.z, 36]); for (const s of [-1, 1]) gaps.push([...loc(NZ, s * 16, 116), 9], [...loc(NZ, s * 6, 122), 11]);
-  kolZones(); zooZones(); R(MZ.x + 3, MZ.z, 46, 40); R(NZ.x, NZ.z, 106, 110); R(568, NZ.z, 66, 30); R(495, -312, 78, 112); R(44, 0, 96, 92); R(26, 205, 78, 78); R(-140, 1214, 70, 98, .24); R(60, 1176, 74, 80, .25); R(-281, 1238, 48, 50); R(-182, 765, 32, 32); R(-166, 619, 26, 26); R(-248, 342, 24, 40); R(300, -66, 130, 130); R(-1646, 2813, 18, 18);
+  kolZones(); zooZones(); R(MZ.x + 3, MZ.z, 46, 40); R(NZ.x, NZ.z, 106, 110); R(568, NZ.z, 66, 30); R(495, -312, 78, 112); R(44, 0, 96, 92); R(TM.x, TM.z, 62, 62); R(33, 105, 26, 96); R(-111, 609, 40, 40, -.18); R(121, 1211, 12, 12); R(-140, 1214, 70, 98, .24); R(60, 1176, 74, 80, .25); R(-281, 1238, 48, 50); R(-182, 765, 32, 32); R(-166, 619, 26, 26); R(-248, 342, 24, 40); R(PK.x, PK.z, 60, 60); R(-1646, 2813, 18, 18);
   const L = (k, x, z, w, d, a = 1) => { LOT[k] = lotNear(x, z, w, d, a, 3); gaps.push([...loc(LOT[k], 0, d / 2 + 3), Math.min(w / 2, 16)]); };
   if (LOT.gaz1 = siteAt(1437, 2343, 50, 44)) gaps.push([...loc(LOT.gaz1, 0, 25), 16]); else L('gaz1', 1437, 2343, 58, 50); L('gaz4', 2283, -687, 54, 46, 2); L('gaz2', 560, -800, 58, 50, 2); L('gaz3', -1380, 560, 58, 50, 2); L('boz2', 600, -1950, 70, 76); L('boz1', -170, 1870, 70, 76, 0); LOT.boz1.k = LOT.boz2.k = .72; L('choy', -60, 1040, 68, 62, 1); L('market', -359, 1885, 60, 70); L('media', 505, -1080, 44, 46, 2); L('salon', 620, -470, 56, 38); L('rayhon', -1490, 2481, 84, 74); L('uy', 640, -230, 30, 30, 0);
 }
@@ -337,13 +381,14 @@ function minoralar() { /* xaritadagi aloqa minoralari va sport maydonchalari */
 function civics() {
   /* masjidlar: nomi va o'rni xaritadan */
   mahallaMasjid(574, -741, "Sirojiddinxon jome masjidi", true); mahallaMasjid(-920, 1141, "To'raboy Oxun jome masjidi", true); mahallaMasjid(-1567, -443, 'Xo\'jaxuroson masjidi'); mahallaMasjid(2162, 1519, 'Tezguzar masjidi');
-  for (const [x, z] of [[-2060, 2229], [-996, 196], [-612, 921], [405, -497], [177, 567]]) mahallaMasjid(x, z);
+  for (const [x, z] of [[-2060, 2229], [-996, 196], [-612, 921], [405, -497]]) mahallaMasjid(x, z); mahallaMasjid(177, 567, 'Eshon Pir jome masjidi');
   for (const [lb, x, z, id, nm, inf] of [['MAQOM MUZEYI', 217, 262, 'maqommuzey', '"Maqom" milliy musiqa muzeyi', 'Milliy musiqa san\'ati muzeyi.'], ['KULOLCHILIK GALEREYASI', 1796, 883, 'kulol', 'Muzaffarovlar kulolchilik galereyasi', "Kulollar sulolasining ko'rgazma uyi."], ["JABBOROVLAR QO'RG'ONI", 1372, -1158, 'jabborov', "Jabborovlar qo'rg'oni", "Xaritada muzey sifatida belgilangan."]]) real(lb, x, z, 50, 50, { id, nm, inf, crowd: 4, W: 26, D: 14, fl: 2, c: 0xf0dcb0, arch: true });
   ALOQA = lotNear(RING.x + 22, RING.z - 34, 46, 32, 3, 3) || lotNear(RING.x, RING.z, 46, 32, 0, 3);
   const H = "Haqiqiy xaritadagi mehmonxona.";
-  civic('KESH PALACE', 642, 309, 44, 16, 4, { id: 'keshpalace', nm: 'Hotel Kesh Palace', inf: H, c: 0xf0dcb0, s: 0x5b1020, big: true, dome: true, crowd: 4 }); civic('HOTEL BEK', 1704, 695, 30, 15, 4, { id: 'bek', nm: 'Hotel Bek', inf: H, c: 0xe2d3c0, big: true, crowd: 3 }); civic('TUMOR HOTEL', 103, 1504, 28, 14, 3, { id: 'tumor', nm: 'Tumor Hotel', inf: H, c: 0xf2e6cc, big: true, crowd: 3 });
+  civic('KESH PALACE', 601, 284, 44, 16, 4, { id: 'keshpalace', nm: 'Hotel Kesh Palace', inf: H, c: 0xf0dcb0, s: 0x5b1020, big: true, dome: true, crowd: 4 }); civic('HOTEL BEK', 1704, 695, 30, 15, 4, { id: 'bek', nm: 'Hotel Bek', inf: H, c: 0xe2d3c0, big: true, crowd: 3 }); civic('TUMOR HOTEL', 33, 2035, 28, 14, 3, { id: 'tumor', nm: 'Tumor Hotel', inf: H, c: 0xf2e6cc, big: true, crowd: 3 });
   civic('SHAHAR HOKIMIYATI', -984, 2395, 58, 17, 4, { id: 'hokimiyat', nm: 'Shahar hokimiyati', inf: "Shahrisabz shahar hokimiyati.", c: 0xf4efe4, big: true, arch: true, crowd: 5 });
   civic('SHAHRISABZ KINOTEATRI', 608, -1724, 40, 26, 3, { id: 'kino', nm: 'Shahrisabz kinoteatri', inf: "Yangi Kesh yaqinidagi kinoteatr.", big: true, arch: true, crowd: 6 }); civic('PEDAGOGIKA INSTITUTI', 1981, 288, 62, 17, 4, { id: 'inst', nm: 'Pedagogika instituti', inf: 'Shahrisabz davlat pedagogika instituti.', big: true, arch: true, crowd: 7 }); civic('MADANIYAT SAROYI', 388, -181, 44, 24, 3, { id: 'saroy', nm: 'Madaniyat saroyi', inf: 'Konsert va bayramlar maskani.', arch: true, crowd: 5 }); civic("TO'YXONA VISOL", 1696, 749, 42, 24, 2, { id: 'toy', nm: "Visol to'yxonasi", inf: "To'y va bazmlar.", arch: true, dome: true, crowd: 6 });
+  for (const [lb, x, z, id, nm, inf] of [['OQ SAROY HOTEL', -107, 155, 'oqhotel', 'Oq Saroy mehmonxonasi', H], ['CHAMBIL HOTEL', -143, 367, 'chambil', 'Chambil mehmonxonasi', H], ['SANʼAT GALEREYASI', 27, 752, 'galereya', 'Aziz Ahmedov san\'at galereyasi', "Mahalliy rassom ishlari ko'rgazmasi."]]) real(lb, x, z, 34, 34, { id, nm, inf, crowd: 2, W: 20, D: 12, fl: 2, c: 0xf0dcb0, arch: true });
   /* muassasalar: nomi xaritadagi haqiqiy binosiga yoziladi */
   const T = 'TEXNIKUM', M = 'MAKTAB'; for (const [lb, x, z, w, d, id, nm, inf] of [[M, 993, 2261, 159, 145, 'pushkin', 'A. S. Pushkin maktabi'], [M, 966, -1769, 90, 150, 'maktab8', '8-maktab'], [M, 378, 84, 109, 119, 'maktab1', '1-maktab'], [M, -711, -67, 123, 216, 'maktabn', 'Nekuz maktabi'],
     [T, -135, -405, 300, 290, 'tex1', 'Shahrisabz shahar 1-son texnikumi'], [T, 867, -1789, 110, 148, 'tex2', 'Shahrisabz shahar 2-son texnikumi'], [T, 627, 1245, 130, 181, 'tex3', 'Shahrisabz shahar 3-son texnikumi (KOICA)'], [T, 1726, 611, 300, 190, 'textur', 'Turizm va madaniy meros texnikumi'], [T, -1866, 2906, 300, 280, 'texsino', 'Abu Ali ibn Sino texnikumi'], [T, 225, 1621, 186, 234, 'texiqt', 'Shahrisabz iqtisodiyot kolleji'], [T, -1151, 1293, 213, 254, 'texk', 'Kollej'],
@@ -460,10 +505,10 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 20), new THREE.Sha
 sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
 const SOYA = MOBILE ? 48 : 75, sunL = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0x6b6248, 1);
-sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -SOYA; s.right = s.top = SOYA; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
+sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE || ORTA ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -SOYA; s.right = s.top = SOYA; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
 scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, 30, 620);
 /* soat: tepa, ufq, quyosh rangi, quyosh kuchi, atrof kuchi, tun darajasi */
-const PAL = [[0, 0x05080f, 0x151a26, 0x8fa8e0, .3, .32, 1], [4.8, 0x080c17, 0x1c2130, 0x8fa8e0, .3, .34, 1], [6.6, 0x46536b, 0x9c8a86, 0xffb48a, .7, .7, .5], [8.2, 0x6f7f94, 0xb4bcc6, 0xffe9d2, 1.5, 1.25, 0], [13, 0x7587a0, 0xc2cad4, 0xfff4e8, 1.9, 1.4, 0], [15.6, 0x6b7b92, 0xb9bcc4, 0xffe6cc, 1.6, 1.2, 0], [17.2, 0x434d66, 0x9a9294, 0xf0b08c, .95, .8, .35], [18.4, 0x1c2438, 0x50525f, 0xa89aa0, .45, .5, .85], [19.6, 0x070b16, 0x1b202d, 0x8fa8e0, .3, .32, 1], [24, 0x05080f, 0x151a26, 0x8fa8e0, .3, .32, 1]];
+const PAL = [[0, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [4.8, 0x1a2745, 0x3b4663, 0xa9bdf0, .85, .95, 1], [6.4, 0x55647f, 0xb39c92, 0xffc09a, 1.05, 1.05, .45], [8, 0x7c8da5, 0xc2cad4, 0xffecd8, 1.8, 1.45, 0], [13, 0x7f93b0, 0xcfd7e0, 0xfff6ec, 2.2, 1.6, 0], [16.4, 0x7587a0, 0xc6c9cf, 0xffe8d0, 1.85, 1.4, 0], [18, 0x55607c, 0xb0a4a2, 0xf6bd9a, 1.25, 1.1, .3], [19.2, 0x2b3654, 0x6a6878, 0xb9b0c0, .85, .95, .8], [20.4, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [24, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1]];
 const _a = new THREE.Color(), _b = new THREE.Color(), GLOWBASE = MAT.glow; let nightK = 0;
 function setTime(t, px, pz) {
   land.position.set(Math.round(px / 50) * 50, 0, Math.round(pz / 50) * 50); far.position.set(px * .85 + 38, 0, pz * .85 + 100); sky.position.set(px, 0, pz);
