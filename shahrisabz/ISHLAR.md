@@ -25,6 +25,11 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 5. 2026-yil dekabridagi xarita bo'yicha binolar: 1349 tadan 1277 tasi o'yinda, muassasalar nomi o'z binosida, 3 ta aloqa minorasi, sport maydonchalari. Shahar ichida aynan 2026-yilda ochilgan bino haqida aniq manba topilmagan.
 6. Poyga vazifasi tuzatildi: start va birinchi nuqta to'g'ri yo'lakka ko'chdi (marshrut 8,2 km o'rniga 6,8 km), poyga vaqtida trafik siyraklashadi, vaqt 660 soniya. Avtomatik haydashda 3 tadan 3 tasi 489-597 soniyada yutildi (tuzatishdan oldin hech biri yutmagan).
 7. Navro'z bog'i ko'li videodagidek qurildi: 4 ta katta attraksion, karusel va suv velosipediga minish mumkin (`js/kol.js`). Hammasi avtomatik sinovda minib, tushib tekshirildi.
+8. Shahardagi haqiqiy joylar qo'shildi (`js/zoo.js`, `js/shahar.js`):
+   - Hayvonot bog'i: 12 tur hayvon, 56 metrlik ajdar haykali, muzey, kafe, chipta va hayvonlarni boqish.
+   - Masjidlar: Sirojiddinxon, To'raboy Oxun, Xo'jaxuroson, Tezguzar. "Jome masjidi" deb yozilgan bino xaritadagi haqiqiy nomi bilan Qunduzak masjidi bo'ldi. Hamma minoralar qayta ishlandi.
+   - Muzeylar: Chubin madrasasidagi Tarix va moddiy madaniyat muzeyi (hovlisiga kiriladi), "Maqom" musiqa muzeyi, Muzaffarovlar kulolchilik galereyasi, Jabborovlar qo'rg'oni.
+   - Zapravkalar: Lukoil va janubdagi AYOQSH xaritadagi o'rnida, qolgan ikkitasi taxminiy. Do'konlar: Korzinka va Mediapark.
 
 ## Qolgan ishlar
 - [ ] Haqiqiy telefonda sinash (faqat telefon o'lchamidagi ekranda sinalgan).
@@ -34,9 +39,11 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 ## Aniqlashtirish kerak
 - Navro'z bog'ida attraksionlarning ko'l atrofidagi aniq o'rni (ko'l o'rni haqiqiy, attraksionlarniki taxminiy).
 - Halqa va binodagi haqiqiy yozuvlar (hozir "SHAHRISABZ" va "ALOQA MARKAZI", taxminiy).
-- Bozor, do'kon va yoqilg'i shoxobchalari joyi taxminiy; kameralar va avtobus raqamlari o'ylab topilgan.
+- Korzinka, Mediapark, metan va propan shoxobchalarining manzili topilmadi, joyi taxminiy; masjid va muzeylarning o'rni xaritadan, ko'rinishi rasmdan emas, umumiy me'morchilik uslubidan.
+- Hayvonot bog'ining o'rni va tarkibi haqiqiy, ichki joylashuvi taxminiy. Ajdarning rangi va shakli ham taxminiy, o'lchami haqiqiy.
+- Bozor joyi va o'yindagi narxlar taxminiy; kameralar va avtobus raqamlari o'ylab topilgan.
 
 ## Texnik eslatmalar
 - Yig'ish (build) yo'q: oddiy skriptlar, umumiy global nomlar. `js/*.js` to'g'ridan-to'g'ri tahrirlanadi.
-- Koordinata (metr): `x=(lon-66.829)*86440`, `z=(39.0606-lat)*111000`. Chegara: x -2140..2640, z -2140..3490.
+- Koordinata (metr): `x=(lon-66.829)*86440`, `z=(39.0606-lat)*111000`. Chegara: x -2140..2640, z -2340..3490.
 - Saqlash kaliti `shahrisabz-3`. OpenStreetMap mualliflari ko'rsatilishi shart (ODbL).

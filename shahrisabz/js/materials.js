@@ -74,4 +74,4 @@ function signMesh(text, w, h, bg, fg, font = '900') {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
 }
 const signs = [];
-function label(t, x, y, z, w, h, ry = 0) { const i = LABEL.findIndex(l => l[0] === t), g = new THREE.PlaneGeometry(w, h), U = g.attributes.uv; for (let k = 0; k < 4; k++) U.setXY(k, (i % 4 + .004 + U.getX(k) * .992) / 4, 1 - ((i >> 2) + .03 + (1 - U.getY(k)) * .94) / 16); B.sgn.add(g, x, y, z, 0xffffff, ry); }
+function label(t, x, y, z, w, h, ry = 0) { const i = LABEL.findIndex(l => l[0] === t); if (i < 0) return putSign(t, w, h, '#24333f', '#fff', x, y, z, ry); const g = new THREE.PlaneGeometry(w, h), U = g.attributes.uv; for (let k = 0; k < 4; k++) U.setXY(k, (i % 4 + .004 + U.getX(k) * .992) / 4, 1 - ((i >> 2) + .03 + (1 - U.getY(k)) * .94) / 16); B.sgn.add(g, x, y, z, 0xffffff, ry); }

@@ -32,6 +32,8 @@ WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani
 - `js/roads.js`: ko'chalar tarmog'i, marshrut, svetofor va kameralar
 - `js/navroz.js`: Navro'z bog'i, bayroq halqasi, aloqa binosi
 - `js/kol.js`: ko'l, attraksionlar va qayiqlar
+- `js/zoo.js`: hayvonot bog'i, hayvonlar va ajdar haykali
+- `js/shahar.js`: masjidlar, minoralar, muzey, yoqilg'i shoxobchalari va do'konlar
 - `js/world.js`: shahar, osmon, kun va tun
 - `js/game.js`: fizika, trafik, taksi (`FARE`, `VIP`), vazifalar (`MISSIONS`), do'konlar (`POI`)
 - `assets/`: tayyor tekstura va odam ma'lumotlari

@@ -68,14 +68,6 @@ function dome(x, y, z, r, c = GREEN, ribs = 24, drum = r * .5, dc = SAND, tex = 
   B.dome.add(domeGeo(r, ribs), x, y + drum, z, c);
   B.gold.cyl(x, y + drum + r * 1.45, z, .05, .09, r * .32 + .6, 0xe0b04a, 6).add(new THREE.SphereGeometry(.12 + r * .035, 10, 8), x, y + drum + r * 1.55, z, 0xe0b04a);
 }
-function minaret(x, z, h, r, c = GREEN) {
-  B.plain.box(x, 0, z, r * 3, 3.5, r * 3, SAND).cyl(x, 3.5, z, r * .72, r, h * .72, BR, 18);
-  for (const k of [.3, .55, .74]) B.dome.cyl(x, 3.5 + h * k, z, r * 1.02, r * 1.0, .5, c, 18);
-  const y = 3.5 + h * .72; B.plain.cyl(x, y, z, r * 1.35, r * .75, 1, SAND, 18).cyl(x, y + 1, z, r * 1.4, r * 1.4, .25, SAND, 18);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; B.plain.cyl(x + Math.sin(a) * r * .85, y + 1.2, z + Math.cos(a) * r * .85, .13, .13, 3, SAND, 6); }
-  B.plain.cyl(x, y + 1.2, z, r * .35, r * .35, 3, 0x8a7a62, 8).cyl(x, y + 4.2, z, r * 1.15, r * 1.1, .5, SAND, 18);
-  B.dome.add(domeGeo(r * .95, 14), x, y + 4.7, z, c); B.gold.cyl(x, y + 4.7 + r * 1.35, z, .04, .08, 1.3, 0xe0b04a, 6); col(x, z, r * 3, r * 3, h);
-}
 /* Peshtoq: koshinli hoshiya va chuqur ravoq */
 function pishtoq(z, W, H, aw, ah, d, tex = 'tile', body = 'brick', door = 0x5b3a1e) {
   const t = (W - aw) / 2 * .55;
@@ -123,7 +115,7 @@ function oqsaroy() { /* 1380–1404-yillar: peshtoqning ikki qanoti, oralig'i 22
   place(26, 205, 0, () => { B.pave.cyl(0, 0, 0, 38, 38, .06, 0xd8d0c4, 48, 60, 1).cyl(0, 0, 0, 8, 8.4, .5, 0xd8d0c4, 36, 14, 1).cyl(0, .5, 0, 6.4, 6.6, .4, 0xe6dfd4, 36, 10, 1); B.plain.box(0, .9, 0, 3.6, 3.6, 3.6, 0x7a3b30).box(0, 4.5, 0, 4, .3, 4, 0x8c4a3d).box(0, .9, 0, 4.2, .5, 4.2, 0x5f2c24); col(0, 0, 4.2, 4.2, 11); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3; if (Math.cos(a) > .8) continue; bench(Math.sin(a) * 20, Math.cos(a) * 20, a + Math.PI); } });
 }
 function jomeMasjid() {
-  addPlace('masjid', "Jome masjidi", -281, 1238, 26, "Markaziy ko'cha bo'yidagi jome masjidi, Ko'k Gumbaz ro'parasida.");
+  addPlace('masjid', "Qunduzak masjidi", -281, 1238, 26, "XIX asrda qurilgan, yaqinda qayta tiklangan masjid. Ko'k Gumbaz ro'parasida.");
   B.pave.quad(-303, 1214, -258, 1262, .05, 0xe4d9c4, .2); SPOTS.push([-262, 1238, 5, 5]);
   place(-281, 1238, Math.PI / 2, () => {
     B.plain.box(0, 0, 0, 78, 1, 48, 0xd8cbb2).box(0, 1, 0, 76, 9.5, 46, BR).box(0, 10.5, 0, 77.2, .7, 47.2, SAND).box(0, 11.2, 22.8, 77, .8, .5, SAND).box(0, 11.2, -22.8, 77, .8, .5, SAND).box(38, 11.2, 0, .5, .8, 46, SAND).box(-38, 11.2, 0, .5, .8, 46, SAND);
@@ -187,19 +179,6 @@ function choyxona() { const T = LOT.choy; addPlace('choyxona', 'Milliy choyxona'
       label('MILLIY CHOYXONA', 0, 13.3, 14.56, 13, 1.5);
     });
   }); }
-function zapravka() { [LOT.gaz1, LOT.gaz2, LOT.gaz3].forEach((T, i) => { addPlace('zapravka' + i, "Yoqilg'i shoxobchasi", T.x, T.z, 24, "AI-92, AI-95, metan va propan.", i === 0); const c = [0xc81e2c, 0x12609c, 0x14764a][i];
-  place(T.x, T.z, T.r, () => { B.road.quad(-28, -21, 28, 27, .06, 0x808084, 0); place(0, -5, 0, () => {
-      B.plain.box(0, 6, 8, 34, 1.3, 17, 0xf3f1ec).box(0, 6.25, 8, 34.2, .7, 17.2, c); for (const x of [-10, 0, 10]) for (const z of [3, 13]) { B.plain.box(x, 0, z, .6, 6, .6, 0xf0eee8).box(x, 0, z, .75, 1.1, .75, c); B.glow.box(x + 4, 5.93, z, 2.4, .06, 1, 0xfff4d8); col(x, z, .8, .8, 6); }
-      for (const x of [-10, 0, 10]) { B.plain.box(x, 0, 8, 1.6, .2, 7, 0xc9c4b8); for (const z of [6, 10]) { B.plain.box(x, .2, z, .9, 1.9, .7, 0xf0eee8).box(x, 1.7, z, .95, .45, .75, c).box(x + .47, 1.2, z, .03, .35, .5, 0x18222c).box(x - .47, 1.2, z, .03, .35, .5, 0x18222c); } col(x, 8, 1.4, 6, 2); }
-      B.plain.box(0, 0, -14, 26, 5, 9, 0xf0ece2).box(0, 4.2, -14, 26.4, .9, 9.4, c).box(0, .4, -9.4, 18, 3.2, .1, 0x2a3b48); col(0, -14, 26, 9, 5);
-      B.plain.box(24, 0, 28, 1.6, 7, .5, c);
-      label('BENZIN  METAN', 0, 6.6, 16.75, 12, 1.1);
-  }); }); }); }
-function supermarket() { const T = LOT.market; addPlace('market', 'Supermarket', T.x, T.z, 28, "Oziq-ovqat do'koni.", false);
-  place(T.x, T.z, T.r, () => { B.road.quad(-28, 4, 28, 34, .06, 0x808084, 0); for (let i = 0; i < 12; i++) B.mark.quad(-26 + i * 4.7, 12, -25.85 + i * 4.7, 19, .1, 0xe8e6dc, 0); place(0, -14, 0, () => {
-      B.plain.box(0, 0, 0, 56, 9, 36, 0xf1eee6).box(0, 7, 0, 56.5, 2.4, 36.5, 0x0e7c66).box(0, 0, 0, 56.3, .7, 36.3, 0x3b4148).box(0, .7, 18, 40, 5, .2, 0x243542); for (let i = 0; i < 9; i++) B.plain.box(-20 + i * 5, .7, 18.1, .18, 5, .2, 0xd8d8d4); B.glow.box(0, 1, 18.15, 5, 4, .12, 0xcfe3ea); B.plain.box(0, 5.8, 20, 44, .3, 4, 0x0e7c66); col(0, 0, 56, 36, 9);
-      label('SUPERMARKET', 0, 8.2, 18.4, 18, 2);
-  }); }); SPOTS.push([...loc(T, 0, 7), 4, 5]); for (let i = 0; i < 8; i++) PARKS.push([...loc(T, -21 + i * 4.7 + 2.3 - 2.3 + 2.4, 15.5), T.r]); }
 function avtosalon() { const T = LOT.salon; addPlace('salon', 'Avtosalon', T.x, T.z, 24, "Shahrisabzdan jahongacha: Gentra'dan sportkargacha.", false);
   place(T.x, T.z, T.r, () => { B.road.quad(-26, -3, 26, 17, .06, 0x808084, 0); place(0, -8, Math.PI, () => place(-56, -222, 0, () => {
     B.plain.box(56, 0, 222, 44, .35, 11, 0x2a2d32).box(56, 5.4, 221.5, 46, 1.5, 13, 0x15181d).box(56, .3, 227, 44, 5.2, .4, 0xeceae4).box(34.3, .3, 222, .4, 5.2, 11, 0xeceae4).box(77.7, .3, 222, .4, 5.2, 11, 0xeceae4).box(56, 5.3, 221.4, 45, .12, 12, 0xffffff); for (let i = 0; i < 12; i++) B.plain.box(34.5 + i * 3.91, .3, 216.6, .12, 5.1, .16, 0x2f3338);
@@ -319,14 +298,12 @@ function civic(lb, x, z, W, D, fl, o = {}) {
     B.plain.cyl(W / 2 - 1, h, F - 1, .04, .06, 5, 0xdfe2e4, 6); [[0x1eb4e0, 0], [0xffffff, 1], [0x1f9a4a, 2]].forEach(([q, k]) => B.plain.box(W / 2 - .1, h + 4.5 - k * .4, F - 1, 1.8, .4, .04, q)); col(0, 0, W, D, h); }); });
   for (const q of [-W / 2 + 2, W / 2 - 2]) PARKS.push([...loc(T, q, D / 2 + 3.6), T.r]); if (o.id) addPlace(o.id, o.nm, T.x, T.z, Math.max(W, D) / 2 + 12, o.inf, o.big ?? false); if (o.crowd) SPOTS.push([...loc(T, 0, D / 2 + 4), 5, o.crowd]); return T;
 }
-function mahallaMasjid(x, z) { const T = lotNear(x, z, 24, 26, 0, 3); if (!T) return; gaps.push([...loc(T, 0, 15), 6]); SPOTS.push([...loc(T, 0, 8), 4, 3]); addPlace('msj' + Math.round(x), 'Mahalla masjidi', T.x, T.z, 16, 'Mahalla jome masjidi.', false);
-  place(T.x, T.z, T.r, () => { B.pave.quad(-12, -13, 12, 13, .05, 0xd8cbb2, .25); place(-2, -4, 0, () => { B.plain.box(0, 0, 0, 17, 5.6, 13, BR).box(0, 5.6, 0, 17.6, .5, 13.6, SAND); for (let i = 0; i < 5; i++) B.plain.cyl(-7.2 + i * 3.6, .3, 9, .14, .24, 4.4, 0x70451f, 10); B.plain.box(0, 0, 8, 17, .3, 4, 0xcdbb9a).box(0, 4.7, 8, 18, .5, 4.6, 0x7a4c22); niches(6.45, -7, 7, 4, 2, 3.4, .5, 0x6b431f); dome(0, 6, 0, 4.2, rnd() < .5 ? GREEN : 0x1390ab, 18, 2); col(0, 1, 17, 16, 7); }); minaret(9.6, -6, 17, 1.05); }); }
 function landmarks() {
   const R = (x, z, w, d, r = 0) => fill(x, z, w, d, r);
   gaps.push([RING.x, RING.z, 36]); for (const s of [-1, 1]) gaps.push([...loc(NZ, s * 16, 116), 9], [...loc(NZ, s * 6, 122), 11]);
-  kolZones(); R(NZ.x, NZ.z, 106, 110); R(568, NZ.z, 66, 30); R(495, -312, 78, 112); R(44, 0, 96, 92); R(26, 205, 78, 78); R(-140, 1214, 70, 98, .24); R(60, 1176, 74, 80, .25); R(-281, 1238, 48, 50); R(-182, 765, 32, 32); R(-166, 619, 26, 26); R(-248, 342, 24, 40); R(300, -66, 130, 130); R(-1646, 2813, 18, 18);
+  kolZones(); zooZones(); R(MZ.x + 3, MZ.z, 46, 40); R(NZ.x, NZ.z, 106, 110); R(568, NZ.z, 66, 30); R(495, -312, 78, 112); R(44, 0, 96, 92); R(26, 205, 78, 78); R(-140, 1214, 70, 98, .24); R(60, 1176, 74, 80, .25); R(-281, 1238, 48, 50); R(-182, 765, 32, 32); R(-166, 619, 26, 26); R(-248, 342, 24, 40); R(300, -66, 130, 130); R(-1646, 2813, 18, 18);
   const L = (k, x, z, w, d, a = 1) => { LOT[k] = lotNear(x, z, w, d, a, 3); gaps.push([...loc(LOT[k], 0, d / 2 + 3), Math.min(w / 2, 16)]); };
-  L('gaz1', 1484, 2354, 58, 50); L('gaz2', 560, -800, 58, 50, 2); L('gaz3', -1380, 560, 58, 50, 2); L('boz2', 600, -1950, 70, 76); L('boz1', -170, 1870, 70, 76, 0); LOT.boz1.k = LOT.boz2.k = .72; L('choy', -60, 1040, 68, 62, 1); L('market', -359, 1885, 60, 70); L('salon', 620, -470, 56, 38); L('rayhon', -1490, 2481, 84, 74); L('uy', 640, -230, 30, 30, 0);
+  if (LOT.gaz1 = siteAt(1437, 2343, 50, 44)) gaps.push([...loc(LOT.gaz1, 0, 25), 16]); else L('gaz1', 1437, 2343, 58, 50); L('gaz4', 2283, -687, 54, 46, 2); L('gaz2', 560, -800, 58, 50, 2); L('gaz3', -1380, 560, 58, 50, 2); L('boz2', 600, -1950, 70, 76); L('boz1', -170, 1870, 70, 76, 0); LOT.boz1.k = LOT.boz2.k = .72; L('choy', -60, 1040, 68, 62, 1); L('market', -359, 1885, 60, 70); L('media', 505, -1080, 44, 46, 2); L('salon', 620, -470, 56, 38); L('rayhon', -1490, 2481, 84, 74); L('uy', 640, -230, 30, 30, 0);
 }
 /* Xaritadagi haqiqiy bino topilsa, belgisi o'shanga osiladi; bo'lmasa eng yaqin bo'sh joyga yangi bino quriladi */
 const NAMED = new Map(), centre = p => { let x = 0, z = 0, A = 0; const n = p.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; x += p[i * 2] / n; z += p[i * 2 + 1] / n; A += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; } return [x, z, Math.abs(A) / 2]; };
@@ -358,6 +335,10 @@ function minoralar() { /* xaritadagi aloqa minoralari va sport maydonchalari */
   { const m = new THREE.Mesh(TF.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; scene.add(m); }
 }
 function civics() {
+  /* masjidlar: nomi va o'rni xaritadan */
+  mahallaMasjid(574, -741, "Sirojiddinxon jome masjidi", true); mahallaMasjid(-920, 1141, "To'raboy Oxun jome masjidi", true); mahallaMasjid(-1567, -443, 'Xo\'jaxuroson masjidi'); mahallaMasjid(2162, 1519, 'Tezguzar masjidi');
+  for (const [x, z] of [[-2060, 2229], [-996, 196], [-612, 921], [405, -497], [177, 567]]) mahallaMasjid(x, z);
+  for (const [lb, x, z, id, nm, inf] of [['MAQOM MUZEYI', 217, 262, 'maqommuzey', '"Maqom" milliy musiqa muzeyi', 'Milliy musiqa san\'ati muzeyi.'], ['KULOLCHILIK GALEREYASI', 1796, 883, 'kulol', 'Muzaffarovlar kulolchilik galereyasi', "Kulollar sulolasining ko'rgazma uyi."], ["JABBOROVLAR QO'RG'ONI", 1372, -1158, 'jabborov', "Jabborovlar qo'rg'oni", "Xaritada muzey sifatida belgilangan."]]) real(lb, x, z, 50, 50, { id, nm, inf, crowd: 4, W: 26, D: 14, fl: 2, c: 0xf0dcb0, arch: true });
   ALOQA = lotNear(RING.x + 22, RING.z - 34, 46, 32, 3, 3) || lotNear(RING.x, RING.z, 46, 32, 0, 3);
   const H = "Haqiqiy xaritadagi mehmonxona.";
   civic('KESH PALACE', 642, 309, 44, 16, 4, { id: 'keshpalace', nm: 'Hotel Kesh Palace', inf: H, c: 0xf0dcb0, s: 0x5b1020, big: true, dome: true, crowd: 4 }); civic('HOTEL BEK', 1704, 695, 30, 15, 4, { id: 'bek', nm: 'Hotel Bek', inf: H, c: 0xe2d3c0, big: true, crowd: 3 }); civic('TUMOR HOTEL', 103, 1504, 28, 14, 3, { id: 'tumor', nm: 'Tumor Hotel', inf: H, c: 0xf2e6cc, big: true, crowd: 3 });
@@ -369,7 +350,6 @@ function civics() {
     ['UNIVERSITET', 2128, -2039, 223, 236, 'fakultet', 'Oziq-ovqat muhandisligi fakulteti', "1000 o'rinli yangi o'quv binosi 2025-yilda ochilgan."], ["BOLALAR BOG'CHASI", 1987, 709, 114, 133, 'guncha', "G'uncha bog'chasi"], ["BOLALAR BOG'CHASI", -1055, -96, 60, 60, 'umaraka', "Umar aka bog'chasi"], ['SHAHAR KASALXONASI', -44, 2274, 150, 150, 'shifo', 'Shahar kasalxonasi'], ['SHIFOXONA', 418, -937, 90, 130, 'yuqumli', 'Yuqumli kasalliklar shifoxonasi']]) real(lb, x, z, w, d, { id, nm, inf: inf || "Haqiqiy xaritadagi o'rni.", crowd: 5, camp: 1, W: 50, D: 15, fl: 3 });
   for (const [lb, x, z, nm] of [['RESTORAN KESH', 189, 293], ['OSH MARKAZI', -982, 2456], ['MILLIY TAOMLAR', -1687, 2539], ['OSHXONA', -217, 1450], ['1000 MAYDA', -162, 1490], ['SUD', -214, 1512], ['POCHTA', -151, -423], ['RESTORAN', 743, 274], ['RESTORAN', 209, 246], ['RESTORAN', 1420, 419], ['RESTORAN', 2049, 428], ['RESTORAN', -743, 1566], ['OSHXONA', -1464, 833], ['RESTORAN', -1146, 2559], ['RESTORAN', -205, 676], ['OSHXONA', -369, 1894], ['MEHMONXONA', 1964, 1119], ['MEHMONXONA', -1374, 2660], ['MEHMONXONA', -531, 710], ['MEHMONXONA', -445, -544], ['MEHMONXONA', -78, -265], ['DORIXONA', 546, 251], ['SUPERMARKET', 580, -381], ['KIYIM-KECHAK', 553, -1537], ['ICHKI ISHLAR', 384, -1621], ['SOLIQ XIZMATI', 2299, -981], ['TELEFON SERVIS', 676, -1645], ['TELEFON SERVIS', 546, -1777], ['TELEFON SERVIS', 312, 1934], ['SARTAROSHXONA', -701, 2371]]) real(lb, x, z, 44, 44, { crowd: 2, W: 22, D: 13, fl: 2 });
   for (const [x, z] of [[-1600, 2868], [1842, 684], [1764, 697], [2136, -1792], [-156, 1446], [-402, 1894], [-539, 2068], [572, -171], [761, -1906], [652, -1923], [530, -1475], [445, -1190], [400, -1711], [-191, -1691], [589, -492], [526, -667], [-206, 1689], [-362, 1916]]) real('BANK', x, z, 44, 44, { crowd: 2, W: 20, D: 13, fl: 3, c: 0xdfe4e8, s: 0x33414f });
-  for (const [x, z] of [[-2060, 2229], [-923, 1141], [-996, 196], [-612, 921], [574, -741], [405, -497], [177, 567]]) mahallaMasjid(x, z);
 }
 /* Haritadagi binolar (OpenStreetMap konturlari) */
 const HOUSES = [];
@@ -498,7 +478,7 @@ function setTime(t, px, pz) {
 
 let WSTAT = null;
 function buildWorld() {
-  landmarks(); CURV = true; civics(); osmBuildings(); CURV = false; minoralar(); roads(); busStops(); oqsaroy(); jomeMasjid(); kokGumbaz(); dorusSaodat(); chorsu(); choyxona(); zapravka(); supermarket(); avtosalon(); bozor(); park(); maqomPlaza(); rayhon(); navroz(); uy(); roadside(); greens(); CURV = true; WSTAT = blockLots(); CURV = false; buildLand(); buildTrees(); buildLamps();
+  landmarks(); CURV = true; civics(); osmBuildings(); CURV = false; minoralar(); roads(); busStops(); oqsaroy(); jomeMasjid(); kokGumbaz(); dorusSaodat(); chorsu(); choyxona(); zapravka(); supermarket(); muzey(); zooQur(); avtosalon(); bozor(); park(); maqomPlaza(); rayhon(); navroz(); uy(); roadside(); greens(); CURV = true; WSTAT = blockLots(); CURV = false; buildLand(); buildTrees(); buildLamps();
   for (const k in B) { if (B[k].p.length) split(B[k], MAT[k], !['road', 'mark', 'pave', 'glow', 'lit', 'glass', 'sgn'].includes(k), k === 'mark' ? .55 : 1); B[k] = null; }
   /* qatnov qismiga chiqib qolgan to'siqlar mashinani to'xtatmasin */
   const off = new Set(); for (const e of E) for (let d = 1; d < e.len; d += 2) for (const s of [-1, 1]) { const q = at(e, d, s * e.H / 2); for (const c of near(q[0], q[1])) if (c.h > .3 && !off.has(c) && inBox(c, q[0], q[1], .9)) off.add(c); }

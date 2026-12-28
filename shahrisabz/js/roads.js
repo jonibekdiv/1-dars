@@ -1,5 +1,5 @@
 /* Haqiqiy ko'chalar tarmog'i (OpenStreetMap asosida): tugun, qirra, masofa, marshrut va bo'sh joy hisobi */
-const WX0 = -2140, WX1 = 2640, WZ0 = -2140, WZ1 = 3490, WW = WX1 - WX0, WH = WZ1 - WZ0;
+const WX0 = -2140, WX1 = 2640, WZ0 = -2340, WZ1 = 3490, WW = WX1 - WX0, WH = WZ1 - WZ0;
 const V = MAP.N, E = [], INC = V.map(() => []);
 /* toifa: 0 mahalla ichi, 1 tuman ko'chasi, 2 katta ko'cha, 3 magistral. H yarim kenglik, VG yo'l chetidan uy devorigacha */
 const HC = [3.3, 4.4, 5, 5], VG = [1.9, 4.3, 6.6, 6.6];
