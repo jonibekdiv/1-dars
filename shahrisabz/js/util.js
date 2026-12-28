@@ -108,8 +108,13 @@ function split(b, mat, cast, far = 1) {
   const map = new Int32Array(P.length / 3);
   for (const [k, L] of cells) { map.fill(-1); let n = 0; const id = [], ix = new Uint32Array(L.length); for (let i = 0; i < L.length; i++) { const v = L[i]; if (map[v] < 0) { map[v] = n++; id.push(v); } ix[i] = map[v]; }
     const g = new THREE.BufferGeometry(), f = (src, s) => { const a = new Float32Array(n * s); for (let i = 0; i < n; i++) for (let q = 0; q < s; q++) a[i * s + q] = src[id[i] * s + q]; return new THREE.BufferAttribute(a, s); };
-    g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(b.n, 3)); g.setAttribute('color', f(b.c, 3)); g.setAttribute('uv', f(b.u, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+    g.setAttribute('position', f(P, 3)); g.setAttribute('normal', f(b.n, 3)); g.setAttribute('color', f(b.c, 3)); g.setAttribute('uv', f(b.u, 2)); g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ix) : ix, 1)); if (MOBILE) ixcham(g);
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = cast; m.matrixAutoUpdate = false; addChunk(k, m, far); }
+}
+/* telefon xotirasi: normal va rang ixcham saqlanadi, videokartaga yuborilgach asl nusxa bo'shatiladi */
+function ixcham(g) {
+  g.computeBoundingSphere(); const pack = (k, T, m) => { const s = g.attributes[k].array, n = s.length / 3, a = new T(n * 4).fill(m); for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) a[i * 4 + q] = Math.round(clamp(s[i * 3 + q], -1, 1) * m); g.setAttribute(k, new THREE.BufferAttribute(a, 4, true)); };
+  pack('normal', Int8Array, 127); pack('color', Uint16Array, 65535); const bosh = function () { this.array = new this.array.constructor(0); }; for (const k in g.attributes) g.attributes[k].onUpload(bosh);
 }
 function addChunk(k, m, far, lod = 0) { let c = CG.get(k); if (!c) { const [i, j] = k.split(',').map(Number); CG.set(k, c = { g: new THREE.Group(), x: (i + .5) * CH, z: (j + .5) * CH, L: [] }); c.g.matrixAutoUpdate = false; scene.add(c.g); } m.matrixAutoUpdate = false; c.g.add(m); c.L.push({ m, far, lod }); }
 /* bir xil narsalar: matritsalar ro'yxatidan hududma-hudud; low — uzoqdan ko'rinadigan sodda shakl */
@@ -117,7 +122,8 @@ function scatter(parts, L, far, cast = true, low = null) {
   const cells = new Map(); for (const m of L) { const k = chKey(m.elements[12], m.elements[14]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m); }
   for (const [k, M] of cells) for (const [set, lod] of low ? [[parts, 1], [low, 2]] : [[parts, 0]]) for (const [g, mat, tint] of set) { const q = new THREE.InstancedMesh(g, mat, M.length); M.forEach((m, i) => { q.setMatrixAt(i, m); if (tint && m.c) q.setColorAt(i, m.c); }); q.castShadow = cast && lod < 2; q.receiveShadow = true; q.computeBoundingSphere(); addChunk(k, q, far, lod); }
 }
-const VIEW = MOBILE ? 400 : 660, LODD = MOBILE ? 20 : 95;
+let VIEW = MOBILE ? 400 : 660;
+const LODD = MOBILE ? 20 : 95;
 function cullChunks(x, z) { for (const c of CG.values()) { const d = hyp(Math.max(0, Math.abs(c.x - x) - CH / 2), Math.max(0, Math.abs(c.z - z) - CH / 2)); if (!(c.g.visible = d < VIEW)) continue; for (const o of c.L) o.m.visible = d < VIEW * o.far && (!o.lod || (o.lod === 1) === (d < LODD)); } }
 
 /* O'tkir uchli sharqona ravoq */

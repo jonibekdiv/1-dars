@@ -459,8 +459,8 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 20), new THREE.Sha
   }` }));
 sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
-const sunL = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0x6b6248, 1);
-sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -75; s.right = s.top = 75; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
+const SOYA = MOBILE ? 48 : 75, sunL = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0x6b6248, 1);
+sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -SOYA; s.right = s.top = SOYA; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
 scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, 30, 620);
 /* soat: tepa, ufq, quyosh rangi, quyosh kuchi, atrof kuchi, tun darajasi */
 const PAL = [[0, 0x05080f, 0x151a26, 0x8fa8e0, .3, .32, 1], [4.8, 0x080c17, 0x1c2130, 0x8fa8e0, .3, .34, 1], [6.6, 0x46536b, 0x9c8a86, 0xffb48a, .7, .7, .5], [8.2, 0x6f7f94, 0xb4bcc6, 0xffe9d2, 1.5, 1.25, 0], [13, 0x7587a0, 0xc2cad4, 0xfff4e8, 1.9, 1.4, 0], [15.6, 0x6b7b92, 0xb9bcc4, 0xffe6cc, 1.6, 1.2, 0], [17.2, 0x434d66, 0x9a9294, 0xf0b08c, .95, .8, .35], [18.4, 0x1c2438, 0x50525f, 0xa89aa0, .45, .5, .85], [19.6, 0x070b16, 0x1b202d, 0x8fa8e0, .3, .32, 1], [24, 0x05080f, 0x151a26, 0x8fa8e0, .3, .32, 1]];
@@ -472,7 +472,7 @@ function setTime(t, px, pz) {
   hemi.color.copy(skyU.top.value).lerp(_a.set(0xffffff), .45); hemi.groundColor.copy(skyU.hor.value).multiplyScalar(.45); scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); hazeU.value.copy(skyU.hor.value);
   mountMat.color.copy(sunL.color).multiplyScalar(.12 + .3 * sunL.intensity).lerp(_a.set(0x0a0e18), nightK * .85);
   const a = (t - 6) / 12.8 * Math.PI, day = t > 5.6 && t < 19.4, s = skyU.sun.value; s.set(Math.cos(a), Math.sin(a) * .85, .42).normalize(); const L = day ? _v.set(s.x, Math.max(s.y, .2), s.z).normalize() : _v.set(.45, .75, -.4).normalize();
-  const T = 150 / 1024, sx = Math.round(px / T) * T, sz = Math.round(pz / T) * T; sunL.target.position.set(sx, 0, sz); sunL.position.set(sx + L.x * 200, L.y * 200, sz + L.z * 200);
+  const T = SOYA * 2 / 1024, sx = Math.round(px / T) * T, sz = Math.round(pz / T) * T; sunL.target.position.set(sx, 0, sz); sunL.position.set(sx + L.x * 200, L.y * 200, sz + L.z * 200);
   MAT.win.emissiveIntensity = nightK * 1.1; MAT.glow.color.setScalar(.55 + nightK * 2.2); MAT.lit.emissive.setRGB(1, .6, .27).multiplyScalar(nightK * .9); lampPools.material.opacity = nightK * .3; if (halo) halo.material.opacity = nightK * .85; lit.uNight.value = nightK; carU.night.value = nightK; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
 }
 

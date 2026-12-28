@@ -31,6 +31,7 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
    - Masjidlar: Sirojiddinxon, To'raboy Oxun, Xo'jaxuroson, Tezguzar. "Jome masjidi" deb yozilgan bino xaritadagi haqiqiy nomi bilan Qunduzak masjidi bo'ldi. Hamma minoralar qayta ishlandi.
    - Muzeylar: Chubin madrasasidagi Tarix va moddiy madaniyat muzeyi (hovlisiga kiriladi), "Maqom" musiqa muzeyi, Muzaffarovlar kulolchilik galereyasi, Jabborovlar qo'rg'oni.
    - Zapravkalar: Lukoil va janubdagi AYOQSH xaritadagi o'rnida, qolgan ikkitasi taxminiy. Do'konlar: Korzinka va Mediapark.
+9. Telefon uchun moslandi: yotiq va tik ekran, barmoq uchun kattaroq tugmalar, to'liq ekran, kerakli tugma sariq bo'lib yonadi, yengilroq mashina modellari va soyalar, kamroq xotira. Emulyatorda sinaldi, haqiqiy telefonda hali sinalmagan.
 
 ## Qolgan ishlar
 - [ ] Haqiqiy telefonda sinash (faqat telefon o'lchamidagi ekranda sinalgan).

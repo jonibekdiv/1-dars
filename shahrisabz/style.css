@@ -70,3 +70,49 @@ body.tch:has(#slip.on) #app{opacity:0}
 @media(max-height:480px){body.tch #ar{right:206px;bottom:78px}}
 body:not(.tch):has(#say.on) #loc{opacity:0}body:not(.tch) #slip{right:250px}body.tch #say{top:372px}
 body:has(#slip.on) #ar{opacity:0}body.tch #slip p{font-size:13px;line-height:1.3}
+/* ---------- Telefon ---------- */
+html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#hud{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#title{padding-left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#menuBtns button{display:grid;place-items:center;width:46px;height:46px;padding:0}#menuBtns svg{width:22px;fill:#fff}
+#bur,#ios{display:none}#title #bur,#title #ios{font-size:14px;color:var(--sun)}body.tch #ios:not([hidden]){display:block}
+body.tch #ar{pointer-events:auto}
+body.tch #tb{display:grid;width:auto;gap:8px;right:12px;bottom:22px;grid-template:"act car" 58px "jmp run" 58px/84px 84px}
+body.tch #tb button{width:auto;height:auto;min-height:0;touch-action:none}
+body.tch.drv #tb{grid-template:"hrn act car" 54px "cam brk gas" 92px/64px 84px 84px}
+body.tch.attr #tb{grid-template:"cam act" 64px/84px 84px}
+#tb .act{grid-area:act}#tb .car{grid-area:car}#tJump{grid-area:jmp}#tRun{grid-area:run}#tHorn{grid-area:hrn}#tCam{grid-area:cam}#tBrake{grid-area:brk}#tGas{grid-area:gas}
+body.tch #tHorn,body.tch #tCam{font-size:11px}
+body.amal #tb .act,body.mosh:not(.drv) #tb .car{background:var(--sun);color:var(--navy);border-color:#fff}
+body.tch #joy{bottom:24px}
+@media (orientation:portrait){body.tch #bur{display:block}
+body.tch #joy{left:12px;width:120px;height:120px}body.tch #joy i{left:32px;top:32px}
+body.tch.drv #tb{grid-template-columns:54px 76px 76px}
+body.tch #tip{bottom:176px;max-width:94vw;white-space:normal;text-align:center}body.tch #pin{top:250px}body.tch #say{top:304px}body.tch:has(#say.on) #pin p{display:none}body.tch #ar{bottom:176px}body.tch:has(#tip:not(:empty)) #ar{opacity:0}
+body.tch #mis{max-width:calc(100vw - 206px)}body.tch #top>b{font-size:16px}}
+@media (orientation:landscape) and (max-height:520px){
+body.tch #map{left:10px;top:10px;width:92px;height:92px;border-width:3px}
+body.tch #mis{left:112px;top:10px;max-width:min(340px,calc(100vw - 316px));padding:8px 12px;font-size:13px}body.tch #mis b{font-size:12px}
+body.tch #top{right:12px;top:8px;gap:1px;font-size:13px}body.tch #top>b{font-size:16px}
+body.tch #menuBtns{right:auto;left:9px;top:108px;gap:4px}#menuBtns button{height:44px}
+body.tch #loc{left:176px;top:auto;bottom:10px}
+body.tch #spd{top:auto;right:auto;left:50%;bottom:10px;transform:translateX(-50%);margin-left:-8px}body.tch #spd>b{font-size:32px}
+body.tch.drv #loc{bottom:auto;left:112px;top:auto;bottom:auto;display:none}
+body.tch #ar{right:auto;left:176px;bottom:12px}body.tch #fuelT{display:none}body.tch #spd .bar u{width:56px}
+body.tch #tip{bottom:92px}
+body.tch #pin{top:88px}body.tch #pin p{display:none}
+body.tch #say{top:134px;bottom:auto;width:min(420px,calc(100vw - 400px));min-width:260px;padding:8px 14px;font-size:14px}
+body.tch.drv #say{margin-left:-24px}
+body.tch #slip{gap:3px;padding:8px 12px}
+#title h1{font-size:clamp(34px,16vh,72px)}#title #ios{max-width:none}}
+#tip{z-index:2}body.tch #tHorn,body.tch #tCam{padding:0;letter-spacing:-.02em}
+@media (orientation:portrait){body.tch.drv #tHorn,body.tch.drv #tCam{font-size:10px}}
+@media (orientation:landscape) and (max-height:520px){body.tch:not(.drv) #tip{bottom:50px}}
+body.tch:has(#app.on) #tHorn,body.tch:has(#app.on) #tCam,body.tch:has(#slip.on) #tHorn,body.tch:has(#slip.on) #tCam{visibility:hidden}
+@media (orientation:portrait){body.tch #mis{font-size:12.5px;padding:8px 12px;line-height:1.25}}
+@media (orientation:landscape) and (max-height:520px){
+body.tch #app,body.tch #slip,body.tch #app.on,body.tch #slip.on{left:172px;right:auto;width:min(310px,calc(100vw - 372px));transform:none}
+body.tch #app ol{grid-auto-flow:row}body.tch #app{gap:4px;font-size:14px}.ab button{min-height:44px}
+body.tch #say,body.tch.drv #say{left:172px;margin:0;transform:none;top:126px;min-width:0;width:clamp(210px,calc(100vw - 450px),420px);font-size:13px}
+body.tch:not(.drv) #say{width:clamp(270px,calc(100vw - 380px),420px)}
+#big{flex-direction:row;gap:20px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}#bm{max-height:calc(100vh - 20px);max-width:50vw;width:auto;height:calc(100vh - 20px)}#big>div{width:auto;max-width:300px;gap:8px}#big p{font-size:13px}#legend{max-height:34vh}#shop>div{padding:14px 18px;gap:8px}}

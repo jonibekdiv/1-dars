@@ -21,7 +21,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Shahrisabz Taxi", "alternateName": ["Shahrisabz Taksi", "Шахрисабз Такси"], "url": "https://shahrisabz-taxi.vercel.app/", "image": "https://shahrisabz-taxi.vercel.app/rasm/muqova.jpg", "description": "Shahrisabz Taxi: brauzerda bepul 3D taksi o'yini. Qorli Shahrisabzning haqiqiy ko'chalarida taksi haydang, yo'lovchi tashing, Oqsaroy, Ko'k Gumbaz va hayvonot bog'ini kezing.", "inLanguage": "uz", "genre": ["Haydash", "Ochiq dunyo"], "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "GameApplication", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UZS"}}</script>
 <meta name="claude:search" content="Shahrisabz Taxi: qishki Shahrisabzda taksi haydash haqidagi 3D o'yin. O'yinchi buyurtma oladi, 17 xil mashinada Shahrisabzning haqiqiy ko'chalari bo'ylab yo'lovchi va o'ylab topilgan yulduzlarni tashiydi, svetofor va tezlik kameralariga rioya qiladi, yodgorliklarni kezadi. Realistic open-world taxi driving game in the browser with falling snow, traffic, police, day and night.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shahrisabz Taxi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700&family=Unbounded:wght@700;900&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -42,7 +46,7 @@
   <div id="ar" hidden><i id="arL"></i><span id="arT"></span></div>
   <div id="loc"><b>Shahrisabz</b><span id="street"></span></div>
   <div id="spd"><b id="kmh">0</b><span>km/soat</span><div class="bar"><small id="fuelT"></small><u><i id="fuel"></i></u></div></div>
-  <div id="menuBtns"><button id="bMap">Xarita</button><button id="bPause">Pauza</button></div>
+  <div id="menuBtns"><button id="bMap" aria-label="Xarita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5V21l6-2.5 6 2.5 6-2.5V3l-6 2.5zm0 2.2 6 2.5v11.1l-6-2.5z"/></svg></button><button id="bPause" aria-label="Pauza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
   <div id="touch">
     <div id="joy"><i></i></div>
     <div id="tb"><button data-k="KeyE" class="act">Amal</button><button data-k="KeyF" class="car">Mashina</button><button data-k="Space" id="tJump">Sakrash</button><button data-k="ShiftLeft" id="tRun">Yugur</button><button data-k="KeyS" id="tBrake">Tormoz</button><button data-k="KeyW" id="tGas">Gaz</button><button data-k="KeyH" id="tHorn">Signal</button><button data-k="KeyC" id="tCam">Kamera</button></div>
@@ -57,6 +61,8 @@
   <p>Qor yog'ayotgan shaharda taksi haydang: buyurtma oling, mashhur mehmonlarni tashing, qoidani buzmang.</p>
   <div id="btns" hidden><button id="go">O'yinni boshlash</button><button id="fresh" hidden>Yangidan boshlash</button><button id="gfx"></button></div>
   <div id="load">Shaharga qor yog'moqda…</div>
+  <p id="bur">Telefonni yotiq ushlang: shunda o'ynash qulayroq.</p>
+  <p id="ios" hidden>To'liq ekran uchun: Safari'da "Ulashish" tugmasini bosing va "Bosh ekranga qo'shish" ni tanlang.</p>
   <dl id="keys"><dt>W A S D</dt><dd>yurish, haydash</dd><dt>Sichqoncha</dt><dd>atrofga qarash</dd><dt>F</dt><dd>mashinaga o'tirish, tushish</dd><dt>E</dt><dd>amal, suhbat</dd><dt>Shift</dt><dd>yugurish</dd><dt>Probel</dt><dd>sakrash, qo'l tormozi</dd><dt>H</dt><dd>signal</dd><dt>C</dt><dd>salon kamerasi</dd><dt>N</dt><dd>buyurtmani rad etish</dd><dt>T</dt><dd>antiradar</dd><dt>R</dt><dd>radio</dd><dt>M</dt><dd>xarita</dd><dt>P</dt><dd>pauza</dd></dl>
   <small id="src">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> hissadorlari. <a href="LICENSES.md" target="_blank" rel="noopener">Litsenziyalar</a></small>
 </div>
