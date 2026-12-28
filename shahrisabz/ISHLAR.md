@@ -45,6 +45,11 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
    - Qiyshaytirish haqiqiy telefonda hali sinalmagan (emulyatorda sezgich yo'q).
 12. Sayt ochilishi va o'yin tezligi tuzatildi: grafika darajasi videokartaga qarab o'zi tanlanadi, sahnani qurish va shaderlar bo'lib-bo'lib yuklanadi (foiz ko'rinadi), uchburchaklar va rasmlar xotirasi taxminan ikki barobar kamaydi. Foydalanuvchi noutbukida (Intel UHD) tayyor bo'lish 77 soniyadan 17-28 soniyaga tushdi, tezlik taxminan 30 kadr. Haqiqiy telefonda hali sinalmagan.
 13. Amir Temur haykali foydalanuvchi yuborgan rasmga qarab qayta qurildi: bronza gavda, ochiq yoqali kiyim, kamar, rido, tishli toj, soqol; "AMIR TEMUR" yozuvli to'q qizil granit poydevor, qiyalab ko'tarilgan yo'nilmagan tosh, 12 pog'onali keng zinapoya. O'lchamlar rasmdagi nisbatdan taxmin qilingan, yuz esa umumiy odam modeli asosida. Shakl manbasi `asbob/haykal.py` (numpy, scipy, scikit-image, fast-simplification kerak), natijasi `assets/haykal.js`.
+14. Mashinalar va realizm (internetdagi haqiqiy suratlarga qarab):
+    - Cobalt, Gentra, Nexia, Matiz, Damas, Spark qaytadan chizildi, Onix qo'shildi (`js/cars.js`, `ART` jadvali). Zavod belgilari ataylab qo'yilmagan.
+    - Zarar (`js/zarar.js`): urilgan joy eziladi, tirnaladi, chiroq sinadi, oyna yoriladi, radiatordan bug' chiqadi. Ta'mir (X) hammasini tiklaydi.
+    - Drift: qo'l tormozi bilan boshlanadi, gaz ushlab turadi, teskari rul to'g'rilaydi. Shina izlari qoladi.
+    - Soya chegarasi masofaga qarab yumshaydi; ko'l, hovuz, daryo va favvora suvi to'lqinli; qor shamol bilan uchadi.
 
 ## Qolgan ishlar
 - [ ] Haqiqiy telefonda sinash (faqat telefon o'lchamidagi ekranda sinalgan).

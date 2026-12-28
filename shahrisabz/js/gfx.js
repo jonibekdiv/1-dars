@@ -1,6 +1,15 @@
 /* Grafika yadrosi: ko'cha chiroqlari nuri, qorli materiallar, ho'l yo'l aksi, yog'ayotgan qor va kino effektlari */
 const NL = MOBILE ? 3 : ORTA ? 5 : 10;
 const lit = { uL: { value: [...Array(NL)].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: new THREE.Color(1, .68, .36) }, uT: { value: 0 }, uSnow: { value: 1 }, uNight: { value: 0 } };
+/* ---------- Yumshoq soya: to'siq yaqin bo'lsa chegarasi tiniq, uzoq bo'lsa yoyiladi. 16 ta oddiy namuna o'rniga aylanma disk ---------- */
+{ const SN = MOBILE ? 5 : ORTA ? 7 : 14, SB = MOBILE ? 0 : ORTA ? 3 : 6, q = THREE.ShaderChunk.shadowmap_pars_fragment, k = 'float getShadow( sampler2D shadowMap', i = q.indexOf(k); if (i > 0) THREE.ShaderChunk.shadowmap_pars_fragment = q.slice(0, i) + `
+  vec2 sVog(int i,float n,float a){float r=sqrt((float(i)+.5)/n),t=float(i)*2.399963+a;return r*vec2(cos(t),sin(t));}
+  float getShadow(sampler2D shadowMap,vec2 shadowMapSize,float shadowBias,float shadowRadius,vec4 shadowCoord){shadowCoord.xyz/=shadowCoord.w;vec3 X=dFdx(shadowCoord.xyz),Y=dFdy(shadowCoord.xyz);float D=X.x*Y.y-X.y*Y.x;vec2 G=abs(D)<1e-12?vec2(0.):vec2(Y.y*X.z-X.y*Y.z,X.x*Y.z-Y.x*X.z)/D;G=clamp(G,-3.,3.);shadowCoord.z+=shadowBias;vec2 u=shadowCoord.xy;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.||shadowCoord.z>1.)return 1.;
+   vec2 e=1./shadowMapSize;float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,r=${MOBILE ? '1.3' : '1.4'};
+   ${SB ? `float zs=0.,n=0.;for(int i=0;i<${SB};i++){vec2 o=sVog(i,${SB}.,a)*e*${ORTA ? '4.' : '7.'};float d=unpackRGBAToDepth(texture2D(shadowMap,u+o));if(d<shadowCoord.z+dot(o,G)){zs+=d;n+=1.;}}if(n<.5)return 1.;r=clamp((shadowCoord.z-zs/n)*410.*.045*shadowMapSize.x*${(1 / 150).toFixed(5)},${ORTA ? '.9,2.8' : '1.1,8.'});` : ''}
+   float s=0.;for(int i=0;i<${SN};i++){vec2 o=sVog(i,${SN}.,a)*e*r;s+=texture2DCompare(shadowMap,u+o,shadowCoord.z+dot(o,G));}
+   vec2 q=min(u,1.-u);return mix(1.,s/${SN}.,smoothstep(0.,.06,min(q.x,q.y)));}
+` + q.slice(i).replace(k, 'float getShadowEski( sampler2D shadowMap'); }
 const LU = s => Object.assign(s.uniforms, lit);
 THREE.ShaderChunk.lights_pars_begin += `\nuniform vec4 uL[${NL}];uniform vec3 uLc;`;
 THREE.ShaderChunk.lights_fragment_end = `
@@ -22,10 +31,10 @@ const NOISE = `uniform sampler2D tNo;\nfloat fb(vec2 p){return texture2D(tNo,p*.
 /* m: material, k: turi. Barcha sirtlarda dunyo koordinatasi bo'yicha detal va qor */
 const WORN = ['banna', 'romb', 'girih', 'kufi', 'naqsh'];
 function winter(m, k) {
-  m.onBeforeCompile = s => { LU(s); s.uniforms.tNo = { value: NOI }; s.uniforms.tP = { value: PH.plaster[0] }; s.uniforms.tPn = { value: PH.plaster[1] }; s.uniforms.tSn = { value: PH.snow[0] }; s.uniforms.tSnn = { value: PH.snow[1] }; s.uniforms.tA = { value: PH.asphalt[0] }; s.uniforms.tAn = { value: PH.asphalt[1] }; s.uniforms.tRo = { value: PH.roof[0] }; Object.assign(s.uniforms, refl.u);
+  m.onBeforeCompile = s => { LU(s); s.uniforms.tNo = { value: NOI }; s.uniforms.tP = { value: PH.plaster[0] }; s.uniforms.tPn = { value: PH.plaster[1] }; s.uniforms.tSn = { value: PH.snow[0] }; s.uniforms.tSnn = { value: PH.snow[1] }; s.uniforms.tA = { value: PH.asphalt[0] }; s.uniforms.tAn = { value: PH.asphalt[1] }; s.uniforms.tRo = { value: PH.roof[0] }; Object.assign(s.uniforms, refl.u, { uHrz: skyU.hor, uTp: skyU.top });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP,vWN;varying vec4 vRP;varying vec2 vRd;uniform mat4 uRM;').replace('#include <begin_vertex>', `#include <begin_vertex>
       mat4 MM=modelMatrix;\n#ifdef USE_INSTANCING\nMM=modelMatrix*instanceMatrix;\n#endif\nvWP=(MM*vec4(position,1.)).xyz;vWN=mat3(MM)*objectNormal;vRP=uRM*vec4(vWP,1.);vRd=uv;`);
-    const P = '#include <common>\nvarying vec3 vWP,vWN;varying vec4 vRP;varying vec2 vRd;uniform sampler2D tP,tPn,tSn,tSnn,tA,tAn,tRo,tR;uniform float uRk,uNight,uSnow;float sSnow=0.,sWet=0.,sRef=0.;vec3 sN=vec3(0.);\n' + NOISE;
+    const P = '#include <common>\nvarying vec3 vWP,vWN;varying vec4 vRP;varying vec2 vRd;uniform vec3 uHrz,uTp;uniform sampler2D tP,tPn,tSn,tSnn,tA,tAn,tRo,tR;uniform float uRk,uNight,uSnow;float sSnow=0.,sWet=0.,sRef=0.;vec3 sN=vec3(0.);\n' + NOISE;
     let col = '', nor = '';
     if (k === 'road' || k === 'mark') {
       col = `vec2 w=vWP.xz;float a=abs(vRd.x),H=vRd.y;bool lane=H>.5;
@@ -56,7 +65,7 @@ function winter(m, k) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', P).replace('#include <color_fragment>', '#include <color_fragment>\n{' + col + '}').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + nor)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,sSnow);${k === 'road' || k === 'mark' ? 'roughnessFactor=mix(mix(.46,.2,sRef),.88,sSnow);' : k === 'pave' ? 'roughnessFactor=mix(.5,.9,sSnow);' : k === 'granit' ? 'roughnessFactor=mix(vWN.y>.6?.27:.42,.9,sSnow);' : ''}`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-sSnow;')
-      .replace('#include <opaque_fragment>', `${k === 'road' || k === 'mark' || k === 'pave' ? 'if(uRk>0.&&sRef>.01){vec2 ru=vRP.xy/vRP.w+sN.xy*.035;float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);vec3 rc=texture2D(tR,ru).rgb*.4+texture2D(tR,ru+vec2(0.,.012)).rgb*.3+texture2D(tR,ru-vec2(0.,.016)).rgb*.3;outgoingLight=mix(outgoingLight,rc,uRk*sRef*(.06+.72*fr));}' : ''}\n#include <opaque_fragment>`); };
+      .replace('#include <opaque_fragment>', `${k === 'road' || k === 'mark' || k === 'pave' ? 'if(uRk>0.&&sRef>.01){vec2 ru=vRP.xy/vRP.w+sN.xy*.035;float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);vec3 rc=texture2D(tR,ru).rgb*.4+texture2D(tR,ru+vec2(0.,.012)).rgb*.3+texture2D(tR,ru-vec2(0.,.016)).rgb*.3;outgoingLight=mix(outgoingLight,rc,uRk*sRef*(.06+.72*fr));}else if(sRef>.01){vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(V,normal),0.,1.),4.);outgoingLight=mix(outgoingLight,mix(uHrz,uTp,.35)*.8,sRef*sRef*(.03+.55*fr));}' : ''}\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'w_' + k; return m;
 }
 
@@ -71,12 +80,18 @@ refl.render = (r, scn, c, hide) => {
 
 /* ---------- Yog'ayotgan qor ---------- */
 const flakes = (() => { const n = MOBILE ? 6000 : ORTA ? 11000 : 26000, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), k = new Float32Array(n); for (let i = 0; i < n; i++) { p[i * 3] = Math.random() * 60; p[i * 3 + 1] = Math.random() * 26; p[i * 3 + 2] = Math.random() * 60; k[i] = Math.random(); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('k', new THREE.BufferAttribute(k, 1));
-  const u = { uT: lit.uT, uC: { value: new THREE.Color() }, uS: { value: 600 }, uV: { value: new THREE.Vector3() }, uL: lit.uL, uLc: lit.uLc }, m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
-    vertexShader: `attribute float k;uniform float uT,uS;uniform vec3 uV;uniform vec4 uL[${NL}];uniform vec3 uLc;varying float a;varying vec3 vL;void main(){vec3 p=position;p.y-=uT*(1.5+k*1.3);p.x+=uT*(.9+k*.5)+sin(uT*1.3+k*40.)*.35;p.z+=uT*.35+cos(uT*1.1+k*70.)*.35;vec3 c=cameraPosition;vec3 b=vec3(60.,26.,60.);p=mod(p-c+b*.5,b)-b*.5+c;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;float d=-v.z;gl_PointSize=clamp(uS*(.042+.05*k)/d,2.,34.);a=smoothstep(.3+uV.x,1.6+uV.x,d)*smoothstep(30.,16.,length(p-c))*(.45+.5*k)*step(.15,p.y);vL=vec3(0.);for(int i=0;i<${NL};i++){vec3 l=uL[i].xyz-p;vL+=uLc*uL[i].w/(dot(l,l)+6.)*.16;}}`,
-    fragmentShader: `uniform vec3 uC;varying float a;varying vec3 vL;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(uC+vL,a*smoothstep(.5,.05,r));}` });
+  const u = { uT: lit.uT, uC: { value: new THREE.Color() }, uS: { value: 600 }, uV: { value: new THREE.Vector3() }, uW: { value: new THREE.Vector4() }, uCv: { value: new THREE.Vector3() }, uL: lit.uL, uLc: lit.uLc }, m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
+    /* uW: shamolning yig'ilgan siljishi (xy) va hozirgi tezligi (zw); uCv: kamera tezligi. Tez harakatda uchqun chiziqqa cho'ziladi */
+    vertexShader: `attribute float k;uniform float uT,uS;uniform vec3 uV,uCv;uniform vec4 uW,uL[${NL}];uniform vec3 uLc;varying float a,vb;varying vec3 vL,vd;void main(){float yr=k*k*k,fall=.95+k*.9+yr*.5;vec3 p=position;p.y-=uT*fall;p.xz+=uW.xy*(1.15-.45*k);float f1=uT*(1.1+k)+k*40.,f2=uT*(.8+k*.7)+k*70.;p.x+=sin(f1)*.3+sin(f1*2.3)*.09;p.z+=cos(f2)*.3;vec3 c=cameraPosition,b=vec3(60.,26.,60.);p=mod(p-c+b*.5,b)-b*.5+c;
+      vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;float d=-v.z;vec3 vel=vec3(uW.z*(1.15-.45*k)+cos(f1)*.35,-fall,uW.w*(1.15-.45*k))-uCv;vec4 q=projectionMatrix*(viewMatrix*vec4(p-vel*.022,1.));vec2 s=gl_Position.xy/gl_Position.w-q.xy/max(q.w,.05);s*=uS*vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.)*.45;
+      float r=uS*(.016+.030*k+.05*yr)/d,blr=smoothstep(1.7,.5,d)*uS*.012,R=clamp(r+blr,1.6,46.),l=min(length(s),R*4.+10.);if(q.w<.05)l=0.;gl_PointSize=R+l;vd=vec3(l>.5?normalize(s)*vec2(1.,-1.):vec2(1.,0.),l/(R+l));vb=clamp(blr/R,0.,1.);
+      a=smoothstep(.3+uV.x,1.4+uV.x,d)*smoothstep(30.,15.,length(p-c))*(.5+.5*k)*step(.12,p.y)*min(1.,r/1.6)*(1.-.75*vb)*mix(1.,.5,l/(R+l));vL=vec3(0.);for(int i=0;i<${NL};i++){vec3 l2=uL[i].xyz-p;vL+=uLc*uL[i].w/(dot(l2,l2)+6.)*.16;}}`,
+    fragmentShader: `uniform vec3 uC;varying float a,vb;varying vec3 vL,vd;void main(){vec2 p=gl_PointCoord-.5;float t=dot(p,vd.xy),h=vd.z*.5;p-=vd.xy*clamp(t,-h,h);float r=length(p)/max(1.-vd.z,.02);gl_FragColor=vec4(uC+vL,a*smoothstep(.5,mix(.12,-.1,vb),r));}` });
   const o = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = 5; o.u = u; return o; })();
 
 /* ---------- Zarrachalar: tutun, bug', g'ildirak ostidan sachragan qor ---------- */
+const shamol = (() => { let t = 0; const o = new THREE.Vector3(); let bor = false; return dt => { if (dt <= 0) return; t += dt; const g = .55 + .45 * Math.sin(t * .23) + Math.max(0, Math.sin(t * .61 + 2 * Math.sin(t * .17))) ** 3 * 2.1, a = .35 + .5 * Math.sin(t * .071), w = flakes.u.uW.value, C = cam.position, v = flakes.u.uCv.value; w.z = Math.cos(a) * (.7 + g); w.w = Math.sin(a) * (.7 + g); w.x = (w.x + w.z * dt) % 6000; w.y = (w.y + w.w * dt) % 6000;
+  if (bor && dt < .2) { _v.copy(C).sub(o).divideScalar(dt); if (_v.lengthSq() > 6400) _v.set(0, 0, 0); v.lerp(_v, .35); } o.copy(C); bor = true; }; })(); /* shabada va qor uyurmasi */
 const puffs = (() => { const n = MOBILE ? 110 : 340, g = new THREE.BufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 3), L = []; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('a', new THREE.BufferAttribute(A, 3));
   const m = new THREE.ShaderMaterial({ uniforms: { uS: flakes.u.uS, uC: flakes.u.uC }, transparent: true, depthWrite: false, vertexShader: `attribute vec3 a;uniform float uS;varying vec2 v;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=clamp(uS*a.x/-q.z,0.,260.);v=vec2(a.y*smoothstep(.25,1.6,-q.z),a.z);}`, fragmentShader: `uniform vec3 uC;varying vec2 v;void main(){vec2 p=gl_PointCoord-.5;float r=length(p);float s=smoothstep(.5,.0,r);s*=s*(.8+.2*sin(p.x*17.+v.x*30.)*cos(p.y*15.));gl_FragColor=vec4(mix(uC*.55,uC*1.02,v.y),v.x*s);}` });
   const o = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = 4; let k = 0; for (let i = 0; i < n; i++) L.push({ t: 1, l: 1 });

@@ -48,18 +48,19 @@ function kolZones() { /* landmarks() chaqiradi: joyni uylar va daraxtlardan band
   gaps.push([439, -1600, 5], [437, -1618, 5], [420, -1486, 20], [413, -1521, 9]);
 }
 function suvMat() { /* yashil to'lqinli suv: tekislikdagi aks, qayiq izi */
-  const m = new THREE.MeshStandardMaterial({ color: 0x2b5a45, roughness: .16, metalness: 0 });
-  m.onBeforeCompile = s => { LU(s); Object.assign(s.uniforms, refl.u, { uW: KOL.W, uB: KOL.uB });
+  const m = new THREE.MeshStandardMaterial({ color: 0x1f4638, roughness: .16, metalness: 0 });
+  m.onBeforeCompile = s => { LU(s); Object.assign(s.uniforms, refl.u, { uW: KOL.W, uB: KOL.uB, uHrz: skyU.hor, uTp: skyU.top, uSd: skyU.sun, uSc: skyU.sunC, uNi: skyU.night, tNo: { value: NOI } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec4 vRP;uniform mat4 uRM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;vRP=uRM*vec4(vWP,1.);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP;varying vec4 vRP;uniform sampler2D tR;uniform float uRk,uW;uniform vec4 uB[4];vec3 wN=vec3(0.,1.,0.);float foam=0.;\n${NOISE}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP;varying vec4 vRP;uniform sampler2D tR;uniform vec3 uHrz,uTp,uSd,uSc;uniform float uRk,uW,uNi;uniform vec4 uB[4];vec3 wN=vec3(0.,1.,0.);float foam=0.;\n${NOISE}
       float sw(vec2 p){float t=uW,h=ns(p*.55+vec2(t*.35,t*.22))*.5+ns(p*1.7-vec2(t*.6,-t*.45))*.24+ns(p*4.3+vec2(t*1.1,t*.8))*.1;
         for(int i=0;i<4;i++){vec2 d=p-uB[i].xy;float r=length(d);if(r>16.)continue;vec2 f=vec2(sin(uB[i].z),cos(uB[i].z));float a=-dot(d,f),l=abs(d.x*f.y-d.y*f.x),v=uB[i].w;h+=v*step(-1.2,a)*exp(-max(a,0.)*.2)*exp(-pow((l-a*.36-.55)/.38,2.))*.42;}
         return h;}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n{vec2 w=vWP.xz;float e=.09,h=sw(w),hx=sw(w+vec2(e,0.)),hz=sw(w+vec2(0.,e));float far=1.-smoothstep(40.,190.,length(vViewPosition));vec2 g=vec2(hx-h,hz-h)/e*(.10+.16*far);wN=normalize(vec3(-g.x,1.,-g.y));
+      .replace('#include <color_fragment>', `#include <color_fragment>\n{vec2 w=vWP.xz;float e=.09,h=sw(w),hx=sw(w+vec2(e,0.)),hz=sw(w+vec2(0.,e));float far=1.-smoothstep(40.,190.,length(vViewPosition));vec2 g=vec2(hx-h,hz-h)/e*(.17+.2*far);wN=normalize(vec3(-g.x,1.,-g.y));
         for(int i=0;i<4;i++){vec2 d=w-uB[i].xy;float r=length(d);if(r>9.)continue;vec2 f=vec2(sin(uB[i].z),cos(uB[i].z));float a=-dot(d,f),l=abs(d.x*f.y-d.y*f.x);foam+=uB[i].w*.5*step(1.,a)*exp(-(a-1.)*.55)*exp(-l*l*1.4)*smoothstep(.35,.75,ns(w*5.+uW));}
         foam=clamp(foam,0.,.6);diffuseColor.rgb=mix(diffuseColor.rgb*(.72+.5*fb(w*.06)),vec3(.62,.72,.68),foam);}`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize((viewMatrix*vec4(wN,0.)).xyz);')
-      .replace('#include <opaque_fragment>', `float fr=.03+.97*pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),5.);if(uRk>0.){vec2 ru=clamp(vRP.xy/vRP.w+wN.xz*vec2(.16,.3),.002,.998);vec3 rc=texture2D(tR,ru).rgb*.5+texture2D(tR,ru+vec2(0.,.009)).rgb*.25+texture2D(tR,ru-vec2(0.,.009)).rgb*.25;outgoingLight=mix(outgoingLight,rc*vec3(.9,1.,.94),clamp(fr*1.25+.05,0.,.9)*(1.-foam));}\n#include <opaque_fragment>`); };
+      .replace('#include <opaque_fragment>', `vec3 V=normalize(cameraPosition-vWP);float fr=.025+.975*pow(1.-clamp(dot(V,wN),0.,1.),5.);vec3 Rw=reflect(-V,wN);Rw.y=abs(Rw.y);vec3 rc=mix(uHrz*1.02,uTp*.85,pow(smoothstep(0.,.8,Rw.y),.6));rc=mix(rc,uHrz*vec3(.30,.34,.36),(1.-step(.5,uRk))*smoothstep(.13,.05,Rw.y+ns(vWP.xz*.11)*.05)*.75);float ko=clamp(fr*1.15+.05,0.,.92)*(1.-foam);if(uRk>0.){vec2 ru=vRP.xy/vRP.w+wN.xz*vec2(.16,.3);vec2 rq=clamp(ru,.002,.998);vec3 m=texture2D(tR,rq).rgb*.5+texture2D(tR,rq+vec2(0.,.009)).rgb*.25+texture2D(tR,rq-vec2(0.,.009)).rgb*.25;rc=mix(rc,m,.9);}
+        float tr=pow(1.-clamp(dot(V,wN),0.,1.),2.);outgoingLight=mix(outgoingLight*vec3(.8,1.02,1.),outgoingLight+uHrz*vec3(.01,.045,.04),tr);outgoingLight=mix(outgoingLight,rc*vec3(.93,1.,.97),ko);float gs=max(dot(Rw,normalize(uSd)),0.);outgoingLight+=uSc*(pow(gs,420.)*2.6+pow(gs,40.)*.1)*(1.-uNi)*(1.-foam);\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'kolsuv'; return m;
 }
 function sohilQur() {

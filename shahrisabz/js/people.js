@@ -59,7 +59,7 @@ const seatGeo = {};
 /* place: 'd' haydovchi, 'p' old yo'lovchi, 'b' orqa o'rindiq */
 function seated(type, who, place, hk) {
   const S = CARS[type], key = [type === 'ypx' ? 'cobalt' : type, who, place, hk || ''].join(); let G = seatGeo[key];
-  if (!G) { const f = who.startsWith('Female'), h = human({ who, female: f, hat: hk || 0, off: 1, size: .95 }); pose(h, f ? 'fsit' : 'sit', 2); flush(h); h.updateMatrixWorld(true); for (const s of ['L', 'R']) { bend(h, s + '_Thigh', -.16); bend(h, s + '_Calf', -.62); } bend(h, 'Spine', -.1);
+  if (!G) { const f = who.startsWith('Female'), h = human({ who, female: f, hat: hk || 0, off: 1, size: S.H - S.dy < 1.47 ? .9 : .95 }); pose(h, f ? 'fsit' : 'sit', 2); flush(h); h.updateMatrixWorld(true); for (const s of ['L', 'R']) { bend(h, s + '_Thigh', -.16); bend(h, s + '_Calf', -.62); } bend(h, 'Spine', -.1);
     const hip = h.bones[0].getWorldPosition(new THREE.Vector3()), dy = S.dy, x = place === 'd' ? S.W * .22 : place === 'p' ? -S.W * .22 : -S.W * .2, z = seatZ(S) - .07 - (place === 'b' ? .86 : 0); h.position.set(x - hip.x, SEAT + .235 + dy - hip.y, z - hip.z); h.updateMatrixWorld(true); if (place === 'd') { const [wx, wy, wz] = wheelPos(S); reach(h, 'L', new THREE.Vector3(wx + .165, wy + .06, wz - .06)); reach(h, 'R', new THREE.Vector3(wx - .165, wy + .06, wz - .06)); bend(h, 'Neck', .06); }
     h.updateMatrixWorld(true); const H = h.bones[BI.Head].children.find(c => !c.isBone); G = seatGeo[key] = { g: bake(h), hat: H, m: H && H.matrixWorld.clone() }; }
   const o = new THREE.Group(), m = new THREE.Mesh(G.g, avatar(who).m); m.castShadow = true; o.add(m); if (G.hat) { const c = G.hat.clone(); c.matrixAutoUpdate = true; G.m.decompose(c.position, c.quaternion, c.scale); o.add(c); } return o;
