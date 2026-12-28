@@ -1,5 +1,7 @@
 /* Shahar: haqiqiy ko'chalar, yodgorliklar, binolar, mahallalar, daraxtlar, tog'lar, osmon */
 const scene = new THREE.Scene();
+/* ko'rinmayotgan odam va mashinalarning yuzlab bo'g'ini har kadrda hisoblanmaydi */
+scene.matrixAutoUpdate = false; scene.updateMatrixWorld = function (f) { f = f === true; for (const c of this.children) if (f || c.visible) c.updateMatrixWorld(f); };
 const PLACES = []; /* xaritadagi mashhur joylar */
 const addPlace = (id, name, x, z, r, info, big = true) => PLACES.push({ id, name, x, z, r, info, big });
 for (const k of ['banna', 'tile', 'lattice', 'romb', 'girih', 'kufi', 'naqsh', 'ganch']) { MAT[k].bumpMap = MAT[k].map; MAT[k].bumpScale = 1.2; }
@@ -506,7 +508,7 @@ sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
 const SOYA = MOBILE ? 48 : 75, sunL = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0x6b6248, 1);
 sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE || ORTA ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -SOYA; s.right = s.top = SOYA; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
-scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, 30, 620);
+scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, 30, FOG0);
 /* soat: tepa, ufq, quyosh rangi, quyosh kuchi, atrof kuchi, tun darajasi */
 const PAL = [[0, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [4.8, 0x1a2745, 0x3b4663, 0xa9bdf0, .85, .95, 1], [6.4, 0x55647f, 0xb39c92, 0xffc09a, 1.05, 1.05, .45], [8, 0x7c8da5, 0xc2cad4, 0xffecd8, 1.8, 1.45, 0], [13, 0x7f93b0, 0xcfd7e0, 0xfff6ec, 2.2, 1.6, 0], [16.4, 0x7587a0, 0xc6c9cf, 0xffe8d0, 1.85, 1.4, 0], [18, 0x55607c, 0xb0a4a2, 0xf6bd9a, 1.25, 1.1, .3], [19.2, 0x2b3654, 0x6a6878, 0xb9b0c0, .85, .95, .8], [20.4, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [24, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1]];
 const _a = new THREE.Color(), _b = new THREE.Color(), GLOWBASE = MAT.glow; let nightK = 0;

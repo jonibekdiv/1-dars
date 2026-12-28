@@ -124,13 +124,13 @@ function ixcham(g) {
   g.computeBoundingSphere(); const pack = (k, T, m) => { const s = g.attributes[k].array, n = s.length / 3, a = new T(n * 4).fill(m); for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) a[i * 4 + q] = Math.round(clamp(s[i * 3 + q], -1, 1) * m); g.setAttribute(k, new THREE.BufferAttribute(a, 4, true)); };
   pack('normal', Int8Array, 127); pack('color', Uint16Array, 65535); const bosh = function () { this.array = new this.array.constructor(0); }; for (const k in g.attributes) g.attributes[k].onUpload(bosh);
 }
-function addChunk(k, m, far, lod = 0) { let c = CG.get(k); if (!c) { const [i, j] = k.split(',').map(Number); CG.set(k, c = { g: new THREE.Group(), x: (i + .5) * CH, z: (j + .5) * CH, L: [] }); c.g.matrixAutoUpdate = false; scene.add(c.g); } m.matrixAutoUpdate = false; c.g.add(m); c.L.push({ m, far, lod }); }
+function addChunk(k, m, far, lod = 0) { let c = CG.get(k); if (!c) { const [i, j] = k.split(',').map(Number); CG.set(k, c = { g: new THREE.Group(), x: (i + .5) * CH, z: (j + .5) * CH, L: [] }); c.g.matrixAutoUpdate = false; c.g.updateMatrixWorld = function (f) { if (f === true) THREE.Object3D.prototype.updateMatrixWorld.call(this, true); }; /* binolar qimirlamaydi: har kadrda qayta hisoblanmaydi */ scene.add(c.g); } m.matrixAutoUpdate = false; c.g.add(m); c.L.push({ m, far, lod }); }
 /* bir xil narsalar: matritsalar ro'yxatidan hududma-hudud; low — uzoqdan ko'rinadigan sodda shakl */
 function scatter(parts, L, far, cast = true, low = null) {
   const cells = new Map(); for (const m of L) { const k = chKey(m.elements[12], m.elements[14]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m); }
   for (const [k, M] of cells) for (const [set, lod] of low ? [[parts, 1], [low, 2]] : [[parts, 0]]) for (const [g, mat, tint] of set) { const q = new THREE.InstancedMesh(g, mat, M.length); M.forEach((m, i) => { q.setMatrixAt(i, m); if (tint && m.c) q.setColorAt(i, m.c); }); q.castShadow = cast; q.receiveShadow = true; q.computeBoundingSphere(); if (lod) { q.M = M; q.tint = tint; } addChunk(k, q, far, lod); }
 }
-let VIEW = MOBILE ? 400 : 660;
+const VIEW0 = MOBILE ? 360 : ORTA ? 480 : 660, FOG0 = VIEW0 * .94; let VIEW = VIEW0;
 const LODD = MOBILE ? 26 : ORTA ? 45 : 75;
 /* har bir daraxt va uy alohida: yaqindagisi batafsil, uzoqdagisi sodda shaklda */
 function lodBol(o, x, z) { const q = o.m, y = o.lod === 1; let n = 0; for (const m of q.M) if (hyp(m.elements[12] - x, m.elements[14] - z) < LODD === y) { q.setMatrixAt(n, m); if (q.tint && m.c) q.setColorAt(n, m.c); n++; } q.count = n; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; return n > 0; }
