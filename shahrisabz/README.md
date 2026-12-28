@@ -10,6 +10,7 @@ Qor yog'ayotgan Shahrisabzda taksi haydash haqidagi 3D brauzer o'yini. `index.ht
 - **Shahar:** Shahrisabzning haqiqiy ko'chalari, daryolari, bog'lari va binolari o'rni OpenStreetMap bo'yicha (taxminan 4,8 × 5,6 km). Yodgorliklar qo'lda modellangan, xaritada yo'q uylar umumiy namunalar bilan to'ldirilgan.
 - **Navro'z bog'i:** gulli ravoqlar xiyoboni, favvora, sumalak qozoni, lolalar, karusel, yozgi sahna, hovuz. Bog' ichidagi narsalar taxminiy.
 - **Bayroq halqasi:** Ipak yo'li va Fusunkor chorrahasi ustida, yonida ko'k peshtoqli bino.
+- **Xarita ma'lumoti:** 2026-yil dekabr holatidagi OpenStreetMap. 1349 binodan 1277 tasi o'z o'rnida, ko'chaga tegib qolganlari bir oz surilgan yoki kichraytirilgan. Maktab, kollej, bank va restoranlar belgisi haqiqiy binosiga qo'yilgan, tashqi ko'rinishi va qavatlar soni taxminiy.
 - **Avtobuslar:** 6 ta (telefonda 2 ta), bekatlarda to'xtaydi. Marshrut raqamlari o'ylab topilgan.
 - **Jarimalar:** O'zbekistonda 2026-yil 1-sentyabrdan amal qilgan miqdorlar (BHM 440 000 so'm), 50% chegirma bilan ushlanadi, 12 balldan oshsa guvohnoma olinadi.
   - tezlik: 20 km/soatgacha 440 000, 40 gacha 2 200 000, 60 gacha 3 960 000, undan ortiq 6 600 000
