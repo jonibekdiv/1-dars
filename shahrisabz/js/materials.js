@@ -58,7 +58,7 @@ const MAT = {
   plain: std({}), dome: std({ roughness: .32, metalness: .08 }), gold: std({ roughness: .3, metalness: .55 }),
   win: std({ bumpMap: TEX.winB, bumpScale: 2.2, map: TEX.win, roughnessMap: TEX.winR, metalnessMap: TEX.winR, metalness: 1, roughness: 1, emissiveMap: TEX.winLit, emissive: 0xffffff, emissiveIntensity: 0 }),
   brick: std({ map: PH.brick[0], normalMap: PH.brick[1] }), gisht: std({ map: PH.brick[0], normalMap: PH.brick[1] }), lit: std({ roughness: .12, metalness: .3 }), glass: std({ roughness: .06, metalness: .55 }), banna: std({ bumpMap: TEX.banna, bumpScale: .9, map: TEX.banna, roughness: .7 }), tile: std({ bumpMap: TEX.tile, bumpScale: .7, map: TEX.tile, roughness: .5 }), lattice: std({ bumpMap: TEX.lattice, bumpScale: 1.6, map: TEX.lattice, roughness: .6 }),
-  stuc: std({ roughness: .85 }), loy: std({ color: new THREE.Color(1.5, 1.5, 1.5), map: PH.brick[0], normalMap: PH.brick[1] }) /* och sariq eski g'isht */, romb: std({ map: TEX.romb, roughness: .75 }), girih: std({ map: TEX.girih, roughness: .5 }), kufi: std({ map: TEX.kufi, roughness: .5 }), naqsh: std({ map: TEX.naqsh, roughness: .5 }), ganch: std({ map: TEX.ganch, roughness: .8 }), sgn: std({ map: TEX.sgn, emissiveMap: TEX.sgn, emissive: 0xffffff, emissiveIntensity: .1, roughness: .5 }),
+  stuc: std({ roughness: .85 }), granit: std({ roughness: .42 }), loy: std({ color: new THREE.Color(1.5, 1.5, 1.5), map: PH.brick[0], normalMap: PH.brick[1] }) /* och sariq eski g'isht */, romb: std({ map: TEX.romb, roughness: .75 }), girih: std({ map: TEX.girih, roughness: .5 }), kufi: std({ map: TEX.kufi, roughness: .5 }), naqsh: std({ map: TEX.naqsh, roughness: .5 }), ganch: std({ map: TEX.ganch, roughness: .8 }), sgn: std({ map: TEX.sgn, emissiveMap: TEX.sgn, emissive: 0xffffff, emissiveIntensity: .1, roughness: .5 }),
   road: std({}), pave: std({ map: PH.pavers[0], normalMap: PH.pavers[1] }),
   mark: std({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   glow: new THREE.MeshBasicMaterial({ vertexColors: true }), /* chiroqlar: kechasi yorishadi */
@@ -69,7 +69,7 @@ const B = {}; for (const k in MAT) if (k !== 'leaf' && k !== 'fir') B[k] = new B
 
 /* Yozuvli lavha */
 function signMesh(text, w, h, bg, fg, font = '900') {
-  const t = canvasTex(1024, Math.round(1024 * h / w), (g, W, H) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = H * .62; g.font = `${font} ${s}px Unbounded, Arial Black, sans-serif`; const m = g.measureText(text).width; if (m > W * .9) { s *= W * .9 / m; g.font = `${font} ${s}px Unbounded, Arial Black, sans-serif`; } g.fillText(text, W / 2, H * .53); }, false);
+  const F = s => font === 'serif' ? `700 ${s}px Georgia, 'Times New Roman', serif` : `${font} ${s}px Unbounded, Arial Black, sans-serif`, t = canvasTex(1024, Math.round(1024 * h / w), (g, W, H) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = H * (font === 'serif' ? .86 : .62); g.font = F(s); const m = g.measureText(text).width; if (m > W * .9) { s *= W * .9 / m; g.font = F(s); } g.fillText(text, W / 2, H * .53); }, false);
   const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .15, transparent: !bg, roughness: .6 }); signs.push(m);
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
 }

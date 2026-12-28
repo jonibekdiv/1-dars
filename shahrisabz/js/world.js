@@ -58,7 +58,7 @@ function roadside() {
 }
 const RINGM = new THREE.MeshBasicMaterial({ color: 0xc81e2c, side: THREE.DoubleSide });
 function sigTick() { sig.forEach((g, q) => { const c = sigCol(q >> 1, q % 2 === 0); g.forEach((m, k) => m.color.setScalar(k === c ? 2.6 : .07)); }); }
-function putSign(text, w, h, bg, fg, x, y, z, ry = 0) { const s = signMesh(text, w, h, bg, fg); s.position.set(x, y, z).applyMatrix4(BASE); s.rotation.y = baseR() + ry; s.updateMatrix(); addChunk(chKey(s.position.x, s.position.z), s, .9); return s; }
+function putSign(text, w, h, bg, fg, x, y, z, ry = 0, font) { const s = signMesh(text, w, h, bg, fg, font); s.position.set(x, y, z).applyMatrix4(BASE); s.rotation.y = baseR() + ry; s.updateMatrix(); addChunk(chKey(s.position.x, s.position.z), s, .9); return s; }
 
 
 /* ---------- Umumiy sharqona elementlar ---------- */
@@ -121,12 +121,27 @@ function temurMaydoni() {
   addPlace('temur', 'Amir Temur haykali', TM.x, TM.z, 30, "Oqsaroy ro'parasidagi baland granit poydevorli bronza haykal. Sohibqiron 1336-yilda Shahrisabz yaqinida tug'ilgan."); SPOTS.push([26, 226, 11, 9], [30, 172, 6, 4]);
   for (const [x, z, q] of [[34, 62, 20], [34, 88, 19], [33, 114, 19], [31, 140, 19], [28, 166, 20], [26, 200, 34], [26, 236, 20], [26, 262, 17]]) gaps.push([x, z, q]);
   place(TM.x, TM.z, 0, () => {
-    B.pave.cyl(0, 0, 0, 30, 30, .07, 0xd8d0c4, 64, 60, 1); for (let i = 0; i < 4; i++) { const g = new THREE.RingGeometry(12.4 + i * 5, 12.9 + i * 5, 64); g.rotateX(-Math.PI / 2); B.pave.add(g, 0, .09, 0, 0x9c6a5c); }
-    const G = [0x8e4a3e, 0x9a5446], n = 9; for (let i = 0; i < n; i++) { const w = 19 - i * 1.15, d = 17 - i * 1.15; B.plain.box(0, i * .24, 0, w, .26, d, G[i % 2]); col(0, 0, w, d, (i + 1) * .24); } /* zinapoya */
-    const y = n * .24, P4 = (y0, h, w1, w0, c) => { const g = new THREE.CylinderGeometry(w1 * Math.SQRT1_2, w0 * Math.SQRT1_2, h, 4, 1).toNonIndexed(); g.rotateY(Math.PI / 4); g.computeVertexNormals(); B.stuc.add(g, 0, y0 + h / 2, 0, c); };
-    B.plain.box(0, y, 0, 6.6, .5, 6.6, 0x7b3d33); P4(y + .5, .5, 5.2, 6, 0xa98478); P4(y + 1, 6.6, 3.5, 4.7, 0xc2a196); P4(y + 7.6, .35, 4, 3.6, 0xa98478); P4(y + 7.95, .75, 3.5, 3.7, 0xc2a196); col(0, 0, 5.6, 5.6, 16); TM.h = y + 8.7;
-    for (const q of [2.6, 4.4, 6.2]) P4(y + q, .05, 4.72 - (q - 1) * .18, 4.72 - (q - 1) * .18, 0x94766c);
-    const t = putSign('AMIR TEMUR', 2.9, .5, '', '#6b4a1c', 0, y + 2.1, 2.29); t.rotation.x = -.09; t.updateMatrix(); const u = putSign('1336 – 1405', 1.9, .34, '', '#6b4a1c', 0, y + 1.55, 2.34); u.rotation.x = -.09; u.updateMatrix();
+    B.pave.cyl(0, 0, 0, 30, 30, .07, 0xd8d0c4, 64, 60, 1); const n = 12, q = .19, Y = n * q, GR = [0x7a6058, 0x84695f];
+    /* janubdagi keng zinapoya: tepada tor, pastda keng; pastki uch pog'ona eng keng */
+    for (let i = 0; i < n; i++) { const y = Y - (i + 1) * q, z0 = 5 + i * .95, w = i > 8 ? 25 : 10.6 + i * .95; B.granit.box(0, 0, z0 + (i > 8 ? .7 * (i - 8) : 0) + .1, w, y + q, 1.75, GR[i % 2]); B.granit.box(0, y + q - .05, z0 + (i > 8 ? .7 * (i - 8) : 0) + .97, w + .03, .055, .16, 0x5f4b45); col(0, z0 + (i > 8 ? .7 * (i - 8) : 0) + .1, w, 1.75, y + q); }
+    B.granit.box(0, 0, -.6, 13, Y, 11.4, 0x7a6058).box(0, Y, -.6, 13.1, .05, 11.5, 0x84695f); col(0, -.6, 13, 11.4, Y);
+    /* yon devorlar: zina bilan birga pastlashadi */
+    for (const s of [-1, 1]) { const D = (x0, y0, z0, x1, y1, z1, W, c) => { const g = new THREE.BufferGeometry(), P = [], v = (e, l, t) => [e ? x1 + s * l * W : x0 + s * l * W, t ? (e ? y1 : y0) : 0, e ? z1 : z0], F = (a, b, c1, d) => P.push(...a, ...b, ...c1, ...a, ...c1, ...d); const f = (a, b, c1, d) => s > 0 ? F(a, b, c1, d) : F(d, c1, b, a); f(v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)); f(v(0, 1, 1), v(1, 1, 1), v(1, 1, 0), v(0, 1, 0)); f(v(0, 0, 0), v(1, 0, 0), v(1, 0, 1), v(0, 0, 1)); f(v(1, 0, 0), v(1, 1, 0), v(1, 1, 1), v(1, 0, 1)); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); B.granit.add(g, 0, 0, 0, c); };
+      D(s * 5.3, Y + .75, 5, s * 9.6, .95, 13.8, .8, 0x70564d); B.granit.box(s * 10, 0, 14.3, 1.7, 1.15, 1.2, 0x70564d); for (let k = 0; k < 6; k++) col(s * lerp(5.7, 10, (k + .5) / 6), 5 + (k + .5) * 1.47, 1.6, 1.5, 3); }
+    /* yon va orqa tomoni qor bosgan nishab tepalik */
+    { const g = new THREE.CylinderGeometry(13.4 * Math.SQRT1_2, 27 * Math.SQRT1_2, Y - .06, 4, 1, true).toNonIndexed(); g.rotateY(Math.PI / 4); const P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getZ(i) > 0) P.setZ(i, P.getY(i) > 0 ? 4.9 : 4.9); g.computeVertexNormals(); B.plain.add(g, 0, (Y - .06) / 2, 0, 0xffffff); for (let k = 0; k < 6; k++) { const w = 26 - k * 2.2; col(0, -(w / 2 - 4.9) / 2, w, w / 2 + 4.9, (k + 1) / 6 * Y * .9); } }
+    /* poydevor: to'q qizil silliqlangan granit, old tomonida yo'nilmagan tosh bo'lagi qiyalab ko'tarilgan */
+    const y = Y + .05, P4 = (y0, h, w1, w0, c) => { const g = new THREE.CylinderGeometry(w1 * Math.SQRT1_2, w0 * Math.SQRT1_2, h, 4, 1).toNonIndexed(); g.rotateY(Math.PI / 4); g.computeVertexNormals(); B.granit.add(g, 0, y0 + h / 2, 0, c); };
+    P4(y, 6.35, 2.95, 3.35, 0x74594f); P4(y + 6.35, .1, 2.6, 2.7, 0x8d8a82); col(0, .2, 3.7, 4, 16); TM.h = y + 6.52;
+    { const W = 3.75, nx = 30, ny = 34, H = 4.55, Pz = [], I = [], top = u => { const e = [[0, 1.75], [.1, 2.0], [.28, 2.3], [.45, 3.05], [.62, 3.55], [.78, 4.25], [.93, 4.5], [1, 4.42]]; let i = 0; while (i < 6 && e[i + 1][0] < u) i++; return lerp(e[i][1], e[i + 1][1], (u - e[i][0]) / (e[i + 1][0] - e[i][0])) + .06 * Math.sin(u * 31); }, rn = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return v - Math.floor(v); };
+      const nq = (x, yy) => { const bx = Math.floor((x + W / 2) / .94), by = Math.floor(yy / .86), fx = (x + W / 2) / .94 - bx, fy = yy / .86 - by, ch = Math.min(fx, 1 - fx, fy, 1 - fy); return (ch < .04 ? -.03 : 0) + (rn(bx, by) - .5) * .07 * (fx - .5) + (rn(by + 5, bx) - .5) * .08 * (fy - .5) + .018 * Math.sin(x * 5 + rn(bx, by) * 9) * Math.sin(yy * 6 + rn(by, bx) * 7) + .035 * rn(bx + 3, by); };
+      const vz = (u, yy, side) => { const k = 1 - yy / 26, hw = W / 2 * k; const x = lerp(-hw, hw, u); return [x, y + yy, (1.95 - yy * .055) + nq(x, yy)]; };
+      const G = (rows, cols, f) => { const b0 = Pz.length / 3; for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) Pz.push(...f(i / cols, j / rows)); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = b0 + j * (cols + 1) + i, c = a + cols + 1; I.push(a, a + 1, c + 1, a, c + 1, c); } };
+      G(ny, nx, (u, v) => vz(u, v * top(u))); /* old yuzi */
+      G(ny, 5, (u, v) => { const t = vz(1, v * top(1)); return [t[0] + .05 * Math.sin(v * 19 + u * 5) * u * (1 - u) * 4, t[1], lerp(t[2], -.7, u)]; }); G(ny, 5, (u, v) => { const t = vz(0, v * top(0)); return [t[0] - .05 * Math.sin(v * 17 + u * 6) * u * (1 - u) * 4, t[1], lerp(-.7, t[2], u)]; });
+      G(3, nx, (u, v) => { const t = vz(u, top(u)); return [t[0], t[1] + .05 * Math.sin(u * 40) * v, lerp(t[2], 1.2, v)]; });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Pz, 3)); g.setIndex(I); const g2 = g.toNonIndexed(); g2.computeVertexNormals(); g2.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g2.attributes.position.count * 2), 2)); B.granit.add(g2, 0, 0, 0, 0xa89c94); }
+    for (const [t, yy, w] of [['AMIR', 5.62, 1.45], ['TEMUR', 5.12, 1.95]]) { const m = putSign(t, w, .46, '', '#d9c08a', 0, y + yy, 1.50 + (6.35 - yy) * .0315 + .02, 0, 'serif'); m.rotation.x = -.0315; m.updateMatrix(); }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) place(sx * 13.6, sz * 12.6, 0, () => gulzor(5.4, 5.4)); /* burchak gulzorlari */
     for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * TAU; if (Math.abs(Math.sin(a)) < .3) continue; bench(Math.sin(a) * 25.6, Math.cos(a) * 25.6, a + Math.PI); chiroqcha(Math.sin(a + .13) * 26.4, Math.cos(a + .13) * 26.4); }
   });

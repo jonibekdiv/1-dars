@@ -43,6 +43,8 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
    - Rul turi: strelka, aylanma rul, joystik, qiyshaytirish; kompyuterda klaviatura yoki sichqoncha.
    - Grafika, yorug'lik, tiniqlik, masofa, qor, soya, ovozlar, kamera, kun vaqti, tugma o'lchami va tomoni sozlanadi va saqlanadi.
    - Qiyshaytirish haqiqiy telefonda hali sinalmagan (emulyatorda sezgich yo'q).
+12. Sayt ochilishi va o'yin tezligi tuzatildi: grafika darajasi videokartaga qarab o'zi tanlanadi, sahnani qurish va shaderlar bo'lib-bo'lib yuklanadi (foiz ko'rinadi), uchburchaklar va rasmlar xotirasi taxminan ikki barobar kamaydi. Foydalanuvchi noutbukida (Intel UHD) tayyor bo'lish 77 soniyadan 17-28 soniyaga tushdi, tezlik taxminan 30 kadr. Haqiqiy telefonda hali sinalmagan.
+13. Amir Temur haykali foydalanuvchi yuborgan rasmga qarab qayta qurildi: bronza gavda, ochiq yoqali kiyim, kamar, rido, tishli toj, soqol; "AMIR TEMUR" yozuvli to'q qizil granit poydevor, qiyalab ko'tarilgan yo'nilmagan tosh, 12 pog'onali keng zinapoya. O'lchamlar rasmdagi nisbatdan taxmin qilingan, yuz esa umumiy odam modeli asosida. Shakl manbasi `asbob/haykal.py` (numpy, scipy, scikit-image, fast-simplification kerak), natijasi `assets/haykal.js`.
 
 ## Qolgan ishlar
 - [ ] Haqiqiy telefonda sinash (faqat telefon o'lchamidagi ekranda sinalgan).
