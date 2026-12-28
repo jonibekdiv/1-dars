@@ -7,7 +7,7 @@ const VNAME = ["Bog'bon ko'chasi", "Hunarmandlar ko'chasi", "Ipak yo'li ko'chasi
 const HNAME = ["Oqsaroy ko'chasi", "Chorsu ko'chasi", "Mustaqillik ko'chasi", "Navro'z ko'chasi", "Ko'k Gumbaz ko'chasi", "Kitob yo'li"];
 const PLACES = []; /* xaritadagi mashhur joylar */
 const addPlace = (id, name, x, z, r, info, big = true) => PLACES.push({ id, name, x, z, r, info, big });
-for (const k of ['brick', 'banna', 'tile', 'lattice', 'pave', 'road']) { MAT[k].bumpMap = MAT[k].map; MAT[k].bumpScale = k === 'road' ? .6 : 1.2; }
+for (const k of ['banna', 'tile', 'lattice']) { MAT[k].bumpMap = MAT[k].map; MAT[k].bumpScale = 1.2; }
 
 const BR = 0xf0dcc0, BLUE = 0x1f3f93, TEAL = 0x0f8f86, GREEN = 0x0c7a52, SAND = 0xe2cdaa;
 
@@ -21,7 +21,7 @@ function roads() {
     const h = HW(i); B.road.quad(x - h, Z[0] - HZ, x + h, Z[5] + HZ, y, A, .12);
     for (let j = 0; j < 5; j++) {
       const a = Z[j] + HZ + 5, b = Z[j + 1] - HZ - 5;
-      for (let z = a; z < b - 3; z += 9) { if (i === 2) for (const o of [-5.5, 5.5]) B.mark.quad(x + o - .08, z, x + o + .08, z + 4, m, W); else B.mark.quad(x - .08, z, x + .08, z + 4, m, W); }
+      for (let z = a; z < b - 3; z += 9) { if (i === 2) for (const o of [-7.3, 7.3]) B.mark.quad(x + o - .08, z, x + o + .08, z + 4, m, W); else B.mark.quad(x - .08, z, x + .08, z + 4, m, W); }
       if (i === 2) for (const o of [-.22, .22]) B.mark.quad(x + o - .08, a, x + o + .08, b, m, W);
       for (const s of [-1, 1]) B.mark.quad(x + s * (h - .45) - .07, a, x + s * (h - .45) + .07, b, m, W);
       for (let q = -h + 1; q < h - .5; q += 1.2) for (const zz of [a - 4, b + 1]) B.mark.quad(x + q, zz, x + q + .6, zz + 3, m, W);
@@ -197,6 +197,12 @@ function supermarket() {
     const s = signMesh('SUPERMARKET', 20, 2, null, '#ffffff'); s.position.set(0, 8.2, 18.4).applyMatrix4(BASE); s.rotation.y = -Math.PI / 2; scene.add(s);
   });
 }
+function avtosalon() {
+  addPlace('salon', 'Avtosalon', 55, 210, 24, "Shahrisabzdan jahongacha: Gentra'dan sportkargacha.", false); B.road.quad(34, 200, 78, 216, .045, 0x808084, .12);
+  B.plain.box(56, 0, 222, 44, .35, 11, 0x2a2d32).box(56, 5.4, 221.5, 46, 1.5, 13, 0x15181d).box(56, .3, 227, 44, 5.2, .4, 0xeceae4).box(34.3, .3, 222, .4, 5.2, 11, 0xeceae4).box(77.7, .3, 222, .4, 5.2, 11, 0xeceae4).box(56, 5.3, 221.4, 45, .12, 12, 0xffffff); for (let i = 0; i < 12; i++) B.plain.box(34.5 + i * 3.91, .3, 216.6, .12, 5.1, .16, 0x2f3338);
+  B.glass.box(56, .3, 216.7, 43, 5.1, .06, 0x32414c); for (let i = 0; i < 6; i++) B.glow.box(39 + i * 6.8, 5.2, 219.5, 4.6, .06, .5, 0xfff4e0); B.glow.box(56, 5.42, 214.98, 46, .08, .06, 0xfff4e0); col(56, 222, 44, 11, 7);
+  const m = signMesh('AVTOSALON', 15, 1.3, null, '#ffffff'); m.position.set(56, 6.15, 214.94); m.rotation.y = Math.PI; scene.add(m);
+}
 function bozor() {
   addPlace('bozor', 'Dehqon bozori', -236, 0, 46, "Meva-sabzavot, non, ziravor va mashhur Shahrisabz do'ppilari.");
   B.pave.quad(-304, -62, -170, 62, .04, 0xcfc0a4, .2);
@@ -232,7 +238,7 @@ function house(w, d, detail = true) {
   const c = pick(WALLC), rc = pick(ROOFC), h = rnd() < .25 ? 6.4 : 3.5;
   B.plain.box(0, 0, 0, w, h, d, c).roof(0, h, 0, w, d, 2 + w * .06, rc); if (!detail) return;
   B.plain.box(0, 0, 0, w + .12, .5, d + .12, 0x8d8272); col(0, 0, w, d, h + 1);
-  for (let y = 1; y < h - 1; y += 3) for (const s of [-1, 1]) { const n = Math.floor(w / 3); for (let i = 0; i < n; i++) { const x = (i + .5) * w / n - w / 2; if (s > 0 && y < 2 && i === (n >> 1)) { B.plain.box(x, 0, d / 2, 1.1, 2.2, .14, 0x5b3a1e); continue; } B.plain.box(x, y - .06, s * d / 2, 1.42, 1.56, .12, 0xf3efe6); (rnd() < .5 ? B.glow : B.plain).box(x, y, s * (d / 2 + .02), 1.2, 1.4, .13, 0x2b3a47); } }
+  for (let y = 1; y < h - 1; y += 3) for (const s of [-1, 1]) { const n = Math.floor(w / 3); for (let i = 0; i < n; i++) { const x = (i + .5) * w / n - w / 2; if (s > 0 && y < 2 && i === (n >> 1)) { B.plain.box(x, 0, d / 2, 1.1, 2.2, .14, 0x5b3a1e); continue; } B.plain.box(x, y - .06, s * d / 2, 1.42, 1.56, .12, 0xf3efe6); (rnd() < .5 ? B.lit : B.glass).box(x, y, s * (d / 2 + .02), 1.2, 1.4, .13, 0x1d262e); B.plain.box(x, y, s * (d / 2 + .06), .07, 1.4, .1, 0xf3efe6).box(x, y - .14, s * (d / 2 + .1), 1.6, .07, .24, 0xe4dfd4); } }
 }
 function hovli(W, D) { /* devorli hovli, darvoza ko'chaga (+z) */
   const c = pick(WALLC), H = 2.3, g = rr(-W * .2, W * .2), a = W / 2 + g - 2, b = W / 2 - g - 2;
@@ -243,7 +249,7 @@ function hovli(W, D) { /* devorli hovli, darvoza ko'chaga (+z) */
   const p = new THREE.Vector3(W * .3, 0, D * .32).applyMatrix4(BASE); trees.push([p.x, p.z, rr(.55, .85)]);
 }
 function flat(W, D, fl) {
-  const h = fl * 3.2 + .6, c = pick([0xf3e6cf, 0xe8cfa6, 0xe9dfd4, 0xd9c2a0, 0xf0e2c0]);
+  const h = fl * 3.2 + .6, c = pick([0xf0d49a, 0xe9c27c, 0xf3e0b4, 0xe2cba6, 0xf0d9a4]);
   B.win.wall(0, .6, 0, W, fl * 3.2, D, c, 12.8, 12.8); B.plain.box(0, 0, 0, W + .3, .6, D + .3, 0x7f7466).box(0, h, 0, W + .8, .5, D + .8, 0xf1eadc).roof(0, h + .5, 0, W, D, 2.2, pick(ROOFC)); col(0, 0, W, D, h);
   for (let i = 0; i < Math.floor(W / 13); i++) { const x = -W / 2 + 7 + i * 13; B.plain.box(x, 0, D / 2 + .5, 2.6, 2.6, 1, 0xcbb692).box(x, 2.6, D / 2 + .9, 3.2, .2, 2, 0x8c3329).box(x, .1, D / 2 + 1.02, 1.3, 2.2, .06, 0x4b3325); if (fl > 2) for (let f = 1; f < fl; f++) B.plain.box(x + 5, .4 + f * 3.2, D / 2 + .5, 3, 1.1, 1, pick([0xe9e2d2, 0xbfd0d6])); }
 }
@@ -264,7 +270,7 @@ function residential() {
   /* O'yinchi uyi */
   addPlace('uy', 'Sizning uyingiz', 194, 20, 18, "Dam olish va o'yinni saqlash.", false);
   B.pave.quad(167, 10, 200, 44, .05, 0xcfc3ae, .25);
-  place(208, 20, -Math.PI / 2, () => { B.plain.box(0, 0, 0, 24, 6.6, 14, 0xefe3cc).roof(0, 6.6, 0, 24, 14, 3.4, 0x8c3329).box(0, 0, 0, 24.2, .7, 14.2, 0x8d8272).box(0, 3.4, 8.4, 12, .25, 3.4, 0x7a4c22); for (let i = 0; i < 5; i++) B.plain.cyl(-5.6 + i * 2.8, 0, 9.8, .1, .16, 3.4, 0x70451f, 8); B.plain.box(0, 0, 7, 1.4, 2.4, .2, 0x5b3a1e); for (const x of [-9, -5, 5, 9]) for (const y of [1, 4.2]) { B.plain.box(x, y - .06, 7, 1.7, 1.7, .12, 0xf3efe6); B.glow.box(x, y, 7.03, 1.5, 1.55, .13, 0x2b3a47); } col(0, 0, 24, 14, 8); });
+  place(208, 20, -Math.PI / 2, () => { B.plain.box(0, 0, 0, 24, 6.6, 14, 0xefe3cc).roof(0, 6.6, 0, 24, 14, 3.4, 0x8c3329).box(0, 0, 0, 24.2, .7, 14.2, 0x8d8272).box(0, 3.4, 8.4, 12, .25, 3.4, 0x7a4c22); for (let i = 0; i < 5; i++) B.plain.cyl(-5.6 + i * 2.8, 0, 9.8, .1, .16, 3.4, 0x70451f, 8); B.plain.box(0, 0, 7, 1.4, 2.4, .2, 0x5b3a1e); for (const x of [-9, -5, 5, 9]) for (const y of [1, 4.2]) { B.plain.box(x, y - .06, 7, 1.7, 1.7, .12, 0xf3efe6); B.lit.box(x, y, 7.03, 1.5, 1.55, .13, 0x1d262e); } col(0, 0, 24, 14, 8); });
   for (const [a, b] of [[186, 2], [190, 56], [180, 66]]) trees.push([a, b, rr(.9, 1.2)]);
   /* shahar chetidagi uylar — uzoq manzara uchun */
   for (let k = 0; k < 430; k++) { const a = rnd() * TAU, r = 470 + rnd() * rnd() * 620, x = Math.cos(a) * r * .9, z = Math.sin(a) * r * 1.1; if (Math.abs(x) < 352 && Math.abs(z) < 432) continue; if (Math.abs(x - 392) < 18) continue; place(x, z, pick([0, Math.PI / 2]), () => house(rr(9, 16), rr(8, 11), false)); if (k % 2) trees.push([x + rr(9, 16), z + rr(-9, 9), rr(.8, 1.4), rnd() < .5 ? 1 : 0]); }
@@ -272,35 +278,43 @@ function residential() {
 
 /* ---------- Daraxtlar (instanced) ---------- */
 function buildTrees() {
-  const crown = (n, rx, ry, cy, s) => { const g = new Batch(), o = new THREE.Vector3(); BASE = new THREE.Matrix4();
-    for (let i = 0; i < n; i++) { const u = rr(-1, 1), a = rnd() * TAU, r = Math.cbrt(rr(.25, 1)), q = Math.sqrt(1 - u * u); o.set(Math.cos(a) * q * rx * r, cy + u * ry * r, Math.sin(a) * q * rx * r); const p = new THREE.PlaneGeometry(s, s); p.rotateX(rnd() * TAU); p.rotateY(rnd() * TAU); g.add(p, o.x, o.y, o.z); const N = o.clone().sub(new THREE.Vector3(0, cy - ry * .4, 0)).normalize(); for (let k = 0; k < 4; k++) { const b = g.n.length - 12 + k * 3; g.n[b] = N.x; g.n[b + 1] = N.y; g.n[b + 2] = N.z; } }
-    const G = g.geo(); G.deleteAttribute('color'); return G; };
-  const kinds = [{ g: crown(MOBILE ? 44 : 74, 2.9, 2.5, 6.2, 2.3), t: 5 }, { g: crown(MOBILE ? 36 : 56, 1.05, 5, 7.6, 1.6), t: 4 }], tb = new Batch();
-  tb.cyl(0, 0, 0, .27, .33, 1.5, 0xe9e6dc, 9).cyl(0, 1.5, 0, .2, .27, 3.4, 0x6b5138, 9); for (let i = 0; i < 4; i++) { const g = new THREE.CylinderGeometry(.06, .13, 2.6, 6); g.translate(0, 1.2, 0); g.rotateZ(.7); g.rotateY(i * 1.6); tb.add(g, 0, 4, 0, 0x6b5138); }
-  const D = new THREE.Object3D(), trunk = new THREE.InstancedMesh(tb.geo(), MAT.plain, trees.length), C = new THREE.Color();
-  kinds.forEach((k, kk) => { const L = trees.filter(t => (t[3] || 0) === kk), m = new THREE.InstancedMesh(k.g, MAT.leaf, L.length); L.forEach((t, i) => { D.position.set(t[0], 0, t[1]); D.rotation.y = rnd() * TAU; D.scale.setScalar(t[2]); D.updateMatrix(); m.setMatrixAt(i, D.matrix); m.setColorAt(i, C.setHSL(rr(.18, .3), rr(.25, .55), rr(.55, .85))); }); m.castShadow = m.receiveShadow = true; scene.add(m); });
-  trees.forEach((t, i) => { D.position.set(t[0], 0, t[1]); D.rotation.y = i; D.scale.setScalar(t[2]); D.updateMatrix(); trunk.setMatrixAt(i, D.matrix); if (Math.abs(t[0]) < 400 && Math.abs(t[1]) < 480) col(t[0], t[1], .7, .7, 5); });
-  trunk.castShadow = true; scene.add(trunk);
+  BASE = new THREE.Matrix4(); const card = (g, w, h, x, y, z, ry, tilt) => { const p = new THREE.PlaneGeometry(w, h); p.translate(0, h / 2, 0); p.rotateX(tilt); p.rotateY(ry); g.add(p, x, y, z); };
+  /* yalang'och chinor: tana, shoxlar va qorli novdalar */
+  const tw = new Batch(), tb = new Batch(), up = new THREE.Vector3(0, 1, 0), limb = (a, b, r0, r1) => { const g = new THREE.CylinderGeometry(r1, r0, a.distanceTo(b), 7, 1, true); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize())); const m = a.clone().add(b).multiplyScalar(.5); tb.add(g, m.x, m.y, m.z, 0x54473c, 0, 1, 1); };
+  tb.cyl(0, 0, 0, .25, .33, 1.4, 0xd9d8d2, 10).cyl(0, 1.4, 0, .19, .25, 2.4, 0x5b4d41, 10);
+  const grow = (a, d, l, r, n) => { const b = a.clone().addScaledVector(d, l); limb(a, b, r, r * .66); if (!n) { for (let i = 0; i < (MOBILE ? 1 : 2); i++) card(tw, 2.7, 2.7, b.x, b.y - .5, b.z, rnd() * TAU, rr(-.6, .6)); return; } for (let i = 0; i < 3; i++) { const q = i / 3 * TAU + rnd(), e = d.clone().add(new THREE.Vector3(Math.cos(q), rr(.1, .5), Math.sin(q)).multiplyScalar(rr(.55, .85))).normalize(); grow(b, e, l * rr(.62, .8), r * .62, n - 1); } };
+  for (let i = 0; i < 3; i++) { const q = i / 3 * TAU + .4; grow(new THREE.Vector3(0, 3.7, 0), new THREE.Vector3(Math.cos(q) * .55, 1, Math.sin(q) * .55).normalize(), 1.7, .15, 2); } card(tw, 3.4, 3.4, 0, 5, 0, 0, 0); card(tw, 3.4, 3.4, 0, 5, 0, 1.57, 0);
+  /* archa: qatlam-qatlam shoxlar */
+  const fr = new Batch(), ft = new Batch(); ft.cyl(0, 0, 0, .1, .2, 5, 0x4a3b30, 8); for (let k = 0; k < 9; k++) { const y = 1 + k * .92, R = 2.5 * (1 - k / 9.8), n = MOBILE ? 6 : 9; for (let i = 0; i < n; i++) { const p = new THREE.PlaneGeometry(R * .95, R * 1.15, 1, 2), P = p.attributes.position; p.translate(0, -R * .55, 0); for (let v = 0; v < P.count; v++) { const q = -P.getY(v) / (R * 1.15); P.setZ(v, q * R * .96); P.setY(v, -q * q * R * .42); } p.computeVertexNormals(); p.rotateY(i / n * TAU + k * .7); fr.add(p, 0, y + .5, 0); } }
+  const nrm = (g, y0) => { const G = g.geo(), P = G.attributes.position, N = G.attributes.normal; for (let i = 0; i < P.count; i++) { _v.set(P.getX(i), (P.getY(i) - y0) * .7 + 1.2, P.getZ(i)).normalize(); N.setXYZ(i, _v.x, _v.y, _v.z); } G.deleteAttribute('color'); return G; };
+  const D = new THREE.Object3D(), mk = (g, m, L, sh) => { const q = new THREE.InstancedMesh(g, m, L.length); L.forEach((t, i) => { D.position.set(t[0], 0, t[1]); D.rotation.y = t[0] * 7 + t[1]; D.scale.setScalar(t[2]); D.updateMatrix(); q.setMatrixAt(i, D.matrix); }); q.castShadow = sh; q.receiveShadow = true; scene.add(q); return q; };
+  const gT = tb.geo(), gW = nrm(tw, 5), gF = nrm(fr, 4), gS = ft.geo(); /* hududlarga bo'lingan: ko'rinmaydiganlari chizilmaydi */
+  const cells = new Map(); for (const t of trees) { const far = Math.abs(t[0]) > 345 || Math.abs(t[1]) > 425, k = (far ? 'f' + Math.floor(t[0] / 500) + Math.floor(t[1] / 500) : Math.floor((t[0] + 320) / 160) + ',' + Math.floor((t[1] + 400) / 160)) + (t[3] || 0); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); if (!far) col(t[0], t[1], .7, .7, 5); }
+  for (const [k, L] of cells) { const c = k.endsWith('1'), s = k[0] !== 'f'; mk(c ? gS : gT, MAT.plain, L, s); mk(c ? gF : gW, c ? MAT.fir : MAT.leaf, L, s); }
 }
-let lampPools;
+let lampPools, halo, lampPos; const _glareT = canvasTex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.1, 'rgba(255,255,255,.5)'); q.addColorStop(.35, 'rgba(255,255,255,.12)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }, false);
+/* eng yaqin chiroqlar haqiqiy nur beradi */
+const _lo = [];
+function litLamps(x, z) { _lo.length = 0; for (let i = 0; i < lampPos.length; i += 3) { const d = hyp(lampPos[i] - x, lampPos[i + 2] - z); if (d < 95) _lo.push([d, i]); } _lo.sort((a, b) => a[0] - b[0]); const far = _lo[NL]?.[0] ?? 95; lit.uL.value.forEach((v, k) => { const o = _lo[k]; if (!o || nightK < .05) return v.set(0, -99, 0, 0); v.set(lampPos[o[1]], 7, lampPos[o[1] + 2], nightK * 190 * clamp((far - o[0]) / 9, 0, 1)); }); }
 function buildLamps() {
   const b = new Batch(), gl = new Batch(); b.cyl(0, 0, 0, .07, .13, 7.5, 0x4a5357, 8).box(0, 7.4, 1.1, .1, .1, 2.4, 0x4a5357).box(0, 7.3, 2.3, .34, .14, .9, 0x4a5357); gl.box(0, 7.24, 2.3, .28, .06, .8, 0xffe2a8);
   const m = new THREE.InstancedMesh(b.geo(), MAT.plain, lamps.length), h = new THREE.InstancedMesh(gl.geo(), MAT.glow, lamps.length), D = new THREE.Object3D();
   const pt = canvasTex(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,205,130,.75)'); q.addColorStop(.4, 'rgba(255,190,110,.3)'); q.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }, false);
   const pg = new THREE.PlaneGeometry(22, 22); pg.rotateX(-Math.PI / 2); pg.translate(0, .13, 3); lampPools = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ map: pt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }), lamps.length);
   lamps.forEach((l, i) => { D.position.set(l[0], 0, l[1]); D.rotation.y = Math.atan2(l[2], l[3]); D.updateMatrix(); for (const q of [m, h, lampPools]) q.setMatrixAt(i, D.matrix); col(l[0], l[1], .3, .3, 7); }); m.castShadow = true; scene.add(m, h, lampPools);
+  const hp = new Float32Array(lamps.length * 3); lamps.forEach((l, i) => { const a = Math.hypot(l[2], l[3]); hp.set([l[0] + l[2] / a * 2.3, 7.2, l[1] + l[3] / a * 2.3], i * 3); }); lampPos = hp; const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); halo = new THREE.Points(hg, new THREE.PointsMaterial({ map: _glareT, color: 0xffc27a, size: 5.5, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); halo.frustumCulled = false; scene.add(halo);
 }
 
 /* ---------- Tog'lar, yer, osmon ---------- */
 const mountMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
 function buildLand() {
-  const gt = TEX.grass; gt.repeat.set(110, 110); const g = new THREE.PlaneGeometry(4400, 4400, 88, 88); g.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: gt, roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 6 })); m.position.y = -.05; m.receiveShadow = true; scene.add(m);
-  B.dome.quad(383, -2000, 401, 2000, .06, 0x2b7f97); for (const x of [381.5, 402.5]) B.plain.box(x, 0, 0, 3, .5, 1100, 0xb8a98c);
+  const g = new THREE.PlaneGeometry(4400, 4400, 8, 8); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, winter(new THREE.MeshStandardMaterial({ roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 6 }), 'ground')); m.position.y = -.05; m.receiveShadow = true; scene.add(m);
+  B.dome.quad(383, -2000, 401, 2000, .06, 0x3f5f6c); for (const x of [381.5, 402.5]) B.plain.box(x, 0, 0, 3, .5, 1100, 0xb8a98c);
   const n = 260, rows = 9, P = [], C = [], I = [], c = new THREE.Color(), nz = (a, s) => Math.sin(a * 3 + s) * .5 + Math.sin(a * 7 + s * 2.1) * .28 + Math.sin(a * 17 + s * 3.7) * .16 + Math.sin(a * 41 + s * 1.3) * .08 + Math.sin(a * 83 + s) * .05;
   for (let L = 0; L < 2; L++) { const R = L ? 1750 : 2050, H = L ? 240 : 430, b0 = P.length / 3;
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= n; i++) { const a = i / n * TAU, t = j / rows, top = H * (.62 + .38 * nz(a, L * 5 + 1)) * (.75 + .25 * Math.cos(a - 1.2)), wob = Math.sin(a * 60 + j * 1.7) * 10 + Math.sin(a * 131 + j) * 7; P.push(Math.cos(a) * (R + t * 160 + wob), top * t + (j && j < rows ? wob * .6 : 0) - 6, Math.sin(a) * (R + t * 160 + wob));
-      const sh = .5 + .5 * Math.sin(a * 60 + j * 2.3 + Math.sin(a * 23) * 3); c.set(L ? 0x8f8468 : 0x9a90a0).lerp(_c.set(L ? 0x6d6a52 : 0x77708a), sh * .7); if (!L && t > .62 + .2 * sh) c.lerp(_c.set(0xffffff), .85); C.push(c.r, c.g, c.b); }
+      const sh = .5 + .5 * Math.sin(a * 60 + j * 2.3 + Math.sin(a * 23) * 3); c.set(0xc4ccd8).lerp(_c.set(0x59606e), sh * .8 * (1 - t * .5)); if (t > .5 + .2 * sh) c.lerp(_c.set(0xffffff), .85); C.push(c.r, c.g, c.b); }
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const a = b0 + j * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); mg.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); mg.setIndex(I); mountMat.side = THREE.DoubleSide;
   mountMat.onBeforeCompile = s => { s.uniforms.haze = hazeU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH=position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;uniform vec3 haze;').replace('#include <opaque_fragment>', 'outgoingLight=mix(haze,outgoingLight,smoothstep(-30.,230.,vH)*.86);\n#include <opaque_fragment>'); };
@@ -315,9 +329,9 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 20), new THREE.Sha
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
   void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.6));float s=max(dot(v,sun),0.);
-  c+=sunC*(pow(s,6.)*.22+pow(s,60.)*.5+smoothstep(.9995,.99985,s)*3.)*(1.-night);
-  if(v.y>.015){vec2 p=v.xz/(v.y+.12);float k=fbm(p*1.1+time*.004);float cl=smoothstep(.46,.8,k)*smoothstep(.015,.2,v.y);float l=fbm(p*1.1+sun.xz*.18+time*.004);vec3 cc=mix(hor*1.1+sunC*.35,mix(top,hor,.5)*.75,smoothstep(.4,.85,l));c=mix(c,cc,cl*.72);
-  vec2 g=vec2(atan(v.z,v.x)*90.,v.y*150.);float st=step(.9965,h(floor(g)))*smoothstep(.45,.0,length(fract(g)-.5));c+=st*night*(1.-cl)*1.3;}
+  c+=sunC*(pow(s,6.)*.22+pow(s,60.)*.5+smoothstep(.9995,.99985,s)*1.)*(1.-night)*.55;
+  if(v.y>.015){vec2 p=v.xz/(v.y+.12);float k=fbm(p*1.1+time*.004);float cl=smoothstep(.22,.55,k)*smoothstep(.0,.12,v.y);float l=fbm(p*1.1+sun.xz*.18+time*.004);vec3 cc=mix(hor*1.1+sunC*.35*(1.-night*.93),mix(top,hor,.5)*.75,smoothstep(.4,.85,l));c=mix(c,cc,cl*.9);
+  vec2 g=vec2(atan(v.z,v.x)*90.,v.y*150.);float st=step(.9965,h(floor(g)))*smoothstep(.45,.0,length(fract(g)-.5));c+=st*night*(1.-cl)*1.3;}c+=vec3(.06,.032,.014)*night*exp(-y*5.);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -326,21 +340,41 @@ sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
 const sunL = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0x6b6248, 1);
 sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -75; s.right = s.top = 75; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
-scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, 150, 1250);
+scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, 30, 620);
 /* soat: tepa, ufq, quyosh rangi, quyosh kuchi, atrof kuchi, tun darajasi */
-const PAL = [[0, 0x070d22, 0x1c2745, 0x8fa8e0, .8, .85, 1], [4.8, 0x0c1530, 0x2c3355, 0x8fa8e0, .8, .85, 1], [6.2, 0x4d6fa8, 0xf2b184, 0xffb070, 1.7, .9, .35], [8, 0x4a8ad0, 0xd9e0e4, 0xffe2b8, 3, 1.25, 0], [13, 0x3278c8, 0xcfe0ea, 0xfff4e0, 3.6, 1.4, 0], [16.5, 0x4a84c4, 0xe6dcc6, 0xffe0ac, 3.3, 1.25, 0], [18.3, 0x6d74a8, 0xf5b47a, 0xffa458, 2.7, 1, .12], [19.4, 0x3a3a70, 0xd98a6c, 0xff8850, 1.2, .8, .6], [20.4, 0x10183a, 0x3b3c62, 0x8fa8e0, .8, .85, .95], [24, 0x070d22, 0x1c2745, 0x8fa8e0, .8, .85, 1]];
+const PAL = [[0, 0x05080f, 0x151a26, 0x8fa8e0, .3, .32, 1], [4.8, 0x080c17, 0x1c2130, 0x8fa8e0, .3, .34, 1], [6.6, 0x46536b, 0x9c8a86, 0xffb48a, .7, .7, .5], [8.2, 0x6f7f94, 0xb4bcc6, 0xffe9d2, 1.5, 1.25, 0], [13, 0x7587a0, 0xc2cad4, 0xfff4e8, 1.9, 1.4, 0], [15.6, 0x6b7b92, 0xb9bcc4, 0xffe6cc, 1.6, 1.2, 0], [17.2, 0x434d66, 0x9a9294, 0xf0b08c, .95, .8, .35], [18.4, 0x1c2438, 0x50525f, 0xa89aa0, .45, .5, .85], [19.6, 0x070b16, 0x1b202d, 0x8fa8e0, .3, .32, 1], [24, 0x05080f, 0x151a26, 0x8fa8e0, .3, .32, 1]];
 const _a = new THREE.Color(), _b = new THREE.Color(), GLOWBASE = MAT.glow; let nightK = 0;
 function setTime(t, px, pz) {
   let i = 0; while (PAL[i + 1][0] < t) i++; const p = PAL[i], q = PAL[i + 1], k = (t - p[0]) / (q[0] - p[0]), mix = (o, n) => o.copy(_a.set(p[n])).lerp(_b.set(q[n]), k), num = n => lerp(p[n], q[n], k);
   mix(skyU.top.value, 1); mix(skyU.hor.value, 2); mix(skyU.sunC.value, 3); mix(sunL.color, 3); sunL.intensity = num(4); hemi.intensity = num(5) * .8; nightK = skyU.night.value = num(6);
   hemi.color.copy(skyU.top.value).lerp(_a.set(0xffffff), .45); hemi.groundColor.copy(skyU.hor.value).multiplyScalar(.45); scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); hazeU.value.copy(skyU.hor.value);
-  mountMat.color.copy(sunL.color).multiplyScalar(.12 + .3 * sunL.intensity).lerp(_a.set(0x26304f), nightK * .75);
+  mountMat.color.copy(sunL.color).multiplyScalar(.12 + .3 * sunL.intensity).lerp(_a.set(0x0a0e18), nightK * .85);
   const a = (t - 6) / 12.8 * Math.PI, day = t > 5.6 && t < 19.4, s = skyU.sun.value; s.set(Math.cos(a), Math.sin(a) * .85, .42).normalize(); const L = day ? _v.set(s.x, Math.max(s.y, .2), s.z).normalize() : _v.set(.45, .75, -.4).normalize();
   const T = 150 / 1024, sx = Math.round(px / T) * T, sz = Math.round(pz / T) * T; sunL.target.position.set(sx, 0, sz); sunL.position.set(sx + L.x * 200, L.y * 200, sz + L.z * 200);
-  MAT.win.emissiveIntensity = nightK * .9; MAT.glow.color.setScalar(.75 + nightK * 1.6); lampPools.material.opacity = nightK * .8; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
+  MAT.win.emissiveIntensity = nightK * 1.1; MAT.glow.color.setScalar(.55 + nightK * 2.2); MAT.lit.emissive.setRGB(1, .6, .27).multiplyScalar(nightK * .9); lampPools.material.opacity = nightK * .3; if (halo) halo.material.opacity = nightK * .85; lit.uNight.value = nightK; carU.night.value = nightK; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
 }
 
+/* Mahalla tafsilotlari: sariq gaz quvuri, simyog'och, qor uyumlari, svetofor va kameralar */
+const sig = [], CAMS = [[0, 160, 1], [0, -160, -1], [160, 0, 1], [-160, 160, -1]];
+const sigCol = (n, vert) => { const p = (now + (Math.floor(n / 6) + n % 6) % 2 * 13) % 26, q = vert ? p : (p + 13) % 26; return q < 10 ? 2 : q < 13 ? 1 : 0; }; /* 0 qizil, 1 sariq, 2 yashil */
+function details() {
+  const y = 0xd9a520; for (const i of [0, 1, 3]) for (const j of [0, 1, 3, 4]) { if ((i === 1 && j === 0) || (i === 1 && j === 1) || (i === 1 && j === 4) || (i === 1 && j === 3)) continue; const x0 = X[i] + HW(i) + 7.3, x1 = X[i + 1] - HW(i + 1) - 7.3; for (const z of [Z[j] + HZ + 7.3, Z[j + 1] - HZ - 7.3]) for (let x = x0; x < x1 - 1; x += 14) { const up = Math.round(x / 14) % 3 === 0 ? 4 : 2.7, w = Math.min(14, x1 - x), g = new THREE.CylinderGeometry(.045, .045, w, 6); g.rotateZ(Math.PI / 2); B.plain.add(g, x + w / 2, up, z, y).cyl(x, 0, z, .05, .05, 4, y, 6); } }
+  /* simyog'ochlar */
+  const L = []; for (const [i, s] of [[0, 1], [1, -1], [3, 1], [4, -1]]) { let pr = null; for (let z = -396; z < 400; z += 40) { if (Z.some(q => Math.abs(q - z) < 11)) { continue; } const x = X[i] + s * (HW(i) + 3.4); B.plain.cyl(x, 0, z, .11, .17, 8.6, 0x9b9a94, 8).box(x, 8, z, 1.7, .1, .1, 0x5b4634); for (const o of [-.75, 0, .75]) B.plain.cyl(x + o, 8.1, z, .04, .05, .16, 0xe8e8e0, 6); col(x, z, .3, .3, 8); if (pr != null) for (const o of [-.75, 0, .75]) for (let k = 0; k < 8; k++) { const f = t => [x + o, 8.25 - 2.6 * t * (1 - t), lerp(pr, z, t)]; L.push(...f(k / 8), ...f((k + 1) / 8)); } pr = z; } }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x1b1d22 })));
+  /* bordyur bo'ylab qor uyumlari */
+  const pg = new THREE.SphereGeometry(1, 14, 8, 0, TAU, 0, Math.PI / 2), PP = pg.attributes.position; for (let i = 0; i < PP.count; i++) { const k = 1 + .13 * Math.sin(PP.getX(i) * 9 + PP.getZ(i) * 5) + .08 * Math.sin(PP.getZ(i) * 17); PP.setXYZ(i, PP.getX(i) * k, PP.getY(i) * k, PP.getZ(i) * k); } pg.computeVertexNormals();
+  const M = [], D = new THREE.Object3D(); for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const x0 = X[i] + HW(i), x1 = X[i + 1] - HW(i + 1), z0 = Z[j] + HZ, z1 = Z[j + 1] - HZ, put = (x, z, r) => { if (inGap(x, z) || rnd() < .3) return; D.position.set(x, -.03, z); D.rotation.y = r + rr(-.12, .12); D.scale.set(rr(.45, .8), rr(.22, .55), rr(1.7, 3.6)); D.updateMatrix(); M.push(D.matrix.clone()); }; for (let z = z0 + 9; z < z1 - 8; z += 4.6) { put(x0 + 1, z, 0); put(x1 - 1, z, 0); } for (let x = x0 + 9; x < x1 - 8; x += 4.6) { put(x, z0 + 1, Math.PI / 2); put(x, z1 - 1, Math.PI / 2); } }
+  const im = new THREE.InstancedMesh(pg, winter(new THREE.MeshStandardMaterial({ roughness: 1 }), 'pile'), M.length); M.forEach((m, i) => im.setMatrixAt(i, m)); im.receiveShadow = true; scene.add(im);
+  /* svetoforlar */
+  const LB = [0, 1, 2, 3].map(() => [new Batch(), new Batch(), new Batch()]); for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) for (const [dx, dz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const hx = HW(i), px = X[i] - dx * (hx + 1) - dz * (hx + 1.1), pz = Z[j] - dz * (HZ + 1) + dx * (HZ + 1.1); if (dx && ((dx > 0 && !i) || (dx < 0 && i === 4))) continue; if (dz && ((dz > 0 && !j) || (dz < 0 && j === 5))) continue; const vert = dz !== 0, g = LB[((i + j) % 2) * 2 + (vert ? 0 : 1)];
+    place(px, pz, Math.atan2(-dx, -dz), () => { B.plain.cyl(0, 0, 0, .06, .08, 3.9, 0x3a3f44, 8).box(0, 2.75, .08, .34, 1.02, .26, 0x17191c).box(0, 5.2, 0, .1, .1, .1, 0x3a3f44); B.plain.cyl(0, 3.8, 0, .05, .06, 1.9, 0x3a3f44, 8).box(-1.6, 5.5, 0, 3.3, .09, .09, 0x3a3f44).box(-3.1, 4.75, .08, .36, 1.06, .26, 0x17191c); for (const [x, y] of [[0, 2.75], [-3.1, 4.77]]) for (let k = 0; k < 3; k++) { const c = new THREE.CircleGeometry(.115, 16); g[k].add(c, x, y + .84 - k * .32, .225, [0xff2a1c, 0xffb020, 0x2bff7a][k]); } col(0, 0, .3, .3, 6); }); }
+  LB.forEach((g, q) => { sig[q] = g.map(b => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), o = new THREE.Mesh(b.geo(), m); scene.add(o); return m; }); });
+  /* tezlik kameralari */
+  for (const [x, z, d] of CAMS) { const w = (x ? 7 : 11) + 1.4; for (const s of [-1, 1]) { B.plain.cyl(x + s * w, 0, z, .13, .17, 6.4, 0x8c939a, 10); col(x + s * w, z, .4, .4, 7); } B.plain.box(x, 6.3, z, w * 2, .22, .22, 0x8c939a); for (const q of x ? [-3.6, 3.6] : [-8, -3.6, 3.6, 8]) B.plain.box(x + q, 5.85, z, .3, .34, .62, 0xe9ebee).box(x + q, 5.93, z - .33 * Math.sign(q), .2, .2, .04, 0x111111); const s = signMesh('60', 1.1, 1.1, '#ffffff', '#111'); s.position.set(x + w - 1.2, 5.4, z + .14); scene.add(s); const r = new THREE.Mesh(new THREE.RingGeometry(.44, .58, 30), new THREE.MeshBasicMaterial({ color: 0xc81e2c, side: THREE.DoubleSide })); r.position.set(x + w - 1.2, 5.4, z + .15); scene.add(r); const e = s.clone(), f = r.clone(); e.rotation.y = f.rotation.y = Math.PI; e.position.set(x - w + 1.2, 5.4, z - .14); f.position.set(x - w + 1.2, 5.4, z - .15); scene.add(e, f); }
+}
+function sigTick() { sig.forEach((g, q) => { const n = q >> 1, c = sigCol(n, q % 2 === 0); g.forEach((m, k) => m.color.setScalar(k === c ? 2.6 : .07)); }); }
 function buildWorld() {
-  roads(); oqsaroy(); jomeMasjid(); kokGumbaz(); dorusSaodat(); chorsu(); choyxona(); zapravka(); supermarket(); bozor(); park(); residential(); buildLand(); buildTrees(); buildLamps();
-  for (const k in B) { const m = new THREE.Mesh(B[k].geo(), MAT[k]); m.receiveShadow = true; m.castShadow = !['road', 'mark', 'pave', 'glow'].includes(k); scene.add(m); B[k] = null; }
+  roads(); details(); oqsaroy(); jomeMasjid(); kokGumbaz(); dorusSaodat(); chorsu(); choyxona(); zapravka(); supermarket(); avtosalon(); bozor(); park(); residential(); buildLand(); buildTrees(); buildLamps();
+  for (const k in B) { const m = new THREE.Mesh(B[k].geo(), MAT[k]); m.receiveShadow = true; m.castShadow = !['road', 'mark', 'pave', 'glow', 'lit', 'glass'].includes(k); scene.add(m); B[k] = null; }
 }

@@ -1,20 +1,24 @@
-# Shahrisabz: ochiq shahar
+# Shahrisabz Taxi
 
-Brauzerda ishlaydigan 3D ochiq shahar o'yini. `index.html` ni oching, boshqa hech narsa o'rnatish kerak emas.
+Qor yog'ayotgan Shahrisabzda taksi haydash haqidagi 3D brauzer o'yini. `index.html` ni oching, hech narsa o'rnatish kerak emas.
 
-## Mashhur joylar
-Oqsaroy, Amir Temur haykali, Ko'k Gumbaz, Gumbazi Sayidon, Dorus-Saodat (Jahongir maqbarasi), Chorsu, Ko'ba karvonsaroyi, Markaziy jome masjidi, dehqon bozori, choyxona, charxpalakli bog'.
-Binolar taxminiy modellar, shahar xaritasi o'yin uchun soddalashtirilgan.
+## O'yin
+- **Buyurtmalar:** Start, Comfort, Biznes va VIP. Yo'lovchi kutadi, mashinaga chiqadi, yo'lda gaplashadi, manzilda tushadi. Baho va choychaqa haydashingizga bog'liq.
+- **Mashhur mehmonlar:** 7 ta o'ylab topilgan qahramon (kino yulduzlari, strimer, blogerlar, sportchi). Ularni tashish yoki ko'chada selfi olish mumkin.
+- **Mashinalar:** 17 xil. Avtosalonda taksi uchun 12 tasini sotib olsa bo'ladi.
+- **Qoidalar:** svetofor, tezlik kameralari (60 km/soat), YPX bayonnomasi, 12 ball tizimi.
+- **Joylar:** Oqsaroy, Amir Temur haykali, Ko'k Gumbaz, Dorus-Saodat, Chorsu, jome masjidi, bozor, bog'. Binolar taxminiy modellar, xarita soddalashtirilgan.
 
 ## Boshqaruv
-WASD — yurish/haydash, sichqoncha — qarash, F — mashina, E — amal, Shift — yugurish, Probel — sakrash/qo'l tormozi, H — signal, R — radio, M — xarita, P — pauza. Telefonda ekrandagi tugmalar chiqadi.
+WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani qabul qilish, N: rad etish, C: salon kamerasi, Shift: yugurish, Probel: sakrash va qo'l tormozi, H: signal, R: radio, M: xarita, P: pauza. Telefonda ekrandagi tugmalar chiqadi.
 
 ## Fayllar
-- `js/util.js` — geometriya va teksturalar
-- `js/world.js` — shahar, yodgorliklar, osmon, kun va tun
-- `js/actors.js` — mashinalar va odamlar
-- `js/audio.js` — ovozlar
-- `js/game.js` — fizika, trafik, vazifalar (`MISSIONS`), do'konlar (`POI`), interfeys
-- `lib/three.min.js` — three.js r160 (MIT)
+- `js/util.js`, `js/materials.js`: geometriya, teksturalar, materiallar
+- `js/gfx.js`: chiroqlar nuri, qor, ho'l yo'l aksi, kino effektlari
+- `js/cars.js`: mashinalar (`CARS` ga yangi model qo'shiladi)
+- `js/people.js`: odamlar va harakatlar
+- `js/world.js`: shahar, osmon, kun va tun
+- `js/game.js`: fizika, trafik, taksi (`FARE`, `VIP`), vazifalar (`MISSIONS`), do'konlar (`POI`)
+- `assets/`: tayyor tekstura va odam ma'lumotlari
 
-Yangi bino: `world.js` da funksiya yozing, `addPlace(...)` bilan xaritaga qo'shing va `buildWorld()` da chaqiring.
+Litsenziyalar: `LICENSES.md`.
