@@ -58,7 +58,7 @@ function navroz() {
     for (let i = 0; i < 90; i++) { const a = rnd() * TAU, d = rr(41, 53), X = Math.cos(a) * d, Z = Math.sin(a) * d; if (hyp(X - 42, Z + 32) < 12 || hyp(X - 39, Z - 8) < 11 || hyp(X + 39, Z + 8) < 13 || hyp(Math.abs(X) - 26.5, Math.abs(Z) - 33.5) < 8 || Math.abs(X) < 14 && (Z < 0 || Math.abs(X) < 8)) continue; trees.push([...at0(X, Z), rr(.8, 1.5), rnd() < .4 ? 1 : 0]); }
     for (let z = 56; z < 100; z += 7) for (const s of [-1, 1]) if (s * 1 && z !== 0) trees.push([...at0(s * 9.5, z), rr(.7, 1), 1]);
   });
-  buildCarousel(); flagRing(); aloqa();
+  buildCarousel(); kolQur(); flagRing(); aloqa();
 }
 function buildCarousel() {
   const b = new Batch(), gl = new Batch(), keep = BASE; BASE = new THREE.Matrix4(); b.cyl(0, 0, 0, 5.8, 5.9, .3, 0xb3222f, 48).cyl(0, .3, 0, .9, 1.1, 4, 0xf6f1e6, 24);

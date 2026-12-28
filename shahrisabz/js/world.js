@@ -324,7 +324,7 @@ function mahallaMasjid(x, z) { const T = lotNear(x, z, 24, 26, 0, 3); if (!T) re
 function landmarks() {
   const R = (x, z, w, d, r = 0) => fill(x, z, w, d, r);
   gaps.push([RING.x, RING.z, 36]); for (const s of [-1, 1]) gaps.push([...loc(NZ, s * 16, 116), 9], [...loc(NZ, s * 6, 122), 11]);
-  R(NZ.x, NZ.z, 106, 110); R(568, NZ.z, 66, 30); R(495, -312, 78, 112); R(44, 0, 96, 92); R(26, 205, 78, 78); R(-140, 1214, 70, 98, .24); R(60, 1176, 74, 80, .25); R(-281, 1238, 48, 50); R(-182, 765, 32, 32); R(-166, 619, 26, 26); R(-248, 342, 24, 40); R(300, -66, 130, 130); R(-1646, 2813, 18, 18);
+  kolZones(); R(NZ.x, NZ.z, 106, 110); R(568, NZ.z, 66, 30); R(495, -312, 78, 112); R(44, 0, 96, 92); R(26, 205, 78, 78); R(-140, 1214, 70, 98, .24); R(60, 1176, 74, 80, .25); R(-281, 1238, 48, 50); R(-182, 765, 32, 32); R(-166, 619, 26, 26); R(-248, 342, 24, 40); R(300, -66, 130, 130); R(-1646, 2813, 18, 18);
   const L = (k, x, z, w, d, a = 1) => { LOT[k] = lotNear(x, z, w, d, a, 3); gaps.push([...loc(LOT[k], 0, d / 2 + 3), Math.min(w / 2, 16)]); };
   L('gaz1', 1484, 2354, 58, 50); L('gaz2', 560, -800, 58, 50, 2); L('gaz3', -1380, 560, 58, 50, 2); L('boz2', 600, -1950, 70, 76); L('boz1', -170, 1870, 70, 76, 0); LOT.boz1.k = LOT.boz2.k = .72; L('choy', -60, 1040, 68, 62, 1); L('market', -359, 1885, 60, 70); L('salon', 620, -470, 56, 38); L('rayhon', -1490, 2481, 84, 74); L('uy', 640, -230, 30, 30, 0);
 }
@@ -405,7 +405,7 @@ function blockLots() { /* bo'sh joylarni hovli, do'kon va ko'p qavatli uylar bil
   return [HV, SV, FV, G].map(q => q.reduce((s, l) => s + l.length, 0));
 }
 function greens() {
-  for (const p of MAP.water) { polyFlat(B.dome, p, .0, 0x3f5f6c); fillPoly(p, 3); }
+  for (const p of MAP.water) { if (p !== KOL.p) polyFlat(B.dome, p, .0, 0x3f5f6c); fillPoly(p, 3); }
   for (const [w, p] of MAP.riv) { lineStrip(B.dome, p, w, .0, 0x3f5f6c, 0); lineStrip(B.pave, p, w + 2.4, -.02, 0x9f9586, .2); for (let i = 0; i + 3 < p.length; i += 2) { const l = hyp(p[i + 2] - p[i], p[i + 3] - p[i + 1]); fill((p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2, w + 3, l, Math.atan2(p[i + 2] - p[i], p[i + 3] - p[i + 1]), 4); } }
   for (const [k, p] of MAP.area) { const [a, b, c, d] = box4(p); fillPoly(p, 4); if (k === 3) polyFlat(B.plain, p, .02, 0x8fa39a); if (k === 4) polyFlat(B.pave, p, .02, 0xcfc0a4, .2); const n = Math.min(260, (b - a) * (d - c) / (k === 1 ? 38 : 90)); if (k < 3) for (let i = 0; i < n; i++) { const x = rr(a, b), z = rr(c, d); if (!inPoly(p, x, z) || occ[oc(x, z)] !== 4) continue; if (k === 1 && i % 3) B.plain.box(x, 0, z, .7, rr(.8, 1.3), .14, pick([0x8b8d90, 0x5c5f63, 0xb8b2a6]), rr(-.1, .1)); else trees.push([x, z, rr(.7, 1.3), rnd() < .4 ? 1 : 0]); } }
   for (const p of MAP.parks) { const [a, b, c, d] = box4(p); fillPoly(p, 4); for (let i = 0; i < (b - a) * (d - c) / 170; i++) { const x = rr(a, b), z = rr(c, d); if (inPoly(p, x, z) && occ[oc(x, z)] === 4 && !inGap(x, z)) { trees.push([x, z, rr(.7, 1.35), rnd() < .3 ? 1 : 0]); if (i % 9 === 0) bench(x + 3, z, rr(0, TAU)); } } }
