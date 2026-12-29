@@ -390,7 +390,7 @@ setTimeout(async () => { try { await Promise.race([document.fonts.load('900 60px
       for (const [x, z] of [[cam.position.x, cam.position.z], [P.x, P.z]]) { cullChunks(x, z); while (NAV.length) { shaklYukla(6e4).forEach(m => m.frustumCulled = true); foiz(.97); await iz([...G].filter(g => g.children.some(m => m.visible && !m._iz && (m._iz = 1)))); cullChunks(x, z); } }
     } finally { F.intersectsObject = f0; F.intersectsSprite = f1; hammasi.forEach((o, i) => o.visible = eski[i]); renderer.shadowMap.autoUpdate = au; rt.dispose(); cullChunks(cam.position.x, cam.position.z); } }
   scene.updateMatrixWorld(true); await nafas(); last = performance.now(); draw(.016); foiz(1); await nafas(); await kut(.98, 1, 'Grafika tayyorlanmoqda');
-  $('load').remove(); $('btns').hidden = false; requestAnimationFrame(t => { last = t; frame(t); }); } catch (e) { console.error(e); if ($('load')) $('load').textContent = "O'yin ochilmadi. Sahifani yangilang yoki boshqa brauzerda (Chrome) oching."; } }, 60);
+  $('load').remove(); $('btns').hidden = false; setTimeout(() => { try { localStorage.removeItem('sh-ochilish'); } catch { } }, 6000); requestAnimationFrame(t => { last = t; frame(t); }); } catch (e) { console.error(e); if ($('load')) $('load').textContent = "O'yin ochilmadi. Sahifani yangilang yoki boshqa brauzerda (Chrome) oching."; } }, 60);
 boshqaruvUla();
 $('sudS').onclick = sakra; $('sudA').onclick = () => SD.q?.[SD.i]?.kut && tanla(1); $('sudH').onclick = () => SD.q?.[SD.i]?.kut && tanla(2);
 addEventListener('visibilitychange', () => { if (document.hidden) { for (const k in K) K[k] = 0; if (state === 'play') pause(); } });

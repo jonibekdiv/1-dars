@@ -22,9 +22,12 @@ for(int i=0;i<${NL};i++){ if(uL[i].w<=0.)continue; vec3 lv=(viewMatrix*vec4(uL[i
 ` + THREE.ShaderChunk.lights_fragment_end;
 THREE.MeshStandardMaterial.prototype.onBeforeCompile = LU;
 
-const photo = (n, i) => { const t = _tx(PHOTO[n][i], !i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE ? 2 : ORTA ? 4 : 8; return t; };
+const photo = (n, i) => { const t = _tx(PHOTO[n][i], !i, i || n !== 'asphalt'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE ? 2 : ORTA ? 4 : 8; return t; };
 var imgLeft = 0;
-function _tx(src, srgb) { const t = new THREE.Texture(), i = new Image(); const ok = () => { t.image = i; t.needsUpdate = true; imgLeft--; }; i.onload = () => i.decode ? i.decode().then(ok, ok) : ok(); i.onerror = () => imgLeft--; imgLeft++; i.src = src; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
+/* telefonda rasmlar birma-bir ochiladi: hammasi birdan ochilsa xotira yetmaydi */
+const NVB = [], navb = () => { if (NVB.on) (NVB.shift() || (() => { NVB.on = 0; }))(); };
+/* telefonda katta rasmlar ikki barobar kichraytiriladi, videokartaga yuborilgach asli bo'shatiladi */
+function _tx(src, srgb, kich = 1) { const t = new THREE.Texture(), i = new Image(); const ok = () => { t.image = i; if (MOBILE && (kich || TEJAM) && i.width >= 640) { const c = document.createElement('canvas'), k = TEJAM ? 2 : 1; c.width = i.width >> k; c.height = i.height >> k; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); t.image = c; i.onload = i.onerror = null; i.src = ''; t.onUpdate = () => { c.width = c.height = 1; t.onUpdate = null; }; } t.needsUpdate = true; imgLeft--; navb(); }; i.onload = () => i.decode ? i.decode().then(ok, ok) : ok(); i.onerror = () => { imgLeft--; navb(); }; imgLeft++; if (MOBILE) { NVB.push(() => i.src = src); if (!NVB.on) { NVB.on = 1; setTimeout(navb); } } else i.src = src; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
 const PH = {}; for (const k in PHOTO) PH[k] = [photo(k, 0), photo(k, 1)];
 
 /* tayyor shovqin rasmi: har piksel uchun o'nlab hisob o'rniga bitta o'qish (tez chiziladi va tez yig'iladi) */
