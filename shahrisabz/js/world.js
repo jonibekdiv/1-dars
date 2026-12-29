@@ -558,15 +558,17 @@ function buildLand() {
   const mm = new THREE.Mesh(mg, mountMat); mm.frustumCulled = false; far.add(mm);
 }
 const hazeU = { value: new THREE.Color() };
-const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color() }, night: { value: 0 }, time: { value: 0 }, tNo: { value: NOI } };
+const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color() }, night: { value: 0 }, bot: { value: 0 }, time: { value: 0 }, tNo: { value: NOI } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
   vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}', /* osmon eng oxirida, faqat ochiq qolgan joyga chiziladi */
-  fragmentShader: `varying vec3 d;uniform vec3 top,hor,sun,sunC;uniform float night,time;
+  fragmentShader: `varying vec3 d;uniform vec3 top,hor,sun,sunC;uniform float night,time,bot;
   uniform sampler2D tNo;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float fbm(vec2 p){return texture2D(tNo,p*.021+.13).r*.72+texture2D(tNo,p*.083+.4).r*.28;}
   void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.6));float s=max(dot(v,sun),0.);
-  c+=sunC*(pow(s,6.)*.22+pow(s,60.)*.5+smoothstep(.9995,.99985,s)*1.)*(1.-night)*.55;
-  if(v.y>.015){vec2 p=v.xz/(v.y+.12);float k=fbm(p*1.1+time*.004);float cl=smoothstep(.46,.68,k)*smoothstep(.0,.16,v.y);float l=fbm(p*1.1+sun.xz*.18+time*.004);vec3 cc=mix(hor*1.05+sunC*.4*(1.-night*.93),mix(top,hor,.7)*.85,smoothstep(.45,.8,l));c=mix(c,cc,cl*.85);
+  float az=max(dot(normalize(v.xz+1e-4),normalize(sun.xz)),0.);az*=az;
+  c=mix(c,vec3(.62,.20,.24),bot*.55*exp(-pow((y-.24)/.17,2.))*(.35+.65*az));c=mix(c,vec3(1.5,.52,.13),bot*exp(-y*8.5)*(.22+.72*az)); /* shafaq: ufqda olov rang, tepasida binafsha */
+  c+=bot*vec3(3.4,1.35,.38)*(pow(s,40.)*.5+smoothstep(.9988,.9996,s)*3.5);c+=sunC*(pow(s,6.)*.22+pow(s,60.)*.5+smoothstep(.9995,.99985,s)*1.)*(1.-night)*.55;
+  if(v.y>.015){vec2 p=v.xz/(v.y+.12);float k=fbm(p*1.1+time*.004);float cl=smoothstep(.46,.68,k)*smoothstep(.0,.16,v.y);float l=fbm(p*1.1+sun.xz*.18+time*.004);vec3 cc=mix(hor*1.05+sunC*.4*(1.-night*.93),mix(top,hor,.7)*.85,smoothstep(.45,.8,l));cc=mix(cc,mix(vec3(.30,.20,.30),vec3(1.75,.62,.26)*(.55+.75*az),smoothstep(.75,.42,l)),bot*smoothstep(.75,.05,y));c=mix(c,cc,cl*.85);
   vec2 g=vec2(atan(v.z,v.x)*90.,v.y*150.);float st=step(.9965,h(floor(g)))*smoothstep(.45,.0,length(fract(g)-.5));c+=st*night*(1.-cl)*1.3;}c+=vec3(.06,.032,.014)*night*exp(-y*5.);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
@@ -578,17 +580,17 @@ const SOYA = MOBILE ? 48 : 75, sunL = new THREE.DirectionalLight(0xffffff, 3), h
 sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE || ORTA ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -SOYA; s.right = s.top = SOYA; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
 scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, FOG0 * .28, FOG0);
 /* soat: tepa, ufq, quyosh rangi, quyosh kuchi, atrof kuchi, tun darajasi */
-const PAL = [[0, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [4.8, 0x1a2745, 0x3b4663, 0xa9bdf0, .85, .95, 1], [6.4, 0x4a6796, 0xd0a58c, 0xffb888, 1.15, 1.05, .45], [8, 0x3f74b8, 0xc0d6ea, 0xffe6c4, 2.1, 1.3, 0], [13, 0x3570bd, 0xbcd6ee, 0xfff3df, 2.5, 1.35, 0], [16.4, 0x3f72b2, 0xc8d6e2, 0xffe0b8, 2.1, 1.25, 0], [18, 0x4d5f92, 0xd2a08e, 0xffac7c, 1.3, 1.1, .3], [19.2, 0x2b3654, 0x6a6878, 0xb9b0c0, .85, .95, .8], [20.4, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [24, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1]];
+const PAL = [[0, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [4.8, 0x1a2745, 0x3b4663, 0xa9bdf0, .85, .95, 1], [6.4, 0x4a6796, 0xd0a58c, 0xffb888, 1.15, 1.05, .45], [8, 0x3f74b8, 0xc0d6ea, 0xffe6c4, 2.1, 1.3, 0], [13, 0x3570bd, 0xbcd6ee, 0xfff3df, 2.5, 1.35, 0], [16.4, 0x3f72b2, 0xc8d6e2, 0xffe0b8, 2.1, 1.25, 0], [17.4, 0x3d62a4, 0xe6b48c, 0xffb06a, 2.3, 1.15, .1], [18.2, 0x35508c, 0xdf946c, 0xff8c4c, 1.75, 1.05, .38], [18.8, 0x2a3c6c, 0xa06a68, 0xff8a5c, .8, 1., .7], [19.4, 0x1c2a4c, 0x4c4c66, 0xa9b0d8, .8, .95, .95], [20.4, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1], [24, 0x14203c, 0x35415e, 0xa9bdf0, .85, .95, 1]];
 const _a = new THREE.Color(), _b = new THREE.Color(), GLOWBASE = MAT.glow; let nightK = 0;
 function setTime(t, px, pz) {
   land.position.set(Math.round(px / 50) * 50, 0, Math.round(pz / 50) * 50); far.position.set(px * .85 + 38, 0, pz * .85 + 100); sky.position.set(px, 0, pz);
   let i = 0; while (PAL[i + 1][0] < t) i++; const p = PAL[i], q = PAL[i + 1], k = (t - p[0]) / (q[0] - p[0]), mix = (o, n) => o.copy(_a.set(p[n])).lerp(_b.set(q[n]), k), num = n => lerp(p[n], q[n], k);
-  mix(skyU.top.value, 1); mix(skyU.hor.value, 2); mix(skyU.sunC.value, 3); mix(sunL.color, 3); nightK = skyU.night.value = num(6); { const kun = 1 - nightK; sunL.intensity = num(4) * (1 + .55 * kun); hemi.intensity = num(5) * (.8 - .02 * kun); } /* kunduzi soya aniq ko'rinsin */
+  mix(skyU.top.value, 1); mix(skyU.hor.value, 2); mix(skyU.sunC.value, 3); mix(sunL.color, 3); nightK = skyU.night.value = num(6); { const b = (a, z) => clamp(1 - Math.abs(t - a) / z, 0, 1); skyU.bot.value = Math.min(1, 1.5 * b(18, 1.35) + b(6.3, .9)); } { const kun = 1 - nightK; sunL.intensity = num(4) * (1 + .55 * kun); hemi.intensity = num(5) * (.8 - .02 * kun); } /* kunduzi soya aniq ko'rinsin */
   hemi.color.copy(skyU.top.value).lerp(_a.set(0xffffff), .45); hemi.groundColor.copy(skyU.hor.value).multiplyScalar(.45); scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); hazeU.value.copy(skyU.hor.value);
   mountMat.color.copy(sunL.color).multiplyScalar(.12 + .3 * sunL.intensity).lerp(_a.set(0x0a0e18), nightK * .85);
-  const a = (t - 6) / 12.8 * Math.PI, day = t > 5.6 && t < 19.4, s = skyU.sun.value; s.set(Math.cos(a), Math.sin(a) * .85, .42).normalize(); const L = day ? _v.set(s.x, Math.max(s.y, .2), s.z).normalize() : _v.set(.45, .75, -.4).normalize();
+  const a = (t - 6) / 12.8 * Math.PI, day = t > 5.6 && t < 19.4, s = skyU.sun.value; s.set(Math.cos(a), Math.sin(a) * .85 - .1 * skyU.bot.value, .42).normalize(); const L = day ? _v.set(s.x, Math.max(s.y, .2), s.z).normalize() : _v.set(.45, .75, -.4).normalize();
   const T = SOYA * 2 / 1024, sx = Math.round(px / T) * T, sz = Math.round(pz / T) * T; sunL.target.position.set(sx, 0, sz); sunL.position.set(sx + L.x * 200, L.y * 200, sz + L.z * 200);
-  MAT.win.emissiveIntensity = nightK * 1.1; MAT.glow.color.setScalar(.55 + nightK * 2.2); MAT.lit.emissive.setRGB(1, .6, .27).multiplyScalar(nightK * .9); if (lampPools) lampPools.material.opacity = nightK * .3; if (halo) halo.material.opacity = nightK * .85; lit.uNight.value = nightK; carU.night.value = nightK; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
+  MAT.win.emissiveIntensity = nightK * 2.4; MAT.glow.color.setScalar(.55 + nightK * 2.2); MAT.lit.emissive.setRGB(1, .6, .27).multiplyScalar(nightK * .9); if (lampPools) lampPools.material.opacity = nightK * .3; if (halo) halo.material.opacity = nightK * .85; lit.uNight.value = nightK; carU.night.value = nightK; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
 }
 
 let WSTAT = null;

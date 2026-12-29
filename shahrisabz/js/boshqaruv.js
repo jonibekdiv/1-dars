@@ -32,7 +32,7 @@ const SOZ = [
   ['Ovoz', IK('<path d="M4 9.500v5h3.500l5.500 4.500V5L7.500 9.500zM17 9a4.500 4.500 0 0 1 0 6M19.500 6.500a8 8 0 0 1 0 11"/>'), () => [['sur', 'ovoz', 'Umumiy ovoz', '', 0, 1], ['sur', 'dvig', 'Dvigatel', '', 0, 1], ['sur', 'musiqa', 'Radio', '', 0, 1]]],
   ["O'yin", IK('<path d="M7 8h10a5 5 0 0 1 4.900 6l-.6 3a2.400 2.400 0 0 1-4.200 1L15 15.500H9L6.900 18a2.400 2.400 0 0 1-4.200-1l-.6-3A5 5 0 0 1 7 8zM7.500 10.500v3M6 12h3M16 11v0M18 13v0"/>'), () => [
     ['tan', 'kuzat', 'Kamera masofasi', '', [['yaqin', 'Yaqin'], ['orta', "O'rta"], ['uzoq', 'Uzoq']]],
-    ['tan', 'vaqt', 'Kun vaqti', '', [['oddiy', 'Almashib turadi'], ['kun', 'Doim kunduz'], ['tun', 'Doim tun']]],
+    ['tan', 'vaqt', 'Kun vaqti', '', [['oddiy', 'Almashib turadi'], ['kun', 'Doim kunduz'], ['shom', 'Quyosh botishi'], ['tun', 'Doim tun']]],
     ['yoq', 'shimol', 'Xaritada shimol doim tepada', ''], ['tug', 'asl', "Barcha sozlamalarni asliga qaytarish", 'Pul va yutuqlar saqlanib qoladi', 'Qaytarish']]]];
 let zIdx = 0, zOld = 'title';
 function sozChiz() { $('zT').replaceChildren(...SOZ.map(([n, i], k) => { const b = document.createElement('button'); b.innerHTML = i; b.append(n); b.classList.toggle('on', k === zIdx); b.onclick = () => { zIdx = k; sozChiz(); $('zL').scrollTop = 0; }; return b; }));
@@ -54,7 +54,7 @@ function qolla(k) { const h = (...a) => !k || a.includes(k), c = document.body.c
   if (h('soya')) soyaHol(!!OPT.soya); if (h('aks')) refl.on = !MOBILE && !ORTA && !!OPT.aks; if (h('fps')) $('fps').hidden = !OPT.fps;
   if (h('ovoz')) SND.m?.gain.setTargetAtTime(OPT.ovoz * .625, SND.a.currentTime, .05);
   if (h('vaqt')) vaqtTick(); }
-function vaqtTick() { if (OPT.vaqt === 'kun' && (S.t > 17 || S.t < 8)) S.t = 8; else if (OPT.vaqt === 'tun' && S.t > 5 && S.t < 20.5) S.t = 20.5; }
+function vaqtTick() { if (OPT.vaqt === 'kun' && (S.t > 17 || S.t < 8)) S.t = 8; else if (OPT.vaqt === 'shom' && (S.t < 17.2 || S.t > 18.3)) S.t = 17.3; else if (OPT.vaqt === 'tun' && S.t > 5 && S.t < 20.5) S.t = 20.5; }
 function soz(on = true) { if (on) { if (state === 'soz') return; if (!['play', 'pause', 'title'].includes(state)) return; zOld = state; state = 'soz'; document.exitPointerLock?.(); for (const k in K) K[k] = 0; rulNol(); SND.engine(0, 0, false, false); $('soz').hidden = false; if (zOld !== 'play') $('title').style.visibility = 'hidden'; sozChiz(); $('zX').focus({ preventScroll: true }); }
   else if (state === 'soz') { state = zOld; $('soz').hidden = true; $('title').style.visibility = ''; } }
 

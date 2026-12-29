@@ -15,7 +15,7 @@ try { const q = JSON.parse(localStorage.getItem('shahrisabz-sozlama') || '{}'); 
 const GPU = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('webgl2', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; } catch { return ''; } })();
 const KUCH = COARSE || (navigator.hardwareConcurrency || 8) < 4 || /swiftshader|llvmpipe|basic render|(^|[^U])HD Graphics|Mali|Adreno|PowerVR/i.test(GPU) ? 'past' : /RTX|GTX (9[6-9]|1[06])\d|Radeon (RX|Pro) \d|Arc.{0,6} [AB]\d|Apple M\d/i.test(GPU) ? 'yuqori' : 'orta';
 /* oldingi safar o'yin ochilib ulgurmay sahifa yopilgan bo'lsa (telefonda xotira yetmagan), endi eng yengil holda ochiladi */
-let TEJAM = false; try { TEJAM = COARSE && +localStorage.getItem('sh-ochilish') > Date.now() - 864e5; localStorage.setItem('sh-ochilish', Date.now()); } catch { } if (TEJAM) QL = 'past';
+let TEJAM = false; try { TEJAM = COARSE && +localStorage.getItem('sh-ochilish') > Date.now() - 864e5; localStorage.setItem('sh-ochilish', Date.now()); } catch { } if (TEJAM) QL = 'past'; addEventListener('pagehide', () => { try { localStorage.removeItem('sh-ochilish'); } catch { } }); /* oddiy yopilganda belgi o'chadi, faqat xotira yetmay yopilganda qoladi */
 const MOBILE = (QL || KUCH) === 'past';
 OPT.sifat = QL || KUCH; const ORTA = OPT.sifat === 'orta', ENGIL = OPT.sifat === 'yuqori' && KUCH !== 'yuqori'; /* ENGIL: 'yuqori' tanlangan, lekin videokarta kuchsiz. Chiroyli narsalar qoladi, har kadrdagi ortiqcha ish kesiladi */
 
