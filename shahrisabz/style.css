@@ -142,3 +142,6 @@ body:has(#app.on) #lt,body:has(#slip.on) #lt{visibility:hidden}
 #big{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));gap:20px;flex-direction:row}#bm{max-height:calc(100vh - 20px);max-width:50vw;width:auto;height:calc(100vh - 20px)}#big>div{width:auto;max-width:300px;gap:8px}#big p{font-size:13px}#legend{max-height:34vh}#shop>div{padding:14px 18px;gap:8px}
 #soz header{padding:4px 8px 4px 18px}#soz header b{font-size:16px}#zT button{padding:6px 10px;min-height:42px}.zr{padding:8px 0}}
 @media(prefers-reduced-motion:reduce){#pin,#toast,#say,.zt,.zt::after{transition:none}}
+
+/* ichkaridan qaraganda haqiqiy asboblar ko'rinadi: ekrandagi panel kichrayib o'ngga suriladi */
+body.ichi:not(.tch) #spd{left:auto;right:var(--P);transform:scale(.72);transform-origin:right bottom}

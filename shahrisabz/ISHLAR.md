@@ -79,3 +79,12 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 - Mashinalar: chizilgan choklar chuqur, eshik qirrasi, qanot labi, bo'yoq aksi, to'q oyna.
 - Mahalla: g'isht va suvoq devorlar, 8 xil temir darvoza (`TEX.dar`), sariq gaz quvuri; ko'p qavatli uylarda yopilgan balkon, konditsioner, zinapoya oynasi. Bular umumiy uslub, har bir uyning aniq nusxasi emas.
 - Ochilish tezligi: ilgari "97%" da butun shahar (17 ming shakl) birdaniga videokartaga yuklanardi va 20-30 soniya qotardi. Endi faqat atrofdagi hududlar yuklanadi, qolgani yurganda oz-ozdan. Rang dasturlari shahar qurilishidan oldin yig'ila boshlaydi.
+
+## 17. Telefon, asfalt, ho'l yo'l, quyosh botishi va salon (2026-12-29)
+- Telefon: ochilishdagi xotira cho'qqisi 2,3 GB dan 1,0-1,2 GB ga tushdi (typed `Batch`/`Tez`, `yuz()` faqat ko'rinadigan tomonlar, rasmlar navbat bilan va yarim o'lchamda). Oldingi ochilish yarmida uzilgan bo'lsa `TEJAM` holati (js/util.js). Haqiqiy telefonda sinalmagan.
+- Asfalt: `CRK` (js/gfx.js) Voronoi yoriqlari, yamoqlar, choklar, normal; `winter()` ichida rang rampasi, namlik, roughness 0.05 dan 0.93 gacha. To'liq ko'zgu aks faqat "yuqori"da, boshqa sifatlarda osmon va chiroq aksi.
+- HDRI fayl yo'q: osmon shaderda chiziladi (`skyU.bot` shafaq), undan `env()` yorug'lik va aks oladi. O'yin 17:15 da boshlanadi, 17:00-19:00 sekin o'tadi. Sozlama: Kun vaqti, "Quyosh botishi".
+- `nurlar`: fara va ko'cha chiroqlari konusi (bitta InstancedMesh). Derazalar: `winter()` 'win' bo'limida tasodif.
+- `post`: AgX (o'rtachadan yuqori kontrast), sovuq soya, iliq yorug'lik, vinyetka, harakat xiraligi (zatvor 0.5; chuqurlik bo'yicha faqat "yuqori"da).
+- AO: ekran bo'yicha faqat "yuqori"da, qolganlarida bordyur, devor tagi va mashina osti shaderda qoraytiriladi.
+- Salon: js/salon.js, faqat ichki ko'rinishda (V) chiziladi, strelkalar va rul harakatlanadi. Zavod belgisi yo'q.
