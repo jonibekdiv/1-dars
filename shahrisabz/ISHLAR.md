@@ -71,3 +71,10 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 - Yig'ish (build) yo'q: oddiy skriptlar, umumiy global nomlar. `js/*.js` to'g'ridan-to'g'ri tahrirlanadi.
 - Koordinata (metr): `x=(lon-66.829)*86440`, `z=(39.0606-lat)*111000`. Chegara: x -2140..2640, z -2340..3490.
 - Saqlash kaliti `shahrisabz-3`. OpenStreetMap mualliflari ko'rsatilishi shart (ODbL).
+
+## 16. Sud, yengil "yuqori" grafika, aniqroq mashina va uylar (2026-12-29)
+- Militsiya ushlasa: haydovchi tushadi, qo'l ko'taradi, kishan taqiladi, YPX mashinasida sudga olib boriladi. Sud zalida ish o'qiladi, ikki tanlov bor (iqror: jarima yarmi; himoya: oqlanish yoki to'liq jarima), hukm chiqadi, mashina sud oldida qaytariladi. "O'tkazib yuborish" tugmasi bor. Kod: `js/sud.js`.
+- Sud binosining joyi xaritadagi "Sud" belgisidan olingan. Binoning ko'rinishi va zal taxminiy, rasm topilmadi.
+- "Yuqori" sifat kuchsiz videokartada (`ENGIL`, js/util.js) o'zi yengillashadi: aks har 4-kadrda, soya har 2-kadrda, MSAA o'rniga FXAA, ko'rish 470 m, o'lcham 0.92 MP dan boshlanadi.
+- Mashinalar: chizilgan choklar chuqur, eshik qirrasi, qanot labi, bo'yoq aksi, to'q oyna.
+- Mahalla: g'isht va suvoq devorlar, 8 xil temir darvoza (`TEX.dar`), sariq gaz quvuri; ko'p qavatli uylarda yopilgan balkon, konditsioner, zinapoya oynasi. Bular umumiy uslub, har bir uyning aniq nusxasi emas.
