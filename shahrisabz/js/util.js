@@ -134,7 +134,11 @@ const VIEW0 = MOBILE ? 360 : ORTA ? 480 : 660, FOG0 = VIEW0 * .94; let VIEW = VI
 const LODD = MOBILE ? 26 : ORTA ? 45 : 75;
 /* har bir daraxt va uy alohida: yaqindagisi batafsil, uzoqdagisi sodda shaklda */
 function lodBol(o, x, z) { const q = o.m, y = o.lod === 1; let n = 0; for (const m of q.M) if (hyp(m.elements[12] - x, m.elements[14] - z) < LODD === y) { q.setMatrixAt(n, m); if (q.tint && m.c) q.setColorAt(n, m.c); n++; } q.count = n; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; return n > 0; }
-function cullChunks(x, z) { for (const c of CG.values()) { const d = hyp(Math.max(0, Math.abs(c.x - x) - CH / 2), Math.max(0, Math.abs(c.z - z) - CH / 2)); if (!(c.g.visible = d < VIEW)) continue; for (const o of c.L) { if (!(o.m.visible = d < VIEW * o.far) || !o.lod) continue; if (d < LODD) { o.m.visible = lodBol(o, x, z); o.b = 1; } else { if (o.b) { lodBol(o, 1e6, 1e6); o.b = 0; } o.m.visible = o.lod === 2; } } } }
+/* yangi hudud shakllari videokartaga oz-ozdan yuboriladi: birdaniga yuborilsa kadr to'xtab qolardi */
+const NAV = [], YUK = new WeakSet(), uchlar = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+const korin = (o, d, v) => { if (v && !o.up) { if (d < 40) o.up = 1; else { if (!o.nv) { o.nv = 1; o.d = d; NAV.push(o); } v = false; } } o.m.visible = v; };
+function shaklYukla(byudjet) { let n = 0; const L = []; if (NAV.length > 1) NAV.sort((a, b) => b.d - a.d); while (NAV.length && n < byudjet) { const o = NAV.pop(); o.nv = 0; o.up = 1; const g = o.m.geometry; n += YUK.has(g) ? 150 : uchlar(g) + 1500; YUK.add(g); o.m.visible = true; if (o.m.frustumCulled) { o.m.frustumCulled = false; L.push(o.m); } } return L; }
+function cullChunks(x, z) { for (const c of CG.values()) { const d = hyp(Math.max(0, Math.abs(c.x - x) - CH / 2), Math.max(0, Math.abs(c.z - z) - CH / 2)); if (!(c.g.visible = d < VIEW)) continue; for (const o of c.L) { const v = d < VIEW * o.far; korin(o, d, v); if (!v || !o.lod || !o.up) continue; if (d < LODD) { o.m.visible = lodBol(o, x, z); o.b = 1; } else { if (o.b) { lodBol(o, 1e6, 1e6); o.b = 0; } o.m.visible = o.lod === 2; } } } }
 
 /* O'tkir uchli sharqona ravoq */
 function archPath(P, w, h, x = 0, y = 0) {
