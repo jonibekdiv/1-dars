@@ -85,6 +85,13 @@ const TDM = (() => {
       s[l] = s.queue[0]; s.queue = s.queue.slice(1);
       reset(s); s.scene = 'vs';
     },
+    /* the players change sides; kills, maps, wins and the history go with them */
+    swap(s) {
+      const o = { a: 'b', b: 'a' }, f = x => o[x] || x, turn = t => t.replace(/[ab]/g, f);
+      const both = e => { [e.sa, e.sb] = [e.sb, e.sa]; e.res = e.res.map(f); e.done = f(e.done); if (e.side) e.side = f(e.side); if (e.seq) e.seq = turn(e.seq); return e; };
+      both(s); [s.a, s.b] = [s.b, s.a]; s.streak = { x: f(s.streak.x), n: s.streak.n };
+      s.log = s.log.map(e => both(Object.assign({}, e))); s.flip = !s.flip;
+    },
     /* one more map for this duel (a decided one goes on), or one less */
     moreMap(s) { if (s.maps >= 15) return false; remember(s, null); s.maps = Math.max(s.maps, s.res.length) + 1; if (s.scene === 'win') s.scene = 'game'; },
     lessMap(s) { if (s.maps <= fewest(s)) return false; remember(s, null); s.maps--; if (matchWinner(s)) s.scene = 'win'; },
