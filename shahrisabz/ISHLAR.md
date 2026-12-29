@@ -50,6 +50,10 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
     - Zarar (`js/zarar.js`): urilgan joy eziladi, tirnaladi, chiroq sinadi, oyna yoriladi, radiatordan bug' chiqadi. Ta'mir (X) hammasini tiklaydi.
     - Drift: qo'l tormozi bilan boshlanadi, gaz ushlab turadi, teskari rul to'g'rilaydi. Shina izlari qoladi.
     - Soya chegarasi masofaga qarab yumshaydi; ko'l, hovuz, daryo va favvora suvi to'lqinli; qor shamol bilan uchadi.
+15. Ko'chalar, tiniqlik va tezlik (2026-12-29):
+    - Asosiy ko'chalar sun'iy yo'ldosh rasmiga qarab qayta qurildi: har tomonga 3 qator, o'rtada ajratgich, yumaloq burchaklar, sariq-oq piyodalar o'tish joyi, yo'nalish chiziqlari, g'ishtli yo'lak, ko'cha nomi va belgilar. Mahalla ko'chalarida uzluksiz devor va darvozalar. Devor ranglari, aniq chiziq joylari va ajratgich uzunligi taxminiy.
+    - Xiralik sababi: noutbukda o'lcham 0,24 megapikselgacha tushib, qaytib ko'tarilmas edi. Endi pastki chegara 0,5, boshlang'ichi 0,9, ustiga silliqlash va tiniqlashtirish; tezlikda ham rasm o'rtasi tiniq.
+    - Tezlik: kamera orqasidagi mashina va odamlar hisoblanmaydi, shakllar ochilishda va keyin oz-ozdan yuklanadi (`shaklYukla`, `js/util.js`). Noutbukda (Intel UHD) o'lchov: kadr 64 dan taxminan 37-45 ms ga, protsessor qismi 17 dan 7,6 ms ga tushdi. Ochilish taxminan 10 soniya uzaydi. Haqiqiy telefonda sinalmagan.
 
 ## Qolgan ishlar
 - [ ] Haqiqiy telefonda sinash (faqat telefon o'lchamidagi ekranda sinalgan).
