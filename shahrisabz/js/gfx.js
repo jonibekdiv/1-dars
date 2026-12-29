@@ -72,10 +72,11 @@ function winter(m, k) {
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,sSnow);${k === 'road' || k === 'mark' ? 'roughnessFactor=mix(mix(.78,.2,sRef),.88,sSnow);' : k === 'pave' ? 'roughnessFactor=mix(.5,.9,sSnow);' : k === 'granit' ? 'roughnessFactor=mix(vWN.y>.6?.27:.42,.9,sSnow);' : ''}`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-sSnow;')
       .replace('#include <opaque_fragment>', `${k === 'road' || k === 'mark' || k === 'pave' ? 'if(uRk>0.&&sRef>.01){vec2 ru=vRP.xy/vRP.w+sN.xy*.035;float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);vec3 rc=texture2D(tR,ru).rgb*.4+texture2D(tR,ru+vec2(0.,.012)).rgb*.3+texture2D(tR,ru-vec2(0.,.016)).rgb*.3;outgoingLight=mix(outgoingLight,rc,uRk*sRef*(.06+.72*fr));}else if(sRef>.01){vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(V,normal),0.,1.),4.);outgoingLight=mix(outgoingLight,mix(uHrz,uTp,.35)*.8,sRef*sRef*(.03+.55*fr));}' : ''}\n#include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => 'w_' + k; return m;
+  m.customProgramCacheKey = () => 'w_' + (XIL[k] || k); return m;
 }
 
 /* ---------- Yo'ldagi aks (tekis ko'zgu, past o'lchamda) ---------- */
+const XIL = { gold: 'lit', glass: 'lit', dar: 'lattice', ganch: 'lattice', girih: 'naqsh', banna: 'naqsh', kufi: 'naqsh' }; /* dastur matni bir xil bo'lgan sirtlar bitta dasturni ishlatadi */
 const refl = { n: 0, on: !MOBILE && !ORTA, u: { tR: { value: null }, uRM: { value: new THREE.Matrix4() }, uRk: { value: 0 } }, cam: new THREE.PerspectiveCamera() };
 refl.render = (r, scn, c, hide) => {
   if (!refl.on) { refl.u.uRk.value = 0; return; } if (refl.rt && ++refl.n % (ENGIL ? 4 : 2)) { refl.u.uRk.value = 1; return; } /* aks har kadrda emas: oldingi rasm o'z matritsasi bilan qoladi, shuning uchun siljimaydi */
