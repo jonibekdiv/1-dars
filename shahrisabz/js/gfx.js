@@ -57,6 +57,7 @@ function winter(m, k) {
     } else {
       const det = k === 'plain' || k === 'dome';
       col = `vec3 N=normalize(vWN),an=abs(N);vec2 tq=an.y>.6?vWP.xz:an.x>an.z?vWP.zy:vWP.xy;float n=fb(tq*.9),n2=fb(vWP.xz*1.3+vWP.y*.2);
+      ${k === 'gisht' ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.2,1.02,.84),diffuseColor.rgb,.42);' : ''}
       ${k === 'loy' ? 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.13,1.,.80),diffuseColor.rgb,.28);' : ''}
       ${k === 'plain' ? `if(an.y>.35&&an.y<.98&&vWP.y>2.4){float al=abs(N.x)>abs(N.z)?vWP.z:vWP.x,up=abs(N.x)>abs(N.z)?vWP.x:vWP.z;diffuseColor.rgb*=texture2D(tRo,vec2(al,up)*.42).rgb*1.7;}else{vec3 pl=texture2D(tP,tq*.27).rgb;diffuseColor.rgb*=.62+pl.g*.62;diffuseColor.rgb*=.86+.2*n;float st=fb(vec2(tq.x*1.3,tq.y*.4));diffuseColor.rgb*=1.-.1*smoothstep(.45,.85,st)*step(an.y,.5);}sN=texture2D(tPn,tq*.27).xyz*2.-1.;` : k === 'dome' ? '' : 'diffuseColor.rgb*=.84+.26*n;'}
       diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,1.1+n*.6,vWP.y+.15+an.y*.6));

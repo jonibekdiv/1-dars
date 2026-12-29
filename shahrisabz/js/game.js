@@ -6,7 +6,7 @@ let state = 'title', now = 0;
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; 
 /* chiziladigan nuqtalar soni videokartaga moslanadi */
-const PRN = m => Math.sqrt(m * 1e6 / Math.max(1, innerWidth * innerHeight)), PR0 = () => Math.min(devicePixelRatio, 1.5, PRN(MOBILE ? .75 : ORTA ? .9 : ENGIL ? 1.05 : 2.1)), PRM = () => Math.min(PR0(), PRN(MOBILE ? .4 : .5)), PRE = () => Math.min(devicePixelRatio, 2, PRN(MOBILE ? 1.3 : 2.4)); /* PR: sahna, PRE: ekran. Sahna past bo'lsa ham rasm ekran o'lchamida tiniqlashtirib chiqariladi */
+const PRN = m => Math.sqrt(m * 1e6 / Math.max(1, innerWidth * innerHeight)), PR0 = () => Math.min(devicePixelRatio, 1.5, PRN(MOBILE ? .75 : ORTA ? .9 : ENGIL ? .92 : 2.1)), PRM = () => Math.min(PR0(), PRN(MOBILE ? .4 : .5)), PRE = () => Math.min(devicePixelRatio, 2, PRN(MOBILE ? 1.3 : 2.4)); /* PR: sahna, PRE: ekran. Sahna past bo'lsa ham rasm ekran o'lchamida tiniqlashtirib chiqariladi */
 let PR = PR0(); const cam = new THREE.PerspectiveCamera(62, 1, .35, 4200);
 const resize = () => { const pe = Math.max(PR, PRE()), db = new THREE.Vector2(Math.round(innerWidth * PR), Math.round(innerHeight * PR)); if (renderer.getPixelRatio() !== pe) renderer.setPixelRatio(pe); renderer.setSize(innerWidth, innerHeight, false); post.size(db.x, db.y); flakes.u.uS.value = db.y * 1.1; cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 74 : 60; cam.updateProjectionMatrix(); }; addEventListener('resize', resize);
 
