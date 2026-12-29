@@ -68,6 +68,7 @@
   function tick() {
     const s = state, ms = TDM.left(s), closed = !!(s.done || TDM.matchWinner(s)), up = !ms && !closed;
     $('time').textContent = TDM.mmss(ms);
+    all('#queue [data-w]').forEach(e => { const w = TDM.wait(s, +e.dataset.w), t = TDM.about(w.ms), x = '⏱ ' + (t ? '~' + t + (w.live ? ` · ${TDM.clockAt(w.ms)}` : ' (boshlangach)') : 'tez orada'); if (e.textContent !== x) e.textContent = x; });
     $('clkl').textContent = closed ? '' : up ? 'Vaqt tugadi' : s.clock.at !== null ? '⏸ Pauza' : ms < s.mins * 60000 ? '▶ Davom' : '▶ Boshlash';
     $('clk').className = up ? 'zero' : s.clock.at !== null ? 'run' : ''; $('clk').disabled = closed || up || denied;
     $('end').classList.toggle('on', up);
@@ -94,7 +95,7 @@
     $('note').textContent = over ? `🏆 Chempion: ${s[mw].name}` : mw ? `${s[mw].name} yutdi — "Keyingi raqib"ni bosing`
       : s.done ? (s.done === 'd' ? 'Durang' : `${s[s.done].name} kartani oldi`) + ' — "Keyingi karta"ni bosing'
       : (n > s.maps ? 'Hal qiluvchi karta' : `Karta ${n}/${s.maps}`) + (draws ? ` · durang: ${draws}` : '');
-    const li = (p, act, i, label) => `<li><span>${esc(p.name)}${p.g ? `<small>${esc(p.g)}</small>` : ''}</span><em>${TDM.won(s, p)} g'alaba</em><button data-act="${act}" data-v="${i}">${label}</button></li>`;
+    const li = (p, act, i, label) => `<li><span>${esc(p.name)}${p.g ? `<small>${esc(p.g)}</small>` : ''}${act === 'drop' ? `<small class="w" data-w="${i}"></small>` : ''}</span><em>${TDM.won(s, p)} g'alaba</em><button data-act="${act}" data-v="${i}">${label}</button></li>`;
     list('queue', s.queue.map((p, i) => li(p, 'drop', i, '✕')).join('') || '<li class="none">Hech kim yo\'q</li>');
     const lost = mw && s[mw === 'a' ? 'b' : 'a'];
     list('out', ((lost ? li(lost, 'again', 'now', '↩') : '') + s.out.map((p, i) => li(p, 'again', i, '↩')).reverse().join('')) || '<li class="none">Hech kim yo\'q</li>');

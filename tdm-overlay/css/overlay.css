@@ -144,3 +144,5 @@ b,strong,h1,h2,h3,h4,i{font-weight:700;font-style:normal}
 #top3 h4{padding:0 12px;font-size:17px;line-height:28px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
 #top3 div{display:flex;align-items:center;gap:9px;height:36px;padding:0 12px;font-size:20px;border-top:1px solid rgba(255,255,255,.1)}
 #top3 i{font-style:normal;width:14px;color:#a9b8d2} #top3 .m1 i{color:var(--gold)} #top3 img{width:27px;height:18px;object-fit:cover} #top3 b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-transform:uppercase} #top3 strong{color:var(--gold);font-size:22px}
+#strip s{text-decoration:none;font-size:20px;color:var(--gold);margin-left:-12px} #strip s:empty{display:none}
+#strip .nx{flex:none} #strip .nx b{max-width:190px;overflow:hidden;text-overflow:ellipsis} #strip .pz{min-width:0} #strip .pz b{min-width:0;overflow:hidden;text-overflow:ellipsis}

@@ -66,10 +66,13 @@
   /* bottom line: who plays next, what is played for */
   function strip(s) {
     const on = s.strip && s.scene === 'game', pr = prizes(s);
-    const next = s.queue.slice(0, 3).map((p, i) => `<b>${i ? i + 1 + '. ' : ''}${esc(p.name)}</b>`).join('');
+    const next = s.queue.slice(0, 3).map((p, i) => `<b>${i ? i + 1 + '. ' : ''}${esc(p.name)}</b><s data-w="${i}"></s>`).join('');
     const html = on ? (next ? `<div class="nx"><i>Next</i>${next}${s.queue.length > 3 ? `<em>+${s.queue.length - 3}</em>` : ''}</div>` : '') + (pr.some(Boolean) ? `<div class="pz"><i>Prize</i>${pr.map((t, i) => t ? `<b><small>${PLACE[i]}</small>${esc(t)}</b>` : '').join('')}</div>` : '') : '';
     if ($('strip').dataset.h !== html) { $('strip').dataset.h = html; $('strip').innerHTML = html; }
+    times();
   }
+  /* only the text changes, so the line does not slide in again */
+  function times() { document.querySelectorAll('#strip [data-w]').forEach(e => { const w = TDM.wait(cur, +e.dataset.w), t = w.live ? '~' + (TDM.about(w.ms, true) || '1 min') : ''; if (e.textContent !== t) e.textContent = t; }); }
   /* small list in the corner: the three with the most wins */
   function top3(s) {
     const l = s.scene === 'game' && s.top3 !== 'off' ? TDM.leaders(s) : [], el = $('top3');
@@ -141,6 +144,7 @@
     $('rnd').className = 'rnd' + (cur.done ? '' : ms < 30000 ? ' hot' : '');
     $('goal').textContent = cur.done === 'd' ? 'Draw' : cur.done ? 'Map over' : !ms ? 'Time is up' : cur.title;
     if (cur.clock.at !== null && !cur.done && ms > 58000 && ms <= 60000 && last !== key) { last = key; banner('Last minute!', 'gold'); fx('minute'); }
+    times();
     const bl = document.querySelector('.break:not(.bye) .left');
     if (bl) { const r = TDM.breakLeft(cur); bl.textContent = TDM.mmss(r); bl.previousElementSibling.textContent = r ? 'Tanaffus' : 'Birozdan so\'ng'; }
   }

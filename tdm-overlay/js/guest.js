@@ -20,10 +20,16 @@
   async function who() { if (page !== 'join' || !s || !mem['j:' + room]) return; const r = await TDM.rpc('tdm_me', { r: room, dv: mem.dev }); if (r) { r.n = r.wait ? 0 : ((me && me.n) || 0) + 1; me = r; if (!typing()) join(); } }
   /* a form being filled in is not redrawn */
   const typing = () => { const f = $('f'), m = mem['j:' + room]; return !!f && s.join && (!m || !!m.edit || f.contains(document.activeElement)); };
+  /* the whole queue with estimated times */
+  const when = i => { const w = TDM.wait(s, i), t = TDM.about(w.ms); return w.live ? t ? `taxminan ${t}dan keyin (~${TDM.clockAt(w.ms)})` : 'tez orada' : `turnir boshlangach taxminan ${t || '5 daqiqa'}dan keyin`; };
+  function line() {
+    const m = mem['j:' + room], h = s.queue.length ? `<h2>Navbat</h2><ol>${s.queue.map((p, i) => { const w = TDM.wait(s, i), t = TDM.about(w.ms); return `<li${same(p, m) ? ' class="me"' : ''}><i>${i + 1}</i>${flag(p.flag)}<b>${esc(p.name)}</b><span>${t ? '~' + t : 'tez orada'}${w.live && t ? `<small>${TDM.clockAt(w.ms)}</small>` : ''}</span></li>`; }).join('')}</ol><p>${TDM.wait(s, 0).live ? 'Vaqt taxminiy, duellar tezligiga qarab o\'zgaradi.' : 'Vaqt turnir boshlangandan keyin hisoblanadi.'}</p>` : '';
+    if ($('line').dataset.h !== h) { $('line').dataset.h = h; $('line').innerHTML = h; }
+  }
   function join() {
     $('title').textContent = s.title;
     const m = mem['j:' + room], i = s.queue.findIndex(p => same(p, m)), plays = same(s.a, m) || same(s.b, m);
-    if (m && (plays || i >= 0)) return put(`<div class="big ok">${plays ? '⚔ Hozir siz o\'ynaysiz!' : `✅ Navbatdasiz: ${i + 1}-o'rin`}</div><p>${esc(m.name)} · ${esc(m.g)}</p>${lobby(plays)}`);
+    if (m && (plays || i >= 0)) return put(`<div class="big ok">${plays ? '⚔ Hozir siz o\'ynaysiz!' : `✅ Navbatdasiz: ${i + 1}-o'rin`}</div>${plays ? '' : `<p class="when">Siz ${when(i)} o'ynaysiz</p>`}<p>${esc(m.name)} · ${esc(m.g)}</p>${lobby(plays)}`);
     if (!s.join) return put('<div class="big">Hozir ro\'yxat yopiq</div><p>Ochilganda shu sahifa o\'zi yangilanadi.</p>');
     if (m && !m.edit && (!me || (!me.wait && me.n < 2))) return put('<div class="big">Tekshirilmoqda…</div>');     // accepted a moment ago: the queue follows
     if (m && !m.edit && me.wait) return put(`<div class="big">⏳ So'rovingiz yuborilgan</div><p>${esc(m.name)} · ${esc(m.g)}</p>${s.tg ? "<p>Telegramda xabar tayyor: faqat jo'natishni bosing.</p>" : ''}${tgBtn(m)}<p>Admin qabul qilsa, shu yerda ko'rinadi. Sahifani yopmang.</p><button data-do="edit">✏ O'zgartirish</button>`);
@@ -63,11 +69,12 @@
     if (r === 'ok') { say(''); mem.v = { id: room + s.did, x }; keep(); await count(); } else say(r === 'closed' ? 'Ovoz berish tugadi' : 'Internetni tekshirib, qayta bosing');
   });
 
+  if (page === 'join') setInterval(() => { if (s) line(); }, 5000);
   const draw = () => page === 'join' ? join() : vote();
   if (!/^[a-z0-9]{6,32}$/.test(room)) return put('<div class="big">Havola noto\'g\'ri</div>');
   let did = '', on = '';
-  const net = TDM.open(room, n => { s = n; if (did !== s.did) { did = s.did; tally = null; count(); } const o = JSON.stringify([s.a.g, s.b.g, s.queue.length, s.join]); if (o !== on) { on = o; who(); } if (page !== 'join' || !typing()) draw(); }, true);
+  const net = TDM.open(room, n => { s = n; if (page === 'join') line(); if (did !== s.did) { did = s.did; tally = null; count(); } const o = JSON.stringify([s.a.g, s.b.g, s.queue.length, s.join]); if (o !== on) { on = o; who(); } if (page !== 'join' || !typing()) draw(); }, true);
   const again = async () => { if (!await net.load() && !s) put('<div class="big">Internet yo\'q</div>'); else if (!s) put('<div class="big">Bunday turnir yo\'q</div>'); };
-  again(); setInterval(() => { if (!document.hidden) again(); }, 5000); setInterval(() => { if (!document.hidden) { count(); who(); } }, 5000);
+  again(); TDM.syncClock(); setInterval(() => { if (!document.hidden) again(); }, 5000); setInterval(() => { if (!document.hidden) { count(); who(); } }, 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { again(); who(); } });
 })();

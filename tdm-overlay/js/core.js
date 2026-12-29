@@ -20,7 +20,8 @@ const TDM = (() => {
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
     mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: MAPS, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null,
     hist: [], did: '0', tid: 0,                                          // finished maps of this duel; id of the duel; when the tournament started
-    tg: 'Rangerbek', vote: false, join: false, strip: true, top3: 'l', snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0 });
+    tg: 'Rangerbek', vote: false, join: false, strip: true, top3: 'l', snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0,
+    dt: 0, pt: 0, durs: [] });                                           // first start of the clock in this duel / in the one before; how long the last duels took
   const wins = (s, x) => s.res.filter(r => r === x).length;
   /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
   const matchWinner = s => { const d = wins(s, 'a') - wins(s, 'b'), left = Math.max(0, s.maps - s.res.length); return d > left ? 'a' : -d > left ? 'b' : null; };
@@ -62,6 +63,18 @@ const TDM = (() => {
   const row = (s, x) => (s.streak.x === x ? s.streak.n : 0) + (matchWinner(s) === x ? 1 : 0);
   const breakLeft = s => Math.max(0, s.brk - now());
 
+  /* about how long until the player at place i of the queue plays. One duel = the median of the last ones (from start to
+     start, pauses included); a guess of 2.5 maps counts along until three are known. live = the tournament is running */
+  function wait(s, i) {
+    const min = 60000, guess = 2.5 * (s.mins + 2) * min, d = s.durs.length < 3 ? s.durs.concat(guess) : s.durs.slice();
+    d.sort((x, y) => x - y); const n = d.length, one = n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2;
+    const rest = matchWinner(s) ? min : s.dt ? Math.max(one - (now() - s.dt), s.done ? 2 * min : left(s), 2 * min) : one;
+    return { ms: rest + i * one + (s.scene === 'break' ? breakLeft(s) : 0), live: !!(s.dt || s.pt || s.res.length || s.out.length) };
+  }
+  /* rounded to 5 minutes; null = any moment now */
+  const about = (ms, en) => { const m = Math.round(ms / 300000) * 5, h = Math.floor(m / 60), r = m % 60; return !m ? null : (en ? (h ? h + 'h ' : '') + (r ? r + (h ? 'm' : ' min') : '') : (h ? h + ' soat ' : '') + (r ? r + ' daqiqa' : '')).trim(); };
+  const clockAt = ms => { const d = new Date(Math.round((Date.now() + ms) / 300000) * 300000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+
   /* rating over all tournaments. A player is known by the nick in the game: the same display name can be another
      person, so entries without that nick are not counted. doc.p[nick] = [name, flag, wins, titles, week, wins that week] */
   const nick = p => String(p.g || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
@@ -86,8 +99,8 @@ const TDM = (() => {
   /* rules: every change goes through these, on a copy of the state */
   const remember = (s, side) => { s.log = s.log.concat([Object.assign({ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene, maps: s.maps }, side ? {} : { clock: s.clock, seq: s.seq })]).slice(-40); };
   const endMap = (s, r) => { if (!s.tid) s.tid = Date.now(); s.clock = { at: null, left: left(s) }; s.done = r; s.res = s.res.concat(r); s.hist = s.hist.concat({ sa: s.sa, sb: s.sb, seq: s.seq }); if (matchWinner(s)) s.scene = 'win'; };
-  const reset = s => { s.sa = s.sb = 0; s.seq = ''; s.res = []; s.done = null; s.log = []; s.hist = []; s.did = now().toString(36) + Math.floor(Math.random() * 1296).toString(36); s.maps = MAPS; s.clock = full(s); };
-  const keep = s => { s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log.slice(-12), scene: s.scene, maps: s.maps, hist: s.hist, did: s.did })); };
+  const reset = s => { s.sa = s.sb = 0; s.seq = ''; s.res = []; s.done = null; s.log = []; s.hist = []; s.dt = s.pt = 0; s.did = now().toString(36) + Math.floor(Math.random() * 1296).toString(36); s.maps = MAPS; s.clock = full(s); };
+  const keep = s => { s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log.slice(-12), scene: s.scene, maps: s.maps, hist: s.hist, did: s.did, dt: s.dt, pt: s.pt, durs: s.durs })); };
   const empty = p => /^PLAYER [12]$/.test(p.name) && !p.w;               // nobody was entered here yet
   const fewest = s => Math.max(MAPS, mapNo(s));
   const ACT = {
@@ -99,6 +112,7 @@ const TDM = (() => {
     killBy(s, name) { return s.a.name === name ? ACT.kill(s, 'a') : s.b.name === name ? ACT.kill(s, 'b') : false; },
     clock(s) {
       if (s.done || matchWinner(s) || !left(s)) return false;
+      if (!s.dt) { const d = now() - s.pt; if (s.pt && d > 180000 && d < 5400000) s.durs = s.durs.concat(d).slice(-5); s.dt = now(); }
       s.clock = s.clock.at === null ? { at: now(), left: s.clock.left } : { at: null, left: left(s) };
       s.scene = 'game';
     },
@@ -121,7 +135,7 @@ const TDM = (() => {
       s[w] = Object.assign({}, s[w], { w: (s[w].w || 0) + 1 });
       if (stay) s.queue = s.queue.concat(s[l]); else s.out = s.out.concat(s[l]);
       s[l] = s.queue[0]; s.queue = s.queue.slice(1);
-      reset(s); s.scene = 'vs';
+      const dt = s.dt; reset(s); s.pt = dt; s.scene = 'vs';
     },
     /* the players change sides; kills, maps, wins and the history go with them */
     swap(s) {
@@ -157,7 +171,7 @@ const TDM = (() => {
     scene(s, v) { s.scene = v; },
     /* break: countdown on the screen; a running map clock is stopped */
     rest(s, min) { if (s.clock.at !== null) s.clock = { at: null, left: left(s) }; s.brk = now() + Math.max(1, Math.min(60, +min || 5)) * 60000; s.scene = 'break'; },
-    set(s, path, v) { const [x, y] = path.split('.'); if (y) s[x][y] = v; else s[x] = v; if (x === 'mins' && s.clock.at === null && !s.done) s.clock = full(s); }
+    set(s, path, v) { const [x, y] = path.split('.'); if (y) s[x][y] = v; else s[x] = v; if (x === 'mins') s.durs = []; if (x === 'mins' && s.clock.at === null && !s.done) s.clock = full(s); }
   };
 
   /* room + key: from the link, else the ones this browser used before, else new ones */
@@ -255,5 +269,5 @@ const TDM = (() => {
   const voteOpen = s => !!s.vote && !s.res.length && !(s.sa + s.sb >= 10);
   const canvasQR = (text, px) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), c = document.createElement('canvas'), k = Math.max(1, Math.floor(px / (n + 4))); c.width = c.height = (n + 4) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 2) * k, (y + 2) * k, k, k); return c; };
   const link = (page, room) => new URL(`${page}.html?r=${room}`, location.href).href;
-  return { local, leaders, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
+  return { wait, about, clockAt, local, leaders, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
 })();
