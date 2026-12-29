@@ -20,6 +20,16 @@
     list('old', l.map(t => `<details><summary>${new Date(t.at).toLocaleDateString('ru-RU')} · ${esc(t.title)} · ${t.over ? '🏆 ' + esc(t.list[0][0]) : 'tugamagan'}</summary><ol>${t.list.map(p => `<li>${esc(p[0])}<em>${p[1]} g'alaba</em></li>`).join('')}</ol></details>`).join('') || '<p class="hint">Hali yo\'q. Yangi turnir boshlasangiz, eskisining natijasi shu yerda saqlanadi.</p>');
   }
 
+  /* sections: one at a time on a phone; on a wide screen the game stays on the left */
+  const TABS = ['game', 'screen', 'people', 'cup', 'setup'];
+  function tab(t) {
+    if (!TABS.includes(t)) t = 'game';
+    document.body.dataset.tab = t; try { localStorage.setItem('tdm:tab', t); } catch (e) { /* private mode */ }
+    all('#tabs button').forEach(b => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    window.scrollTo(0, 0);
+  }
+  { let t = ''; try { t = localStorage.getItem('tdm:tab'); } catch (e) { /* private mode */ } tab(t); }
+
   /* rating over all tournaments, this one included */
   const rate = TDM.ratings(room, key); let rdoc = null;
   async function loadRating() { const d = await rate.load(); if (d) rdoc = d; showRating(); }
@@ -33,6 +43,7 @@
   /* requests from the sign-up page */
   let joins = [];
   function showJoins() {
+    $('njoin').textContent = joins.length; $('njoin').hidden = !state.join || !joins.length;
     list('joins', joins.map(p => `<li><span>${esc(p.name)}<small>${esc(p.g)}${p.flag ? ' · ' + esc(p.flag.toUpperCase()) : ''}</small></span><button data-join="${p.id}" class="on">✔ Qabul</button><button data-join="${p.id}" data-no="1">✕</button></li>`).join('') || '<li class="none">Hali so\'rov yo\'q</li>');
   }
   async function loadJoins() { if (!state.join || document.hidden) return; const r = await TDM.rpc('tdm_joins', { r: room, k: key }); if (Array.isArray(r)) { joins = r; showJoins(); } }
@@ -67,7 +78,7 @@
 
   function tick() {
     const s = state, ms = TDM.left(s), closed = !!(s.done || TDM.matchWinner(s)), up = !ms && !closed;
-    $('time').textContent = TDM.mmss(ms);
+    $('time').textContent = $('mt').textContent = TDM.mmss(ms);
     all('#queue [data-w]').forEach(e => { const w = TDM.wait(s, +e.dataset.w), t = TDM.about(w.ms), x = '⏱ ' + (t ? '~' + t + (w.live ? ` · ${TDM.clockAt(w.ms)}` : ' (boshlangach)') : 'tez orada'); if (e.textContent !== x) e.textContent = x; });
     $('clkl').textContent = closed ? '' : up ? 'Vaqt tugadi' : s.clock.at !== null ? '⏸ Pauza' : ms < s.mins * 60000 ? '▶ Davom' : '▶ Boshlash';
     $('clk').className = up ? 'zero' : s.clock.at !== null ? 'run' : ''; $('clk').disabled = closed || up || denied;
@@ -85,7 +96,8 @@
     }
     all('.kill').forEach(b => { b.disabled = !!(s.done || mw) || denied; });
     $('draw').disabled = $('end').disabled = !!(s.done || mw);
-    $('next').disabled = !s.done || !!mw;
+    $('mna').textContent = s.a.name; $('mnb').textContent = s.b.name; $('msc').textContent = `${s.sa} : ${s.sb}`; $('njoin').hidden = !s.join || !joins.length;
+    $('next').disabled = !s.done || !!mw; $('next').classList.toggle('on', !!s.done && !mw); $('foe').classList.toggle('on', !!mw && !!s.queue.length);
     $('foe').disabled = !mw || !s.queue.length;
     $('prizebtn').disabled = !Object.values(s.prize || {}).some(Boolean);
     all('[data-sw]').forEach(el => { el.checked = !!s[el.dataset.sw]; }); $('votelink').hidden = !s.vote; $('joinbox').hidden = !s.join; $('rest').classList.toggle('on', s.scene === 'break');
@@ -161,6 +173,7 @@
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'Nusxalandi ✓'; setTimeout(() => { b.textContent = old; }, 1500); }, () => prompt('Havola:', u));
       return;
     }
+    if (b.dataset.tab) return tab(b.dataset.tab);
     if (b.dataset.join) return answer(b);
     if (b.id === 'rest') return act('rest', $('restmin').value);
     if (b.id === 'sndtest') { let i = 0; for (const [n, k] of [['first'], ['streak', 3], ['win']]) setTimeout(() => Sound.play(n, state.snd || 60, k), 1500 * i++); return; }
@@ -176,7 +189,7 @@
       const ok = !TDM.played(state) || (await rate.add(state) && await old.add(TDM.summary(state)));
       b.disabled = false;
       if (!ok && !confirm('Eski turnir natijasini saqlab bo\'lmadi (internet?). Baribir boshlansinmi?')) return;
-      act('start', text); showOld(); loadRating();
+      act('start', text); showOld(); loadRating(); tab('game');
       return;
     }
     if (b.id === 'add') {

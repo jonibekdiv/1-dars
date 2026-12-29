@@ -10,86 +10,129 @@
 </head>
 <body>
 <header><b>TDM DUEL</b><span id="status">Ulanmoqda…</span></header>
+<button id="mini" data-tab="game" aria-label="O'yin bo'limiga qaytish"><b id="mna"></b><strong id="msc">0 : 0</strong><b id="mnb"></b><span id="mt">10:00</span></button>
 <main>
+<nav id="tabs" aria-label="Bo'limlar">
+  <button data-tab="game"><i>🎮</i>O'yin</button>
+  <button data-tab="screen"><i>📺</i>Ekran</button>
+  <button data-tab="people"><i>👥</i>O'yinchilar<em id="njoin" hidden></em></button>
+  <button data-tab="cup"><i>🏆</i>Turnir</button>
+  <button data-tab="setup"><i>⚙️</i>Sozlama</button>
+</nav>
+<div class="tab" id="t-game">
   <section class="board">
     <div class="p a"><div class="nm" id="na"></div><div class="sc" id="sa">0</div><div class="rd" id="ra"></div><button class="kill" data-act="kill" data-v="a">+1 KILL</button></div>
     <div class="p b"><div class="nm" id="nb"></div><div class="sc" id="sb">0</div><div class="rd" id="rb"></div><button class="kill" data-act="kill" data-v="b">+1 KILL</button></div>
   </section>
   <div class="clock"><button data-act="addTime" data-v="-10">−10 s</button><button data-act="clock" id="clk"><b id="time">10:00</b><span id="clkl">▶ Boshlash</span></button><button data-act="addTime" data-v="10">+10 s</button></div>
   <p id="note"></p>
+  <div class="row"><button data-act="endMap" id="end">⏱ Kartani yakunlash</button><button data-act="undo">↶ Bekor qilish</button></div>
   <div class="row"><button data-act="nextMap" id="next">▶ Keyingi karta</button><button data-act="nextFoe" id="foe">⚔ Keyingi raqib</button></div>
-  <div class="row"><button data-act="undo">↶ Bekor qilish</button><button data-act="draw" id="draw">🤝 Durang</button><button data-act="endMap" id="end">⏱ Kartani yakunlash</button></div>
 
-  <div class="maps"><button data-act="lessMap" id="less">−</button><span>Kartalar: <b id="maps">3</b></span><button data-act="moreMap">+1 karta</button></div>
-  <div class="row"><button data-act="swap">⇄ Tomonlarni almashtirish</button></div>
+  <section class="card"><h2>Karta va tomonlar</h2>
+    <div class="maps"><button data-act="lessMap" id="less">−</button><span>Kartalar: <b id="maps">3</b></span><button data-act="moreMap">+1 karta</button></div>
+    <div class="row"><button data-act="draw" id="draw">🤝 Durang</button><button data-act="swap">⇄ Tomonlarni almashtirish</button></div>
+  </section>
+  <section class="card"><h2>🤖 Kill chatdan avtomatik</h2>
+    <div id="feed"></div>
+  </section>
+</div>
 
-  <h2>🤖 Kill chatdan avtomatik</h2>
-  <div id="feed"></div>
+<div class="tab" id="t-screen">
+  <section class="card"><h2>Hozir efirda</h2>
+    <iframe id="prev" title="Efirdagi ko'rinish"></iframe>
+    <div class="row"><button data-act="scene" data-v="hide">🙈 Hammasini yashirish</button></div>
+  </section>
+  <section class="card"><h2>O'yin ekranlari</h2>
+    <div class="row three"><button data-act="scene" data-v="vs">⚔ VS</button><button data-act="scene" data-v="game">🎯 Hisob</button><button data-act="scene" data-v="win" id="winbtn">🥇 G'olib</button></div>
+  </section>
+  <section class="card"><h2>Jadvallar</h2>
+    <div class="row"><button data-act="scene" data-v="table">📋 Turnir holati</button><button data-act="scene" data-v="final" id="finalbtn">🏆 Yakuniy o'rinlar</button></div>
+    <div class="row"><button data-act="scene" data-v="rank">🌍 Umumiy reyting</button><button data-act="scene" data-v="week">📅 Hafta eng yaxshisi</button></div>
+  </section>
+  <section class="card"><h2>Tanaffus va e'lonlar</h2>
+    <div class="brk"><button id="rest">☕ Tanaffus</button><label>Daqiqa<input id="restmin" type="number" min="1" max="60" value="5" inputmode="numeric"></label></div>
+    <div class="row"><button data-act="scene" data-v="join">📲 Yozilish QR</button><button data-act="scene" data-v="prize" id="prizebtn">💰 Sovrin</button></div>
+  </section>
+</div>
 
-  <h2>Ekran</h2>
-  <div class="row three"><button data-act="scene" data-v="vs">VS</button><button data-act="scene" data-v="game">Hisob</button><button data-act="scene" data-v="win" id="winbtn">G'olib</button></div>
-  <div class="row"><button data-act="scene" data-v="table">Turnir holati</button><button data-act="scene" data-v="final" id="finalbtn">🏆 Yakuniy o'rinlar</button></div>
-  <div class="row three"><button data-act="scene" data-v="join">📲 Yozilish QR</button><button data-act="scene" data-v="prize" id="prizebtn">💰 Sovrin</button></div>
-  <div class="row"><button data-act="scene" data-v="rank">🌍 Umumiy reyting</button><button data-act="scene" data-v="week">📅 Hafta eng yaxshisi</button></div>
-  <div class="brk"><button id="rest">☕ Tanaffus</button><label>Daqiqa<input id="restmin" type="number" min="1" max="60" value="5" inputmode="numeric"></label></div>
-  <div class="row"><button data-act="scene" data-v="hide">Hammasini yashirish</button></div>
+<div class="tab" id="t-people">
+  <section class="card"><h2>O'yinchilar o'zi yoziladi</h2>
+    <label class="sw"><input type="checkbox" data-sw="join"><span>Ro'yxat ochiq</span></label>
+    <div id="joinbox"><ul id="joins"></ul><div class="row"><button data-copy="join">🔗 Yozilish havolasini nusxalash</button></div></div>
+    <label class="tg">So'rovlar yoziladigan Telegram username<input data-f="tg" maxlength="60" placeholder="Rangerbek" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p class="hint">Bo'sh qoldirsangiz, Telegram ochilmaydi, so'rov faqat shu pultga keladi.</p>
+  </section>
+  <section class="card"><h2>Navbat</h2>
+    <ul id="queue"></ul>
+    <h3>O'yinchi qo'shish</h3>
+    <div class="grid"><label>O'z niki (ekranda chiqadi)<input id="addName" maxlength="18" placeholder="Aziz" autocomplete="off"></label><label>Bayroq<select id="addFlag"></select></label>
+      <label>PUBG'dagi niki (kill chatdagidek)<input id="addNick" maxlength="24" placeholder="ZEUSxAZIZ" autocomplete="off"></label><label>&nbsp;<button id="add">+ Qo'shish</button></label></div>
+  </section>
+  <section class="card"><h2>Lobby ID va paroli</h2>
+    <div class="grid"><label>ID<input id="lid" maxlength="24" autocomplete="off" inputmode="numeric"></label><label>Parol<input id="lpw" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+    <label class="sw"><input type="checkbox" id="lall"><span>Navbatdagilar ham ko'rsin</span></label>
+    <div class="row"><button id="lset">📨 O'yinchilarga berish</button><button id="ldel">✕ O'chirish</button></div>
+    <p class="hint" id="lst" role="status"></p>
+    <p class="hint">Faqat havola orqali yozilgan va siz qabul qilgan o'yinchilar o'z sahifasida ko'radi. Odatda hozir o'ynayotgan ikkitasi.</p>
+  </section>
+  <section class="card"><h2>Hozir o'ynayotganlar</h2>
+    <div class="grid players">
+      <label class="a">Ko'k o'yinchi<select data-pick="a" id="picka"></select><input data-f="a.name" maxlength="18" autocomplete="off">PUBG'dagi niki<input data-f="a.g" maxlength="24" placeholder="kill chatdagidek" autocomplete="off"></label><label>Bayroq<select data-f="a.flag"></select></label>
+      <label class="b">Qizil o'yinchi<select data-pick="b" id="pickb"></select><input data-f="b.name" maxlength="18" autocomplete="off">PUBG'dagi niki<input data-f="b.g" maxlength="24" placeholder="kill chatdagidek" autocomplete="off"></label><label>Bayroq<select data-f="b.flag"></select></label>
+    </div>
+  </section>
+  <section class="card"><h2>Chiqqanlar</h2>
+    <ul id="out"></ul>
+    <p class="hint">↩ bosilsa, o'sha o'yinchi g'alabalari bilan navbatga qaytadi. Yangi qo'shilgan o'yinchi ismi bir xil bo'lsa ham boshqa o'yinchi hisoblanadi, 0 dan boshlaydi.</p>
+  </section>
+</div>
 
-  <h2>Efir qo'shimchalari</h2>
-  <label class="sw"><input type="checkbox" data-sw="strip"><span>Pastda "keyingi o'yinchi" va sovrin yozuvi</span></label>
-  <label>Burchakda TOP 3 (eng ko'p yutganlar)<select data-f="top3"><option value="l">Chapda</option><option value="r">O'ngda</option><option value="off">O'chiq</option></select></label>
-  <label class="sw"><input type="checkbox" data-sw="vote"><span>"Kim yutadi?" ovoz berish (VS ekranida QR chiqadi)</span></label>
-  <div class="row" id="votelink"><button data-copy="vote">🗳 Ovoz berish havolasini nusxalash</button></div>
-  <div class="grid"><label>Ovoz effektlari<select data-f="snd"><option value="0">O'chiq</option><option value="30">Past</option><option value="60">O'rtacha</option><option value="100">Baland</option></select></label><label>&nbsp;<button id="sndtest">🔊 Sinash</button></label></div>
-  <div class="prz"><label>1-o'rin sovrini<input data-f="prize.p1" maxlength="22" placeholder="500 000 so'm" autocomplete="off"></label><label>2-o'rin<input data-f="prize.p2" maxlength="22" autocomplete="off"></label><label>3-o'rin<input data-f="prize.p3" maxlength="22" autocomplete="off"></label></div>
+<div class="tab" id="t-cup">
+  <section class="card"><h2>Qoidalar</h2>
+    <div class="grid">
+      <label>Turnir nomi<input data-f="title" maxlength="22" autocomplete="off"></label><label>Karta (daqiqa)<input data-f="mins" type="number" min="1" max="60" inputmode="numeric"></label>
+      <label class="wide">Eng ko'pi necha kill (0 = cheksiz)<input data-f="target" type="number" min="0" max="99" inputmode="numeric"></label>
+    </div>
+  </section>
+  <section class="card"><h2>Sovrin</h2>
+    <div class="prz"><label>1-o'rin<input data-f="prize.p1" maxlength="22" placeholder="500 000 so'm" autocomplete="off"></label><label>2-o'rin<input data-f="prize.p2" maxlength="22" autocomplete="off"></label><label>3-o'rin<input data-f="prize.p3" maxlength="22" autocomplete="off"></label></div>
+  </section>
+  <section class="card"><h2>Yangi turnir boshlash</h2>
+    <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;O'z niki, bayroq, PUBG niki&#10;Aziz, uz, ZEUSxAZIZ&#10;Sardor, kz, SARDORpro"></textarea>
+    <div class="row"><button id="start">▶ Turnirni boshlash</button></div>
+  </section>
+  <section class="card"><h2>Natija rasmi</h2>
+    <div class="row"><button id="poster">🖼 Telegram / Instagram uchun rasm</button></div>
+    <div id="pic"></div>
+  </section>
+  <section class="card"><h2>Umumiy reyting</h2>
+    <div id="rating"></div>
+    <p class="hint">O'yinchi PUBG'dagi niki bo'yicha taniladi. PUBG niki yozilmagan o'yinchi reytingga kirmaydi.</p>
+  </section>
+  <section class="card"><h2>Oldingi turnirlar</h2>
+    <div id="old"></div>
+  </section>
+</div>
 
-  <h2>O'yinchilar o'zi yoziladi</h2>
-  <label class="sw"><input type="checkbox" data-sw="join"><span>Ro'yxat ochiq</span></label>
-  <div id="joinbox"><div class="row"><button data-copy="join">🔗 Yozilish havolasini nusxalash</button></div><ul id="joins"></ul></div>
-  <label class="tg">So'rovlar yoziladigan Telegram username<input data-f="tg" maxlength="60" placeholder="Rangerbek" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <p class="hint">Bo'sh qoldirsangiz, Telegram ochilmaydi, so'rov faqat shu pultga keladi.</p>
-
-  <h2>Lobby ID va paroli</h2>
-  <div class="grid"><label>ID<input id="lid" maxlength="24" autocomplete="off" inputmode="numeric"></label><label>Parol<input id="lpw" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
-  <label class="sw"><input type="checkbox" id="lall"><span>Navbatdagilar ham ko'rsin</span></label>
-  <div class="row"><button id="lset">📨 O'yinchilarga berish</button><button id="ldel">✕ O'chirish</button></div>
-  <p class="hint" id="lst" role="status"></p>
-  <p class="hint">Faqat havola orqali yozilgan va siz qabul qilgan o'yinchilar o'z sahifasida ko'radi. Odatda hozir o'ynayotgan ikkitasi.</p>
-
-  <h2>Turnir ro'yxati</h2>
-  <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;O'z niki, bayroq, PUBG niki&#10;Aziz, uz, ZEUSxAZIZ&#10;Sardor, kz, SARDORpro"></textarea>
-  <div class="row"><button id="start">▶ Turnirni boshlash</button></div>
-  <h2>Navbat</h2>
-  <div class="grid"><label>O'z niki (ekranda chiqadi)<input id="addName" maxlength="18" placeholder="Aziz" autocomplete="off"></label><label>Bayroq<select id="addFlag"></select></label>
-    <label>PUBG'dagi niki (kill chatdagidek)<input id="addNick" maxlength="24" placeholder="ZEUSxAZIZ" autocomplete="off"></label><label>&nbsp;<button id="add">+ Qo'shish</button></label></div>
-  <ul id="queue"></ul>
-  <h2>Chiqqanlar</h2>
-  <ul id="out"></ul>
-  <p class="hint">↩ bosilsa, o'sha o'yinchi g'alabalari bilan navbatga qaytadi. Yangi qo'shilgan o'yinchi ismi bir xil bo'lsa ham boshqa o'yinchi hisoblanadi, 0 dan boshlaydi.</p>
-
-  <h2>Hozirgi o'yinchilar</h2>
-  <div class="grid">
-    <label class="a">Ko'k o'yinchi<select data-pick="a" id="picka"></select><input data-f="a.name" maxlength="18" autocomplete="off">PUBG'dagi niki<input data-f="a.g" maxlength="24" placeholder="kill chatdagidek" autocomplete="off"></label><label>Bayroq<select data-f="a.flag"></select></label>
-    <label class="b">Qizil o'yinchi<select data-pick="b" id="pickb"></select><input data-f="b.name" maxlength="18" autocomplete="off">PUBG'dagi niki<input data-f="b.g" maxlength="24" placeholder="kill chatdagidek" autocomplete="off"></label><label>Bayroq<select data-f="b.flag"></select></label>
-    <label>Sarlavha<input data-f="title" maxlength="22" autocomplete="off"></label><label>Karta (daqiqa)<input data-f="mins" type="number" min="1" max="60" inputmode="numeric"></label>
-    <label class="wide">Eng ko'pi necha kill (0 = cheksiz)<input data-f="target" type="number" min="0" max="99" inputmode="numeric"></label>
-  </div>
-
-  <h2>Natija rasmi</h2>
-  <div class="row"><button id="poster">🖼 Telegram / Instagram uchun rasm</button></div>
-  <div id="pic"></div>
-
-  <h2>Umumiy reyting</h2>
-  <div id="rating"></div>
-  <p class="hint">O'yinchi PUBG'dagi niki bo'yicha taniladi. PUBG niki yozilmagan o'yinchi reytingga kirmaydi.</p>
-
-  <h2>Oldingi turnirlar</h2>
-  <div id="old"></div>
-
-  <h2>Havolalar</h2>
-  <div class="row"><button data-copy="obs">📺 OBS havolasini nusxalash</button></div>
-  <div class="row"><button data-copy="panel">📱 Boshqaruv havolasini nusxalash</button></div>
-  <p class="hint">OBS'da: Browser source, 1920×1080. Boshqaruv havolasini faqat o'z yordamchingizga bering: u hisobni o'zgartira oladi.</p>
-  <iframe id="prev" title="Ko'rinishi"></iframe>
+<div class="tab" id="t-setup">
+  <section class="card"><h2>Havolalar</h2>
+    <div class="row"><button data-copy="obs">📺 OBS havolasini nusxalash</button></div>
+    <div class="row"><button data-copy="panel">📱 Boshqaruv havolasini nusxalash</button></div>
+    <p class="hint">OBS'da: Browser source, 1920×1080. Boshqaruv havolasini faqat o'z yordamchingizga bering: u hisobni o'zgartira oladi.</p>
+  </section>
+  <section class="card"><h2>Efirda nima tursin</h2>
+    <label class="sw"><input type="checkbox" data-sw="strip"><span>Pastda "keyingi o'yinchi" va sovrin yozuvi</span></label>
+    <label>Burchakda TOP 3 (eng ko'p yutganlar)<select data-f="top3"><option value="l">Chapda</option><option value="r">O'ngda</option><option value="off">O'chiq</option></select></label>
+  </section>
+  <section class="card"><h2>Tomoshabinlar ovozi</h2>
+    <label class="sw"><input type="checkbox" data-sw="vote"><span>"Kim yutadi?" ovoz berish (VS ekranida QR chiqadi)</span></label>
+    <div class="row" id="votelink"><button data-copy="vote">🗳 Ovoz berish havolasini nusxalash</button></div>
+  </section>
+  <section class="card"><h2>Ovoz effektlari</h2>
+    <div class="grid"><label>Balandligi<select data-f="snd"><option value="0">O'chiq</option><option value="30">Past</option><option value="60">O'rtacha</option><option value="100">Baland</option></select></label><label>&nbsp;<button id="sndtest">🔊 Sinash</button></label></div>
+  </section>
+</div>
 </main>
 <script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
