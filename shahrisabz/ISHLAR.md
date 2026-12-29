@@ -78,3 +78,4 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 - "Yuqori" sifat kuchsiz videokartada (`ENGIL`, js/util.js) o'zi yengillashadi: aks har 4-kadrda, soya har 2-kadrda, MSAA o'rniga FXAA, ko'rish 470 m, o'lcham 0.92 MP dan boshlanadi.
 - Mashinalar: chizilgan choklar chuqur, eshik qirrasi, qanot labi, bo'yoq aksi, to'q oyna.
 - Mahalla: g'isht va suvoq devorlar, 8 xil temir darvoza (`TEX.dar`), sariq gaz quvuri; ko'p qavatli uylarda yopilgan balkon, konditsioner, zinapoya oynasi. Bular umumiy uslub, har bir uyning aniq nusxasi emas.
+- Ochilish tezligi: ilgari "97%" da butun shahar (17 ming shakl) birdaniga videokartaga yuklanardi va 20-30 soniya qotardi. Endi faqat atrofdagi hududlar yuklanadi, qolgani yurganda oz-ozdan. Rang dasturlari shahar qurilishidan oldin yig'ila boshlaydi.
