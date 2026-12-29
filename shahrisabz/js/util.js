@@ -15,7 +15,7 @@ try { const q = JSON.parse(localStorage.getItem('shahrisabz-sozlama') || '{}'); 
 const GPU = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('webgl2', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; } catch { return ''; } })();
 const KUCH = COARSE || (navigator.hardwareConcurrency || 8) < 4 || /swiftshader|llvmpipe|basic render|(^|[^U])HD Graphics|Mali|Adreno|PowerVR/i.test(GPU) ? 'past' : /RTX|GTX (9[6-9]|1[06])\d|Radeon (RX|Pro) \d|Arc.{0,6} [AB]\d|Apple M\d/i.test(GPU) ? 'yuqori' : 'orta';
 const MOBILE = (QL || KUCH) === 'past';
-OPT.sifat = QL || KUCH; const ORTA = OPT.sifat === 'orta';
+OPT.sifat = QL || KUCH; const ORTA = OPT.sifat === 'orta', ENGIL = OPT.sifat === 'yuqori' && KUCH !== 'yuqori'; /* ENGIL: 'yuqori' tanlangan, lekin videokarta kuchsiz. Chiroyli narsalar qoladi, har kadrdagi ortiqcha ish kesiladi */
 
 /* Joylashtirish matritsasi: binolar mahalliy koordinatada quriladi (old tomoni +z) */
 let BASE = new THREE.Matrix4();
@@ -130,8 +130,8 @@ function scatter(parts, L, far, cast = true, low = null) {
   const cells = new Map(); for (const m of L) { const k = chKey(m.elements[12], m.elements[14]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m); }
   for (const [k, M] of cells) for (const [set, lod] of low ? [[parts, 1], [low, 2]] : [[parts, 0]]) for (const [g, mat, tint] of set) { const q = new THREE.InstancedMesh(g, mat, M.length); M.forEach((m, i) => { q.setMatrixAt(i, m); if (tint && m.c) q.setColorAt(i, m.c); }); q.castShadow = cast; q.receiveShadow = true; q.computeBoundingSphere(); if (lod) { q.M = M; q.tint = tint; } addChunk(k, q, far, lod); }
 }
-const VIEW0 = MOBILE ? 360 : ORTA ? 480 : 660, FOG0 = VIEW0 * .94; let VIEW = VIEW0;
-const LODD = MOBILE ? 26 : ORTA ? 45 : 75;
+const VIEW0 = MOBILE ? 360 : ORTA ? 480 : ENGIL ? 540 : 660, FOG0 = VIEW0 * .94; let VIEW = VIEW0;
+const LODD = MOBILE ? 26 : ORTA ? 45 : ENGIL ? 55 : 75;
 /* har bir daraxt va uy alohida: yaqindagisi batafsil, uzoqdagisi sodda shaklda */
 function lodBol(o, x, z) { const q = o.m, y = o.lod === 1; let n = 0; for (const m of q.M) if (hyp(m.elements[12] - x, m.elements[14] - z) < LODD === y) { q.setMatrixAt(n, m); if (q.tint && m.c) q.setColorAt(n, m.c); n++; } q.count = n; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; return n > 0; }
 /* yangi hudud shakllari videokartaga oz-ozdan yuboriladi: birdaniga yuborilsa kadr to'xtab qolardi */

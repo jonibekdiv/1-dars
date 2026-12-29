@@ -82,6 +82,14 @@ body.amal #tb .act,body.mosh:not(.drv) #tb .car{background:var(--sun);color:var(
 body.almash #st,body.almash #joy,body.almash #rul{left:auto;right:calc(var(--R) + 6px);transform-origin:100% 100%}body.almash #tb{right:auto;left:calc(var(--L) + 2px);transform-origin:0 100%}
 body.almash.drv #tb{grid-template:"car act hrn cam" 46px "gas brk hb hb" 128px/74px 84px 46px 46px}body.almash #tb #tHb{justify-self:start}
 
+/* ---------- Ushlash va sud sahnasi ---------- */
+#sudP{position:fixed;inset:0;background:#05070b;opacity:0;pointer-events:none;transition:opacity .38s}
+#sud{position:fixed;inset:0;pointer-events:none;z-index:4}#sud::before,#sud::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#05070b}#sud::before{top:0}#sud::after{bottom:0}#sud button{pointer-events:auto}
+#sudS{position:absolute;right:var(--R);top:calc(9vh + 12px);background:#0a0f16a8;color:#fff;font:700 14px Onest,sans-serif}
+#sudT{position:absolute;left:50%;bottom:calc(9vh + 16px);transform:translateX(-50%);display:flex;gap:12px;width:min(640px,calc(100vw - 32px))}#sudT button{flex:1;display:grid;gap:3px;text-align:center;padding:14px 16px;border-radius:14px}#sudT b{font-size:15px}#sudT small{font:500 13px/1.3 Onest,sans-serif}#sudH{background:var(--paper)}
+body.sud #hud>*:not(#cb),body.sud #touch,body.sud #tip,body.sud #pin{visibility:hidden!important}body.sud #hud::before{display:none}body.sud #hud{z-index:5}body.sud #cb,body.sud.drv #cb,body.sud.tch #cb{bottom:calc(9vh + 16px)}body.sud:has(#sudT:not([hidden])) #cb{bottom:calc(9vh + 116px)}body.sud #say{font-size:17px;text-align:center}
+@media(max-height:520px){#sudT button{padding:8px 12px}#sudT b{font-size:13px}#sudT small{font-size:12px}#sud::before,#sud::after{height:6vh}body.sud #say{font-size:14px}body.sud #cb,body.sud.drv #cb,body.sud.tch #cb{bottom:calc(6vh + 8px)}body.sud:has(#sudT:not([hidden])) #cb{bottom:calc(9vh + 84px)}}
+
 /* ---------- Bosh sahifa, xarita, do'kon ---------- */
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(20px,5vw,64px);padding-left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#0b1426e8,#0b142688 45%,#0b142600 75%)}
 h1{font-weight:900;font-size:clamp(36px,9.6vw,124px);line-height:.95;letter-spacing:-.03em;color:var(--sun);text-shadow:0 4px 0 var(--navy)}

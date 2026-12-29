@@ -33,6 +33,7 @@
 <body>
 <canvas id="c" aria-label="O'yin maydoni"></canvas>
 
+<div id="sudP" aria-hidden="true"></div>
 <div id="hud" hidden>
   <div id="chap"><div id="ikon"><button id="bMap" class="ik" aria-label="Xarita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg></button><button id="bYol" class="ik" aria-label="Mashinani yo'lga qaytarish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.500v-3l1.600-4A2 2 0 0 1 7.500 7.200h6a2 2 0 0 1 1.900 1.300l1.600 4v3M4 12.500h13M4 15.500h13v2.500h-2v-2.500M4 15.500V18h2v-2.500M13 3.600h4.500A3.500 3.500 0 0 1 21 7.100V11M23 9l-2 2.200L18.800 9"/></svg></button></div><canvas id="map" width="300" height="300"></canvas><div id="loc"><b>Shahrisabz</b><span id="street"></span></div></div>
   <div id="lt"><div id="mis"><b id="mt"></b><span id="md"></span><i id="tm"></i></div><div id="ar" hidden><i id="arL"></i><span id="arT"></span></div></div>
@@ -56,6 +57,7 @@
 <div id="big" hidden><canvas id="bm"></canvas><div><b>Shahar xaritasi</b><p>Nuqtani bosing: yo'l ko'k chiziq bilan ko'rsatiladi. Qizil doiralar: tezlik kameralari. Qizil chiziq: shahar chegarasi.</p><ul id="legend"></ul><button id="bmX">Yopish</button></div></div>
 <div id="shop" hidden><div><b id="sT"></b><p id="sP"></p><ul id="sL"></ul><button id="sX">Chiqish</button></div></div>
 
+<div id="sud" hidden><button id="sudS">O'tkazib yuborish</button><div id="sudT" hidden><button id="sudA"><b>Aybimga iqrorman</b><small>Jarima yarmiga kamayadi</small></button><button id="sudH"><b>O'zimni himoya qilaman</b><small>Oqlanishingiz ham, to'liq jarima olishingiz ham mumkin</small></button></div></div>
 <div id="title">
   <h1>Shahrisabz<br>Taxi</h1>
   <p>Qor yog'ayotgan shaharda taksi haydang: buyurtma oling, mashhur mehmonlarni tashing, qoidani buzmang.</p>
@@ -88,6 +90,7 @@
 <script src="js/zarar.js"></script>
 <script src="js/eshik.js"></script>
 <script src="js/boshqaruv.js"></script>
+<script src="js/sud.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
