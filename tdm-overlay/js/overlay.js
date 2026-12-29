@@ -73,7 +73,7 @@
   /* small list in the corner: the three with the most wins */
   function top3(s) {
     const l = s.scene === 'game' && s.top3 !== 'off' ? TDM.leaders(s) : [], el = $('top3');
-    const html = l.length ? `<h4>Top ${l.length > 1 ? l.length : 'player'}</h4>` + l.map((p, i) => `<div class="m${i + 1}"><i>${i + 1}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><strong>${p.n}</strong></div>`).join('') : '', sig = s.top3 + html;
+    const html = l.length ? `<h4>Top 3</h4>` + l.map((p, i) => `<div class="m${i + 1}"><i>${i + 1}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><strong>${p.n}</strong></div>`).join('') : '', sig = s.top3 + html;
     if (el.dataset.h !== sig) { el.dataset.h = sig; el.className = s.top3 === 'r' ? 'r' : ''; el.innerHTML = html ? `<section>${html}</section>` : ''; }
   }
   /* numbers of the duel for the winner screen */
