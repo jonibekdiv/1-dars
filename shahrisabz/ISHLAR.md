@@ -87,4 +87,4 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 - `nurlar`: fara va ko'cha chiroqlari konusi (bitta InstancedMesh). Derazalar: `winter()` 'win' bo'limida tasodif.
 - `post`: AgX (o'rtachadan yuqori kontrast), sovuq soya, iliq yorug'lik, vinyetka, harakat xiraligi (zatvor 0.5; chuqurlik bo'yicha faqat "yuqori"da).
 - AO: ekran bo'yicha faqat "yuqori"da, qolganlarida bordyur, devor tagi va mashina osti shaderda qoraytiriladi.
-- Salon: js/salon.js, faqat ichki ko'rinishda (V) chiziladi, strelkalar va rul harakatlanadi. Zavod belgisi yo'q.
+- Salon: js/salon.js, faqat ichki ko'rinishda (C tugmasi) chiziladi, strelkalar va rul harakatlanadi. Zavod belgisi yo'q.
