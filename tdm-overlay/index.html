@@ -29,7 +29,21 @@
   <h2>Ekran</h2>
   <div class="row three"><button data-act="scene" data-v="vs">VS</button><button data-act="scene" data-v="game">Hisob</button><button data-act="scene" data-v="win" id="winbtn">G'olib</button></div>
   <div class="row"><button data-act="scene" data-v="table">Turnir holati</button><button data-act="scene" data-v="final" id="finalbtn">🏆 Yakuniy o'rinlar</button></div>
+  <div class="row three"><button data-act="scene" data-v="join">📲 Yozilish QR</button><button data-act="scene" data-v="prize" id="prizebtn">💰 Sovrin</button></div>
+  <div class="row"><button data-act="scene" data-v="rank">🌍 Umumiy reyting</button><button data-act="scene" data-v="week">📅 Hafta eng yaxshisi</button></div>
+  <div class="brk"><button id="rest">☕ Tanaffus</button><label>Daqiqa<input id="restmin" type="number" min="1" max="60" value="5" inputmode="numeric"></label></div>
   <div class="row"><button data-act="scene" data-v="hide">Hammasini yashirish</button></div>
+
+  <h2>Efir qo'shimchalari</h2>
+  <label class="sw"><input type="checkbox" data-sw="strip"><span>Pastda "keyingi o'yinchi" va sovrin yozuvi</span></label>
+  <label class="sw"><input type="checkbox" data-sw="vote"><span>"Kim yutadi?" ovoz berish (VS ekranida QR chiqadi)</span></label>
+  <div class="row" id="votelink"><button data-copy="vote">🗳 Ovoz berish havolasini nusxalash</button></div>
+  <div class="grid"><label>Ovoz effektlari<select data-f="snd"><option value="0">O'chiq</option><option value="30">Past</option><option value="60">O'rtacha</option><option value="100">Baland</option></select></label><label>&nbsp;<button id="sndtest">🔊 Sinash</button></label></div>
+  <div class="prz"><label>1-o'rin sovrini<input data-f="prize.p1" maxlength="22" placeholder="500 000 so'm" autocomplete="off"></label><label>2-o'rin<input data-f="prize.p2" maxlength="22" autocomplete="off"></label><label>3-o'rin<input data-f="prize.p3" maxlength="22" autocomplete="off"></label></div>
+
+  <h2>O'yinchilar o'zi yoziladi</h2>
+  <label class="sw"><input type="checkbox" data-sw="join"><span>Ro'yxat ochiq</span></label>
+  <div id="joinbox"><div class="row"><button data-copy="join">🔗 Yozilish havolasini nusxalash</button></div><ul id="joins"></ul></div>
 
   <h2>Turnir ro'yxati</h2>
   <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;O'z niki, bayroq, PUBG niki&#10;Aziz, uz, ZEUSxAZIZ&#10;Sardor, kz, SARDORpro"></textarea>
@@ -50,6 +64,14 @@
     <label class="wide">Eng ko'pi necha kill (0 = cheksiz)<input data-f="target" type="number" min="0" max="99" inputmode="numeric"></label>
   </div>
 
+  <h2>Natija rasmi</h2>
+  <div class="row"><button id="poster">🖼 Telegram / Instagram uchun rasm</button></div>
+  <div id="pic"></div>
+
+  <h2>Umumiy reyting</h2>
+  <div id="rating"></div>
+  <p class="hint">O'yinchi PUBG'dagi niki bo'yicha taniladi. PUBG niki yozilmagan o'yinchi reytingga kirmaydi.</p>
+
   <h2>Oldingi turnirlar</h2>
   <div id="old"></div>
 
@@ -63,6 +85,8 @@
 <script src="config.js"></script>
 <script src="js/core.js"></script>
 <script src="js/killfeed.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/poster.js"></script>
 <script src="js/panel.js"></script>
 </body>
 </html>

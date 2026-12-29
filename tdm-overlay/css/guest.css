@@ -1,0 +1,14 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(rgba(6,9,17,.45),#070b14 420px),url(../img/bg/battle.webp) 50% 0/auto 420px no-repeat #070b14;color:#fff;font:16px/1.45 system-ui,sans-serif}
+header{padding:120px 20px 18px;text-align:center;font:700 38px/1.15 Oswald,sans-serif;text-transform:uppercase;letter-spacing:2px;text-shadow:0 3px 14px #000;overflow-wrap:anywhere}
+main{max-width:480px;margin:0 auto;padding:12px 16px;text-align:center} main p,#msg{color:#b4c0d6;margin-top:12px;text-align:center;overflow-wrap:anywhere} #msg{color:#ffd23f;font-weight:700;padding:0 16px 30px}
+.big{font-size:22px;font-weight:700;padding:26px 14px;background:#151a27;border-radius:12px} .big.ok{background:#14532d}
+form{display:grid;gap:14px;text-align:left} label{display:grid;gap:5px;font-size:14px;color:#b4c0d6}
+input,select{width:100%;height:52px;padding:0 14px;font:18px system-ui;color:#fff;background:#151a27;border:1px solid #33405e;border-radius:10px}
+button{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:10px;background:#242c40;color:#fff;font:700 17px system-ui;cursor:pointer;touch-action:manipulation}
+.go{background:#ffd23f;color:#101010;margin-top:4px}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.pick{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;min-height:96px;padding:0 18px;border:3px solid transparent;text-align:left} .pick>*{position:relative;z-index:1}
+.pick.a{background:#0a3a78} .pick.b{background:#7a1420} .pick.my{border-color:#ffd23f} .pick:disabled{cursor:default}
+.pick img{width:42px;height:28px;object-fit:cover} .pick b{flex:1;min-width:0;font:700 26px Oswald,sans-serif;text-transform:uppercase;overflow-wrap:anywhere} .pick strong{font:700 32px Oswald,sans-serif}
+.pick i{position:absolute;z-index:0;left:0;top:0;bottom:0;background:#1677ff;opacity:.55;transition:width .6s} .pick.b i{background:#ff2d46}

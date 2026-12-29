@@ -2,9 +2,11 @@
 (() => {
   const $ = id => document.getElementById(id);
   const q = new URLSearchParams(location.search);
-  if (q.get('bg') === '1') document.body.classList.add('bg');
+  const demo = q.get('bg') === '1'; if (demo) document.body.classList.add('bg');
+  const fx = (name, n) => { if (!demo && cur) Sound.play(name, cur.snd, n); };      // the preview in the panel stays silent
   const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; };
   addEventListener('resize', fit); fit();
+  let cur = null;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const flag = c => TDM.FLAGS.includes(c) ? `img/flags/${c}.png` : '';
   const img = c => flag(c) ? `<img src="${flag(c)}" alt="">` : '';
@@ -12,6 +14,7 @@
   /* what is shown now fades away, then it is removed */
   const leave = box => { for (const el of box.children) if (!el.classList.contains('bye')) { el.classList.add('bye'); setTimeout(() => el.remove(), 900); } };
 
+  const room = q.get('r') || TDM.ids().room;
   let prev = null, queue = [], showing = false;
   /* only the newest banner waits: quick kills must not leave a line of old ones */
   function banner(text, cls) { queue = [[text, cls]]; if (!showing) next(); }
@@ -33,14 +36,18 @@
   }
   const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el[cls]); el[cls] = setTimeout(() => el.classList.remove(cls), 1200); };
   function events(o, s) {
+    const w = TDM.matchWinner(s);
+    if (w && !TDM.matchWinner(o)) fx('win'); else if (s.done && !o.done) fx('map');
+    if (s.scene === 'vs' && o.did !== s.did) fx('vs');
     if (!!o.flip !== !!s.flip) return replay($('hud'), 'swap');           // same players, other sides: no kill was made
     const side = s.sa === o.sa + 1 && s.sb === o.sb ? 'a' : s.sb === o.sb + 1 && s.sa === o.sa ? 'b' : null;
     if (!side) { if (s.sa < o.sa || s.sb < o.sb) { queue = []; leave($('banner')); leave($('kill')); } return; }   // undo / new map: drop old banners
     $('hud').classList.remove('swap'); replay($('s' + side), 'pop');
     const name = s[side].name, n = TDM.run(s);
     if (s.done) leave($('kill'));                                         // the result of the map takes the screen
-    else if (s.sa + s.sb === 1) killCard('First blood', name, side, 1);
-    else if (STREAK[n]) killCard(STREAK[n], name, side, n);
+    else if (s.sa + s.sb === 1) { killCard('First blood', name, side, 1); fx('first'); }
+    else if (STREAK[n]) { killCard(STREAK[n], name, side, n); fx('streak', n); }
+    else fx('kill');
     if (!s.done && s.target && s['s' + side] === s.target - 1) banner(`${name} — one kill left`, 'gold');
   }
   /* result of a map, until the next one starts (the last map goes straight to the winner screen) */
@@ -53,13 +60,49 @@
 
   const fitPx = (name, wide, max) => Math.round(Math.min(max, wide / Math.max(4, name.length) / .56));     // Oswald capitals are about .56 em wide
   const BOLT = '<svg viewBox="0 0 500 1000" fill="none" stroke="#e9f8ff" stroke-linejoin="bevel"><g stroke="#2aa4ff" opacity=".22"><path stroke-width="34" d="M300 0 225 170 290 215 190 420 275 470 205 700 270 735 215 1000"/><path stroke-width="18" d="M225 170 110 260 150 300 40 420M275 470 390 560 350 610 470 740M190 420 95 520M290 215 400 280 380 330 480 390"/></g><path stroke-width="9" d="M300 0 225 170 290 215 190 420 275 470 205 700 270 735 215 1000"/><path stroke-width="4" d="M225 170 110 260 150 300 40 420M275 470 390 560 350 610 470 740M190 420 95 520M290 215 400 280 380 330 480 390"/></svg>';
-  const card = (p, x) => `<div class="half ${x}">${img(p.flag)}<b style="font-size:${fitPx(p.name, 620, 92)}px">${esc(p.name)}</b></div>`;
+  /* 👑 from the second duel in a row */
+  const king = (s, x) => { const n = TDM.row(s, x); return n > 1 ? `<u class="king">👑 ${n} wins in a row</u>` : ''; };
+  const PLACE = ['1st', '2nd', '3rd'], prizes = s => ['p1', 'p2', 'p3'].map(k => (s.prize || {})[k] || '');
+  /* bottom line: who plays next, what is played for */
+  function strip(s) {
+    const on = s.strip && s.scene === 'game', pr = prizes(s);
+    const next = s.queue.slice(0, 3).map((p, i) => `<b>${i ? i + 1 + '. ' : ''}${esc(p.name)}</b>`).join('');
+    const html = on ? (next ? `<div class="nx"><i>Next</i>${next}${s.queue.length > 3 ? `<em>+${s.queue.length - 3}</em>` : ''}</div>` : '') + (pr.some(Boolean) ? `<div class="pz"><i>Prize</i>${pr.map((t, i) => t ? `<b><small>${PLACE[i]}</small>${esc(t)}</b>` : '').join('')}</div>` : '') : '';
+    if ($('strip').dataset.h !== html) { $('strip').dataset.h = html; $('strip').innerHTML = html; }
+  }
+  /* numbers of the duel for the winner screen */
+  function stats(s) {
+    const d = TDM.duel(s), x = d.top.a === d.top.b ? null : d.top.a > d.top.b ? 'a' : 'b', cell = (t, v, c) => `<li class="${c || ''}"><small>${t}</small><b>${v}</b></li>`;
+    if (!d.maps.length) return '';
+    return `<ul>${d.maps.slice(-5).map((m, i) => cell('Map ' + (Math.max(0, d.maps.length - 5) + i + 1), `${m.sa} : ${m.sb}`, m.sa > m.sb ? 'a' : m.sb > m.sa ? 'b' : '')).join('')}${cell('Kills', `${d.a} : ${d.b}`)}${d.first ? cell('First blood', esc(s[d.first].name), d.first) : ''}${cell('Best streak', x ? `×${d.top[x]} ${esc(s[x].name)}` : `×${d.top.a}`, x)}</ul>`;
+  }
+  /* votes of the viewers, on the VS screen */
+  let tally = null, asked = '';
+  async function votes() {
+    if (!cur || !cur.vote || cur.scene !== 'vs') return;
+    const id = cur.did, t = await TDM.rpc('tdm_votes', { r: room, dl: id }); if (t && cur.did === id) { asked = id; tally = t; poll(cur); }
+  }
+  setInterval(votes, 4000);
+  function poll(s) {
+    const el = document.querySelector('.vs:not(.bye) .poll'); if (!el) return;
+    const ok = asked === s.did && tally, a = ok ? tally[TDM.side0(s, 'a')] : 0, n = ok ? tally.a + tally.b : 0, pa = n ? Math.round(a / n * 100) : 50;
+    el.querySelector('.bar').innerHTML = `<i class="a" style="flex:${Math.max(12, pa)}">${n ? pa + '%' : ''}</i><i class="b" style="flex:${Math.max(12, 100 - pa)}">${n ? 100 - pa + '%' : ''}</i>`;
+    el.querySelector('em').textContent = n ? `${n} ${n === 1 ? 'vote' : 'votes'}` : 'Scan to vote';
+  }
+  /* rating over all tournaments: a document of its own, read when its screen opens */
+  let rdoc = null; const rnet = () => rating || (rating = TDM.ratings(room)); let rating = null;
+  async function loadRating() { rdoc = await rnet().load() || rdoc || {}; if (cur) full(cur); }
+  const card = (p, x) => `<div class="half ${x}">${img(p.flag)}<b style="font-size:${fitPx(p.name, 620, 92)}px">${esc(p.name)}</b>${king(cur, x)}</div>`;
   const wins = (s, p) => { const n = TDM.won(s, p); return `<strong>${n}<small>${n === 1 ? 'win' : 'wins'}</small></strong>`; };
   const row = (s, place, p, note, cls) => `<li class="${cls || ''}"><i>${place}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><em>${note}</em>${wins(s, p)}</li>`;
   function full(s) {
     const all = $('full'), w = TDM.matchWinner(s);
-    const kind = s.scene === 'vs' ? 'vs' : s.scene === 'win' && w ? 'win' : s.scene === 'table' ? 'table' : s.scene === 'final' && TDM.finished(s) ? 'table final' : '';
-    const sig = kind + JSON.stringify([s.a, s.b, s.title, s.mins, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
+    const kind = s.scene === 'vs' ? 'vs' : s.scene === 'win' && w ? 'win' : s.scene === 'table' ? 'table' : s.scene === 'final' && TDM.finished(s) ? 'table final'
+      : s.scene === 'break' ? 'break' : s.scene === 'rank' || s.scene === 'week' ? 'table rank' : s.scene === 'prize' ? 'table prize' : s.scene === 'join' ? 'join' : '';
+    if (kind === 'table rank' && all.dataset.kind !== s.scene) { all.dataset.kind = s.scene; rdoc = null; loadRating(); } else if (kind !== 'table rank') all.dataset.kind = '';
+    if (kind === 'table rank' && !rdoc) return;
+    const rk = kind === 'table rank' ? TDM.rating(rdoc, s, s.scene === 'week').slice(0, 10) : null;
+    const sig = kind + JSON.stringify([rk, s.vote && kind === 'vs' && s.did, s.streak, s.prize, kind === 'win' && s.hist, kind === 'break' && s.brk, s.a, s.b, s.title, s.mins, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
     if (all.dataset.sig === sig) return;                  // same screen: do not replay its animation
     all.dataset.sig = sig;
     leave(all);                                           // the next screen appears over the old one
@@ -67,26 +110,33 @@
     const box = document.createElement('div');
     box.className = `scr ${kind} ${kind === 'win' ? w : ''}`;
     all.append(box);
-    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div>${BOLT}<div class="v">VS</div><div class="cap fmt">${s.maps} MAPS ▪ ${s.mins} MIN</div>`;
-    else if (kind === 'win') box.innerHTML = `<small>${TDM.finished(s) ? 'Champion' : 'Winner'}</small><div class="light"></div><div class="who"><div>${img(s[w].flag)}<b style="font-size:${fitPx(s[w].name, 1500, 170)}px">${esc(s[w].name)}</b></div><span>${TDM.wins(s, w)} : ${TDM.wins(s, w === 'a' ? 'b' : 'a')}</span></div>`;
+    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div>${BOLT}<div class="v">VS</div><div class="cap fmt">${s.maps} MAPS ▪ ${s.mins} MIN</div>${s.vote ? '<div class="poll"><div><h3>Who wins?</h3><div class="bar"></div><em></em></div></div>' : ''}`;
+    else if (kind === 'break') box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1></h1><div class="left"></div>${s.queue.length ? `<p>Next: ${esc(s.queue[0].name)}</p>` : ''}`;
+    else if (kind === 'join') { box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1>Join the duel</h1><h2>Turnirga yozilish: kamerani QR'ga tuting</h2>`; box.append(TDM.canvasQR(TDM.link('join', room), 1040)); }
+    else if (kind === 'table prize') box.innerHTML = `<h1>Prize pool</h1><h2>${esc(s.title)}</h2><ol>${prizes(s).map((t, i) => t ? `<li class="m${i + 1}"><i>${i + 1}</i><b>${PLACE[i]} place</b><strong class="sum">${esc(t)}</strong></li>` : '').join('')}</ol>`;
+    else if (kind === 'table rank') box.innerHTML = `<h1>${s.scene === 'week' ? 'Best of the week' : 'All-time ranking'}</h1><h2>${esc(s.title)}</h2><ol>${rk.map((p, i) => `<li class="${i < 3 ? 'm' + (i + 1) : ''}"><i>${i + 1}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><em>${p.t ? '🏆 ×' + p.t : ''}</em><strong>${p.w}<small>${p.w === 1 ? 'win' : 'wins'}</small></strong></li>`).join('')}</ol>${rk.length ? '' : '<p>No results yet</p>'}`;
+    else if (kind === 'win') box.innerHTML = `<small>${TDM.finished(s) ? 'Champion' : 'Winner'}</small><div class="light"></div><div class="who"><div>${img(s[w].flag)}<b style="font-size:${fitPx(s[w].name, 1500, 170)}px">${esc(s[w].name)}</b></div><span>${TDM.wins(s, w)} : ${TDM.wins(s, w === 'a' ? 'b' : 'a')}</span>${king(s, w)}${stats(s)}</div>`;
     else {
       const rows = kind === 'table final'
-        ? TDM.places(s).map((p, i) => row(s, i + 1, p, i ? '' : 'CHAMPION', i < 3 ? 'm' + (i + 1) : ''))
+        ? TDM.places(s).map((p, i) => row(s, i + 1, p, esc([i ? '' : 'CHAMPION', prizes(s)[i]].filter(Boolean).join(' · ')), i < 3 ? 'm' + (i + 1) : ''))
         : [row(s, '⚔', s.a, 'PLAYING', 'now a'), row(s, '⚔', s.b, 'PLAYING', 'now b')]
           .concat(s.queue.map((p, i) => row(s, i + 1, p, 'NEXT'))).concat(s.out.slice().reverse().map(p => row(s, '✕', p, 'OUT', 'gone')));
       box.innerHTML = `<h1>${kind === 'table final' ? 'Final standings' : 'Tournament'}</h1><h2>${esc(s.title)}</h2><ol class="${rows.length > 10 ? 'two' : ''}">${rows.slice(0, 20).join('')}</ol>${rows.length > 20 ? `<p>+ ${rows.length - 20} more</p>` : ''}`;
-      box.querySelectorAll('li').forEach((li, i) => li.style.setProperty('--i', i));
     }
+    box.querySelectorAll('ol li').forEach((li, i) => li.style.setProperty('--i', i));
+    if (kind === 'vs' && s.vote) { box.querySelector('.poll').prepend(TDM.canvasQR(TDM.link('vote', room), 420)); poll(s); votes(); }
   }
 
-  let cur = null, last = '';
+  let last = '';
   function tick() {
     if (!cur) return;
     const ms = TDM.left(cur), key = String(cur.clock.at);
     $('rnd').textContent = TDM.mmss(ms);
     $('rnd').className = 'rnd' + (cur.done ? '' : ms < 30000 ? ' hot' : '');
     $('goal').textContent = cur.done === 'd' ? 'Draw' : cur.done ? 'Map over' : !ms ? 'Time is up' : cur.title;
-    if (cur.clock.at !== null && !cur.done && ms > 58000 && ms <= 60000 && last !== key) { last = key; banner('Last minute!', 'gold'); }
+    if (cur.clock.at !== null && !cur.done && ms > 58000 && ms <= 60000 && last !== key) { last = key; banner('Last minute!', 'gold'); fx('minute'); }
+    const bl = document.querySelector('.break:not(.bye) .left');
+    if (bl) { const r = TDM.breakLeft(cur); bl.textContent = TDM.mmss(r); bl.previousElementSibling.textContent = r ? 'Tanaffus' : 'Birozdan so\'ng'; }
   }
   setInterval(tick, 200);
   TDM.syncClock(); setInterval(TDM.syncClock, 300000);
@@ -98,18 +148,17 @@
       $('n' + x).style.fontSize = fitPx(s[x].name, s[x].flag ? 270 : 330, 44) + 'px';
       if (flag(s[x].flag)) $('f' + x).src = flag(s[x].flag); else $('f' + x).removeAttribute('src');
       if ($('s' + x).textContent !== String(s['s' + x]) || !$('s' + x).children.length) $('s' + x).innerHTML = `<span>${s['s' + x]}</span>`;
-      $('p' + x).innerHTML = Array.from({ length: Math.ceil(s.maps / 2) }, (_, i) => `<i class="${i < TDM.wins(s, x) ? 'on' : ''}"></i>`).join('') + (s.streak.x === x ? `<u>👑 ${s.streak.n} WIN${s.streak.n > 1 ? 'S' : ''}</u>` : '');
+      $('p' + x).innerHTML = Array.from({ length: Math.ceil(s.maps / 2) }, (_, i) => `<i class="${i < TDM.wins(s, x) ? 'on' : ''}"></i>`).join('') + (s.streak.x === x ? `<u>${s.streak.n > 1 ? `👑 ${s.streak.n} WINS IN A ROW` : '1 WIN'}</u>` : '');
     }
     const n = TDM.mapNo(s);
     $('ttl').textContent = n > s.maps ? 'EXTRA MAP' : `MAP ${n}/${s.maps}`;
     tick();
     $('hud').classList.toggle('off', s.scene !== 'game');
-    full(s); mapCard(s);
+    full(s); mapCard(s); strip(s);
     if (prev) events(prev, s);
-    prev = s;
+    prev = s; tick();
   }
 
-  const room = q.get('r') || TDM.ids().room;
   render(TDM.fresh()); prev = null;
   TDM.open(room, render).load();
 })();

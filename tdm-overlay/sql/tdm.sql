@@ -21,7 +21,7 @@ language plpgsql security definer set search_path = '' as $$
 declare h text; cur public.tdm_rooms%rowtype;
 begin
   if r !~ '^[a-z0-9]{6,32}$' or length(coalesce(k, '')) < 16 or jsonb_typeof(d) <> 'object'
-     or octet_length(d::text) > 20000 or coalesce(jsonb_typeof(d -> 'v'), '') <> 'number' then return 'bad'; end if;
+     or octet_length(d::text) > 40000 or coalesce(jsonb_typeof(d -> 'v'), '') <> 'number' then return 'bad'; end if;
   h := encode(sha256(convert_to(k, 'UTF8')), 'hex');
   select * into cur from public.tdm_rooms where room = r for update;
   if not found then
