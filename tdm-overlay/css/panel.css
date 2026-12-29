@@ -34,3 +34,5 @@ header{background:linear-gradient(90deg,rgba(0,70,150,.75),rgba(7,11,20,.6),rgba
 .nm,.sc,.kill,#clk b{font-weight:700} .kill{letter-spacing:1px}
 ul{list-style:none} li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1d2538} li span{flex:1;min-width:0} li em{font-style:normal;color:#ffd23f;font-size:13px;white-space:nowrap} li button{padding:7px 14px} .none{color:#7d89a1}
 .add input{flex:2} details{background:#151a27;border-radius:8px;padding:10px 12px;margin-top:6px} summary{cursor:pointer} details ol{padding:6px 0 0 24px} details li{display:list-item;border:0;padding:2px 0} details li em{margin-left:8px}
+.maps{display:grid;grid-template-columns:1fr 2fr 2fr;gap:8px;margin-top:8px;align-items:center;text-align:center} .maps b{font-size:20px;color:#ffd23f}
+input,select{height:48px} [data-pick]{color:#ffd23f;margin-bottom:3px} [data-pick]:disabled{opacity:.45} .wide{grid-column:1/3}

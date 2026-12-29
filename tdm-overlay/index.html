@@ -20,6 +20,8 @@
   <div class="row"><button data-act="nextMap" id="next">▶ Keyingi karta</button><button data-act="nextFoe" id="foe">⚔ Keyingi raqib</button></div>
   <div class="row"><button data-act="undo">↶ Bekor qilish</button><button data-act="draw" id="draw">🤝 Durang</button><button data-act="endMap" id="end">⏱ Kartani yakunlash</button></div>
 
+  <div class="maps"><button data-act="lessMap" id="less">−</button><span>Kartalar: <b id="maps">3</b></span><button data-act="moreMap">+1 karta</button></div>
+
   <h2>Ekran</h2>
   <div class="row three"><button data-act="scene" data-v="vs">VS</button><button data-act="scene" data-v="game">Hisob</button><button data-act="scene" data-v="win" id="winbtn">G'olib</button></div>
   <div class="row"><button data-act="scene" data-v="table">Turnir holati</button><button data-act="scene" data-v="final" id="finalbtn">🏆 Yakuniy o'rinlar</button></div>
@@ -37,10 +39,10 @@
 
   <h2>Hozirgi o'yinchilar</h2>
   <div class="grid">
-    <label class="a">Ko'k o'yinchi<input data-f="a.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="a.flag"></select></label>
-    <label class="b">Qizil o'yinchi<input data-f="b.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="b.flag"></select></label>
+    <label class="a">Ko'k o'yinchi<select data-pick="a" id="picka"></select><input data-f="a.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="a.flag"></select></label>
+    <label class="b">Qizil o'yinchi<select data-pick="b" id="pickb"></select><input data-f="b.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="b.flag"></select></label>
     <label>Sarlavha<input data-f="title" maxlength="22" autocomplete="off"></label><label>Karta (daqiqa)<input data-f="mins" type="number" min="1" max="60" inputmode="numeric"></label>
-    <label>Kartalar soni<select data-f="maps"><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><label>Eng ko'pi necha kill (0 = cheksiz)<input data-f="target" type="number" min="0" max="99" inputmode="numeric"></label>
+    <label class="wide">Eng ko'pi necha kill (0 = cheksiz)<input data-f="target" type="number" min="0" max="99" inputmode="numeric"></label>
   </div>
 
   <h2>Oldingi turnirlar</h2>

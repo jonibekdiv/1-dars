@@ -42,6 +42,7 @@
     $('next').disabled = !s.done || !!mw;
     $('foe').disabled = !mw || !s.queue.length;
     $('winbtn').disabled = !mw; $('finalbtn').disabled = !over;
+    $('maps').textContent = Math.max(s.maps, TDM.mapNo(s)); $('less').disabled = s.maps <= TDM.fewest(s);
     const n = TDM.mapNo(s), draws = s.res.filter(r => r === 'd').length;
     $('note').textContent = over ? `🏆 Chempion: ${s[mw].name}` : mw ? `${s[mw].name} yutdi — "Keyingi raqib"ni bosing`
       : s.done ? (s.done === 'd' ? 'Durang' : `${s[s.done].name} kartani oldi`) + ' — "Keyingi karta"ni bosing'
@@ -50,6 +51,8 @@
     list('queue', s.queue.map((p, i) => li(p, 'drop', i, '✕')).join('') || '<li class="none">Hech kim yo\'q</li>');
     const lost = mw && s[mw === 'a' ? 'b' : 'a'];
     list('out', ((lost ? li(lost, 'again', 'now', '↩') : '') + s.out.map((p, i) => li(p, 'again', i, '↩')).reverse().join('')) || '<li class="none">Hech kim yo\'q</li>');
+    const opts = `<option value="">${s.queue.length ? 'Navbatdan tanlash' : 'Navbat bo\'sh'}</option>` + s.queue.map((p, i) => `<option value="${i}">${i + 1}. ${esc(p.name)}</option>`).join('');
+    all('[data-pick]').forEach(el => { if (el !== document.activeElement) list(el.id, opts); el.disabled = !s.queue.length || mw === el.dataset.pick; });
     all('[data-act="scene"]').forEach(b => b.classList.toggle('on', b.dataset.v === s.scene));
     all('[data-f]').forEach(el => {
       if (el === document.activeElement) return;
@@ -104,11 +107,18 @@
     if (b.dataset.act) act(b.dataset.act, b.dataset.v);
   });
   document.addEventListener('change', e => {
+    const x = e.target.dataset.pick;
+    if (x) {
+      const i = e.target.value, p = state.queue[i], label = e.target.selectedOptions[0].textContent; e.target.value = ''; e.target.blur();
+      if (!p || !label.endsWith('. ' + p.name)) return render();         // the queue changed meanwhile
+      const on = !TDM.matchWinner(state) && (state.res.length || state.sa || state.sb);
+      if (!on || confirm(`${state[x].name} o'rniga ${p.name} kirsinmi? Bu duel hisobi 0 dan boshlanadi.`)) act('pick', x, i);
+      return render();
+    }
     const f = e.target.dataset.f; if (!f) return;
     let v = e.target.value.trim();
     if (f === 'target') v = Math.max(0, Math.min(99, Math.round(+v) || 0));
     if (f === 'mins') v = Math.max(1, Math.min(60, Math.round(+v) || 10));
-    if (f === 'maps') v = +v;
     if (f.endsWith('.name') && !v) v = f[0] === 'a' ? 'PLAYER 1' : 'PLAYER 2';
     act('set', f, v);
   });

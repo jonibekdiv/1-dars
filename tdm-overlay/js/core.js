@@ -5,14 +5,15 @@ const TDM = (() => {
   const q = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
   const local = q.get('local') === '1' || !(C.supabaseUrl && C.supabaseKey && window.supabase);
   const FLAGS = ['uz', 'kz', 'kg', 'tj', 'tm', 'ru', 'tr', 'az', 'af'];
-  /* "king of the hill": every duel is 3 maps (a map can be a draw); the winner stays, the next one from the
+  const MAPS = 3;                                                        // every duel starts with these; more are added one by one
+  /* "king of the hill": a map can be a draw; the winner stays, the next one from the
      queue comes in, the loser is out. Whoever wins the last duel is 1st; the others are placed by when they left. */
   /* w = duels won (3:0 or 1:0 is one win). It belongs to this entry, not to the name: a player sent back to the
      queue keeps it, a new entry with the same name is another person and starts from 0 */
   const who = (name, flag) => ({ name, flag: flag || '', w: 0 });
   const parse = line => { const p = line.split(','), f = (p[1] || '').trim().toLowerCase(); return who(p[0].trim().slice(0, 18), FLAGS.includes(f) ? f : ''); };
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
-    mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: 3, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null });
+    mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: MAPS, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null });
   const wins = (s, x) => s.res.filter(r => r === x).length;
   /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
   const matchWinner = s => { const d = wins(s, 'a') - wins(s, 'b'), left = Math.max(0, s.maps - s.res.length); return d > left ? 'a' : -d > left ? 'b' : null; };
@@ -46,9 +47,12 @@ const TDM = (() => {
   const summary = s => ({ at: Date.now(), title: s.title, over: finished(s), list: (matchWinner(s) ? places(s) : [s.a, s.b].concat(s.out.slice().reverse())).map(p => [p.name, won(s, p)]) });
 
   /* rules: every change goes through these, on a copy of the state */
-  const remember = (s, side) => { s.log = s.log.concat([Object.assign({ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene }, side ? {} : { clock: s.clock, seq: s.seq })]).slice(-40); };
+  const remember = (s, side) => { s.log = s.log.concat([Object.assign({ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene, maps: s.maps }, side ? {} : { clock: s.clock, seq: s.seq })]).slice(-40); };
   const endMap = (s, r) => { s.clock = { at: null, left: left(s) }; s.done = r; s.res = s.res.concat(r); if (matchWinner(s)) s.scene = 'win'; };
-  const reset = s => { s.sa = s.sb = 0; s.seq = ''; s.res = []; s.done = null; s.log = []; s.clock = full(s); };
+  const reset = s => { s.sa = s.sb = 0; s.seq = ''; s.res = []; s.done = null; s.log = []; s.maps = MAPS; s.clock = full(s); };
+  const keep = s => { s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log, scene: s.scene, maps: s.maps })); };
+  const empty = p => /^PLAYER [12]$/.test(p.name) && !p.w;               // nobody was entered here yet
+  const fewest = s => Math.max(MAPS, mapNo(s));
   const ACT = {
     kill(s, x) {
       if (s.done || matchWinner(s)) return false;
@@ -67,19 +71,32 @@ const TDM = (() => {
     nextMap(s) { if (!s.done || matchWinner(s)) return false; remember(s, null); s.sa = s.sb = 0; s.seq = ''; s.done = null; s.clock = full(s); s.scene = 'game'; },
     undo(s) {
       const p = s.log[s.log.length - 1];
-      if (p) { s.log = s.log.slice(0, -1); s.sa = p.sa; s.sb = p.sb; s.res = p.res; s.done = p.done; s.scene = p.scene; if (p.side) s.seq = s.seq.slice(0, -1); else { s.clock = p.clock; s.seq = p.seq; } return; }
+      if (p) { s.log = s.log.slice(0, -1); s.sa = p.sa; s.sb = p.sb; s.res = p.res; s.done = p.done; s.scene = p.scene; s.maps = p.maps || s.maps; if (p.side) s.seq = s.seq.slice(0, -1); else { s.clock = p.clock; s.seq = p.seq; } return; }
       if (!s.back) return false;                                        // right after "next opponent": bring the old duel back
       Object.assign(s, s.back); s.back = null;
     },
     nextFoe(s, stay) {                                                   // stay: the loser goes to the end of the queue instead of out
       const w = matchWinner(s); if (!w || !(s.queue.length || stay)) return false;
       const l = w === 'a' ? 'b' : 'a';
-      s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log, scene: s.scene }));
+      keep(s);
       s.streak = { x: w, n: s.streak.x === w ? s.streak.n + 1 : 1 };
       s[w] = Object.assign({}, s[w], { w: (s[w].w || 0) + 1 });
       if (stay) s.queue = s.queue.concat(s[l]); else s.out = s.out.concat(s[l]);
       s[l] = s.queue[0]; s.queue = s.queue.slice(1);
       reset(s); s.scene = 'vs';
+    },
+    /* one more map for this duel (a decided one goes on), or one less */
+    moreMap(s) { if (s.maps >= 15) return false; remember(s, null); s.maps = Math.max(s.maps, s.res.length) + 1; if (s.scene === 'win') s.scene = 'game'; },
+    lessMap(s) { if (s.maps <= fewest(s)) return false; remember(s, null); s.maps--; if (matchWinner(s)) s.scene = 'win'; },
+    /* put somebody from the queue on side x; whoever stood there takes the place in the queue. After a decided
+       duel this is "next opponent" with the chosen one, so the win is counted */
+    pick(s, x, i) {
+      const p = s.queue[i], w = matchWinner(s); if (!p || w === x) return false;
+      if (w) { s.queue = [p].concat(s.queue.filter((y, j) => j !== +i)); return ACT.nextFoe(s); }
+      keep(s);
+      s.queue = empty(s[x]) ? s.queue.filter((y, j) => j !== +i) : s.queue.map((y, j) => j === +i ? s[x] : y);
+      s[x] = p; if (s.streak.x === x) s.streak = { x: null, n: 0 };
+      reset(s); if (s.scene !== 'vs') s.scene = 'game';
     },
     /* "name" or "name, kz" per line, in the order they play */
     start(s, text) {
@@ -153,5 +170,5 @@ const TDM = (() => {
       }
     };
   }
-  return { local, archive, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, won, played, summary, ACT, ids, open };
+  return { local, archive, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
 })();
