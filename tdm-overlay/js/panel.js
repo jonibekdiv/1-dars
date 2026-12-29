@@ -47,7 +47,7 @@
     $('note').textContent = over ? `🏆 Chempion: ${s[mw].name}` : mw ? `${s[mw].name} yutdi — "Keyingi raqib"ni bosing`
       : s.done ? (s.done === 'd' ? 'Durang' : `${s[s.done].name} kartani oldi`) + ' — "Keyingi karta"ni bosing'
       : (n > s.maps ? 'Hal qiluvchi karta' : `Karta ${n}/${s.maps}`) + (draws ? ` · durang: ${draws}` : '');
-    const li = (p, act, i, label) => `<li><span>${esc(p.name)}</span><em>${TDM.won(s, p)} g'alaba</em><button data-act="${act}" data-v="${i}">${label}</button></li>`;
+    const li = (p, act, i, label) => `<li><span>${esc(p.name)}${p.g ? `<small>${esc(p.g)}</small>` : ''}</span><em>${TDM.won(s, p)} g'alaba</em><button data-act="${act}" data-v="${i}">${label}</button></li>`;
     list('queue', s.queue.map((p, i) => li(p, 'drop', i, '✕')).join('') || '<li class="none">Hech kim yo\'q</li>');
     const lost = mw && s[mw === 'a' ? 'b' : 'a'];
     list('out', ((lost ? li(lost, 'again', 'now', '↩') : '') + s.out.map((p, i) => li(p, 'again', i, '↩')).reverse().join('')) || '<li class="none">Hech kim yo\'q</li>');
@@ -56,12 +56,18 @@
     all('[data-act="scene"]').forEach(b => b.classList.toggle('on', b.dataset.v === s.scene));
     all('[data-f]').forEach(el => {
       if (el === document.activeElement) return;
-      const [x, y] = el.dataset.f.split('.'); el.value = y ? s[x][y] : s[x];
+      const [x, y] = el.dataset.f.split('.'); el.value = (y ? s[x][y] : s[x]) ?? '';
     });
     tick();
   }
 
-  const net = TDM.open(room, s => { if (!dirty && !saving) { state = s; render(); } });
+  /* base = the version on the server that `state` was made from; todo = what was done here since then. If another
+     device was faster, its state is loaded and the todo list is done again on top of it: no kill gets lost */
+  const mark = Math.floor(Math.random() * 999 + 1) / 1000;               // versions of two devices are never equal
+  const nextV = v => Math.max(Date.now(), Math.floor(v) + 1) + mark;
+  let base = 0, todo = [], newer = null, tried = 0;
+  const AGAIN = ['kill', 'killBy', 'set', 'add', 'scene', 'endMap', 'draw', 'nextMap', 'nextFoe'];
+  const net = TDM.open(room, s => { if (dirty || saving) { newer = s; return; } state = s; base = s.v; render(); });
 
   /* one save at a time; fast taps are kept and go out with the next save */
   async function flush() {
@@ -69,20 +75,35 @@
     saving = true;
     while (dirty) {
       dirty = false;
-      const sent = JSON.parse(JSON.stringify(state)), r = await net.save(key, sent);
+      const sent = JSON.parse(JSON.stringify(state)), n = todo.length, r = await net.save(key, sent, base);
+      if (r === 'ok') { base = sent.v; todo = todo.slice(n); tried = 0; if (newer && newer.v <= sent.v) newer = null; }
       if (r === 'ok') status(TDM.local ? 'Faqat shu brauzerda' : 'Saqlandi ✓');
-      else if (r === 'offline') { status('Internet yo\'q — qayta urinyapman', true); dirty = true; await new Promise(f => setTimeout(f, 2000)); }
-      else if (r === 'stale') { status('Boshqa qurilma o\'zgartirdi — yangilandi, qayta bosing', true); await net.load(true); }
+      else if (r === 'offline') { status('Internet yo\'q — qayta urinyapman', true); dirty = true; tried = sent.v; await new Promise(f => setTimeout(f, 2000)); }
+      else if (r === 'stale') {
+        newer = null; await net.load(true);
+        if (!newer) { dirty = true; await new Promise(f => setTimeout(f, 1000)); continue; }
+        base = newer.v;
+        if (newer.v === tried) { dirty = true; continue; }               // it was this device: only the answer got lost
+        const list = todo, s = JSON.parse(JSON.stringify(newer)); state = newer; newer = null; todo = [];
+        const lost = list.filter(([name, a, b]) => !AGAIN.includes(name) || TDM.ACT[name](s, a, b) === false);
+        if (lost.length < list.length) { todo = list.filter(x => !lost.includes(x)); s.v = nextV(s.v); state = s; dirty = true; }
+        status(lost.length ? 'Boshqa qurilma o\'zgartirdi — yangilandi, qayta bosing' : 'Yangilandi ✓', !!lost.length); render();
+      }
       else { denied = r === 'denied'; status(denied ? 'Bu havolada yozish huquqi yo\'q' : 'Saqlanmadi: ' + r, true); }
     }
-    saving = false; render();
+    saving = false;
+    if (newer) { state = newer; base = newer.v; newer = null; }            // came in while the last save was on its way
+    render();
   }
   function act(name, a, b) {
     const s = JSON.parse(JSON.stringify(state));
-    if (TDM.ACT[name](s, a, b) === false) return;
-    s.v = Math.max(Date.now(), state.v + 1);
+    if (TDM.ACT[name](s, a, b) === false) return false;
+    todo.push([name, a, b]);
+    s.v = nextV(state.v);
     state = s; dirty = true; render(); flush();
+    return true;
   }
+  KillFeed.init({ state: () => state, kill: name => act('killBy', name) });
 
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -102,7 +123,10 @@
       act('start', text); showOld();
       return;
     }
-    if (b.id === 'add') { const v = $('addName').value.trim(); if (v) { act('add', v); $('addName').value = ''; } return;
+    if (b.id === 'add') {
+      const v = $('addName').value.trim(), g = $('addNick').value.trim();
+      if (v) { act('add', [v, $('addFlag').value, g].filter(Boolean).join(', ')); $('addName').value = $('addNick').value = ''; }
+      return;
     }
     if (b.dataset.act) act(b.dataset.act, b.dataset.v);
   });
@@ -123,13 +147,13 @@
     act('set', f, v);
   });
 
-  all('select[data-f$=".flag"]').forEach(el => { el.innerHTML = '<option value="">—</option>' + TDM.FLAGS.map(c => `<option value="${c}">${c.toUpperCase()}</option>`).join(''); });
+  all('select[data-f$=".flag"], #addFlag').forEach(el => { el.innerHTML = '<option value="">—</option>' + TDM.FLAGS.map(c => `<option value="${c}">${c.toUpperCase()}</option>`).join(''); });
   $('prev').src = obsUrl + '&bg=1';
-  $('addName').addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
+  for (const id of ['addName', 'addNick']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
   render(); showOld();
   net.load().then(ok => {
     if (!ok) return status('Serverga ulanib bo\'lmadi', true);
     status(TDM.local ? 'Faqat shu brauzerda' : 'Ulandi ✓');
-    if (!state.v) { state.v = Date.now(); dirty = true; flush(); }        // first visit: claim the room
+    if (!state.v) { state.v = nextV(0); dirty = true; flush(); }        // first visit: claim the room
   });
 })();

@@ -23,16 +23,20 @@
   <div class="maps"><button data-act="lessMap" id="less">−</button><span>Kartalar: <b id="maps">3</b></span><button data-act="moreMap">+1 karta</button></div>
   <div class="row"><button data-act="swap">⇄ Tomonlarni almashtirish</button></div>
 
+  <h2>🤖 Kill chatdan avtomatik</h2>
+  <div id="feed"></div>
+
   <h2>Ekran</h2>
   <div class="row three"><button data-act="scene" data-v="vs">VS</button><button data-act="scene" data-v="game">Hisob</button><button data-act="scene" data-v="win" id="winbtn">G'olib</button></div>
   <div class="row"><button data-act="scene" data-v="table">Turnir holati</button><button data-act="scene" data-v="final" id="finalbtn">🏆 Yakuniy o'rinlar</button></div>
   <div class="row"><button data-act="scene" data-v="hide">Hammasini yashirish</button></div>
 
   <h2>Turnir ro'yxati</h2>
-  <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;Aziz, uz&#10;Sardor, kz&#10;Jasur"></textarea>
+  <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;O'z niki, bayroq, PUBG niki&#10;Aziz, uz, ZEUSxAZIZ&#10;Sardor, kz, SARDORpro"></textarea>
   <div class="row"><button id="start">▶ Turnirni boshlash</button></div>
   <h2>Navbat</h2>
-  <div class="row add"><input id="addName" maxlength="24" placeholder="Yangi o'yinchi: Aziz, uz" autocomplete="off"><button id="add">+ Qo'shish</button></div>
+  <div class="grid"><label>O'z niki (ekranda chiqadi)<input id="addName" maxlength="18" placeholder="Aziz" autocomplete="off"></label><label>Bayroq<select id="addFlag"></select></label>
+    <label>PUBG'dagi niki (kill chatdagidek)<input id="addNick" maxlength="24" placeholder="ZEUSxAZIZ" autocomplete="off"></label><label>&nbsp;<button id="add">+ Qo'shish</button></label></div>
   <ul id="queue"></ul>
   <h2>Chiqqanlar</h2>
   <ul id="out"></ul>
@@ -40,8 +44,8 @@
 
   <h2>Hozirgi o'yinchilar</h2>
   <div class="grid">
-    <label class="a">Ko'k o'yinchi<select data-pick="a" id="picka"></select><input data-f="a.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="a.flag"></select></label>
-    <label class="b">Qizil o'yinchi<select data-pick="b" id="pickb"></select><input data-f="b.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="b.flag"></select></label>
+    <label class="a">Ko'k o'yinchi<select data-pick="a" id="picka"></select><input data-f="a.name" maxlength="18" autocomplete="off">PUBG'dagi niki<input data-f="a.g" maxlength="24" placeholder="kill chatdagidek" autocomplete="off"></label><label>Bayroq<select data-f="a.flag"></select></label>
+    <label class="b">Qizil o'yinchi<select data-pick="b" id="pickb"></select><input data-f="b.name" maxlength="18" autocomplete="off">PUBG'dagi niki<input data-f="b.g" maxlength="24" placeholder="kill chatdagidek" autocomplete="off"></label><label>Bayroq<select data-f="b.flag"></select></label>
     <label>Sarlavha<input data-f="title" maxlength="22" autocomplete="off"></label><label>Karta (daqiqa)<input data-f="mins" type="number" min="1" max="60" inputmode="numeric"></label>
     <label class="wide">Eng ko'pi necha kill (0 = cheksiz)<input data-f="target" type="number" min="0" max="99" inputmode="numeric"></label>
   </div>
@@ -58,6 +62,7 @@
 <script src="vendor/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="js/core.js"></script>
+<script src="js/killfeed.js"></script>
 <script src="js/panel.js"></script>
 </body>
 </html>

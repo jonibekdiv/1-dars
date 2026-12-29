@@ -10,8 +10,13 @@ const TDM = (() => {
      queue comes in, the loser is out. Whoever wins the last duel is 1st; the others are placed by when they left. */
   /* w = duels won (3:0 or 1:0 is one win). It belongs to this entry, not to the name: a player sent back to the
      queue keeps it, a new entry with the same name is another person and starts from 0 */
-  const who = (name, flag) => ({ name, flag: flag || '', w: 0 });
-  const parse = line => { const p = line.split(','), f = (p[1] || '').trim().toLowerCase(); return who(p[0].trim().slice(0, 18), FLAGS.includes(f) ? f : ''); };
+  /* g = nick in the game, as it stands in the kill feed ('' = the same as the name) */
+  const who = (name, flag, g) => ({ name, flag: flag || '', g: g || '', w: 0 });
+  /* "name", "name, uz", "name, uz, game nick" (flag and nick in any order) */
+  const parse = line => {
+    const p = String(line).split(',').map(x => x.trim()), at = p.findIndex((x, i) => i && FLAGS.includes(x.toLowerCase()));
+    return who(p[0].slice(0, 18), at > 0 ? p[at].toLowerCase() : '', p.filter((x, i) => i && i !== at && x).join(',').slice(0, 24));
+  };
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
     mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: MAPS, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null });
   const wins = (s, x) => s.res.filter(r => r === x).length;
@@ -59,6 +64,7 @@ const TDM = (() => {
       remember(s, x); s['s' + x]++; s.seq += x; s.scene = 'game';
       if (s.target && s['s' + x] >= s.target) endMap(s, x);
     },
+    killBy(s, name) { return s.a.name === name ? ACT.kill(s, 'a') : s.b.name === name ? ACT.kill(s, 'b') : false; },
     clock(s) {
       if (s.done || matchWinner(s) || !left(s)) return false;
       s.clock = s.clock.at === null ? { at: now(), left: s.clock.left } : { at: null, left: left(s) };
@@ -134,7 +140,8 @@ const TDM = (() => {
     const lsKey = 'tdm:room:' + room;
     let sb = null, ch = null, bc = null, seen = -1;
     const emit = s => { if (s && s.v !== seen) { seen = s.v; const n = Object.assign(fresh(), s); if (s.mins === undefined) n.target = 40; onState(n); } };
-    async function load() {
+    async function load(again) {                                         // again: report the state even if it was seen before
+      if (again === true) seen = -1;
       if (local) { try { emit(JSON.parse(localStorage.getItem(lsKey))); } catch (e) { /* none yet */ } return true; }
       try { const { data, error } = await sb.rpc('tdm_get', { r: room }); if (error) return false; emit(data); return true; } catch (e) { return false; }
     }
@@ -147,10 +154,15 @@ const TDM = (() => {
     }
     return {
       load,
-      async save(key, s) {                                                // 'ok' | 'stale' | 'denied' | 'offline' | ...
-        if (local) { localStorage.setItem(lsKey, JSON.stringify(s)); seen = s.v; bc.postMessage(1); return 'ok'; }
+      /* base = the version this change was made on; if the room holds another one the answer is 'stale' */
+      async save(key, s, base) {                                          // 'ok' | 'stale' | 'denied' | 'offline' | ...
+        if (local) {
+          let cur = null; try { cur = JSON.parse(localStorage.getItem(lsKey)); } catch (e) { /* none */ }
+          if (base !== undefined && cur && cur.v !== base && cur.v !== s.v) return 'stale';
+          localStorage.setItem(lsKey, JSON.stringify(s)); seen = s.v; bc.postMessage(1); return 'ok';
+        }
         try {
-          const { data, error } = await sb.rpc('tdm_save', { r: room, k: key, d: s });
+          const { data, error } = await sb.rpc('tdm_save', { r: room, k: key, d: base === undefined ? s : Object.assign({ base }, s) });
           if (error) return 'offline';
           if (data === 'ok') { seen = s.v; if (ch) ch.send({ type: 'broadcast', event: 'ping', payload: {} }); }
           return data;

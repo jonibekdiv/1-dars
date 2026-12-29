@@ -27,13 +27,16 @@ begin
   if not found then
     delete from public.tdm_rooms where updated_at < now() - interval '90 days';
     if (select count(*) from public.tdm_rooms) >= 2000 then return 'full'; end if;
-    insert into public.tdm_rooms (room, key_hash, data) values (r, h, d) on conflict (room) do nothing;
+    insert into public.tdm_rooms (room, key_hash, data) values (r, h, d - 'base') on conflict (room) do nothing;
     if found then return 'ok'; end if;
     return 'stale';
   end if;
   if cur.key_hash <> h then return 'denied'; end if;
-  if (d ->> 'v')::numeric <= (cur.data ->> 'v')::numeric then return 'stale'; end if;
-  update public.tdm_rooms set data = d, updated_at = now() where room = r;
+  if (d ->> 'v')::numeric = (cur.data ->> 'v')::numeric then return 'ok'; end if;      -- the same save sent again
+  -- base = the version the change was made on: somebody else saved meanwhile -> read again first
+  if jsonb_typeof(d -> 'base') = 'number' and (d ->> 'base')::numeric <> (cur.data ->> 'v')::numeric then return 'stale'; end if;
+  if (d ->> 'v')::numeric < (cur.data ->> 'v')::numeric then return 'stale'; end if;
+  update public.tdm_rooms set data = d - 'base', updated_at = now() where room = r;
   return 'ok';
 end $$;
 
