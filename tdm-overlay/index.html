@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TDM Duel — boshqaruv</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<header><b>TDM DUEL</b><span id="status">Ulanmoqda…</span></header>
+<main>
+  <section class="board">
+    <div class="p a"><div class="nm" id="na"></div><div class="sc" id="sa">0</div><div class="rd" id="ra"></div><button class="kill" data-act="kill" data-v="a">+1 KILL</button></div>
+    <div class="p b"><div class="nm" id="nb"></div><div class="sc" id="sb">0</div><div class="rd" id="rb"></div><button class="kill" data-act="kill" data-v="b">+1 KILL</button></div>
+  </section>
+  <p id="note"></p>
+  <div class="row"><button data-act="nextMap" id="next">▶ Keyingi karta</button><button data-act="nextFoe" id="foe">⚔ Keyingi raqib</button></div>
+  <div class="row"><button data-act="undo">↶ Bekor qilish</button><button data-act="draw" id="draw">🤝 Durang</button><button data-act="endMap" id="end">⏱ Kartani yakunlash</button></div>
+
+  <h2>Ekran</h2>
+  <div class="row three"><button data-act="scene" data-v="vs">VS</button><button data-act="scene" data-v="game">Hisob</button><button data-act="scene" data-v="win" id="winbtn">G'olib</button></div>
+  <div class="row"><button data-act="scene" data-v="table">Turnir holati</button><button data-act="scene" data-v="final" id="finalbtn">🏆 Yakuniy o'rinlar</button></div>
+  <div class="row"><button data-act="scene" data-v="hide">Hammasini yashirish</button></div>
+
+  <h2>Turnir ro'yxati</h2>
+  <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;Aziz, uz&#10;Sardor, kz&#10;Jasur"></textarea>
+  <div class="row"><button id="start">▶ Turnirni boshlash</button></div>
+  <p class="hint" id="queue"></p>
+
+  <h2>Hozirgi o'yinchilar</h2>
+  <div class="grid">
+    <label class="a">Ko'k o'yinchi<input data-f="a.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="a.flag"></select></label>
+    <label class="b">Qizil o'yinchi<input data-f="b.name" maxlength="18" autocomplete="off"></label><label>Bayroq<select data-f="b.flag"></select></label>
+    <label>Sarlavha<input data-f="title" maxlength="22" autocomplete="off"></label><label>Necha killgacha<input data-f="target" type="number" min="1" max="99" inputmode="numeric"></label>
+    <label>Kartalar soni<select data-f="maps"><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+  </div>
+
+  <h2>Havolalar</h2>
+  <div class="row"><button data-copy="obs">📺 OBS havolasini nusxalash</button></div>
+  <div class="row"><button data-copy="panel">📱 Boshqaruv havolasini nusxalash</button></div>
+  <p class="hint">OBS'da: Browser source, 1920×1080. Boshqaruv havolasini faqat o'z yordamchingizga bering: u hisobni o'zgartira oladi.</p>
+  <iframe id="prev" title="Ko'rinishi"></iframe>
+</main>
+<script src="vendor/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>

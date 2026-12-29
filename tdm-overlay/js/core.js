@@ -1,0 +1,100 @@
+/* Shared by the control panel and the OBS overlay: match state, rules and sync.
+   ?local=1 keeps everything in this browser (for trying out; nothing reaches the server). */
+const TDM = (() => {
+  const C = window.OVERLAY_CONFIG || {};
+  const q = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
+  const local = q.get('local') === '1' || !(C.supabaseUrl && C.supabaseKey && window.supabase);
+  const FLAGS = ['uz', 'kz', 'kg', 'tj', 'tm', 'ru', 'tr', 'az', 'af'];
+  /* "king of the hill": every duel is 3 maps (a map can be a draw); the winner stays, the next one from the
+     queue comes in, the loser is out. Whoever wins the last duel is 1st; the others are placed by when they left. */
+  const who = (name, flag) => ({ name, flag: flag || '' });
+  const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
+    target: 10, maps: 3, sa: 0, sb: 0, res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null });
+  const wins = (s, x) => s.res.filter(r => r === x).length;
+  /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
+  const matchWinner = s => { const d = wins(s, 'a') - wins(s, 'b'), left = Math.max(0, s.maps - s.res.length); return d > left ? 'a' : -d > left ? 'b' : null; };
+  const mapNo = s => s.res.length + (s.done ? 0 : 1);
+  const finished = s => !!matchWinner(s) && !s.queue.length;
+  /* places when the tournament is over: champion, the last loser, then the earlier ones */
+  const places = s => { const w = matchWinner(s) || 'a'; return [s[w], s[w === 'a' ? 'b' : 'a']].concat(s.out.slice().reverse()); };
+
+  /* rules: every change goes through these, on a copy of the state */
+  const remember = (s, side) => { s.log = s.log.concat([{ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene }]).slice(-40); };
+  const endMap = (s, r) => { s.done = r; s.res = s.res.concat(r); if (matchWinner(s)) s.scene = 'win'; };
+  const reset = s => { s.sa = s.sb = 0; s.res = []; s.done = null; s.log = []; };
+  const ACT = {
+    kill(s, x) {
+      if (s.done || matchWinner(s)) return false;
+      remember(s, x); s['s' + x]++; s.scene = 'game';
+      if (s['s' + x] >= s.target) endMap(s, x);
+    },
+    /* time is up: the higher score takes the map, level = draw */
+    endMap(s) { if (s.done || matchWinner(s)) return false; remember(s, null); endMap(s, s.sa > s.sb ? 'a' : s.sb > s.sa ? 'b' : 'd'); },
+    draw(s) { if (s.done || matchWinner(s)) return false; remember(s, null); endMap(s, 'd'); },
+    nextMap(s) { if (!s.done || matchWinner(s)) return false; remember(s, null); s.sa = s.sb = 0; s.done = null; s.scene = 'game'; },
+    undo(s) {
+      const p = s.log[s.log.length - 1];
+      if (p) { s.log = s.log.slice(0, -1); s.sa = p.sa; s.sb = p.sb; s.res = p.res; s.done = p.done; s.scene = p.scene; return; }
+      if (!s.back) return false;                                        // right after "next opponent": bring the old duel back
+      Object.assign(s, s.back); s.back = null;
+    },
+    nextFoe(s) {
+      const w = matchWinner(s); if (!w || !s.queue.length) return false;
+      const l = w === 'a' ? 'b' : 'a';
+      s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, res: s.res, done: s.done, streak: s.streak, log: s.log }));
+      s.streak = { x: w, n: s.streak.x === w ? s.streak.n + 1 : 1 };
+      s.out = s.out.concat(s[l]); s[l] = s.queue[0]; s.queue = s.queue.slice(1);
+      reset(s); s.scene = 'vs';
+    },
+    /* "name" or "name, kz" per line, in the order they play */
+    start(s, text) {
+      const list = String(text).split('\n').map(l => l.split(',')).map(p => who(p[0].trim().slice(0, 18), FLAGS.includes((p[1] || '').trim().toLowerCase()) ? p[1].trim().toLowerCase() : '')).filter(p => p.name).slice(0, 64);
+      if (list.length < 2) return false;
+      s.a = list[0]; s.b = list[1]; s.queue = list.slice(2); s.out = []; s.streak = { x: null, n: 0 }; s.back = null; reset(s); s.scene = 'vs';
+    },
+    scene(s, v) { s.scene = v; },
+    set(s, path, v) { const [x, y] = path.split('.'); if (y) s[x][y] = v; else s[x] = v; }
+  };
+
+  /* room + key: from the link, else the ones this browser used before, else new ones */
+  const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+  function ids() {
+    let room = hash.get('r') || q.get('r') || '', key = hash.get('k') || '';
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem('tdm:me') || '{}'); } catch (e) { /* private mode */ }
+    if (!room) { room = saved.room || rnd(8); key = saved.key || rnd(24); }
+    if (!key && saved.room === room) key = saved.key;
+    try { localStorage.setItem('tdm:me', JSON.stringify({ room, key })); } catch (e) { /* private mode */ }
+    return { room, key };
+  }
+
+  /* sync: the database holds the state; a broadcast "ping" only says "read it again" */
+  function open(room, onState) {
+    const lsKey = 'tdm:room:' + room;
+    let sb = null, ch = null, bc = null, seen = -1;
+    const emit = s => { if (s && s.v !== seen) { seen = s.v; onState(Object.assign(fresh(), s)); } };
+    async function load() {
+      if (local) { try { emit(JSON.parse(localStorage.getItem(lsKey))); } catch (e) { /* none yet */ } return true; }
+      try { const { data, error } = await sb.rpc('tdm_get', { r: room }); if (error) return false; emit(data); return true; } catch (e) { return false; }
+    }
+    if (local) {
+      bc = new BroadcastChannel(lsKey); bc.onmessage = load;
+    } else {
+      sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'tdm-auth' } });
+      ch = sb.channel('tdm-' + room).on('broadcast', { event: 'ping' }, load).subscribe(st => { if (st === 'SUBSCRIBED') load(); });
+      setInterval(load, 3000);                                            // safety net if a ping is lost
+    }
+    return {
+      load,
+      async save(key, s) {                                                // 'ok' | 'stale' | 'denied' | 'offline' | ...
+        if (local) { localStorage.setItem(lsKey, JSON.stringify(s)); seen = s.v; bc.postMessage(1); return 'ok'; }
+        try {
+          const { data, error } = await sb.rpc('tdm_save', { r: room, k: key, d: s });
+          if (error) return 'offline';
+          if (data === 'ok') { seen = s.v; ch.send({ type: 'broadcast', event: 'ping', payload: {} }); }
+          return data;
+        } catch (e) { return 'offline'; }
+      }
+    };
+  }
+  return { local, FLAGS, fresh, wins, matchWinner, mapNo, finished, places, ACT, ids, open };
+})();
