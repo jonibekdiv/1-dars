@@ -28,7 +28,12 @@
   <h2>Turnir ro'yxati</h2>
   <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;Aziz, uz&#10;Sardor, kz&#10;Jasur"></textarea>
   <div class="row"><button id="start">▶ Turnirni boshlash</button></div>
-  <p class="hint" id="queue"></p>
+  <h2>Navbat</h2>
+  <div class="row add"><input id="addName" maxlength="24" placeholder="Yangi o'yinchi: Aziz, uz" autocomplete="off"><button id="add">+ Qo'shish</button></div>
+  <ul id="queue"></ul>
+  <h2>Chiqqanlar</h2>
+  <ul id="out"></ul>
+  <p class="hint">↩ bosilsa, o'sha o'yinchi g'alabalari bilan navbatga qaytadi. Yangi qo'shilgan o'yinchi ismi bir xil bo'lsa ham boshqa o'yinchi hisoblanadi, 0 dan boshlaydi.</p>
 
   <h2>Hozirgi o'yinchilar</h2>
   <div class="grid">
@@ -37,6 +42,9 @@
     <label>Sarlavha<input data-f="title" maxlength="22" autocomplete="off"></label><label>Karta (daqiqa)<input data-f="mins" type="number" min="1" max="60" inputmode="numeric"></label>
     <label>Kartalar soni<select data-f="maps"><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><label>Eng ko'pi necha kill (0 = cheksiz)<input data-f="target" type="number" min="0" max="99" inputmode="numeric"></label>
   </div>
+
+  <h2>Oldingi turnirlar</h2>
+  <div id="old"></div>
 
   <h2>Havolalar</h2>
   <div class="row"><button data-copy="obs">📺 OBS havolasini nusxalash</button></div>

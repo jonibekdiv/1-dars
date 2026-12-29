@@ -102,3 +102,5 @@ b,strong,h1,h2,h3,h4,i{font-weight:700;font-style:normal}
 .table li.m1{height:104px;background:linear-gradient(90deg,#a06b00,#5b3a00 60%,rgba(10,15,27,.9));border-color:var(--gold)} .table li.m1 b{font-size:54px} .table li.m1 i{font-size:60px} .table li.m1 em{color:var(--gold);font-size:32px}
 .table li.m2{border-color:#dfe7f3} .table li.m3{border-color:#d68b4c}
 .table p{font-size:28px;color:#a9b8d2}
+.table li strong{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;width:150px;font-size:42px;color:#fff} .table li strong small{font-size:20px;letter-spacing:2px;color:#a9b8d2;width:54px}
+.table li.m1 strong{font-size:62px;color:var(--gold);width:170px} .table li.m1 strong small{color:#fff} .table li.gone strong{opacity:.6}

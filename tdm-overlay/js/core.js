@@ -7,7 +7,10 @@ const TDM = (() => {
   const FLAGS = ['uz', 'kz', 'kg', 'tj', 'tm', 'ru', 'tr', 'az', 'af'];
   /* "king of the hill": every duel is 3 maps (a map can be a draw); the winner stays, the next one from the
      queue comes in, the loser is out. Whoever wins the last duel is 1st; the others are placed by when they left. */
-  const who = (name, flag) => ({ name, flag: flag || '' });
+  /* w = duels won (3:0 or 1:0 is one win). It belongs to this entry, not to the name: a player sent back to the
+     queue keeps it, a new entry with the same name is another person and starts from 0 */
+  const who = (name, flag) => ({ name, flag: flag || '', w: 0 });
+  const parse = line => { const p = line.split(','), f = (p[1] || '').trim().toLowerCase(); return who(p[0].trim().slice(0, 18), FLAGS.includes(f) ? f : ''); };
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
     mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: 3, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null });
   const wins = (s, x) => s.res.filter(r => r === x).length;
@@ -36,6 +39,12 @@ const TDM = (() => {
   const run = s => { const m = /(a+|b+)$/.exec(s.seq); return m ? m[0].length : 0; };
   const best = (s, x) => Math.max(0, ...(s.seq.match(new RegExp(x + '+', 'g')) || []).map(r => r.length));
 
+  /* duels won so far; the duel on screen counts as soon as it is decided */
+  const won = (s, p) => (p.w || 0) + (matchWinner(s) && s[matchWinner(s)] === p ? 1 : 0);
+  const played = s => s.out.length > 0 || s.res.length > 0;
+  /* what is kept of a tournament when the next one starts */
+  const summary = s => ({ at: Date.now(), title: s.title, over: finished(s), list: (matchWinner(s) ? places(s) : [s.a, s.b].concat(s.out.slice().reverse())).map(p => [p.name, won(s, p)]) });
+
   /* rules: every change goes through these, on a copy of the state */
   const remember = (s, side) => { s.log = s.log.concat([Object.assign({ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene }, side ? {} : { clock: s.clock, seq: s.seq })]).slice(-40); };
   const endMap = (s, r) => { s.clock = { at: null, left: left(s) }; s.done = r; s.res = s.res.concat(r); if (matchWinner(s)) s.scene = 'win'; };
@@ -62,20 +71,25 @@ const TDM = (() => {
       if (!s.back) return false;                                        // right after "next opponent": bring the old duel back
       Object.assign(s, s.back); s.back = null;
     },
-    nextFoe(s) {
-      const w = matchWinner(s); if (!w || !s.queue.length) return false;
+    nextFoe(s, stay) {                                                   // stay: the loser goes to the end of the queue instead of out
+      const w = matchWinner(s); if (!w || !(s.queue.length || stay)) return false;
       const l = w === 'a' ? 'b' : 'a';
-      s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log }));
+      s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log, scene: s.scene }));
       s.streak = { x: w, n: s.streak.x === w ? s.streak.n + 1 : 1 };
-      s.out = s.out.concat(s[l]); s[l] = s.queue[0]; s.queue = s.queue.slice(1);
+      s[w] = Object.assign({}, s[w], { w: (s[w].w || 0) + 1 });
+      if (stay) s.queue = s.queue.concat(s[l]); else s.out = s.out.concat(s[l]);
+      s[l] = s.queue[0]; s.queue = s.queue.slice(1);
       reset(s); s.scene = 'vs';
     },
     /* "name" or "name, kz" per line, in the order they play */
     start(s, text) {
-      const list = String(text).split('\n').map(l => l.split(',')).map(p => who(p[0].trim().slice(0, 18), FLAGS.includes((p[1] || '').trim().toLowerCase()) ? p[1].trim().toLowerCase() : '')).filter(p => p.name).slice(0, 64);
+      const list = String(text).split('\n').map(parse).filter(p => p.name).slice(0, 64);
       if (list.length < 2) return false;
       s.a = list[0]; s.b = list[1]; s.queue = list.slice(2); s.out = []; s.streak = { x: null, n: 0 }; s.back = null; reset(s); s.scene = 'vs';
     },
+    add(s, line) { const p = parse(line); if (!p.name || s.queue.length + s.out.length > 61) return false; s.queue = s.queue.concat(p); s.back = null; },
+    again(s, i) { if (i === 'now') return ACT.nextFoe(s, true); const p = s.out[i]; if (!p) return false; s.out = s.out.filter((x, j) => j !== +i); s.queue = s.queue.concat(p); s.back = null; },
+    drop(s, i) { if (!s.queue[i]) return false; s.queue = s.queue.filter((x, j) => j !== +i); s.back = null; },
     scene(s, v) { s.scene = v; },
     set(s, path, v) { const [x, y] = path.split('.'); if (y) s[x][y] = v; else s[x] = v; if (x === 'mins' && s.clock.at === null && !s.done) s.clock = full(s); }
   };
@@ -92,7 +106,7 @@ const TDM = (() => {
   }
 
   /* sync: the database holds the state; a broadcast "ping" only says "read it again" */
-  function open(room, onState) {
+  function open(room, onState, quiet) {                                  // quiet: read and write only, no live updates
     const lsKey = 'tdm:room:' + room;
     let sb = null, ch = null, bc = null, seen = -1;
     const emit = s => { if (s && s.v !== seen) { seen = s.v; const n = Object.assign(fresh(), s); if (s.mins === undefined) n.target = 40; onState(n); } };
@@ -104,8 +118,8 @@ const TDM = (() => {
       bc = new BroadcastChannel(lsKey); bc.onmessage = load;
     } else {
       sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'tdm-auth' } });
-      ch = sb.channel('tdm-' + room).on('broadcast', { event: 'ping' }, load).subscribe(st => { if (st === 'SUBSCRIBED') load(); });
-      setInterval(load, 3000);                                            // safety net if a ping is lost
+      if (!quiet) ch = sb.channel('tdm-' + room).on('broadcast', { event: 'ping' }, load).subscribe(st => { if (st === 'SUBSCRIBED') load(); });
+      if (!quiet) setInterval(load, 3000);                                            // safety net if a ping is lost
     }
     return {
       load,
@@ -114,11 +128,30 @@ const TDM = (() => {
         try {
           const { data, error } = await sb.rpc('tdm_save', { r: room, k: key, d: s });
           if (error) return 'offline';
-          if (data === 'ok') { seen = s.v; ch.send({ type: 'broadcast', event: 'ping', payload: {} }); }
+          if (data === 'ok') { seen = s.v; if (ch) ch.send({ type: 'broadcast', event: 'ping', payload: {} }); }
           return data;
         } catch (e) { return 'offline'; }
       }
     };
   }
-  return { local, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, ACT, ids, open };
+  /* finished and interrupted tournaments: {v, list: [newest first]}, a document of its own next to the room */
+  function archive(room, key) {
+    let list = [];
+    const doc = open(room + 'h', d => { list = d.list || []; }, true);
+    return {
+      load: async () => await doc.load() ? list : null,
+      async add(x) {
+        for (let i = 0; i < 3; i++) {
+          if (!await doc.load()) return false;
+          let next = [x].concat(list);
+          while (next.length > 1 && new Blob([JSON.stringify(next)]).size > 15000) next.pop();   // the document may hold 20 KB: the oldest go first
+          const r = await doc.save(key, { v: Date.now() + i, list: next });
+          if (r === 'ok') { list = next; return true; }
+          if (r !== 'stale') return false;
+        }
+        return false;
+      }
+    };
+  }
+  return { local, archive, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, won, played, summary, ACT, ids, open };
 })();

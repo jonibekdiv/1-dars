@@ -11,6 +11,15 @@
   let state = TDM.fresh(), dirty = false, saving = false, denied = false;
   const status = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
 
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const list = (id, html) => { if ($(id).dataset.h !== html) { $(id).dataset.h = html; $(id).innerHTML = html; } };
+  const old = TDM.archive(room, key);
+  async function showOld() {
+    const l = await old.load();
+    if (!l) return list('old', '<p class="hint">O\'qib bo\'lmadi</p>');
+    list('old', l.map(t => `<details><summary>${new Date(t.at).toLocaleDateString('ru-RU')} · ${esc(t.title)} · ${t.over ? '🏆 ' + esc(t.list[0][0]) : 'tugamagan'}</summary><ol>${t.list.map(p => `<li>${esc(p[0])}<em>${p[1]} g'alaba</em></li>`).join('')}</ol></details>`).join('') || '<p class="hint">Hali yo\'q. Yangi turnir boshlasangiz, eskisining natijasi shu yerda saqlanadi.</p>');
+  }
+
   function tick() {
     const s = state, ms = TDM.left(s), closed = !!(s.done || TDM.matchWinner(s)), up = !ms && !closed;
     $('time').textContent = TDM.mmss(ms);
@@ -37,7 +46,10 @@
     $('note').textContent = over ? `🏆 Chempion: ${s[mw].name}` : mw ? `${s[mw].name} yutdi — "Keyingi raqib"ni bosing`
       : s.done ? (s.done === 'd' ? 'Durang' : `${s[s.done].name} kartani oldi`) + ' — "Keyingi karta"ni bosing'
       : (n > s.maps ? 'Hal qiluvchi karta' : `Karta ${n}/${s.maps}`) + (draws ? ` · durang: ${draws}` : '');
-    $('queue').textContent = s.queue.length ? `Navbatda (${s.queue.length}): ${s.queue.map(p => p.name).join(', ')}` : 'Navbatda hech kim yo\'q';
+    const li = (p, act, i, label) => `<li><span>${esc(p.name)}</span><em>${TDM.won(s, p)} g'alaba</em><button data-act="${act}" data-v="${i}">${label}</button></li>`;
+    list('queue', s.queue.map((p, i) => li(p, 'drop', i, '✕')).join('') || '<li class="none">Hech kim yo\'q</li>');
+    const lost = mw && s[mw === 'a' ? 'b' : 'a'];
+    list('out', ((lost ? li(lost, 'again', 'now', '↩') : '') + s.out.map((p, i) => li(p, 'again', i, '↩')).reverse().join('')) || '<li class="none">Hech kim yo\'q</li>');
     all('[data-act="scene"]').forEach(b => b.classList.toggle('on', b.dataset.v === s.scene));
     all('[data-f]').forEach(el => {
       if (el === document.activeElement) return;
@@ -69,7 +81,7 @@
     state = s; dirty = true; render(); flush();
   }
 
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.copy) {
       const u = b.dataset.copy === 'obs' ? obsUrl : panelUrl, old = b.textContent;
@@ -79,8 +91,15 @@
     if (b.id === 'start') {
       const text = $('list').value;
       if (text.split('\n').filter(l => l.split(',')[0].trim()).length < 2) return alert('Kamida 2 ta o\'yinchi yozing');
-      if (confirm('Yangi turnir boshlansinmi? Hozirgi hisob o\'chadi.')) act('start', text);
+      if (!confirm('Yangi turnir boshlansinmi? Hozirgisining natijasi "Oldingi turnirlar"ga saqlanadi.')) return;
+      b.disabled = true;
+      const ok = !TDM.played(state) || await old.add(TDM.summary(state));
+      b.disabled = false;
+      if (!ok && !confirm('Eski turnir natijasini saqlab bo\'lmadi (internet?). Baribir boshlansinmi?')) return;
+      act('start', text); showOld();
       return;
+    }
+    if (b.id === 'add') { const v = $('addName').value.trim(); if (v) { act('add', v); $('addName').value = ''; } return;
     }
     if (b.dataset.act) act(b.dataset.act, b.dataset.v);
   });
@@ -96,7 +115,8 @@
 
   all('select[data-f$=".flag"]').forEach(el => { el.innerHTML = '<option value="">—</option>' + TDM.FLAGS.map(c => `<option value="${c}">${c.toUpperCase()}</option>`).join(''); });
   $('prev').src = obsUrl + '&bg=1';
-  render();
+  $('addName').addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
+  render(); showOld();
   net.load().then(ok => {
     if (!ok) return status('Serverga ulanib bo\'lmadi', true);
     status(TDM.local ? 'Faqat shu brauzerda' : 'Ulandi ✓');
