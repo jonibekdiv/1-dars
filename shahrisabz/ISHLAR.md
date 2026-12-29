@@ -1,11 +1,11 @@
 # Shahrisabz Taxi: ishlar daftari
 
-Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilgan.
+Oxirgi yangilanish: 2026-12-29 (18-bo'lim).
 
 - O'yinni ochish: shu papkadagi `index.html`.
 - Ochiq sayt (hamma uchun): https://shahrisabz-taxi.vercel.app (Vercel, loyiha `shahrisabz-taxi`, `claude/project-thread-ognwnu` tarmog'idan qo'lda joylanadi)
 - Sinov sahifasi (faqat egasiga): https://claude.ai/artifact/C5t7XHoi5iScATy1SU1HJy
-- Asl kod: `jonibekdiv/1-dars`, `claude/project-thread-ognwnu` branchi (undan oldingisi `claude/bold-sagan-uumkjv`), `shahrisabz/` papkasi (`main` da yo'q).
+- Asl kod: `jonibekdiv/1-dars`, `claude/project-thread-e2aypc` branchi (undan oldingisi `claude/project-thread-ognwnu`), `shahrisabz/` papkasi (`main` da yo'q).
 - Oldingi ish suhbati: "Instagram reel" (nomi boshqacha, lekin ichida taksi o'yini).
 
 ## Talablar
@@ -30,7 +30,7 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
    - Hayvonot bog'i: 12 tur hayvon, 56 metrlik ajdar haykali, muzey, kafe, chipta va hayvonlarni boqish.
    - Masjidlar: Sirojiddinxon, To'raboy Oxun, Xo'jaxuroson, Tezguzar. "Jome masjidi" deb yozilgan bino xaritadagi haqiqiy nomi bilan Qunduzak masjidi bo'ldi. Hamma minoralar qayta ishlandi.
    - Muzeylar: Chubin madrasasidagi Tarix va moddiy madaniyat muzeyi (hovlisiga kiriladi), "Maqom" musiqa muzeyi, Muzaffarovlar kulolchilik galereyasi, Jabborovlar qo'rg'oni.
-   - Zapravkalar: Lukoil va janubdagi AYOQSH xaritadagi o'rnida, qolgan ikkitasi taxminiy. Do'konlar: Korzinka va Mediapark.
+   - Zapravkalar: hammasi Google Maps nuqtasida. Do'konlar: Korzinka va Mediapark.
 9. Telefon uchun moslandi: yotiq va tik ekran, barmoq uchun kattaroq tugmalar, to'liq ekran, kerakli tugma sariq bo'lib yonadi, yengilroq mashina modellari va soyalar, kamroq xotira. Emulyatorda sinaldi, haqiqiy telefonda hali sinalmagan.
 
 10. Shahar va mashina realroq qilindi:
@@ -63,9 +63,9 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 ## Aniqlashtirish kerak
 - Navro'z bog'ida attraksionlarning ko'l atrofidagi aniq o'rni (ko'l o'rni haqiqiy, attraksionlarniki taxminiy).
 - Halqa va binodagi haqiqiy yozuvlar (hozir "SHAHRISABZ" va "ALOQA MARKAZI", taxminiy).
-- Korzinka, Mediapark, metan va propan shoxobchalarining manzili topilmadi, joyi taxminiy; masjid va muzeylarning o'rni xaritadan, ko'rinishi rasmdan emas, umumiy me'morchilik uslubidan.
+- Google Maps'da avtovokzal, avtobus bekatlari va taksi turargohi haqida ma'lumot yo'q: o'yindagi bekatlar joyi haqiqiy emas. Google'da yo'q joy "haqiqiy" deb yozilmaydi.
 - Hayvonot bog'ining o'rni va tarkibi haqiqiy, ichki joylashuvi taxminiy. Ajdarning rangi va shakli ham taxminiy, o'lchami haqiqiy.
-- Bozor joyi va o'yindagi narxlar taxminiy; kameralar va avtobus raqamlari o'ylab topilgan.
+- O'yindagi narxlar taxminiy; kameralar va avtobus raqamlari o'ylab topilgan.
 
 ## Texnik eslatmalar
 - Yig'ish (build) yo'q: oddiy skriptlar, umumiy global nomlar. `js/*.js` to'g'ridan-to'g'ri tahrirlanadi.
@@ -88,3 +88,13 @@ Oxirgi yangilanish: 2026-12-28. Asosi `8818c2b`, ustiga poyga tuzatishi qo'shilg
 - `post`: AgX (o'rtachadan yuqori kontrast), sovuq soya, iliq yorug'lik, vinyetka, harakat xiraligi (zatvor 0.5; chuqurlik bo'yicha faqat "yuqori"da).
 - AO: ekran bo'yicha faqat "yuqori"da, qolganlarida bordyur, devor tagi va mashina osti shaderda qoraytiriladi.
 - Salon: js/salon.js, faqat ichki ko'rinishda (C tugmasi) chiziladi, strelkalar va rul harakatlanadi. Zavod belgisi yo'q.
+
+## 18. Google joylari, ob-havo, yangi harakat va taksi xizmati (2026-12-29)
+Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi joy faqat Google Maps nuqtasi bilan qo'shiladi.
+- Joylar (`js/joylar.js`): 90 ta nuqta Google Maps'dan (dorixona, maktab, bank, klinika, bozor, mehmonxona, avtoyuvish, ustaxona va boshqalar). Qo'yilganlari nuqtadan 45 m ichida, Registon o'quv markazi 50 m, Zargarlik mahallasi 65 m. Sig'magani: 16-maktab. Kia va Haval salonlari xaritaning shimoliy chegarasidan tashqarida.
+- Rasmlar: Oqsaroy, Dorut Tilovat, Dorus Saodat Google rasmlariga qarab modellandi. Rasmlarning o'zi mualliflik huquqi sabab o'yinga qo'yilmagan. Qolgan binolarning ko'rinishi umumiy uslubda.
+- Ob-havo (`js/havo.js`): qor, ochiq, bulutli, yomg'ir, tuman; o'zi almashadi yoki sozlamadan tanlanadi. Fasl: qish yoki yoz. Oyna tozalagich va tomchilar salonda.
+- Harakat (`js/transport.js`): yuk mashinasi, mototsikl, burilish chiroqlari (Z chap, V o'ng, rulga qarab o'zi ham yonadi), navigatorda keyingi burilish va ko'cha nomi.
+- Fizika: og'irlik, tezlanish va tormoz har mashinada boshqa, ho'l yo'lda tormoz yo'li uzunroq. Nexia 0-60 km/soat 4,5 s, 60 dan to'xtash 10,4 m (yomg'irda 14,3 m).
+- Xizmat (`js/xizmat.js`): moy, shina va tormoz eskiradi, mashina kirlanadi; ustaxonada almashtirish, bo'yash, disk, dvigatel va tormoz sozlash; avtoyuvish; kunlik 3 topshiriq (J); yo'lovchi kayfiyati keskin haydash va kir mashinadan tushadi.
+- Sinov: dasturiy brauzerda "past" (844x390), "o'rta" va "yuqori" sifatda xatosiz. Vaqtli vazifalar yo'li hisoblandi: non 88 s (chegara 180), tort 164 s (480), poyga 307 s (660), tirbandliksiz. Haqiqiy telefonda sinalmagan.

@@ -12,6 +12,9 @@ Qor yog'ayotgan Shahrisabzda taksi haydash haqidagi 3D brauzer o'yini. `index.ht
 - **Navro'z bog'i ko'li:** ko'l konturi xaritadagi haqiqiy ko'lniki. Uchuvchi kema, Amerika tepaligi, mayatnik, tushish minorasi, karusel va suv velosipediga minsa bo'ladi (E, C: ichkaridan ko'rish). Ko'rinishi bog' videosiga qarab qilingan, aniq o'rni va o'lchami taxminiy.
 - **Bayroq halqasi:** Ipak yo'li va Fusunkor chorrahasi ustida, yonida ko'k peshtoqli bino.
 - **Xarita ma'lumoti:** 2026-yil dekabr holatidagi OpenStreetMap. 1349 binodan 1277 tasi o'z o'rnida, ko'chaga tegib qolganlari bir oz surilgan yoki kichraytirilgan. Maktab, kollej, bank va restoranlar belgisi haqiqiy binosiga qo'yilgan, tashqi ko'rinishi va qavatlar soni taxminiy.
+- **Google Maps joylari:** 90 ta joyning nomi va o'rni Google Maps'dan (`js/joylar.js`).
+- **Ob-havo va fasl:** qor, yomg'ir, tuman, ochiq, bulutli; qish yoki yoz (Sozlamalar, O'yin).
+- **Taksi xizmati:** ustaxona, bo'yash, avtoyuvish, eskirish, kunlik topshiriqlar (J), navigatorda ko'cha nomi.
 - **Avtobuslar:** 6 ta (telefonda 2 ta), bekatlarda to'xtaydi. Marshrut raqamlari o'ylab topilgan.
 - **Jarimalar:** O'zbekistonda 2026-yil 1-sentyabrdan amal qilgan miqdorlar (BHM 440 000 so'm), 50% chegirma bilan ushlanadi, 12 balldan oshsa guvohnoma olinadi.
   - tezlik: 20 km/soatgacha 440 000, 40 gacha 2 200 000, 60 gacha 3 960 000, undan ortiq 6 600 000
@@ -27,6 +30,7 @@ WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani
 - `js/util.js`, `js/materials.js`: geometriya, teksturalar, materiallar
 - `js/gfx.js`: chiroqlar nuri, qor, ho'l yo'l aksi, kino effektlari
 - `js/cars.js`: mashinalar (`CARS` ga yangi model qo'shiladi)
+- `js/joylar.js`, `js/havo.js`, `js/transport.js`, `js/xizmat.js`: Google joylari, ob-havo, yuk mashinasi/mototsikl/navigator, ustaxona va topshiriqlar
 - `js/people.js`: odamlar va harakatlar
 - `assets/map.js`: OpenStreetMap ma'lumotidan tayyorlangan xarita
 - `js/roads.js`: ko'chalar tarmog'i, marshrut, svetofor va kameralar
