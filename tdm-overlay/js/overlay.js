@@ -10,28 +10,36 @@
   const img = c => flag(c) ? `<img src="${flag(c)}" alt="">` : '';
 
   let prev = null, queue = [], showing = false;
-  function banner(text, cls) { queue.push([text, cls]); if (!showing) next(); }
+  /* only the newest banner waits: quick kills must not leave a line of old ones */
+  function banner(text, cls) { queue = [[text, cls]]; if (!showing) next(); }
   function next() {
     const b = queue.shift(); showing = !!b;
     $('banner').innerHTML = b ? `<div class="${b[1]}">${esc(b[0])}</div>` : '';
     if (b) setTimeout(next, 2800);
   }
-  /* how many kills in a row the side that just scored has, from the log */
-  const run = s => { const l = s.log.filter(e => e.side); let n = 0; const side = l.length && l[l.length - 1].side; for (let i = l.length - 1; i >= 0 && l[i].side === side; i--) n++; return n; };
+  /* small card on the left, like in the classic overlay; a newer one replaces it at once */
+  const STREAK = { 2: 'Double kill', 3: 'Triple kill', 4: 'Quadra kill', 5: 'Unstoppable', 7: 'Dominating', 10: 'Godlike', 15: 'Legendary' };
+  let killT = 0;
+  function killCard(title, name, side, n) {
+    clearTimeout(killT);
+    $('kill').innerHTML = `<div class="${side}${n >= 5 ? ' big' : ''}"><i>${n > 1 ? '×' + n : '☠'}</i><p><b>${esc(title)}</b><span>${esc(name)}</span></p></div>`;
+    killT = setTimeout(() => { $('kill').innerHTML = ''; }, 3600);
+  }
   function events(o, s) {
-    if (s.res.length === o.res.length + 1 && s.a.name === o.a.name && s.b.name === o.b.name) {
-      const r = s.res[s.res.length - 1];
-      if (!TDM.matchWinner(s)) banner(r === 'd' ? 'Durang!' : `${s[r].name} kartani oldi`, 'gold');
-    }
     const side = s.sa === o.sa + 1 && s.sb === o.sb ? 'a' : s.sb === o.sb + 1 && s.sa === o.sa ? 'b' : null;
-    if (!side) { if (s.sa < o.sa || s.sb < o.sb) { queue = []; next(); } return; }   // undo / new map: drop old banners
+    if (!side) { if (s.sa < o.sa || s.sb < o.sb) { queue = []; next(); $('kill').innerHTML = ''; } return; }   // undo / new map: drop old banners
     const el = $('s' + side); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-    if (s.done) return;
-    const name = s[side].name, n = run(s);
-    if (s.sa + s.sb === 1) banner(`First blood — ${name}`, side);
-    else if (n >= 5) banner(`${name} — to'xtatib bo'lmaydi! ${n}`, side);
-    else if (n === 3) banner(`${name} — triple kill`, side);
-    if (s['s' + side] === s.target - 1) banner(`${name} — bitta kill qoldi!`, 'gold');
+    const name = s[side].name, n = TDM.run(s);
+    if (s.sa + s.sb === 1) killCard('First blood', name, side, 1);
+    else if (STREAK[n]) killCard(STREAK[n], name, side, n);
+    if (!s.done && s.target && s['s' + side] === s.target - 1) banner(`${name} — one kill left`, 'gold');
+  }
+  /* result of a map, until the next one starts (the last map goes straight to the winner screen) */
+  function mapCard(s) {
+    const on = s.done && !TDM.matchWinner(s) && s.scene === 'game';
+    const p = x => `<div class="${x}${s.done === x || s.done === 'd' ? ' won' : ''}">${img(s[x].flag)}<b>${esc(s[x].name)}</b><strong>${s['s' + x]}</strong><span>Best streak: ${TDM.best(s, x)}</span></div>`;
+    const html = on ? `<section><h3>Map ${s.res.length} — ${s.done === 'd' ? 'Draw' : esc(s[s.done].name) + ' wins'}</h3>${p('a')}${p('b')}<h4>Maps ${TDM.wins(s, 'a')} : ${TDM.wins(s, 'b')}</h4></section>` : '';
+    if ($('mapcard').dataset.h !== html) { $('mapcard').dataset.h = html; $('mapcard').innerHTML = html; }
   }
 
   const card = (p, x) => `<div class="half ${x}">${img(p.flag)}<b>${esc(p.name)}</b></div>`;
@@ -39,35 +47,47 @@
   function full(s) {
     const box = $('full'), w = TDM.matchWinner(s);
     const kind = s.scene === 'vs' ? 'vs' : s.scene === 'win' && w ? 'win' : s.scene === 'table' ? 'table' : s.scene === 'final' && TDM.finished(s) ? 'table final' : '';
-    const sig = kind + JSON.stringify([s.a, s.b, s.title, s.target, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
+    const sig = kind + JSON.stringify([s.a, s.b, s.title, s.mins, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
     if (box.dataset.sig === sig) return;                  // same screen: do not replay its animation
     box.dataset.sig = sig;
     box.className = kind ? `on ${kind} ${kind === 'win' ? w : ''}` : '';
-    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div><div class="v">VS</div><div class="cap fmt">${s.maps} TA KARTA ▪ ${s.target} KILLGACHA</div>`;
-    else if (kind === 'win') box.innerHTML = `<small>${TDM.finished(s) ? 'Chempion' : "G'olib"}</small>${img(s[w].flag)}<b>${esc(s[w].name)}</b><span>${TDM.wins(s, w)} : ${TDM.wins(s, w === 'a' ? 'b' : 'a')}</span>`;
+    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div><div class="v">VS</div><div class="cap fmt">${s.maps} MAPS ▪ ${s.mins} MIN</div>`;
+    else if (kind === 'win') box.innerHTML = `<small>${TDM.finished(s) ? 'Champion' : 'Winner'}</small>${img(s[w].flag)}<b>${esc(s[w].name)}</b><span>${TDM.wins(s, w)} : ${TDM.wins(s, w === 'a' ? 'b' : 'a')}</span>`;
     else if (kind) {
       const rows = kind === 'table final'
-        ? TDM.places(s).map((p, i) => row(i + 1, p, i ? '' : 'CHEMPION', i < 3 ? 'm' + (i + 1) : ''))
-        : [row('⚔', s.a, "O'YNAYAPTI", 'now'), row('⚔', s.b, "O'YNAYAPTI", 'now')]
-          .concat(s.queue.map((p, i) => row(i + 1, p, 'NAVBATDA'))).concat(s.out.slice().reverse().map(p => row('✕', p, 'CHIQDI', 'gone')));
-      box.innerHTML = `<h1>${kind === 'table final' ? 'Yakuniy o\'rinlar' : 'Turnir holati'}</h1><h2>${esc(s.title)}</h2><ol class="${rows.length > 10 ? 'two' : ''}">${rows.slice(0, 20).join('')}</ol>${rows.length > 20 ? `<p>+ yana ${rows.length - 20}</p>` : ''}`;
+        ? TDM.places(s).map((p, i) => row(i + 1, p, i ? '' : 'CHAMPION', i < 3 ? 'm' + (i + 1) : ''))
+        : [row('⚔', s.a, 'PLAYING', 'now'), row('⚔', s.b, 'PLAYING', 'now')]
+          .concat(s.queue.map((p, i) => row(i + 1, p, 'NEXT'))).concat(s.out.slice().reverse().map(p => row('✕', p, 'OUT', 'gone')));
+      box.innerHTML = `<h1>${kind === 'table final' ? 'Final standings' : 'Tournament'}</h1><h2>${esc(s.title)}</h2><ol class="${rows.length > 10 ? 'two' : ''}">${rows.slice(0, 20).join('')}</ol>${rows.length > 20 ? `<p>+ ${rows.length - 20} more</p>` : ''}`;
     } else box.innerHTML = '';
   }
 
+  let cur = null, last = '';
+  function tick() {
+    if (!cur) return;
+    const ms = TDM.left(cur), key = [TDM.mapNo(cur), cur.a.name, cur.b.name].join();
+    $('rnd').textContent = TDM.mmss(ms);
+    $('rnd').className = 'rnd' + (cur.done ? '' : ms < 30000 ? ' hot' : '');
+    $('goal').textContent = cur.done === 'd' ? 'Draw' : cur.done ? 'Map over' : !ms ? 'Time is up' : cur.title;
+    if (cur.clock.at !== null && !cur.done && ms > 58000 && ms <= 60000 && last !== key) { last = key; banner('Last minute!', 'gold'); }
+  }
+  setInterval(tick, 200);
+  TDM.syncClock(); setInterval(TDM.syncClock, 300000);
+
   function render(s) {
+    cur = s;
     for (const x of ['a', 'b']) {
       $('n' + x).textContent = s[x].name;
       $('n' + x).style.fontSize = Math.max(22, Math.min(38, 560 / Math.max(1, s[x].name.length))) + 'px';
       if (flag(s[x].flag)) $('f' + x).src = flag(s[x].flag); else $('f' + x).removeAttribute('src');
       $('s' + x).textContent = s['s' + x];
-      $('p' + x).innerHTML = Array.from({ length: Math.ceil(s.maps / 2) }, (_, i) => `<i class="${i < TDM.wins(s, x) ? 'on' : ''}"></i>`).join('') + (s.streak.x === x ? `<u>👑 ${s.streak.n} G'ALABA</u>` : '');
+      $('p' + x).innerHTML = Array.from({ length: Math.ceil(s.maps / 2) }, (_, i) => `<i class="${i < TDM.wins(s, x) ? 'on' : ''}"></i>`).join('') + (s.streak.x === x ? `<u>👑 ${s.streak.n} WIN${s.streak.n > 1 ? 'S' : ''}</u>` : '');
     }
     const n = TDM.mapNo(s);
-    $('ttl').textContent = s.title;
-    $('rnd').textContent = n > s.maps ? 'HAL QILUVCHI' : `KARTA ${n}/${s.maps}`;
-    $('goal').textContent = s.done === 'd' ? 'DURANG' : s.target + ' killgacha';
+    $('ttl').textContent = n > s.maps ? 'EXTRA MAP' : `MAP ${n}/${s.maps}`;
+    tick();
     $('hud').classList.toggle('off', s.scene !== 'game');
-    full(s);
+    full(s); mapCard(s);
     if (prev) events(prev, s);
     prev = s;
   }

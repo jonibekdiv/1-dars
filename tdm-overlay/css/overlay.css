@@ -20,7 +20,8 @@ body.bg{background:linear-gradient(160deg,#4f6b57,#1c2733)}
 .score.pop{animation:pop .6s}
 @keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.35);background:var(--c);box-shadow:0 0 50px var(--c)}100%{transform:scale(1)}}
 .mid{width:250px;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:8px solid #ffd23f;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:2px}
-.ttl{font-size:16px;color:#9aa6bd} .rnd{font:28px 'Russo One',sans-serif} .goal{font-size:17px;color:#ffd23f}
+.ttl{font-size:18px;line-height:22px;color:#fff} .rnd{font:40px/42px 'Russo One',sans-serif;letter-spacing:1px} .goal{font-size:15px;line-height:18px;color:#ffd23f;white-space:nowrap}
+.rnd.hot{color:#ff4358;animation:hot 1s infinite} @keyframes hot{50%{opacity:.55}}
 #banner{position:absolute;top:150px;left:0;right:0;display:flex;justify-content:center}
 #banner div{padding:12px 70px;font-size:40px;background:linear-gradient(90deg,var(--c2),var(--c),var(--c2));clip-path:polygon(30px 0,100% 0,calc(100% - 30px) 100%,0 100%);text-transform:uppercase;white-space:nowrap;animation:ban 2.8s forwards}
 #banner div.gold{--c:#d99a00;--c2:#6b4a00}
@@ -62,3 +63,15 @@ body.bg{background:linear-gradient(160deg,#4f6b57,#1c2733)}
 .table li.m1{background:linear-gradient(90deg,#8a6100,#d99a00);border-color:#ffe27a} .table li.m1 em{color:#fff}
 .table li.m2{border-color:#cfd8ea} .table li.m3{border-color:#d08a4a}
 .table p{font-size:26px;color:#9aa6bd}
+#kill{position:absolute;left:0;top:400px}
+#kill div{display:flex;align-items:center;gap:18px;padding:12px 60px 12px 26px;background:linear-gradient(90deg,var(--c2),var(--c));clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%);text-transform:uppercase;animation:kill 3.6s forwards}
+#kill i{font-style:normal;font-size:46px;color:#ffd23f;min-width:64px;text-align:center}
+#kill b{display:block;font-weight:400;font-size:34px;line-height:38px} #kill span{font:700 21px Oswald,sans-serif;letter-spacing:2px;color:rgba(255,255,255,.85)}
+#kill .big{background:linear-gradient(90deg,var(--c2),var(--c) 60%,#ffd23f)} #kill .big b{font-size:42px;line-height:46px;text-shadow:0 0 18px rgba(255,210,63,.9)}
+@keyframes kill{0%{transform:translateX(-100%)}9%{transform:translateX(0)}88%{transform:translateX(0);opacity:1}100%{transform:translateX(-100%);opacity:0}}
+#mapcard{position:absolute;left:0;right:0;top:330px;display:flex;justify-content:center}
+#mapcard section{width:900px;display:grid;grid-template-columns:1fr 1fr;background:var(--ink);border-bottom:8px solid #ffd23f;text-transform:uppercase;text-align:center;animation:zoom .5s}
+#mapcard h3,#mapcard h4{grid-column:1/3;font-weight:400;padding:16px} #mapcard h3{font-size:34px;color:#ffd23f} #mapcard h4{font-size:28px}
+#mapcard section>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 14px;background:linear-gradient(180deg,var(--c),var(--c2));opacity:.6;min-width:0} #mapcard .won{opacity:1!important}
+#mapcard img{width:84px;height:56px;object-fit:cover;border:3px solid #fff}
+#mapcard b{font-weight:400;font-size:32px;max-width:100%;overflow:hidden;white-space:nowrap} #mapcard strong{font-weight:400;font-size:92px;line-height:96px} #mapcard span{font:700 22px Oswald,sans-serif;letter-spacing:2px}

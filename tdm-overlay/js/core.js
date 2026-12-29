@@ -9,39 +9,63 @@ const TDM = (() => {
      queue comes in, the loser is out. Whoever wins the last duel is 1st; the others are placed by when they left. */
   const who = (name, flag) => ({ name, flag: flag || '' });
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
-    target: 10, maps: 3, sa: 0, sb: 0, res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null });
+    mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: 3, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null });
   const wins = (s, x) => s.res.filter(r => r === x).length;
   /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
   const matchWinner = s => { const d = wins(s, 'a') - wins(s, 'b'), left = Math.max(0, s.maps - s.res.length); return d > left ? 'a' : -d > left ? 'b' : null; };
   const mapNo = s => s.res.length + (s.done ? 0 : 1);
+  /* map clock: running = {at: when it was started, left: ms it had then}; paused = {at: null, left} */
+  let skew = 0;                                                          // this device's clock against the server's
+  const now = () => Date.now() + skew;
+  const left = s => Math.max(0, s.clock.at === null ? s.clock.left : s.clock.left - (now() - s.clock.at));
+  const mmss = ms => { const t = Math.ceil(ms / 1000); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  const full = s => ({ at: null, left: s.mins * 60000 });
+  const syncClock = async () => {
+    try {
+      const t = Date.now(), r = await fetch('config.js?t=' + t, { method: 'HEAD', cache: 'no-store' }), d = Date.parse(r.headers.get('date'));
+      const off = d + 500 - (t + Date.now()) / 2;                        // the header has whole seconds only
+      if (d) skew = Math.abs(off) > 1500 ? off : 0;
+    } catch (e) { /* keep this device's clock */ }
+  };
+
   const finished = s => !!matchWinner(s) && !s.queue.length;
   /* places when the tournament is over: champion, the last loser, then the earlier ones */
   const places = s => { const w = matchWinner(s) || 'a'; return [s[w], s[w === 'a' ? 'b' : 'a']].concat(s.out.slice().reverse()); };
 
+  /* seq = who made each kill of this map, in order ("aab…"): streaks come from it */
+  const run = s => { const m = /(a+|b+)$/.exec(s.seq); return m ? m[0].length : 0; };
+  const best = (s, x) => Math.max(0, ...(s.seq.match(new RegExp(x + '+', 'g')) || []).map(r => r.length));
+
   /* rules: every change goes through these, on a copy of the state */
-  const remember = (s, side) => { s.log = s.log.concat([{ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene }]).slice(-40); };
-  const endMap = (s, r) => { s.done = r; s.res = s.res.concat(r); if (matchWinner(s)) s.scene = 'win'; };
-  const reset = s => { s.sa = s.sb = 0; s.res = []; s.done = null; s.log = []; };
+  const remember = (s, side) => { s.log = s.log.concat([Object.assign({ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene }, side ? {} : { clock: s.clock, seq: s.seq })]).slice(-40); };
+  const endMap = (s, r) => { s.clock = { at: null, left: left(s) }; s.done = r; s.res = s.res.concat(r); if (matchWinner(s)) s.scene = 'win'; };
+  const reset = s => { s.sa = s.sb = 0; s.seq = ''; s.res = []; s.done = null; s.log = []; s.clock = full(s); };
   const ACT = {
     kill(s, x) {
       if (s.done || matchWinner(s)) return false;
-      remember(s, x); s['s' + x]++; s.scene = 'game';
-      if (s['s' + x] >= s.target) endMap(s, x);
+      remember(s, x); s['s' + x]++; s.seq += x; s.scene = 'game';
+      if (s.target && s['s' + x] >= s.target) endMap(s, x);
     },
+    clock(s) {
+      if (s.done || matchWinner(s) || !left(s)) return false;
+      s.clock = s.clock.at === null ? { at: now(), left: s.clock.left } : { at: null, left: left(s) };
+      s.scene = 'game';
+    },
+    addTime(s, sec) { if (s.done) return false; s.clock = { at: s.clock.at === null ? null : now(), left: Math.max(0, left(s) + sec * 1000) }; },
     /* time is up: the higher score takes the map, level = draw */
     endMap(s) { if (s.done || matchWinner(s)) return false; remember(s, null); endMap(s, s.sa > s.sb ? 'a' : s.sb > s.sa ? 'b' : 'd'); },
     draw(s) { if (s.done || matchWinner(s)) return false; remember(s, null); endMap(s, 'd'); },
-    nextMap(s) { if (!s.done || matchWinner(s)) return false; remember(s, null); s.sa = s.sb = 0; s.done = null; s.scene = 'game'; },
+    nextMap(s) { if (!s.done || matchWinner(s)) return false; remember(s, null); s.sa = s.sb = 0; s.seq = ''; s.done = null; s.clock = full(s); s.scene = 'game'; },
     undo(s) {
       const p = s.log[s.log.length - 1];
-      if (p) { s.log = s.log.slice(0, -1); s.sa = p.sa; s.sb = p.sb; s.res = p.res; s.done = p.done; s.scene = p.scene; return; }
+      if (p) { s.log = s.log.slice(0, -1); s.sa = p.sa; s.sb = p.sb; s.res = p.res; s.done = p.done; s.scene = p.scene; if (p.side) s.seq = s.seq.slice(0, -1); else { s.clock = p.clock; s.seq = p.seq; } return; }
       if (!s.back) return false;                                        // right after "next opponent": bring the old duel back
       Object.assign(s, s.back); s.back = null;
     },
     nextFoe(s) {
       const w = matchWinner(s); if (!w || !s.queue.length) return false;
       const l = w === 'a' ? 'b' : 'a';
-      s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, res: s.res, done: s.done, streak: s.streak, log: s.log }));
+      s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log }));
       s.streak = { x: w, n: s.streak.x === w ? s.streak.n + 1 : 1 };
       s.out = s.out.concat(s[l]); s[l] = s.queue[0]; s.queue = s.queue.slice(1);
       reset(s); s.scene = 'vs';
@@ -53,7 +77,7 @@ const TDM = (() => {
       s.a = list[0]; s.b = list[1]; s.queue = list.slice(2); s.out = []; s.streak = { x: null, n: 0 }; s.back = null; reset(s); s.scene = 'vs';
     },
     scene(s, v) { s.scene = v; },
-    set(s, path, v) { const [x, y] = path.split('.'); if (y) s[x][y] = v; else s[x] = v; }
+    set(s, path, v) { const [x, y] = path.split('.'); if (y) s[x][y] = v; else s[x] = v; if (x === 'mins' && s.clock.at === null && !s.done) s.clock = full(s); }
   };
 
   /* room + key: from the link, else the ones this browser used before, else new ones */
@@ -71,7 +95,7 @@ const TDM = (() => {
   function open(room, onState) {
     const lsKey = 'tdm:room:' + room;
     let sb = null, ch = null, bc = null, seen = -1;
-    const emit = s => { if (s && s.v !== seen) { seen = s.v; onState(Object.assign(fresh(), s)); } };
+    const emit = s => { if (s && s.v !== seen) { seen = s.v; const n = Object.assign(fresh(), s); if (s.mins === undefined) n.target = 40; onState(n); } };
     async function load() {
       if (local) { try { emit(JSON.parse(localStorage.getItem(lsKey))); } catch (e) { /* none yet */ } return true; }
       try { const { data, error } = await sb.rpc('tdm_get', { r: room }); if (error) return false; emit(data); return true; } catch (e) { return false; }
@@ -96,5 +120,5 @@ const TDM = (() => {
       }
     };
   }
-  return { local, FLAGS, fresh, wins, matchWinner, mapNo, finished, places, ACT, ids, open };
+  return { local, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, ACT, ids, open };
 })();

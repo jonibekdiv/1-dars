@@ -11,6 +11,17 @@
   let state = TDM.fresh(), dirty = false, saving = false, denied = false;
   const status = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
 
+  function tick() {
+    const s = state, ms = TDM.left(s), closed = !!(s.done || TDM.matchWinner(s)), up = !ms && !closed;
+    $('time').textContent = TDM.mmss(ms);
+    $('clkl').textContent = closed ? '' : up ? 'Vaqt tugadi' : s.clock.at !== null ? '⏸ Pauza' : ms < s.mins * 60000 ? '▶ Davom' : '▶ Boshlash';
+    $('clk').className = up ? 'zero' : s.clock.at !== null ? 'run' : ''; $('clk').disabled = closed || up || denied;
+    $('end').classList.toggle('on', up);
+    if (up) $('note').textContent = 'Vaqt tugadi — oxirgi killarni tekshirib, "Kartani yakunlash"ni bosing';
+  }
+  setInterval(tick, 200);
+  TDM.syncClock(); setInterval(TDM.syncClock, 300000);
+
   function render() {
     const s = state, mw = TDM.matchWinner(s), over = TDM.finished(s);
     for (const x of ['a', 'b']) {
@@ -32,6 +43,7 @@
       if (el === document.activeElement) return;
       const [x, y] = el.dataset.f.split('.'); el.value = y ? s[x][y] : s[x];
     });
+    tick();
   }
 
   const net = TDM.open(room, s => { if (!dirty && !saving) { state = s; render(); } });
@@ -75,7 +87,8 @@
   document.addEventListener('change', e => {
     const f = e.target.dataset.f; if (!f) return;
     let v = e.target.value.trim();
-    if (f === 'target') v = Math.max(1, Math.min(99, Math.round(+v) || 10));
+    if (f === 'target') v = Math.max(0, Math.min(99, Math.round(+v) || 0));
+    if (f === 'mins') v = Math.max(1, Math.min(60, Math.round(+v) || 10));
     if (f === 'maps') v = +v;
     if (f.endsWith('.name') && !v) v = f[0] === 'a' ? 'PLAYER 1' : 'PLAYER 2';
     act('set', f, v);
