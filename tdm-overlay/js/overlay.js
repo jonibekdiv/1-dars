@@ -70,6 +70,12 @@
     const html = on ? (next ? `<div class="nx"><i>Next</i>${next}${s.queue.length > 3 ? `<em>+${s.queue.length - 3}</em>` : ''}</div>` : '') + (pr.some(Boolean) ? `<div class="pz"><i>Prize</i>${pr.map((t, i) => t ? `<b><small>${PLACE[i]}</small>${esc(t)}</b>` : '').join('')}</div>` : '') : '';
     if ($('strip').dataset.h !== html) { $('strip').dataset.h = html; $('strip').innerHTML = html; }
   }
+  /* small list in the corner: the three with the most wins */
+  function top3(s) {
+    const l = s.scene === 'game' && s.top3 !== 'off' ? TDM.leaders(s) : [], el = $('top3');
+    const html = l.length ? `<h4>Top ${l.length > 1 ? l.length : 'player'}</h4>` + l.map((p, i) => `<div class="m${i + 1}"><i>${i + 1}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><strong>${p.n}</strong></div>`).join('') : '', sig = s.top3 + html;
+    if (el.dataset.h !== sig) { el.dataset.h = sig; el.className = s.top3 === 'r' ? 'r' : ''; el.innerHTML = html ? `<section>${html}</section>` : ''; }
+  }
   /* numbers of the duel for the winner screen */
   function stats(s) {
     const d = TDM.duel(s), x = d.top.a === d.top.b ? null : d.top.a > d.top.b ? 'a' : 'b', cell = (t, v, c) => `<li class="${c || ''}"><small>${t}</small><b>${v}</b></li>`;
@@ -154,7 +160,7 @@
     $('ttl').textContent = n > s.maps ? 'EXTRA MAP' : `MAP ${n}/${s.maps}`;
     tick();
     $('hud').classList.toggle('off', s.scene !== 'game');
-    full(s); mapCard(s); strip(s);
+    full(s); mapCard(s); strip(s); top3(s);
     if (prev) events(prev, s);
     prev = s; tick();
   }

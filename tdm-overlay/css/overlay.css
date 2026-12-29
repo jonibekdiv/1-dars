@@ -135,3 +135,11 @@ b,strong,h1,h2,h3,h4,i{font-weight:700;font-style:normal}
 .break .left{font-size:250px;line-height:1.1;letter-spacing:6px;text-shadow:0 0 50px #1b8cff} .break p{font-size:44px;letter-spacing:4px;color:#d5e0f0}
 .join h2{font-size:38px;line-height:1.5;letter-spacing:2px;margin-bottom:26px;text-transform:none} .join canvas{width:520px;height:520px}
 .table li .sum{width:auto!important;font-size:46px} .prize ol{margin-top:60px} .table.prize li{height:120px;margin-bottom:22px} .table.prize li b{font-size:50px}
+
+/* three leaders, small, in the corner under the score bar and above the kill feed of the game */
+#top3{position:absolute;top:126px;left:0} #top3.r{left:auto;right:0}
+#top3 section{width:272px;background:rgba(7,11,20,.86);border-left:4px solid var(--gold);animation:tl 1s cubic-bezier(.2,.7,.2,1)} #top3.r section{border-left:0;border-right:4px solid var(--gold);animation-name:tr}
+@keyframes tl{from{transform:translateX(-290px)}} @keyframes tr{from{transform:translateX(290px)}}
+#top3 h4{padding:0 12px;font-size:17px;line-height:28px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+#top3 div{display:flex;align-items:center;gap:9px;height:36px;padding:0 12px;font-size:20px;border-top:1px solid rgba(255,255,255,.1)}
+#top3 i{font-style:normal;width:14px;color:#a9b8d2} #top3 .m1 i{color:var(--gold)} #top3 img{width:27px;height:18px;object-fit:cover} #top3 b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-transform:uppercase} #top3 strong{color:var(--gold);font-size:22px}

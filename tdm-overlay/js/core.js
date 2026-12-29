@@ -20,7 +20,7 @@ const TDM = (() => {
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
     mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: MAPS, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null,
     hist: [], did: '0', tid: 0,                                          // finished maps of this duel; id of the duel; when the tournament started
-    tg: 'Rangerbek', vote: false, join: false, strip: true, snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0 });
+    tg: 'Rangerbek', vote: false, join: false, strip: true, top3: 'l', snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0 });
   const wins = (s, x) => s.res.filter(r => r === x).length;
   /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
   const matchWinner = s => { const d = wins(s, 'a') - wins(s, 'b'), left = Math.max(0, s.maps - s.res.length); return d > left ? 'a' : -d > left ? 'b' : null; };
@@ -49,6 +49,8 @@ const TDM = (() => {
 
   /* duels won so far; the duel on screen counts as soon as it is decided */
   const won = (s, p) => (p.w || 0) + (matchWinner(s) && s[matchWinner(s)] === p ? 1 : 0);
+  /* most duels won so far in this tournament; equal wins: whoever is still in comes first */
+  const leaders = s => [s.a, s.b].concat(s.queue, s.out.slice().reverse()).map(p => ({ name: p.name, flag: p.flag, n: won(s, p) })).filter(p => p.n).sort((x, y) => y.n - x.n).slice(0, 3);
   const played = s => s.out.length > 0 || s.res.length > 0;
   /* numbers of the whole duel; the map being played counts too */
   const duel = s => {
@@ -253,5 +255,5 @@ const TDM = (() => {
   const voteOpen = s => !!s.vote && !s.res.length && !(s.sa + s.sb >= 10);
   const canvasQR = (text, px) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), c = document.createElement('canvas'), k = Math.max(1, Math.floor(px / (n + 4))); c.width = c.height = (n + 4) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 2) * k, (y + 2) * k, k, k); return c; };
   const link = (page, room) => new URL(`${page}.html?r=${room}`, location.href).href;
-  return { local, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
+  return { local, leaders, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
 })();
