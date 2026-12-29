@@ -42,7 +42,9 @@
     if ($('mapcard').dataset.h !== html) { $('mapcard').dataset.h = html; $('mapcard').innerHTML = html; }
   }
 
-  const card = (p, x) => `<div class="half ${x}">${img(p.flag)}<b>${esc(p.name)}</b></div>`;
+  const fitPx = (name, wide, max) => Math.round(Math.min(max, wide / Math.max(4, name.length) / .56));     // Oswald capitals are about .56 em wide
+  const BOLT = '<svg viewBox="0 0 500 1000" fill="none" stroke="#e9f8ff" stroke-linejoin="bevel"><path stroke-width="9" d="M300 0 225 170 290 215 190 420 275 470 205 700 270 735 215 1000"/><path stroke-width="4" d="M225 170 110 260 150 300 40 420M275 470 390 560 350 610 470 740M190 420 95 520M290 215 400 280 380 330 480 390"/></svg>';
+  const card = (p, x) => `<div class="half ${x}">${img(p.flag)}<b style="font-size:${fitPx(p.name, 620, 92)}px">${esc(p.name)}</b></div>`;
   const row = (place, p, note, cls) => `<li class="${cls || ''}"><i>${place}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><em>${note}</em></li>`;
   function full(s) {
     const box = $('full'), w = TDM.matchWinner(s);
@@ -51,12 +53,12 @@
     if (box.dataset.sig === sig) return;                  // same screen: do not replay its animation
     box.dataset.sig = sig;
     box.className = kind ? `on ${kind} ${kind === 'win' ? w : ''}` : '';
-    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div><div class="v">VS</div><div class="cap fmt">${s.maps} MAPS ▪ ${s.mins} MIN</div>`;
-    else if (kind === 'win') box.innerHTML = `<small>${TDM.finished(s) ? 'Champion' : 'Winner'}</small>${img(s[w].flag)}<b>${esc(s[w].name)}</b><span>${TDM.wins(s, w)} : ${TDM.wins(s, w === 'a' ? 'b' : 'a')}</span>`;
+    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div>${BOLT}<div class="v">VS</div><div class="cap fmt">${s.maps} MAPS ▪ ${s.mins} MIN</div>`;
+    else if (kind === 'win') box.innerHTML = `<small>${TDM.finished(s) ? 'Champion' : 'Winner'}</small><div class="light"></div><div class="who"><div>${img(s[w].flag)}<b style="font-size:${fitPx(s[w].name, 1500, 170)}px">${esc(s[w].name)}</b></div><span>${TDM.wins(s, w)} : ${TDM.wins(s, w === 'a' ? 'b' : 'a')}</span></div>`;
     else if (kind) {
       const rows = kind === 'table final'
         ? TDM.places(s).map((p, i) => row(i + 1, p, i ? '' : 'CHAMPION', i < 3 ? 'm' + (i + 1) : ''))
-        : [row('⚔', s.a, 'PLAYING', 'now'), row('⚔', s.b, 'PLAYING', 'now')]
+        : [row('⚔', s.a, 'PLAYING', 'now a'), row('⚔', s.b, 'PLAYING', 'now b')]
           .concat(s.queue.map((p, i) => row(i + 1, p, 'NEXT'))).concat(s.out.slice().reverse().map(p => row('✕', p, 'OUT', 'gone')));
       box.innerHTML = `<h1>${kind === 'table final' ? 'Final standings' : 'Tournament'}</h1><h2>${esc(s.title)}</h2><ol class="${rows.length > 10 ? 'two' : ''}">${rows.slice(0, 20).join('')}</ol>${rows.length > 20 ? `<p>+ ${rows.length - 20} more</p>` : ''}`;
     } else box.innerHTML = '';
@@ -78,7 +80,7 @@
     cur = s;
     for (const x of ['a', 'b']) {
       $('n' + x).textContent = s[x].name;
-      $('n' + x).style.fontSize = Math.max(22, Math.min(38, 560 / Math.max(1, s[x].name.length))) + 'px';
+      $('n' + x).style.fontSize = fitPx(s[x].name, s[x].flag ? 270 : 330, 44) + 'px';
       if (flag(s[x].flag)) $('f' + x).src = flag(s[x].flag); else $('f' + x).removeAttribute('src');
       $('s' + x).textContent = s['s' + x];
       $('p' + x).innerHTML = Array.from({ length: Math.ceil(s.maps / 2) }, (_, i) => `<i class="${i < TDM.wins(s, x) ? 'on' : ''}"></i>`).join('') + (s.streak.x === x ? `<u>👑 ${s.streak.n} WIN${s.streak.n > 1 ? 'S' : ''}</u>` : '');
