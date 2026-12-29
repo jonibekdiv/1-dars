@@ -27,12 +27,14 @@ const SOZ = [
     ['sur', 'yorug', "Yorug'lik", '', .7, 1.6],
     ['tan', 'tiniq', 'Tiniqlik', "Avtomatik: kadr sekinlashsa, o'zi pasayadi", [['avto', 'Avtomatik'], ['past', 'Past'], ['orta', "O'rta"], ['yuqori', 'Yuqori']]],
     ['tan', 'masofa', "Ko'rish masofasi", '', [['yaqin', 'Yaqin'], ['orta', "O'rta"], ['uzoq', 'Uzoq']]],
-    ['tan', 'qor', "Yog'ayotgan qor", '', [['yoq', "Yo'q"], ['oz', 'Siyrak'], ['kop', 'Qalin']]],
+    ['tan', 'qor', "Qor va yomg'ir quyuqligi", '', [['yoq', "Yo'q"], ['oz', 'Siyrak'], ['kop', 'Qalin']]],
     ['yoq', 'soya', 'Soyalar', ''], ...(MOBILE || ORTA ? [] : [['yoq', 'aks', "Yo'ldagi aks", '']]), ['yoq', 'xira', 'Tezlikda xiralashish', ''], ['yoq', 'fps', "Kadrlar sonini ko'rsatish", '']]],
   ['Ovoz', IK('<path d="M4 9.500v5h3.500l5.500 4.500V5L7.500 9.500zM17 9a4.500 4.500 0 0 1 0 6M19.500 6.500a8 8 0 0 1 0 11"/>'), () => [['sur', 'ovoz', 'Umumiy ovoz', '', 0, 1], ['sur', 'dvig', 'Dvigatel', '', 0, 1], ['sur', 'musiqa', 'Radio', '', 0, 1]]],
   ["O'yin", IK('<path d="M7 8h10a5 5 0 0 1 4.900 6l-.6 3a2.400 2.400 0 0 1-4.200 1L15 15.500H9L6.900 18a2.400 2.400 0 0 1-4.200-1l-.6-3A5 5 0 0 1 7 8zM7.500 10.500v3M6 12h3M16 11v0M18 13v0"/>'), () => [
     ['tan', 'kuzat', 'Kamera masofasi', '', [['yaqin', 'Yaqin'], ['orta', "O'rta"], ['uzoq', 'Uzoq']]],
     ['tan', 'vaqt', 'Kun vaqti', '', [['oddiy', 'Almashib turadi'], ['kun', 'Doim kunduz'], ['shom', 'Quyosh botishi'], ['tun', 'Doim tun']]],
+    ['tan', 'havo', 'Ob-havo', "Almashib turadi: o'yin davomida o'zi o'zgaradi", [['avto', 'Almashib turadi'], ['ochiq', 'Ochiq'], ['bulut', 'Bulutli'], ['qor', 'Qor'], ['yomgir', "Yomg'ir"], ['tuman', 'Tuman']]],
+    ['tan', 'fasl', 'Fasl', "Yozda qor bo'lmaydi, daraxtlar yashil", [['qish', 'Qish'], ['yoz', 'Yoz']]],
     ['yoq', 'shimol', 'Xaritada shimol doim tepada', ''], ['tug', 'asl', "Barcha sozlamalarni asliga qaytarish", 'Pul va yutuqlar saqlanib qoladi', 'Qaytarish']]]];
 let zIdx = 0, zOld = 'title';
 function sozChiz() { $('zT').replaceChildren(...SOZ.map(([n, i], k) => { const b = document.createElement('button'); b.innerHTML = i; b.append(n); b.classList.toggle('on', k === zIdx); b.onclick = () => { zIdx = k; sozChiz(); $('zL').scrollTop = 0; }; return b; }));
@@ -49,11 +51,11 @@ function qolla(k) { const h = (...a) => !k || a.includes(k), c = document.body.c
   if (h('rul', 'tugma', 'tomon', 'olcham', 'shaffof')) { ekran = OPT.tugma === 'doim' || OPT.tugma === 'avto' && touch; c.toggle('tch', ekran); for (const r of ['strelka', 'rul', 'joystik']) c.toggle('r-' + r, OPT.rul === r); c.toggle('almash', OPT.tomon === 'chap'); document.body.style.setProperty('--tk', OPT.olcham); document.body.style.setProperty('--to', OPT.shaffof); rulNol(); }
   if (h('kompyuter')) rulX = 0;
   if (h('tiniq')) { PR = OPT.tiniq === 'avto' ? PR0() : Math.max(.5, { past: .6, orta: .85, yuqori: 1.25 }[OPT.tiniq] * PR0()); resize(); }
-  if (h('masofa')) { VIEW = Math.round(VIEW0 * { yaqin: .55, orta: .78, uzoq: 1 }[OPT.masofa]); scene.fog.far = OPT.masofa === 'uzoq' ? FOG0 : VIEW * 1.02; culT = 0; }
+  if (h('masofa')) { VIEW = Math.round(VIEW0 * { yaqin: .55, orta: .78, uzoq: 1 }[OPT.masofa]); FAR.v = OPT.masofa === 'uzoq' ? FOG0 : VIEW * 1.02; culT = 0; }
   if (h('qor')) { flakes.visible = OPT.qor !== 'yoq'; flakes.geometry.setDrawRange(0, Math.round(flakes.geometry.attributes.position.count * (OPT.qor === 'oz' ? .3 : 1))); }
   if (h('soya')) soyaHol(!!OPT.soya); if (h('aks')) refl.on = !MOBILE && !ORTA && !!OPT.aks; if (h('fps')) $('fps').hidden = !OPT.fps;
   if (h('ovoz')) SND.m?.gain.setTargetAtTime(OPT.ovoz * .625, SND.a.currentTime, .05);
-  if (h('vaqt')) vaqtTick(); }
+  if (h('vaqt')) vaqtTick(); if (h('havo', 'fasl')) havoTanla(); }
 function vaqtTick() { if (OPT.vaqt === 'kun' && (S.t > 17 || S.t < 8)) S.t = 8; else if (OPT.vaqt === 'shom' && (S.t < 17.2 || S.t > 18.3)) S.t = 17.3; else if (OPT.vaqt === 'tun' && S.t > 5 && S.t < 20.5) S.t = 20.5; }
 function soz(on = true) { if (on) { if (state === 'soz') return; if (!['play', 'pause', 'title'].includes(state)) return; zOld = state; state = 'soz'; document.exitPointerLock?.(); for (const k in K) K[k] = 0; rulNol(); SND.engine(0, 0, false, false); $('soz').hidden = false; if (zOld !== 'play') $('title').style.visibility = 'hidden'; sozChiz(); $('zX').focus({ preventScroll: true }); }
   else if (state === 'soz') { state = zOld; $('soz').hidden = true; $('title').style.visibility = ''; } }

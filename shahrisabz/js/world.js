@@ -571,28 +571,29 @@ function buildLand() {
       const sh = .5 + .5 * Math.sin(a * 60 + j * 2.3 + Math.sin(a * 23) * 3); c.set(0xc4ccd8).lerp(_c.set(0x59606e), sh * .8 * (1 - t * .5)); if (t > .5 + .2 * sh) c.lerp(_c.set(0xffffff), .85); C.push(c.r, c.g, c.b); }
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const a = b0 + j * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); mg.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); mg.setIndex(I); mountMat.side = THREE.DoubleSide;
-  mountMat.onBeforeCompile = s => { s.uniforms.haze = hazeU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH=position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;uniform vec3 haze;').replace('#include <opaque_fragment>', 'outgoingLight=mix(haze,outgoingLight,smoothstep(-30.,230.,vH)*.86);\n#include <opaque_fragment>'); };
+  mountMat.onBeforeCompile = s => { s.uniforms.haze = hazeU; s.uniforms.tum = skyU.tum; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH=position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;uniform vec3 haze;uniform float tum;').replace('#include <opaque_fragment>', 'outgoingLight=mix(haze,outgoingLight,smoothstep(-30.,230.,vH)*.86*(1.-clamp(tum*1.5,0.,1.)));\n#include <opaque_fragment>'); };
   const mm = new THREE.Mesh(mg, mountMat); mm.frustumCulled = false; far.add(mm);
 }
 const hazeU = { value: new THREE.Color() };
-const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color() }, night: { value: 0 }, bot: { value: 0 }, time: { value: 0 }, tNo: { value: NOI } };
+const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color() }, night: { value: 0 }, bot: { value: 0 }, time: { value: 0 }, bul: { value: 0 }, tum: { value: 0 }, tNo: { value: NOI } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
   vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}', /* osmon eng oxirida, faqat ochiq qolgan joyga chiziladi */
-  fragmentShader: `varying vec3 d;uniform vec3 top,hor,sun,sunC;uniform float night,time,bot;
+  fragmentShader: `varying vec3 d;uniform vec3 top,hor,sun,sunC;uniform float night,time,bot,bul,tum;
   uniform sampler2D tNo;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float fbm(vec2 p){return texture2D(tNo,p*.021+.13).r*.72+texture2D(tNo,p*.083+.4).r*.28;}
   void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.6));float s=max(dot(v,sun),0.);
   float az=max(dot(normalize(v.xz+1e-4),normalize(sun.xz)),0.);az*=az;
   c=mix(c,vec3(.62,.20,.24),bot*.55*exp(-pow((y-.24)/.17,2.))*(.35+.65*az));c=mix(c,vec3(1.5,.52,.13),bot*exp(-y*8.5)*(.22+.72*az)); /* shafaq: ufqda olov rang, tepasida binafsha */
-  c+=bot*vec3(3.4,1.35,.38)*(pow(s,40.)*.5+smoothstep(.9988,.9996,s)*3.5);c+=sunC*(pow(s,6.)*.22+pow(s,60.)*.5+smoothstep(.9995,.99985,s)*1.)*(1.-night)*.55;
-  if(v.y>.015){vec2 p=v.xz/(v.y+.12);float k=fbm(p*1.1+time*.004);float cl=smoothstep(.46,.68,k)*smoothstep(.0,.16,v.y);float l=fbm(p*1.1+sun.xz*.18+time*.004);vec3 cc=mix(hor*1.05+sunC*.4*(1.-night*.93),mix(top,hor,.7)*.85,smoothstep(.45,.8,l));cc=mix(cc,mix(vec3(.30,.20,.30),vec3(1.75,.62,.26)*(.55+.75*az),smoothstep(.75,.42,l)),bot*smoothstep(.75,.05,y));c=mix(c,cc,cl*.85);
-  vec2 g=vec2(atan(v.z,v.x)*90.,v.y*150.);float st=step(.9965,h(floor(g)))*smoothstep(.45,.0,length(fract(g)-.5));c+=st*night*(1.-cl)*1.3;}c+=vec3(.06,.032,.014)*night*exp(-y*5.);
+  float och=1.-.96*clamp(max(bul,tum),0.,1.);c+=och*bot*vec3(3.4,1.35,.38)*(pow(s,40.)*.5+smoothstep(.9988,.9996,s)*3.5);c+=och*sunC*(pow(s,6.)*.22+pow(s,60.)*.5+smoothstep(.9995,.99985,s)*1.)*(1.-night)*.55;
+  if(v.y>.015){vec2 p=v.xz/(v.y+.12);vec2 sil=vec2(time*.011,time*.004);float k=fbm(p*1.1+sil),bq=max(bul,0.);float cl=smoothstep(.46-bul*.36,.68-bul*.26,k)*smoothstep(.0,.16,v.y);float l=fbm(p*1.1+sun.xz*.18+sil);vec3 cc=mix(hor*1.05+sunC*.4*(1.-night*.93),mix(top,hor,.7)*.85,smoothstep(.45,.8,l));cc=mix(cc,mix(vec3(.30,.20,.30),vec3(1.75,.62,.26)*(.55+.75*az),smoothstep(.75,.42,l)),bot*smoothstep(.75,.05,y));cc=mix(cc,mix(hor,top,.45)*(.62+.75*fbm(p*2.3+sil*1.7)),bq*.9);c=mix(c,cc,cl*mix(.85,.97,bq));
+  vec2 g=vec2(atan(v.z,v.x)*90.,v.y*150.);float st=step(.9965,h(floor(g)))*smoothstep(.45,.0,length(fract(g)-.5));c+=st*night*(1.-cl)*1.3;}c+=vec3(.06,.032,.014)*night*exp(-y*5.);c=mix(c,mix(hor,top,.12),clamp(tum*1.6,0.,1.)*exp(-y*mix(5.,1.1,tum)));
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   }` }));
 sky.frustumCulled = false; sky.renderOrder = 3; scene.add(sky);
 
+const FAR = { v: FOG0 }; /* tuman bo'lmagandagi ko'rinish chegarasi */
 const SOYA = MOBILE ? 48 : 75, sunL = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0x6b6248, 1);
 sunL.castShadow = true; sunL.shadow.mapSize.setScalar(MOBILE || ORTA ? 1024 : 2048); { const s = sunL.shadow.camera; s.left = s.bottom = -SOYA; s.right = s.top = SOYA; s.near = 10; s.far = 420; } sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .06;
 scene.add(sunL, sunL.target, hemi); scene.fog = new THREE.Fog(0xffffff, FOG0 * .28, FOG0);
@@ -602,7 +603,7 @@ const _a = new THREE.Color(), _b = new THREE.Color(), GLOWBASE = MAT.glow; let n
 function setTime(t, px, pz) {
   land.position.set(Math.round(px / 50) * 50, 0, Math.round(pz / 50) * 50); far.position.set(px * .85 + 38, 0, pz * .85 + 100); sky.position.set(px, 0, pz);
   let i = 0; while (PAL[i + 1][0] < t) i++; const p = PAL[i], q = PAL[i + 1], k = (t - p[0]) / (q[0] - p[0]), mix = (o, n) => o.copy(_a.set(p[n])).lerp(_b.set(q[n]), k), num = n => lerp(p[n], q[n], k);
-  mix(skyU.top.value, 1); mix(skyU.hor.value, 2); mix(skyU.sunC.value, 3); mix(sunL.color, 3); nightK = skyU.night.value = num(6); { const b = (a, z) => clamp(1 - Math.abs(t - a) / z, 0, 1); skyU.bot.value = Math.min(1, 1.5 * b(18, 1.35) + b(6.3, .9)); } { const kun = 1 - nightK; sunL.intensity = num(4) * (1 + .55 * kun); hemi.intensity = num(5) * (.8 - .02 * kun); } /* kunduzi soya aniq ko'rinsin */
+  mix(skyU.top.value, 1); mix(skyU.hor.value, 2); mix(skyU.sunC.value, 3); mix(sunL.color, 3); const bl = clamp(Math.max(HV.bu, HV.tu * .8), 0, 1); if (bl > 0) { const kul = (o, g, m) => { const l = (o.r * .3 + o.g * .59 + o.b * .11) * g; o.lerp(_a.setRGB(l * .96, l, l * 1.05), bl * m); }; kul(skyU.top.value, 1.45, .85); kul(skyU.hor.value, .8, .85); kul(sunL.color, .9, .6); } nightK = skyU.night.value = num(6); { const b = (a, z) => clamp(1 - Math.abs(t - a) / z, 0, 1); skyU.bot.value = Math.min(1, 1.5 * b(18, 1.35) + b(6.3, .9)) * (1 - .85 * bl); } { const kun = 1 - nightK; sunL.intensity = num(4) * (1 + .55 * kun) * (1 - .82 * bl); hemi.intensity = num(5) * (.8 - .02 * kun) * (1 + .12 * bl); } /* kunduzi soya aniq ko'rinsin */
   hemi.color.copy(skyU.top.value).lerp(_a.set(0xffffff), .45); hemi.groundColor.copy(skyU.hor.value).multiplyScalar(.45); scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); hazeU.value.copy(skyU.hor.value);
   mountMat.color.copy(sunL.color).multiplyScalar(.12 + .3 * sunL.intensity).lerp(_a.set(0x0a0e18), nightK * .85);
   const a = (t - 6) / 12.8 * Math.PI, day = t > 5.6 && t < 19.4, s = skyU.sun.value; s.set(Math.cos(a), Math.sin(a) * .85 - .1 * skyU.bot.value, .42).normalize(); const L = day ? _v.set(s.x, Math.max(s.y, .2), s.z).normalize() : _v.set(.45, .75, -.4).normalize();
