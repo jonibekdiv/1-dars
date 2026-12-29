@@ -20,7 +20,7 @@ const TDM = (() => {
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
     mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: MAPS, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null,
     hist: [], did: '0', tid: 0,                                          // finished maps of this duel; id of the duel; when the tournament started
-    vote: false, join: false, strip: true, snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0 });
+    tg: 'Rangerbek', vote: false, join: false, strip: true, snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0 });
   const wins = (s, x) => s.res.filter(r => r === x).length;
   /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
   const matchWinner = s => { const d = wins(s, 'a') - wins(s, 'b'), left = Math.max(0, s.maps - s.res.length); return d > left ? 'a' : -d > left ? 'b' : null; };

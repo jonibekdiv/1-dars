@@ -44,6 +44,15 @@
   <h2>O'yinchilar o'zi yoziladi</h2>
   <label class="sw"><input type="checkbox" data-sw="join"><span>Ro'yxat ochiq</span></label>
   <div id="joinbox"><div class="row"><button data-copy="join">🔗 Yozilish havolasini nusxalash</button></div><ul id="joins"></ul></div>
+  <label class="tg">So'rovlar yoziladigan Telegram username<input data-f="tg" maxlength="60" placeholder="Rangerbek" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <p class="hint">Bo'sh qoldirsangiz, Telegram ochilmaydi, so'rov faqat shu pultga keladi.</p>
+
+  <h2>Lobby ID va paroli</h2>
+  <div class="grid"><label>ID<input id="lid" maxlength="24" autocomplete="off" inputmode="numeric"></label><label>Parol<input id="lpw" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+  <label class="sw"><input type="checkbox" id="lall"><span>Navbatdagilar ham ko'rsin</span></label>
+  <div class="row"><button id="lset">📨 O'yinchilarga berish</button><button id="ldel">✕ O'chirish</button></div>
+  <p class="hint" id="lst" role="status"></p>
+  <p class="hint">Faqat havola orqali yozilgan va siz qabul qilgan o'yinchilar o'z sahifasida ko'radi. Odatda hozir o'ynayotgan ikkitasi.</p>
 
   <h2>Turnir ro'yxati</h2>
   <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;O'z niki, bayroq, PUBG niki&#10;Aziz, uz, ZEUSxAZIZ&#10;Sardor, kz, SARDORpro"></textarea>

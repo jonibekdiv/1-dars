@@ -41,10 +41,19 @@
     const p = joins.find(x => String(x.id) === b.dataset.join); if (!p) return;
     if (!b.dataset.no && state.queue.length + state.out.length > 61) return alert('Navbat to\'la');
     b.disabled = true;
-    const r = await TDM.rpc('tdm_join_done', { r: room, k: key, i: p.id });
+    const r = await TDM.rpc(b.dataset.no ? 'tdm_join_done' : 'tdm_join_ok', { r: room, k: key, i: p.id });
     if (r === null) { b.disabled = false; return alert('Internet yo\'q, qayta bosing'); }
     joins = joins.filter(x => x !== p); showJoins();
     if (r === true && !b.dataset.no) act('add', { name: p.name, flag: p.flag, g: p.g });      // false: another device was faster
+  }
+
+  /* lobby ID and password: kept apart from the public state, given only to accepted players */
+  async function lobby(d) {
+    const r = await TDM.rpc('tdm_lobby', { r: room, k: key, d: d || null });
+    if (!r) { if (d) $('lst').textContent = '⚠ Saqlanmadi, qayta bosing'; return; }
+    const has = !!(r.id || r.pw), f = document.activeElement;
+    if (d || (f !== $('lid') && f !== $('lpw'))) { $('lid').value = r.id || ''; $('lpw').value = r.pw || ''; $('lall').checked = !!r.all; }
+    $('lst').textContent = has ? `✓ O'yinchilar ko'ryapti: ID ${r.id || '—'}, parol ${r.pw || '—'}` : 'Hozir berilmagan';
   }
 
   let pic = null;
@@ -154,6 +163,8 @@
     if (b.dataset.join) return answer(b);
     if (b.id === 'rest') return act('rest', $('restmin').value);
     if (b.id === 'sndtest') { let i = 0; for (const [n, k] of [['first'], ['streak', 3], ['win']]) setTimeout(() => Sound.play(n, state.snd || 60, k), 1500 * i++); return; }
+    if (b.id === 'lset') { if (!$('lid').value.trim() && !$('lpw').value.trim()) return alert('ID yoki parolni yozing'); return lobby({ id: $('lid').value, pw: $('lpw').value, all: $('lall').checked }); }
+    if (b.id === 'ldel') return lobby({});
     if (b.id === 'poster') return poster(b);
     if (b.id === 'share') return navigator.share({ files: [pic.file] }).catch(() => {});
     if (b.id === 'start') {
@@ -188,6 +199,11 @@
     const f = e.target.dataset.f; if (!f) return;
     let v = e.target.value.trim();
     if (f === 'snd') v = +v;
+    if (f === 'tg') {
+      v = v.replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, '').replace(/^@/, '').replace(/[/?].*$/, '');
+      if (v && !/^[a-z]\w{3,31}$/i.test(v)) { alert('Telegram username noto\'g\'ri. Masalan: Rangerbek'); e.target.value = state.tg || ''; return; }
+      e.target.value = v;
+    }
     if (f === 'target') v = Math.max(0, Math.min(99, Math.round(+v) || 0));
     if (f === 'mins') v = Math.max(1, Math.min(60, Math.round(+v) || 10));
     if (f.endsWith('.name') && !v) v = f[0] === 'a' ? 'PLAYER 1' : 'PLAYER 2';
@@ -200,7 +216,7 @@
   render(); showOld(); showJoins(); loadRating();
   net.load().then(ok => {
     if (!ok) return status('Serverga ulanib bo\'lmadi', true);
-    status(TDM.local ? 'Faqat shu brauzerda' : 'Ulandi ✓'); loadJoins();
+    status(TDM.local ? 'Faqat shu brauzerda' : 'Ulandi ✓'); loadJoins(); lobby();
     if (!state.v) { state.v = nextV(0); dirty = true; flush(); }        // first visit: claim the room
   });
 })();

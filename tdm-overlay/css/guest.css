@@ -12,3 +12,6 @@ button{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:10px;ba
 .pick.a{background:#0a3a78} .pick.b{background:#7a1420} .pick.my{border-color:#ffd23f} .pick:disabled{cursor:default}
 .pick img{width:42px;height:28px;object-fit:cover} .pick b{flex:1;min-width:0;font:700 26px Oswald,sans-serif;text-transform:uppercase;overflow-wrap:anywhere} .pick strong{font:700 32px Oswald,sans-serif}
 .pick i{position:absolute;z-index:0;left:0;top:0;bottom:0;background:#1677ff;opacity:.55;transition:width .6s} .pick.b i{background:#ff2d46}
+.btn{display:grid;place-items:center;min-height:54px;margin-top:14px;border-radius:10px;font:700 17px system-ui;text-decoration:none}
+.lobby{margin-top:14px;padding:16px;background:#151a27;border:2px solid #ffd23f;border-radius:12px;text-align:left} .lobby h2{font:700 22px Oswald,sans-serif;text-transform:uppercase;text-align:center}
+.lobby div{display:flex;align-items:center;gap:12px;margin-top:12px} .lobby small{width:48px;color:#b4c0d6} .lobby b{flex:1;min-width:0;font-size:26px;overflow-wrap:anywhere;user-select:all} .lobby button{width:auto;min-height:44px;margin:0;padding:0 14px;font-size:14px}
