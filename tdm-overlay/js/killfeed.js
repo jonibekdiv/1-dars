@@ -333,13 +333,13 @@ const KillFeed = (() => {
   function draw() {
     const box = document.getElementById('feed'); if (!box) return;
     if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) { box.innerHTML = '<p class="hint">Buni telefon qila olmaydi: panelni o\'yin yoki OBS ochiq kompyuterda, Chrome\'da oching. Telefondan shu panelni birga boshqaraverasiz.</p>'; return; }
-    box.innerHTML = `<div class="row"><button data-kf="${st.on ? 'stop' : 'start'}">${st.on ? '⏹ To\'xtatish' : '🖥 Ekranni ulash'}</button><button data-kf="area" ${st.on ? '' : 'disabled'} class="${st.on && !get('picked', 0) ? 'on' : ''}">▭ Joyni belgilash</button></div>
+    box.innerHTML = `<div class="row"><button data-kf="${st.on ? 'stop' : 'start'}">${st.on ? '⏹ To\'xtatish' : '🖥 Ekranni ulash'}</button><button data-kf="area" ${st.on ? '' : 'disabled'}>▭ Joyni belgilash</button></div>
       <div class="row"><button data-kf="auto" class="${st.mode === 'auto' ? 'on' : ''}">⚡ To'liq avto</button><button data-kf="ask" class="${st.mode === 'ask' ? 'on' : ''}">✋ Tasdiqlab</button></div>
       <p class="hint" id="kfl">${esc(line())}</p>
       ${st.pend.map(p => `<div class="kfp"><span>${esc(p.name)} +1 ?</span><button data-kf="yes" data-id="${p.id}">✔ Ha</button><button data-kf="no" data-id="${p.id}">✕</button></div>`).join('')}
       ${st.on ? `<img id="kfi" src="${st.prev}" alt=""><pre id="kfr">${esc(st.raw)}</pre>` : ''}
       ${st.recent.map(r => `<p class="hint">${esc(r)}</p>`).join('')}
-      ${st.on ? '' : '<p class="hint">Kompyuterda: o\'yin oynasini tanlang, kill chat joyini belgilang. Killar faqat soat yurayotganda hisoblanadi. Avto yoniq paytda +1 KILL\'ni qo\'lda bosmang, xatoni "Bekor qilish" bilan tuzating.</p>'}`;
+      ${st.on ? '' : '<p class="hint">Kompyuterda: o\'yin oynasini tanlang. Kill chat joyi klassikadagidek (chapda) tayyor turadi; boshqa joyda bo\'lsa, "Joyni belgilash"ni bosing. Killar faqat soat yurayotganda hisoblanadi. Avto yoniq paytda +1 KILL\'ni qo\'lda bosmang, xatoni "Bekor qilish" bilan tuzating.</p>'}`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-kf]'); if (!b) return;
