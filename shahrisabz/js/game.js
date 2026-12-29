@@ -6,9 +6,9 @@ let state = 'title', now = 0;
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; 
 /* chiziladigan nuqtalar soni videokartaga moslanadi */
-const PRN = m => Math.sqrt(m * 1e6 / Math.max(1, innerWidth * innerHeight)), PR0 = () => Math.min(devicePixelRatio, MOBILE ? 1.3 : 1.5, PRN(MOBILE ? .5 : ORTA ? .7 : 2.1)), PRM = () => Math.min(PR0(), PRN(.24));
+const PRN = m => Math.sqrt(m * 1e6 / Math.max(1, innerWidth * innerHeight)), PR0 = () => Math.min(devicePixelRatio, 1.5, PRN(MOBILE ? .75 : ORTA ? 1.25 : 2.1)), PRM = () => Math.min(PR0(), PRN(MOBILE ? .42 : .62)), PRE = () => Math.min(devicePixelRatio, 2, PRN(MOBILE ? 1.3 : 2.4)); /* PR: sahna, PRE: ekran. Sahna past bo'lsa ham rasm ekran o'lchamida tiniqlashtirib chiqariladi */
 let PR = PR0(); const cam = new THREE.PerspectiveCamera(62, 1, .35, 4200);
-const resize = () => { renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight, false); const db = renderer.getDrawingBufferSize(new THREE.Vector2()); post.size(db.x, db.y); flakes.u.uS.value = db.y * 1.1; cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 74 : 60; cam.updateProjectionMatrix(); }; addEventListener('resize', resize);
+const resize = () => { const pe = Math.max(PR, PRE()), db = new THREE.Vector2(Math.round(innerWidth * PR), Math.round(innerHeight * PR)); if (renderer.getPixelRatio() !== pe) renderer.setPixelRatio(pe); renderer.setSize(innerWidth, innerHeight, false); post.size(db.x, db.y); flakes.u.uS.value = db.y * 1.1; cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 74 : 60; cam.updateProjectionMatrix(); }; addEventListener('resize', resize);
 
 /* ---------- Kiritish ---------- */
 const K = {}, hits = new Set(); let yaw = 0, pitch = .22, lookT = 0, jx = 0, jy = 0;
@@ -33,7 +33,7 @@ function pushOut(o, r, y = 0) { /* doira va burilgan devorlar */ let hit = null;
 function floorAt(x, z, y) { let h = 0; for (const c of near(x, z)) if (c.h <= y + .36 && c.h > h && inBox(c, x, z)) h = c.h; return h; }
 function street(x, z) { const s = snap(x, z); if (!s || s.d > 30) { const b = PLACES.find(p => p.big && hyp(p.x - x, p.z - z) < p.r + 12); return b ? b.name : 'Mahalla ichi'; } return s.e.nm || "Mahalla ko'chasi"; }
 /* joy oldidagi yo'l nuqtasi: [x, z, chet x, chet z] */
-const road = (x, z, c = 1) => { let s = snap(x, z, c); if (!s || s.d > 130) s = snap(x, z); const p = at(s.e, s.t, s.side * s.e.H * .5), q = at(s.e, s.t, s.side * (s.e.H + 1.7)); return [p[0], p[1], q[0], q[1]]; }, FP = id => { const p = PLACES.find(q => q.id === id); return p.rd ||= road(p.x, p.z); };
+const road = (x, z, c = 1) => { let s = snap(x, z, c); if (!s || s.d > 130) s = snap(x, z); const o = s.e.o && s.e.c > 1, sd = o && s.e.J?.length ? 1 : s.side, p = at(s.e, s.t, sd * s.e.H * (o ? 2 / 3 : .5)), q = at(s.e, s.t, sd * (s.e.H + 1.7)); return [p[0], p[1], q[0], q[1]]; }, FP = id => { const p = PLACES.find(q => q.id === id); return p.rd ||= road(p.x, p.z); };
 
 /* ---------- Mashinalar ---------- */
 const cars = [];
@@ -63,7 +63,7 @@ function carVsCars(c) { for (const o of cars) { if (o === c || Math.abs(o.x - c.
 
 /* trafik: haqiqiy ko'chalar bo'ylab, o'ng tomondan */
 const focus = () => state === 'title' || state === 'x' ? cam.position : P;
-const legL = c => Math.max(.1, c.e.len - c.e.ta - c.e.tb), legO = (e, dir, ln) => e.o ? (ln || 1) * e.H / 2 : dir * e.H / 2;
+const legL = c => Math.max(.1, c.e.len - c.e.ta - c.e.tb), legO = (e, dir, ln) => e.o ? (ln || 1) * e.H * (e.c > 1 ? 2 / 3 : .5) : dir * e.H / 2;
 const legAt = (e, dir, d, ln) => { const p = at(e, clamp(dir > 0 ? e.ta + d : e.len - e.tb - d, .05, e.len - .05), legO(e, dir, ln)); return [p[0], p[1], p[2] * dir, p[3] * dir]; };
 function newLeg(c) { const e = c.e, n = c.dir > 0 ? e.b : e.a, A = legAt(e, c.dir, legL(c), c.ln); let W = 0, op = []; for (const [id, end] of INC[n]) { const q = E[id]; if (q === e || (end && q.o)) continue; const f = legAt(q, end ? -1 : 1, 0, c.ln), dot = f[2] * A[2] + f[3] * A[3]; if (dot < -.85) continue; const w = (c.type === 'bus' ? [.002, .06, 5, 6] : [.35, 2.2, 5, 7])[q.c] * (1.3 + dot) ** 2 * (q.len < 9 ? .6 : 1); op.push([w, q, end ? -1 : 1]); W += w; }
   let r = Math.random() * W, k = op.find(o => (r -= o[0]) <= 0) || op[0]; if (!k) k = [0, e.o ? E[INC[n].find(([, d]) => !d)?.[0]] || e : e, e.o ? 1 : -c.dir]; const q = k[1], C = legAt(q, k[2], 0, c.ln), cr = A[2] * C[3] - A[3] * C[2], gx = C[0] - A[0], gz = C[1] - A[1], l = hyp(gx, gz); let m = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2]; if (Math.abs(cr) > .15) { const u = (gx * C[3] - gz * C[2]) / cr; if (u > 0 && u < l * 1.5) m = [A[0] + A[2] * u, A[1] + A[3] * u]; } else if (A[2] * C[2] + A[3] * C[3] < -.5) m = [m[0] + A[2] * 7, m[1] + A[3] * 7];
@@ -94,7 +94,7 @@ function spawnTraffic() { const T = MOBILE ? ['cobalt', 'gentra', 'nexia', 'dama
 function parkTick() { const F = focus(); for (const c of cars) { if (!c.pk || c === P.car || c.mode !== 'parked') continue; const r = hyp(c.x - F.x, c.z - F.z); if (r < 300) continue; let b = null; for (const q of PARKS) { const d = hyp(q[0] - F.x, q[1] - F.z); if (d < 280 && (d > 90 || r > 5000) && (!b || d < b.d) && !cars.some(k => hyp(k.x - q[0], k.z - q[1]) < 4)) b = { d, q }; } if (b) Object.assign(c, { x: b.q[0], z: b.q[1], h: b.q[2], vx: 0, vz: 0, w: 0 }); } }
 
 /* ---------- Piyodalar ---------- */
-const peds = [], npcs = [], WO = [1, 2.6, 4.1, 4.1];
+const peds = [], npcs = [], WO = [1, 2.6, 4.6, 4.6];
 /* Piyoda faqat yo'lakdan yuradi: qatnov qismiga svetoforli o'tish joyidagina, mashinalarga qizil yonganda chiqadi */
 const quruq = (x, z, m = .35) => !onRoad(x, z, null, m), yolak = (e, t, sd, o = 0) => at(e, clamp(t, .05, e.len - .05), sd * (e.H + WO[e.c] + o * (e.c ? 1 : .3)));
 const ochiq = (ax, az, bx, bz, m) => { const n = Math.ceil(hyp(bx - ax, bz - az) / 1.5) || 1; for (let i = 1; i <= n; i++) if (!quruq(lerp(ax, bx, i / n), lerp(az, bz, i / n), m)) return false; return true; };
@@ -343,10 +343,12 @@ let soya = 0, soyaBor = true, soyaToza = false;
 /* soyani dasturlarni qayta yig'masdan o'chirish: soya xaritasi bo'sh qoldiriladi */
 function soyaHol(on) { soyaBor = on; soyaToza = false; }
 /* kadrlar kamayganda sifat shu tartibda pasayadi; hech biri dasturlarni qayta yig'dirmaydi */
-function moslash(f) {
-  if (f < 34) { if (PR > PRM() * 1.35) { PR = Math.max(PRM(), PR * (f < 20 ? .7 : .84)); return resize(); } if (refl.on) { refl.on = false; return; } if (post.ao) { post.oddiy = true; return resize(); } if (VIEW > 330) { VIEW = 330; scene.fog.far = 320; culT = 0; return; } if (soyaBor) return soyaHol(false); if (PR > PRM()) { PR = PRM(); return resize(); } if (VIEW > 230) { VIEW = 230; scene.fog.far = 225; culT = 0; } if (f < 22 && !moslash.t && !MOBILE) { moslash.t = 1; try { localStorage.setItem('shahrisabz-grafika', 'past'); } catch { } toast('Grafika yengillashtirildi', "Keyingi safar o'yin past sifatda ochiladi"); } }
-  else if (f > 57 && PR < PR0() * .95) { if (moslash.k = (moslash.k || 0) + 1, moslash.k > 3) { moslash.k = 0; PR = Math.min(PR0(), PR * 1.1); resize(); } }
+function moslash(f) { const M = moslash;
+  if (f < 27) { M.y = 0; if (++M.p < 2) return; M.p = 0; if (M.kot) { M.chek = Math.min(M.chek, PR * .97); M.kot = 0; } /* oshirish og'irlik qildi: endi bundan yuqori chiqmaydi */
+    if (PR > PRM() * 1.02) { PR = Math.max(PRM(), PR * (f < 18 ? .8 : .9)); return resize(); } if (refl.on) { refl.on = false; return; } if (post.ao) { post.oddiy = true; return resize(); } if (VIEW > 330) { VIEW = 330; scene.fog.far = 320; culT = 0; return; } if (soyaBor) return soyaHol(false); if (VIEW > 230) { VIEW = 230; scene.fog.far = 225; culT = 0; } if (f < 20 && !M.t && !MOBILE) { M.t = 1; try { localStorage.setItem('shahrisabz-grafika', 'past'); } catch { } toast('Grafika yengillashtirildi', "Keyingi safar o'yin past sifatda ochiladi"); } }
+  else { M.p = 0; const T = Math.min(PR0(), M.chek); if (f > 37 && PR < T * .98) { if (++M.y > 2) { M.y = 0; M.kot = 1; PR = Math.min(T, PR * 1.1); resize(); } } else M.y = 0; }
 }
+Object.assign(moslash, { p: 0, y: 0, kot: 0, chek: 9 });
 function draw(dt) { renderer.shadowMap.autoUpdate = false; if (soyaBor) { if (++soya % (MOBILE || ORTA ? 3 : 1) === 0) renderer.shadowMap.needsUpdate = true; } else if (!soyaToza && sunL.shadow.map) { soyaToza = true; const a = renderer.getClearColor(new THREE.Color()).clone(), b = renderer.getClearAlpha(); renderer.setRenderTarget(sunL.shadow.map); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.setClearColor(a, b); renderer.setRenderTarget(null); } /* yengil sifatda soya har ikkinchi kadrda yangilanadi */ if (state !== 'pause') { shamol(dt); particles(dt); for (const c of cars) if (c === P.car || c.skid) izQoldir(c); izlar.tick(); } cam.updateMatrixWorld(); lit.uT.value = performance.now() / 1000 % 600; const d = cam.getWorldDirection(_v), fx = cam.position.x + d.x * 16, fz = cam.position.z + d.z * 16; litLamps(fx, fz); flakes.u.uC.value.copy(skyU.hor.value).multiplyScalar(lerp(1.5, 1.3, nightK)).addScalar(lerp(.12, .05, nightK)); flakes.u.uV.value.x = camera.inn ? 1.6 : 0; flash = Math.max(0, flash - dt * 2.6);
   refl.render(renderer, scene, cam, [flakes, puffs, izlar, halo, rm, marker, beam]); const sp = P.car && state === 'play' ? clamp((Math.abs(P.car.v) - 13) / 22, 0, 1) : 0; post.render(renderer, scene, cam, { ex: lerp(1.6, 1.95, nightK) * OPT.yorug, sp: OPT.xira ? sp : 0, nk: nightK, th: lerp(1.5, .75, nightK), fl: flash }); }
 

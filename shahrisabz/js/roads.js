@@ -21,10 +21,12 @@ function snap(x, z, minC = 0) { const gx = Math.floor((x - WX0) / SC) + 4, gz = 
   for (let r = 0; r < 14; r++) { for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; for (const [e, k] of SH.get(sk(gx + i, gz + j)) || []) { if (e.c < minC) continue; const s = segD(e, k, x, z); if (!b || s[0] < b.d) b = { d: s[0], x: s[1], z: s[2], t: s[3], side: s[4], e }; } } if (b && b.d < r * SC - 12) break; }
   return b; }
 function onRoad(x, z, ex, m = 0) { for (const [e, k] of SH.get(sk(Math.floor((x - WX0) / SC) + 4, Math.floor((z - WZ0) / SC) + 4)) || []) if (e !== ex && segD(e, k, x, z)[0] < e.H + m) return e; return null; }
+/* qo'sh yo'l: qarama-qarshi yo'nalish yonma-yon bo'lsa, o'qlar orasidagi masofa (haqiqiy ko'chalarda o'rtada tor ajratgich bor) */
+function juft(e, d) { if (!e.o || e.c < 2) return 0; const q = at(e, d); let b = 0; for (const [f, k] of SH.get(sk(Math.floor((q[0] - WX0) / SC) + 4, Math.floor((q[1] - WZ0) / SC) + 4)) || []) { if (f === e || !f.o || f.c < 2) continue; const [dx, dz] = f.D[k - 1]; if (dx * q[2] + dz * q[3] > -.9) continue; const s = segD(f, k, q[0], q[1]), l = (s[1] - q[0]) * -q[3] + (s[2] - q[1]) * q[2]; if (l < -7 && l > -17 && Math.abs(s[0] + l) < .8 && (!b || -l < b)) b = -l; } return b; }
 /* chorrahada yo'l chetlari kesishadigan joygacha qirqish */
 INC.forEach((L, n) => {
   const A = L.map(([id, end]) => { const e = E[id], q = at(e, end ? e.len - Math.min(8, e.len / 2) : Math.min(8, e.len / 2)); return { id, end, e, a: Math.atan2(q[1] - V[n][1], q[0] - V[n][0]), t: L.length > 1 ? .4 : 0 }; }).sort((p, q) => p.a - q.a);
-  if (A.length > 1) A.forEach((p, i) => { const q = A[(i + 1) % A.length]; let f = q.a - p.a; if (f <= 0) f += TAU; if (f > 2.9) return; const s = Math.sin(f), c = Math.cos(f); p.t = Math.max(p.t, Math.min(17, (q.e.H + p.e.H * c) / s + 1.3)); q.t = Math.max(q.t, Math.min(17, (p.e.H + q.e.H * c) / s + 1.3)); });
+  if (A.length > 1) A.forEach((p, i) => { const q = A[(i + 1) % A.length]; let f = q.a - p.a; if (f <= 0) f += TAU; if (f > 2.9) return; const s = Math.sin(f), c = Math.cos(f); const R = Math.min(p.e.c, q.e.c) > 1 ? 7 : Math.max(p.e.c, q.e.c) > 0 ? 3.6 : 2.2; p.t = Math.max(p.t, Math.min(22, (q.e.H + p.e.H * c) / s + R)); q.t = Math.max(q.t, Math.min(22, (p.e.H + q.e.H * c) / s + R)); }); /* R: burchakdagi bordyur radiusi */
   for (const p of A) { p.t = Math.min(p.t, p.e.len * .46); if (p.end) p.e.tb = p.t; else p.e.ta = p.t; } L.fan = A;
 });
 /* svetoforli chorrahalar: magistrallar kesishuvi */

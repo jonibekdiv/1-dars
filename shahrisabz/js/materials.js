@@ -1,6 +1,6 @@
 /* Teksturalar — hammasi kodda chiziladi */
 function canvasTex(w, h, draw, rep = true, srgb = true) {
-  const c = document.createElement('canvas'), kk = OPT.sifat !== 'yuqori' && w >= 512 ? .5 : 1; c.width = w * kk; c.height = h * kk; const cg = c.getContext('2d'); if (kk < 1) cg.scale(kk, kk); draw(cg, w, h); /* yengil sifatda xotira 4 barobar kam */
+  const c = document.createElement('canvas'), kk = MOBILE && w >= 512 ? .5 : 1; c.width = w * kk; c.height = h * kk; const cg = c.getContext('2d'); if (kk < 1) cg.scale(kk, kk); draw(cg, w, h); /* yengil sifatda xotira 4 barobar kam */
   const t = new THREE.CanvasTexture(c); if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 function speckle(g, w, h, n, cols, s0, s1) { for (let i = 0; i < n; i++) { g.fillStyle = pick(cols); const s = rr(s0, s1); g.fillRect(rnd() * w, rnd() * h, s, s); } }
