@@ -100,9 +100,18 @@ h1{font-weight:900;font-size:clamp(36px,9.6vw,124px);line-height:.95;letter-spac
 #keys{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;align-items:center}#keys dt{background:#ffffff2b;border-radius:6px;padding:3px 9px;font-weight:700}#keys dd{margin-right:12px}body.tch #keys{display:none}
 #src{font-size:12px;opacity:.8}#src a{color:inherit}
 #bur,#ios{display:none}#title #bur,#title #ios{font-size:14px;color:var(--sun)}body.tch #ios:not([hidden]){display:block}
-#big,#shop{position:fixed;inset:0;background:#0b1426e6;display:flex;align-items:center;justify-content:center;gap:28px;padding:18px;touch-action:auto}
-#bm{max-height:92vh;max-width:min(62vw,79vh);height:auto;border-radius:16px;cursor:crosshair}#big>div{display:grid;gap:12px;max-width:290px;justify-items:start}#big b{font-size:22px}
-#legend{list-style:none;padding:0;display:grid;gap:5px;font-size:14px;max-height:46vh;overflow:auto;width:100%;touch-action:pan-y}#legend li{cursor:pointer;padding:6px 10px;border-radius:7px;background:#ffffff14}#legend li:hover{background:#ffffff2b}
+#shop{position:fixed;inset:0;background:#0b1426e6;display:flex;align-items:center;justify-content:center;gap:28px;padding:18px;touch-action:auto}
+/* xarita: butun ekran, qidiruv, turlar, tanlangan joy kartasi */
+#big{position:fixed;inset:0;background:#e9ebe8;color:#202124;z-index:6}#bm{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#bm:active{cursor:grabbing}
+#big svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#xTepa{position:absolute;left:var(--L);right:var(--R);top:var(--T);display:flex;align-items:center;gap:8px;pointer-events:none}#xTepa>*{pointer-events:auto}
+#xQd{display:flex;align-items:center;gap:8px;flex:0 0 280px;height:46px;padding:0 14px;background:#fff;border-radius:23px;box-shadow:0 1px 5px #0005;color:#5f6368}#xQ{flex:1;min-width:0;border:0;outline:0;background:none;color:#202124;font:500 16px Onest,sans-serif;user-select:text;-webkit-user-select:text;color-scheme:light}#xQd:focus-within{box-shadow:0 0 0 2px #1a73e8,0 1px 5px #0005}
+#xTur{display:flex;gap:7px;overflow-x:auto;flex:1;padding:6px 2px;touch-action:pan-x;scrollbar-width:none}#xTur::-webkit-scrollbar{display:none}#xTur button{display:flex;align-items:center;gap:6px;flex:none;min-height:38px;padding:6px 13px;border-radius:19px;background:#fff;color:#3c4043;font:700 13px Onest,sans-serif;box-shadow:0 1px 4px #0004}#xTur svg{width:18px;height:18px;color:var(--r)}#xTur button[aria-pressed=true]{background:var(--r);color:#fff}#xTur button[aria-pressed=true] svg{color:#fff}
+#bmX,#xTug button,#xYop{flex:none;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#fff;color:#3c4043;box-shadow:0 1px 5px #0005}
+#xTug{position:absolute;right:var(--R);bottom:calc(var(--P) + 14px);display:grid;gap:8px}#xMen{color:#1a73e8!important}
+#xRoy{position:absolute;left:var(--L);top:calc(var(--T) + 56px);bottom:calc(var(--P) + 14px);width:300px;overflow-y:auto;list-style:none;padding:6px;background:#fff;border-radius:16px;box-shadow:0 2px 10px #0005;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c3c7cb #fff}#xRoy button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 8px;background:none;color:#202124;text-align:left;font:700 14px/1.25 Onest,sans-serif;border-radius:10px}#xRoy button:hover{background:#f1f3f4}#xRoy i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff}#xRoy i svg{width:18px;height:18px}#xRoy small{color:#5f6368;font-weight:500;font-size:12px}#xRoy .yoq{padding:14px;color:#5f6368}
+#xKar{position:absolute;left:50%;bottom:calc(var(--P) + 30px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 12px 12px 18px;box-shadow:0 3px 16px #0006;max-width:min(520px,calc(100vw - 150px))}#xKar>div{display:grid;gap:1px;min-width:0}#xNom{font-size:16px;line-height:1.25}#xInf{font-size:13px;color:#5f6368;font-weight:700}#xIzoh{font-size:13px;color:#5f6368}#xIzoh:empty{display:none}#xYol{flex:none;background:#1a73e8;color:#fff;border-radius:22px;font:700 14px Onest,sans-serif}#xYop{width:36px;height:36px;box-shadow:none;background:#f1f3f4}
+#big.roy #xKar{left:calc(50% + 150px);max-width:min(520px,calc(100vw - 470px))}#xMan{position:absolute;left:var(--L);bottom:3px;font-size:10px;color:#5f6368}
 #shop>div{background:var(--paper);color:var(--navy);border-radius:18px;padding:24px;width:min(440px,94vw);max-height:92vh;overflow:auto;display:grid;gap:12px;touch-action:pan-y}#sT{font-size:21px}#sL{list-style:none;padding:0;display:grid;gap:8px}
 #sL button{width:100%;display:flex;justify-content:space-between;gap:12px;background:#e4efe9;text-align:left;font-family:Onest,sans-serif;font-size:16px}#sL button:disabled{opacity:.45}#sL button:hover:enabled{background:#c9e4da}#sX{background:var(--navy);color:#fff}
 
@@ -122,7 +131,7 @@ h1{font-weight:900;font-size:clamp(36px,9.6vw,124px);line-height:.95;letter-spac
 /* ---------- Kichik ekranlar ---------- */
 @media(max-width:1000px){#lt{max-width:calc(100vw - 440px)}}
 @media(max-width:760px){#soz>div{grid-template:auto auto 1fr/1fr}#soz header{grid-column:1}#zT{display:flex;overflow-x:auto;border:0;border-bottom:1px solid #ffffff1c;padding:8px}#zT button{padding:8px 10px;font-size:13px;gap:6px}#zT svg{width:18px}#zL{padding:4px 16px 16px}.zr:not(.tg){grid-template-columns:1fr}.zr input[type=range]{width:100%;flex:1}
-#big{flex-direction:column;gap:12px}#bm{max-width:min(94vw,48vh);max-height:56vh}#legend{max-height:18vh}#big b{font-size:17px}#big>div{max-width:none;width:100%}#title p{font-size:16px}}
+#title p{font-size:16px}}
 @media (orientation:portrait) and (max-width:760px){#navi{padding:5px 11px 5px 6px;grid-template-columns:36px auto}#navi svg{width:36px;height:36px}#navM{font-size:17px}#navT{font-size:13px}body.tch #bur{display:block}
 #chap{width:112px}#map{width:112px;height:112px}#lt{left:var(--L);top:calc(var(--T) + 192px);max-width:62vw}#mis{font-size:13px}
 #money{font-size:14px}.tq .ik{width:40px;height:40px}#info{flex-wrap:wrap;justify-content:flex-end;max-width:210px}
@@ -143,8 +152,10 @@ body.drv #tb{grid-template:"cam cam hrn hrn act act" 44px "hb hb hb car car car"
 #app,#slip,#app.on,#slip.on,body:has(#app.on) #slip.on{left:50%;right:auto;top:8px;width:300px;transform:translateX(-50%);gap:4px;padding:10px 14px;font-size:14px;z-index:4}#slip dl,#slip p{font-size:13px;line-height:1.3}
 body:has(#app.on) #lt,body:has(#slip.on) #lt{visibility:hidden}
 #title{gap:8px;padding-top:14px;padding-bottom:18px}h1{font-size:clamp(34px,16vh,72px)}#title #ios{max-width:none}#title p{font-size:15px}
-#big{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));gap:20px;flex-direction:row}#bm{max-height:calc(100vh - 20px);max-width:50vw;width:auto;height:calc(100vh - 20px)}#big>div{width:auto;max-width:300px;gap:8px}#big p{font-size:13px}#legend{max-height:34vh}#shop>div{padding:14px 18px;gap:8px}
+#xQd{flex-basis:190px;height:42px}#bmX,#xTug button{width:44px;height:44px}#xRoy{width:270px;top:calc(var(--T) + 50px)}#xKar{padding:8px 8px 8px 14px;bottom:calc(var(--P) + 18px)}#xNom{font-size:14px}#xIzoh{display:none}
+#shop>div{padding:14px 18px;gap:8px}
 #soz header{padding:4px 8px 4px 18px}#soz header b{font-size:16px}#zT button{padding:6px 10px;min-height:42px}.zr{padding:8px 0}}
+@media(max-width:760px) and (orientation:portrait){#xTepa{flex-wrap:wrap}#xQd{flex:1 1 60%}#bmX{order:2}#xTur{order:3;flex:1 0 100%}#xRoy{right:var(--R);width:auto;top:calc(var(--T) + 112px);bottom:auto;max-height:52vh}#xKar{left:var(--L);right:var(--R);transform:none;max-width:none;flex-wrap:wrap}#xKar>div{flex:1 1 70%}#xYol{order:3;flex:1 1 100%}#xTug{bottom:calc(var(--P) + 190px)}#big.roy #xKar{left:var(--L);max-width:none}}
 @media(prefers-reduced-motion:reduce){#pin,#toast,#say,.zt,.zt::after{transition:none}}
 
 /* ichkaridan qaraganda haqiqiy asboblar ko'rinadi: ekrandagi panel kichrayib o'ngga suriladi */

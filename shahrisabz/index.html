@@ -54,7 +54,12 @@
 </div>
 <div id="soz" hidden role="dialog" aria-label="Sozlamalar"><div><header><b>Sozlamalar</b><button id="zX" class="ik" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><nav id="zT"></nav><div id="zL"></div></div></div>
 
-<div id="big" hidden><canvas id="bm"></canvas><div><b>Shahar xaritasi</b><p>Nuqtani bosing: yo'l ko'k chiziq bilan ko'rsatiladi. Qizil doiralar: tezlik kameralari. Qizil chiziq: shahar chegarasi.</p><ul id="legend"></ul><button id="bmX">Yopish</button></div></div>
+<div id="big" hidden role="dialog" aria-label="Shahar xaritasi"><canvas id="bm"></canvas>
+  <div id="xTepa"><label id="xQd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 1 0-13 6.500 6.500 0 0 1 0 13zM15.500 15.500 20 20"/></svg><input id="xQ" type="search" placeholder="Joy qidirish" autocomplete="off" enterkeyhint="search" aria-label="Joy qidirish"></label><div id="xTur"></div><button id="bmX" aria-label="Xaritani yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <ul id="xRoy" hidden></ul>
+  <div id="xTug"><button id="xMen" aria-label="Mening o'rnim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.500V5.500M12 18.500v3M2.500 12h3M18.500 12h3"/></svg></button><button id="xP" aria-label="Kattalashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="xM" aria-label="Kichraytirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+  <div id="xKar" hidden><div><b id="xNom"></b><span id="xInf"></span><small id="xIzoh"></small></div><button id="xYol">Yo'l chizish</button><button id="xYop" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <small id="xMan">© OpenStreetMap hissadorlari</small></div>
 <div id="shop" hidden><div><b id="sT"></b><p id="sP"></p><ul id="sL"></ul><button id="sX">Chiqish</button></div></div>
 
 <div id="sud" hidden><button id="sudS">O'tkazib yuborish</button><div id="sudT" hidden><button id="sudA"><b>Aybimga iqrorman</b><small>Jarima yarmiga kamayadi</small></button><button id="sudH"><b>O'zimni himoya qilaman</b><small>Oqlanishingiz ham, to'liq jarima olishingiz ham mumkin</small></button></div></div>
@@ -98,6 +103,7 @@
 <script src="js/sud.js"></script>
 <script src="js/xizmat.js"></script>
 <script src="js/model.js"></script>
+<script src="js/xarita.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
