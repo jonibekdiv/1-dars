@@ -106,7 +106,7 @@ const EI = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const EMO = [
   ['salom', 'Salom berish', 2.7, 2.7, .35, EI('<circle cx="12" cy="4.500" r="2.500"/><path d="M12 7.500v7M12 14.500 9 21.500M12 14.500l3 7M12 9l4 1.500-1 3M12 9l-4.500 2.500 4.500.500"/>')],
   ['silkit', "Qo'l silkish", 3.2, 2.8, .3, EI('<circle cx="12" cy="4.500" r="2.500"/><path d="M12 7.500v7M12 14.500 9 21.500M12 14.500l3 7M12 9l5-1.500 1.500-5M12 9l-4 5M21 3.500c.6 1 .6 2 0 3"/>')],
-  ['suyan', 'Mashinaga suyanish', 0, 3.5, .34, EI('<path d="M2.500 19v-4.500l3-1.500 2-4h5M2.500 19h7"/><circle cx="6" cy="19" r="1.800"/><circle cx="16" cy="4.500" r="2.300"/><path d="M15.500 7.500 14 14l3.500 7M14 14l1 7M15 9.500l4 .500-3.500 2"/>')],
+  ['suyan', 'Mashinaga suyanish', 0, 3.4, -.12, EI('<path d="M2.500 19v-4.500l3-1.500 2-4h5M2.500 19h7"/><circle cx="6" cy="19" r="1.800"/><circle cx="16" cy="4.500" r="2.300"/><path d="M15.500 7.500 14 14l3.500 7M14 14l1 7M15 9.500l4 .500-3.500 2"/>')],
   ['kapot', "Kapotga o'tirish", 0, 4.3, .5, EI('<path d="M2.500 18v-3.500l5-1.500h5.500V18M2.500 18h10"/><circle cx="6" cy="18.500" r="1.800"/><circle cx="12.500" cy="3.800" r="2.300"/><path d="M12 6.500 11.500 12l5 .500 1 8M12 8l4 3.500"/>')],
   ['qovush', "Qo'l qovushtirish", 0, 2.9, .3, EI('<circle cx="12" cy="4.500" r="2.500"/><path d="M12 7.500v7M12 14.500 8 21.500M12 14.500l4 7M8 9.500h8M8 9.500l1 3h6l1-3"/>')],
   ['raqs', 'Raqsga tushish', 0, 3.5, .2, EI('<circle cx="12" cy="5.500" r="2.500"/><path d="M12 8.500 11 15M11 15l-4 1.500 1 5M11 15l4 6.500M12 10l5-1.500 1-6M12 10l-6 .500L3.500 6"/>')],
