@@ -58,7 +58,7 @@ function qolip(gltf, S, M) {
   s = _quti(T).getSize(s); T2.scale.setScalar((M.uzunlik || S.L) / s.z); /* scale: model necha metr yoki santimetrda chizilgani farqsiz */
   b = _quti(T); let past = b.min.y; if (G.length) { const g = new THREE.Box3(); G.forEach(o => g.expandByObject(o, true)); past = g.min.y; }
   T2.position.set(-(b.min.x + b.max.x) / 2, -past + (M.y || 0), (S.zF + S.zR) / 2 - (b.min.z + b.max.z) / 2); /* eng past nuqta (g'ildirak) y = 0, ya'ni yo'l ustida */
-  T.updateMatrixWorld(true);
+  T.updateMatrixWorld(true); M.sozla?.(T);
 
   /* og'ir "Physical" material (shisha sinishi butun sahnani ikkinchi marta chizdiradi) oddiysiga almashadi */
   const MT = new Map(), mat = m => { if (!MT.has(m)) { let n = m; if (m.isMeshPhysicalMaterial) { n = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(n, m); n.defines = { STANDARD: '' }; }
