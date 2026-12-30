@@ -100,8 +100,13 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Sinov: dasturiy brauzerda "past" (844x390), "o'rta" va "yuqori" sifatda xatosiz. Vaqtli vazifalar yo'li hisoblandi: non 88 s (chegara 180), tort 164 s (480), poyga 307 s (660), tirbandliksiz. Haqiqiy telefonda sinalmagan.
 
 ## 19. Tayyor GLB mashina modellari (2026-12-30)
-- `js/model.js`: `MODEL` jadvaliga yozilgan turga GLB yuklanadi (qo'llanma README'da). Hozir bitta model bor: `konsept` (Konsept sportkar), Maqom Plaza oldida turadi va avtosalonda 16 000 000 so'm. Telefonda yo'q.
+- `js/model.js`: `MODEL` jadvaliga yozilgan turga GLB yuklanadi (qo'llanma README'da). Hozir oltita model bor, hammasi avtosalonda sotiladi:
+  - Maqom Plaza oldida: `konsept` 16 mln, `phantom` (Rolls-Royce Phantom) 30 mln, `maybach` (Mercedes-Maybach S) 18 mln, `bentley` (Bentley EXP 10) 20 mln.
+  - Avtosalon oldida: `ghost` (Rolls-Royce Ghost) 25 mln, `cls` (Mercedes CLS) 9 mln.
+  - Telefonda GLB yuklanmaydi: o'sha nomda kodda chizilgan umumiy ko'rinishdagi mashina chiqadi. Bentley kontsept mashina: og'irligi, tezligi va tezlanishi taxminiy.
 - Kodda chizilgan mashina zaxira, uzoq ko'rinish va salon uchun qoladi. G'ildiraklar nomi bo'yicha topiladi va uchburchaklari to'rt burchakka bo'linadi.
 - Sinov (dasturiy brauzer, "o'rta"): ikkita ochiq namuna model, 404, buzuq fayl va Draco fayl. Sinov modellari o'yinga qo'shilmagan. Haqiqiy noutbukda tezligi o'lchanmagan.
 - `asbob/model-yengil.mjs`: og'ir modelni yengillashtiradi (konsept 213 000 dan 67 000 uchburchakka, 11,8 MB dan 1,8 MB ga tushdi). Kerak: gltf-transform, meshoptimizer, sharp.
+- `asbob/model-tayyor.mjs` + `asbob/soz.mjs`: qimmat mashinalarni tayyorlagan asbob (300 000 - 2 400 000 uchburchakdan 47 000 - 91 000 ga; belgilarni oladi, g'ildirakni ajratadi, ko'rinmas joyni o'chiradi).
+- BMW M8, Porsche 911 GT3 va Bugatti Chiron modellari topildi, lekin boshqa o'yindan ko'chirilganga o'xshagani uchun qo'yilmadi.
 - GitHub'dagi bepul oddiy mashinalar o'yindagidan soddaroq chiqdi, qo'yilmadi. Cobalt, Gentra, Spark, Damas va Jiguli Sketchfab'da CC BY bilan bor, yuklab olish uchun egasining Sketchfab hisobi kerak.

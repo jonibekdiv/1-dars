@@ -11,7 +11,7 @@ salonM.onBeforeCompile = s => { LU(s); s.uniforms.tNo = { value: NOI };
    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb*(.55+.45*normalize(vBn).y);') /* oynalardan kirgan yumshoq yorug'lik */
    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{float hh=mix(don*.0006,tq*.0005,mato);vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),a=cross(Y,normal),b=cross(normal,X);float D=dot(X,a);vec3 g=sign(D)*(dFdx(hh)*a+dFdy(hh)*b);normal=normalize(abs(D)*normal-g);}'); };
 salonM.customProgramCacheKey = () => 'salon';
-const ZAM = { cobalt: 1, gentra: 1, spark: 1, onix: 1, tracker: 2, malibu: 2, m5: 2, sklass: 2, cruiser: 2, gelik: 2, song: 2, model3: 2, p911: 2, urakan: 2, konsept: 2 }; /* 0 eski, 1 zamonaviy, 2 qimmat */
+const ZAM = { cobalt: 1, gentra: 1, spark: 1, onix: 1, tracker: 2, malibu: 2, m5: 2, sklass: 2, cruiser: 2, gelik: 2, song: 2, model3: 2, p911: 2, urakan: 2, konsept: 2, phantom: 2, ghost: 2, maybach: 2, cls: 2, bentley: 2 }; /* 0 eski, 1 zamonaviy, 2 qimmat */
 /* asboblar taxtasi va ekranlar bitta rasmda: chap yarmi siferblat, o'ngida ekran, konditsioner va telefon */
 const salonT = {};
 const ekranT = lv => salonT[lv] ||= canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#050608'; g.fillRect(0, 0, w, h); const T = (s, x, y, f, c, a = 'center') => { g.font = f; g.fillStyle = c; g.textAlign = a; g.textBaseline = 'middle'; g.fillText(s, x, y); };

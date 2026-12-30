@@ -41,6 +41,15 @@ const CARS = {
 CARS.bus = { name: 'Avtobus', L: 11.4, W: 2.5, H: 3.05, wr: .48, wb: 3.1, top: 22, acc: 2.4, tank: 180, zF: 5.7, zR: -5.7, zB: 0, ws: [5.5, 5.4], rg: [-5.6, -5.5] };
 CARS.damas.dy = .2; for (const k in CARS) CARS[k].dy ||= 0;
 CARS.konsept = { ...CARS.urakan, name: 'Konsept sportkar', L: 4.4, tag: '' }; /* o'ylab topilgan mashina, modeli: modellar/konsept.glb */
+/* GLB modelli qimmat mashinalar (modellar/, js/model.js). Chizilgan zaxirasi eng o'xshash turdan haqiqiy o'lchamga cho'ziladi: L uzunlik, W en, H balandlik, wb g'ildiraklar orasining yarmi */
+for (const [k, asos, q] of [
+  ['phantom', 'sklass', { name: 'Rolls-Royce Phantom', L: 5.98, W: 2.02, H: 1.65, wb: 1.886, wr: .4, top: 69, acc: 11.5, tank: 100 }],
+  ['ghost', 'sklass', { name: 'Rolls-Royce Ghost', L: 5.55, W: 2, H: 1.57, wb: 1.648, wr: .39, top: 69, acc: 12.6, tank: 82 }],
+  ['maybach', 'sklass', { name: 'Mercedes-Maybach S', L: 5.47, W: 1.92, H: 1.51, wb: 1.698, wr: .37, top: 69, acc: 13.3, tank: 76 }],
+  ['cls', 'sklass', { name: 'Mercedes CLS', L: 4.99, W: 1.9, H: 1.42, wb: 1.47, wr: .345, top: 69, acc: 13.2, tank: 66 }],
+  ['bentley', 'm5', { name: 'Bentley EXP 10', L: 4.39, W: 1.9, H: 1.27, wb: 1.315, wr: .345, top: 78, acc: 16, tank: 80, two: 1 }],
+]) { const A = CARS[asos], l = q.L / A.L, h = q.H / A.H, z = v => v * l, P = L => L.map(([a, b]) => [a * l, b * h]), Y = L => L.map((v, i) => i === 2 || i === 3 ? v * h : v);
+  CARS[k] = { ...A, pt: P(A.pt), pb: P(A.pb), ws: A.ws.map(z), rg: A.rg.map(z), zF: z(A.zF), zR: z(A.zR), zB: z(A.zB), HL: Y(A.HL), TL: Y(A.TL), bh: A.bh * h, dy: (A.dy || 0) + (q.H - A.H) * .5, ...q, tag: '' }; }
 CARS.ypx = { ...CARS.cobalt, name: 'YPX', top: 43, acc: 10 };
 for (const k in CARS) CARS[k].key = k;
 

@@ -13,12 +13,18 @@
    telefon  true bo'lsa, telefonda ham yuklanadi (faqat yengil model uchun) */
 const MODEL = {
   konsept: { fayl: 'modellar/konsept.glb', boyoq: /^Kuzov$/ },
+  phantom: { fayl: 'modellar/phantom.glb', bur: 0, boyoq: /^Kuzov$/ },
+  ghost: { fayl: 'modellar/ghost.glb', bur: 0, boyoq: /^Kuzov$/ },
+  maybach: { fayl: 'modellar/maybach.glb', bur: 0, boyoq: /^Kuzov$/ },
+  cls: { fayl: 'modellar/cls.glb', bur: 0, boyoq: /^Kuzov$/ },
+  bentley: { fayl: 'modellar/bentley.glb', bur: 0, boyoq: /^Kuzov$/ },
   // cobalt: { fayl: 'modellar/cobalt.glb' },
   // malibu: { fayl: 'modellar/malibu.glb', bur: 180, boyoq: /CarPaint/i },
 };
 
 const GILDIRAK = /wheel|tire|tyre|(^|[^a-z])rim([^a-z]|$)|g.?ildirak|koleso/i, GILDIRAK_EMAS = /steer|arch|well|spare|zapas|cover_body/i;
 const OLDI = /front|oldi|(^|[^a-z])f[lr]?([^a-z]|$)/i, KERAKMAS = /^(ground|shadow|backdrop)/i, BOYOQ = /paint|kuzov|^body|carrosserie|kraska/i;
+const SOYASIZ = /^(Xrom|Salon|Rangli|Chiroq|Qizil|Panjara|Loyqora|wheel_(disk|qora|rangli))/; /* mayda qismlar soyasi kuzov soyasi ichida qoladi, chizilmasa tezroq */
 const modelT = {}; /* tur -> tayyor qolip. Yo'q bo'lsa zaxira ko'rinadi */
 
 /* ---------- 1. Yuklash ---------- */
@@ -55,7 +61,7 @@ function qolip(gltf, S, M) {
   /* og'ir "Physical" material (shisha sinishi butun sahnani ikkinchi marta chizdiradi) oddiysiga almashadi */
   const MT = new Map(), mat = m => { if (!MT.has(m)) { let n = m; if (m.isMeshPhysicalMaterial) { n = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(n, m); n.defines = { STANDARD: '' }; }
     if (m.transmission > 0 || m.transparent && m.opacity < .95 || /glass|shisha|oyna|window/i.test(m.name) && !m.map && !/light|projector|lamp|trim|frame/i.test(m.name)) { if (n === m) n = m.clone(); n.transparent = true; n.color.setRGB(.012, .018, .02); n.opacity = .6; n.metalness = 0; n.roughness = .06; n.depthWrite = false; } /* oyna: o'yindagidek to'q shisha */ MT.set(m, n); } return MT.get(m); };
-  let uch = 0, dona = 0; T.traverse(o => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(mat) : mat(o.material); o.castShadow = ![].concat(o.material).some(m => m.transparent); o.receiveShadow = true; const g = o.geometry; uch += (g.index ? g.index.count : g.attributes.position.count) / 3; dona++; });
+  let uch = 0, dona = 0; T.traverse(o => { if (!o.isMesh) return; o.material = Array.isArray(o.material) ? o.material.map(mat) : mat(o.material); o.castShadow = ![].concat(o.material).some(m => m.transparent) && !SOYASIZ.test(o.name); o.receiveShadow = true; const g = o.geometry; uch += (g.index ? g.index.count : g.attributes.position.count) / 3; dona++; });
   const gl = gildiraklar(G, T);
   if (!gl) console.warn(`[model] ${S.key}: 4 ta g'ildirak ajratilmadi (nomida "wheel" bo'lgan ${G.length} ta shakl topildi), ular aylanmaydi`);
   /* tom balandligi: TAXI yozuvi shu yerga qo'yiladi */
@@ -78,7 +84,7 @@ function gildiraklar(G, T) {
   /* tekshiruv: har burchakda bittadan dumaloq narsa bo'lishi kerak, aks holda hech narsa buzilmaydi */
   const s = new THREE.Vector3(); for (const w of Q) { if (!w.L.length) return null; w.q.getSize(s); if (Math.abs(s.y - s.z) > .25 * s.y || s.x > s.y * 1.3) return null; }
   G.forEach(o => o.removeFromParent()); /* bolasi bo'lsa ham g'ildirak ichida: birga olinadi */
-  return Q.map(w => { const c = w.q.getCenter(new THREE.Vector3()), r = w.q.getSize(s).y / 2, ich = new THREE.Group(); for (const [h, mt] of w.L) { w.q.getBoundingSphere(h.boundingSphere); const q = new THREE.Mesh(h, mt); q.position.copy(c).negate(); q.castShadow = true; ich.add(q); } return { c, r, ich }; });
+  return Q.map(w => { const c = w.q.getCenter(new THREE.Vector3()), r = w.q.getSize(s).y / 2, ich = new THREE.Group(); for (const [h, mt] of w.L) { w.q.getBoundingSphere(h.boundingSphere); const q = new THREE.Mesh(h, mt); q.position.copy(c).negate(); q.castShadow = !SOYASIZ.test(mt.name); ich.add(q); } return { c, r, ich }; });
 }
 
 /* ---------- Mashinaga qo'yish ---------- */
