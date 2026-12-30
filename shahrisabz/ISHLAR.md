@@ -129,3 +129,9 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Kirish: 6 soniyalik parvoz (`kirish()`, `js/game.js`), ekranga bosilsa qisqaradi; tizimda harakat kamaytirilgan bo'lsa chiqmaydi.
 - Telefon: past tiniqlikdan boshlaydi va tez bo'lsa o'zi oshiradi; soya dasturlari yuklash paytida yig'iladi; HUD va kichik xarita har 3-kadrda; buyurtma oynasi va tezlik paneli ixcham.
 - Sinov (dasturiy brauzer, telefon taqlidi 844x390 va 390x844, "o'rta", "yuqori"): xatosiz; barmoq bilan surish, kattalashtirish, qidiruv, yo'l chizish ishladi. Eski versiyaga nisbatan yuklangandan keyingi xotira 343 dan 306 MB ga, uchburchak 364 dan 335 mingga tushdi. Haydash paytida hali 2 ta kichik shader yig'iladi (oldin 4). Haqiqiy telefonda sinalmagan.
+
+## 22. Assi restorani (2026-12-30)
+- `assi()` (`js/shahar.js`): Ipak yo'li ko'chasi, Sirojiddinxon masjidi ro'parasi. Google Maps'da shahar markazidagi bu binoning nuqtasi yo'q; o'rni Yandex xaritasidan (39.066702, 66.834880), u yerdagi sun'iy yo'ldosh suratida bino qurilishi ko'rinadi. Google qidiruvidagi restoran suratlaridan: to'lqinsimon oq peshtoq, zarhal panjarali ravoq, qora lavhalar, yashil ravoqlar, sim minora, palmalar, bayram archasi. Ichi, orqa tomoni va aniq o'lchamlari noma'lum, yozuv shrifti o'xshatilgan.
+- Eshigi oldida ovqatlanish mumkin (narxlar o'yin uchun). Xarita va buyurtmalarga qo'shildi.
+- Shu joyda turgan umumiy "BANK" binosi olib tashlandi.
+- Sinov: "past" (telefon taqlidi), "o'rta", "yuqori": xatosiz.
