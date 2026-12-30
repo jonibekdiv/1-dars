@@ -12,6 +12,7 @@
    boyoq    kuzov bo'yog'i materialining nomi, masalan /CarPaint/i: har mashina o'z rangini oladi
    telefon  true bo'lsa, telefonda ham yuklanadi (faqat yengil model uchun) */
 const MODEL = {
+  konsept: { fayl: 'modellar/konsept.glb', boyoq: /^Kuzov$/ },
   // cobalt: { fayl: 'modellar/cobalt.glb' },
   // malibu: { fayl: 'modellar/malibu.glb', bur: 180, boyoq: /CarPaint/i },
 };

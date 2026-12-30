@@ -40,6 +40,7 @@ const CARS = {
 };
 CARS.bus = { name: 'Avtobus', L: 11.4, W: 2.5, H: 3.05, wr: .48, wb: 3.1, top: 22, acc: 2.4, tank: 180, zF: 5.7, zR: -5.7, zB: 0, ws: [5.5, 5.4], rg: [-5.6, -5.5] };
 CARS.damas.dy = .2; for (const k in CARS) CARS[k].dy ||= 0;
+CARS.konsept = { ...CARS.urakan, name: 'Konsept sportkar', L: 4.4, tag: '' }; /* o'ylab topilgan mashina, modeli: modellar/konsept.glb */
 CARS.ypx = { ...CARS.cobalt, name: 'YPX', top: 43, acc: 10 };
 for (const k in CARS) CARS[k].key = k;
 

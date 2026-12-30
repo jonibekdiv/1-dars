@@ -100,6 +100,8 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Sinov: dasturiy brauzerda "past" (844x390), "o'rta" va "yuqori" sifatda xatosiz. Vaqtli vazifalar yo'li hisoblandi: non 88 s (chegara 180), tort 164 s (480), poyga 307 s (660), tirbandliksiz. Haqiqiy telefonda sinalmagan.
 
 ## 19. Tayyor GLB mashina modellari (2026-12-30)
-- `js/model.js`: `MODEL` jadvaliga yozilgan turga GLB yuklanadi (qo'llanma README'da). Jadval hozir bo'sh, o'yin ko'rinishi o'zgarmagan: tayyor model fayli hali berilmagan.
+- `js/model.js`: `MODEL` jadvaliga yozilgan turga GLB yuklanadi (qo'llanma README'da). Hozir bitta model bor: `konsept` (Konsept sportkar), Maqom Plaza oldida turadi va avtosalonda 16 000 000 so'm. Telefonda yo'q.
 - Kodda chizilgan mashina zaxira, uzoq ko'rinish va salon uchun qoladi. G'ildiraklar nomi bo'yicha topiladi va uchburchaklari to'rt burchakka bo'linadi.
 - Sinov (dasturiy brauzer, "o'rta"): ikkita ochiq namuna model, 404, buzuq fayl va Draco fayl. Sinov modellari o'yinga qo'shilmagan. Haqiqiy noutbukda tezligi o'lchanmagan.
+- `asbob/model-yengil.mjs`: og'ir modelni yengillashtiradi (konsept 213 000 dan 67 000 uchburchakka, 11,8 MB dan 1,8 MB ga tushdi). Kerak: gltf-transform, meshoptimizer, sharp.
+- GitHub'dagi bepul oddiy mashinalar o'yindagidan soddaroq chiqdi, qo'yilmadi. Cobalt, Gentra, Spark, Damas va Jiguli Sketchfab'da CC BY bilan bor, yuklab olish uchun egasining Sketchfab hisobi kerak.
