@@ -183,3 +183,10 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - js/yangilash.js: yangi versiya chiqsa o'yin o'rtasida o'zi yangilanmaydi. Bosh sahifada o'zi yangilanadi, o'yinda esa pauza oynasida "Yangi versiyani ochish" tugmasi chiqadi.
 - Buyurtma oynasi telefonda o'ng tomonda, 206 piksel kenglikda; xarita, tugmalar, tezlik paneli ixchamlashdi (style.css oxiri).
 - Tezlikda xiralashish olib tashlandi, eng past tasvir aniqligi ko'tarildi.
+
+## 31. Avtosalon, bepul sinov, Maqom Plaza, telefonda bo'sh ekran (2026-12-30)
+- js/dokon.js: rasmli kartalar (Hammasi, Comfort, Biznes, Drift, Meniki), "Sinab ko'rish" 3 daqiqa bepul (alohida mashina, garaj va pul o'zgarmaydi), "Sotib olish" ikki bosishda. Avtosalon belgisidan, salondagi mashina yonidan yoki pauzadan ochiladi. Hozircha hamma mashina sinovi bepul, keyin pulli qilinadi.
+- Rasmlar: rasm/avto/*.webp, asbob/studiya.js o'yindagi modellarning o'zidan chizadi.
+- Maqom Plaza oldida RX-7 va Silvia (hammaga ochiq). Egasining M5 i boshqa mashina tanlangan bo'lsa ham shu yerda turadi. Shaxsiy havola ochiq sahifada ham ishlaydi, "Meniki" bo'limiga ham qo'ysa bo'ladi.
+- Telefon HUD (style.css oxiri, faqat body.tch): burilish, manzil va kamera bitta ingichka qatorda, tezlik pastda bitta qator, ortiqcha yozuvlar yashirin. Xaritani bossa katta xarita, topshiriqlar pauzada. Tekshirish o'lchami: 693x270 (iPhone Safari, yotiq).
+- Telefonda bir vaqtda 3 tagacha batafsil mashina modeli (yiqilishdan keyin kamroq); yuklab-o'chirish aylanib qolmaydi.

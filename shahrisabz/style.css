@@ -229,3 +229,55 @@ body.almash.drv #chap{left:calc(var(--L) + 142px)}
 #tb{gap:9px;grid-template:". emo" 52px "act car" 52px "jmp run" 52px/52px 52px}#tb button{width:50px;height:50px;padding:11px}
 #toast{top:44%}body.tch #spd{width:164px;padding:4px 10px 6px}body.tch.drv #spd{bottom:calc(var(--P) + 192px)}#kmh{font-size:27px}#rpm{height:16px}body.tch.drv #cb{bottom:calc(var(--P) + 276px)}body:has(#app.on) #slip.on{top:calc(var(--T) + 204px)}#slip,#slip.on{top:calc(var(--T) + 84px);width:210px;padding:8px 11px;font-size:12px;gap:3px;border-top-width:4px!important}#slip strong{font-size:14px}#slip dl,#slip p{font-size:11.500px}#onC,#onM{left:98px}
 }
+
+/* ---------- Avtosalon: rasmli kartalar va sinov haydovi ---------- */
+#avto{position:fixed;inset:0;z-index:6;display:grid;grid-template-rows:auto auto 1fr;background:linear-gradient(#0a1220,#16263f);color:#fff;padding:var(--T) var(--R) 0 var(--L);touch-action:auto}
+#avto[hidden],#sinov[hidden]{display:none}#avto header{display:flex;align-items:center;gap:14px}#avto header b{font-size:20px}#avPul{margin-left:auto;font-weight:700;color:var(--sun)}#avto .ik svg{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round}
+#avFil{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}#avFil::-webkit-scrollbar{display:none}#avFil button{flex:none;min-height:36px;padding:6px 15px;border-radius:18px;background:#ffffff1a;color:#fff;font:700 14px Onest,sans-serif}#avFil button[aria-pressed=true]{background:var(--sun);color:var(--navy)}
+#avRoy{list-style:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-content:start;grid-auto-rows:max-content;min-height:0;gap:14px;padding:2px 2px calc(var(--P) + 10px);scrollbar-width:thin;scrollbar-color:#ffffff40 #0000}
+#avRoy li{display:flex;flex-direction:column;background:#0b1526;border-radius:14px;overflow:hidden}#avRoy li.hoz,#avRoy li.tan{outline:2px solid var(--sun);outline-offset:-2px}#avRoy img{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#1c2f4d}
+.dm{padding:11px 13px 4px;display:grid;gap:6px;flex:1;align-content:start}.ds{display:flex;justify-content:space-between;align-items:start;gap:8px}.ds h3{margin:0;font:800 16px/1.2 Onest,sans-serif}.ds em{flex:none;font:700 12px Onest,sans-serif;color:var(--bar);padding-top:2px}
+.dx{display:grid;grid-template-columns:66px 1fr auto;align-items:center;gap:8px;font-size:12px;color:#c3cfdf}.dx b{font:700 12px Onest,sans-serif;color:#fff}.dx u{display:block;height:4px;border-radius:2px;background:#ffffff24;overflow:hidden}.dx i{display:block;height:100%;background:var(--bar)}
+.dm strong{font:800 17px Onest,sans-serif;margin-top:3px}.dm small{font-size:12px;color:#ffb3a8}.dm small:empty{display:none}.db{display:flex;gap:8px;padding:6px 13px 13px}.db button,.hav button{flex:1;min-height:42px;padding:6px 8px;font:700 14px Onest,sans-serif;white-space:nowrap}.db .ol{background:#ffffff1f;color:#fff}.db .ol:disabled{opacity:.45}.db .ol.ishon{background:#2fbf6b;color:#04210f}
+#avRoy .bosh{padding:20px}#avRoy .hav{padding:14px;gap:10px}.hav button{flex:none}.hav input{min-height:42px;border-radius:10px;border:1px solid #ffffff40;background:#0006;color:#fff;padding:0 12px;font:500 16px Onest,sans-serif;user-select:text;-webkit-user-select:text}
+#bAvto,#bKun2{background:#ffffff26;color:#fff}#bAvto[hidden],#bKun2[hidden],#bYangi[hidden]{display:none}
+#sinov{position:absolute;left:50%;top:var(--T);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0d1b2eea;border-radius:22px;padding:4px 4px 4px 16px;white-space:nowrap;font-size:14px;z-index:3}#snT{font:800 17px Onest,sans-serif;color:var(--sun);font-variant-numeric:tabular-nums}#snQ{min-height:36px;padding:4px 14px;border-radius:18px;font:700 13px Onest,sans-serif}
+@media (max-height:520px) and (orientation:landscape){#avto header b{font-size:16px}#avFil{padding:5px 0 8px}#avFil button{min-height:32px;padding:4px 13px;font-size:13px}#avRoy{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.dm{padding:8px 10px 2px;gap:4px}.ds h3{font-size:14px}.dm strong{font-size:15px}.db{padding:5px 10px 10px;gap:6px}.db button{min-height:38px;font-size:12.500px;padding:4px}#sinov{left:47%;font-size:12px;padding:3px 3px 3px 12px}#snT{font-size:15px}#snQ{min-height:32px;font-size:12px}#snN{display:none}}
+@media (max-width:760px) and (orientation:portrait){#avRoy{grid-template-columns:1fr}#sinov{top:calc(var(--T) + 42px);left:auto;right:var(--R);transform:none}body:has(#sinov:not([hidden])) #info,body:has(#sinov:not([hidden])) .th{visibility:hidden}#snN{display:none}}
+
+/* ---------- Telefon: yozuv eng kam, ekran o'rtasi bo'sh ----------
+   Chap tepa: onlayn, xarita (bosilsa katta xarita), burilish va manzil bitta qatorda. O'ng tepa: pul, pauza. Tezlik pastda bitta qator. */
+@media (max-height:520px) and (orientation:landscape),(max-width:760px) and (orientation:portrait){
+body.tch .tq .pul,body.tch #bMap,body.tch #bKun,body.tch:not(.drv) #bYol,body.tch #mt,body.tch #navT,body.tch #navV,body.tch #tm:empty,body.tch #rpm,body.tch #gear,body.tch .fu svg,body.tch #fuelT,body.tch #holat .mq,body.tch.drv #loc,body.tch.drv .th,body.tch.drv #info,body.tch.drv #pin,body.tch #ar:not(.on):not(.hot),body.tch.drv:not(.amal) #tb .act{display:none!important}
+body.tch #money{font:800 13px Onest,sans-serif;margin-right:4px}body.tch .tq .ik{width:34px;height:34px;padding:8px}body.tch .th{font-size:11px;gap:8px}
+body.tch #onQ{gap:0;margin:0 0 5px}body.tch #onQ .ik{position:static;width:32px;height:32px;padding:7px;margin:-3px 0}
+body.tch #chap{left:var(--L);width:78px}body.tch #map{width:78px;height:78px;pointer-events:auto}body.tch #ikon{order:3;margin:2px 0 0 20px}body.tch #ikon .ik{width:34px;height:34px;padding:7px}body.tch #loc{order:2;font-size:10px;max-width:86px}
+body.tch #lt{left:calc(var(--L) + 88px);top:calc(var(--T) + 32px);max-width:none;width:auto;display:flex;flex-wrap:wrap;gap:5px;align-items:center;visibility:visible;opacity:1}
+body.tch #navi:not([hidden]){display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:13px;height:26px;max-width:none}body.tch #navi svg{width:19px;height:19px;stroke-width:3.400}body.tch #navM{font:800 13px Onest,sans-serif}
+body.tch #mis:not([hidden]){display:flex;align-items:center;gap:7px;height:26px;padding:0 10px;border:0;border-radius:13px;font-size:12px;line-height:1;max-width:200px;white-space:nowrap}body.tch #md{overflow:hidden;text-overflow:ellipsis;line-height:1.3}body.tch #tm{flex:none}
+body.tch #ar{position:static;height:26px;padding:0 9px 0 2px;border-radius:13px;gap:5px;font-size:12px}body.tch #ar i{width:23px;height:23px;border-width:3px;font-size:10px}
+body.tch #spd:not([hidden]){display:flex;align-items:center;gap:9px;width:auto;min-width:0;background:none;padding:0}body.tch .dq{display:block}body.tch .dv{gap:4px}body.tch #kmh{font-size:22px;text-shadow:0 0 5px #000,0 1px 2px #000}body.tch .dv small{font-size:10px;opacity:1;text-shadow:0 0 4px #000}body.tch .fu u{width:44px;height:4px}
+body.tch #holat{right:var(--R);left:auto;width:auto}body.tch #tamir:not([hidden]){min-height:28px;height:28px;padding:0 10px;border-radius:14px;font:700 12px Onest,sans-serif}body.tch #tamir svg{width:14px;height:14px}
+body.tch.drv #cb{bottom:auto;gap:4px}body.tch #say{font-size:11.500px;line-height:1.3;padding:5px 10px;max-height:40px;overflow:hidden}body.tch #tip{font-size:12px;padding:5px 11px}
+body.tch #toast{font-size:16px;text-shadow:0 1px 0 var(--navy),0 0 8px #000}body.tch #toast small{font-size:11.500px;margin-top:2px}
+body.tch #app .ab button{min-height:32px}
+body.tch:has(#app.on) #tCam,body.tch:has(#app.on) #tHorn,body.tch:has(#app.on) #tamir{visibility:hidden}
+}
+@media (max-height:520px) and (orientation:landscape){
+body.tch #loc{display:none}body.tch #spd:not([hidden]){bottom:max(5px,calc(env(safe-area-inset-bottom) - 7px))}
+body.tch #holat{top:calc(var(--T) + 40px)}body.tch #app,body.tch #app.on{top:calc(var(--T) + 38px)!important}
+body.tch.drv #cb{top:calc(var(--T) + 64px);width:min(270px,calc(100vw - 400px))}body.tch #toast{top:calc(var(--T) + 62px);padding:0 210px}
+body.tch.drv #tb,body.tch.almash.drv #tb{grid-template:"cam hrn hb car" 34px "brk brk gas gas" 84px/34px 34px 34px 34px;gap:7px 6px}body.tch.almash.drv #tb{grid-template:"car hb hrn cam" 34px "gas gas brk brk" 84px/34px 34px 34px 34px}
+body.tch.drv #tCam,body.tch.drv #tHorn,body.tch.drv #tb #tHb,body.tch.drv #tb .car{width:34px;height:34px;padding:7px;margin:0}body.tch.drv #tb #tGas{width:58px}body.tch.drv #tb #tBrake{width:62px}
+body.tch.drv.amal #tb .act{position:absolute;right:0;bottom:calc(100% + 7px);width:40px;height:40px}body.tch.almash.drv.amal #tb .act{right:auto;left:0}
+body.tch.drv:has(#app.on) #tHb,body.tch.drv:has(#app.on) #tb .car{visibility:hidden}
+body.tch #st button{width:66px;height:70px}body.tch.almash.drv #ikon{position:absolute;left:84px;top:62px;margin:0}
+body.tch #sinov{left:50%}
+}
+@media (max-width:760px) and (orientation:portrait){
+body.tch #lt{max-width:calc(100vw - 116px)}body.tch #holat{top:calc(var(--T) + 66px)}body.tch #app,body.tch #app.on{top:calc(var(--T) + 66px)!important}
+body.tch.drv #cb{top:calc(var(--T) + 128px)}body.tch #toast{top:calc(var(--T) + 128px)}body.tch.drv #spd{bottom:calc(var(--P) + 192px)}
+body.tch #sinov{top:calc(var(--T) + 38px)}
+}
+@media (max-height:520px) and (orientation:landscape){body.tch.almash.drv #chap{left:var(--L)}body.tch.almash.drv #lt{left:calc(var(--L) + 88px);max-width:none}body.tch.almash.drv #mis{font-size:12px;padding:0 10px;line-height:1}body.tch.almash.drv #ar{position:static}body.tch.almash.drv #ikon{left:78px;top:64px}}
+@media (max-height:520px) and (orientation:landscape),(max-width:760px) and (orientation:portrait){body.tch #kmh{font-family:Onest,sans-serif;font-weight:800;min-width:0}body.tch #say b{display:inline;margin-right:6px;font:800 12px Onest,sans-serif}body.tch #say span{display:inline}body.tch #say{max-height:55px}}

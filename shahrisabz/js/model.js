@@ -116,13 +116,13 @@ function modelKor(c) { if (modelKor.c === c) return; for (const [q, ich] of [[mo
    - yaqinlashilgan mashinaning modeli yuklanadi, bir vaqtda bittadan;
    - eng yaqin bir nechtasi GLB bo'lib ko'rinadi, qolgani yengil chizilgan holda turadi;
    - uzoqda qolganlari xotiradan o'chiriladi. */
-const MSON = XTR > 2 ? 0 : TEJAM ? 1 : MOBILE ? 2 : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = TEJAM ? 2 : MOBILE ? 4 : 18, modelX = {}; let mTv = 0, mBand = false;
+const MSON = MOBILE ? Math.max(0, 3 - XTR) : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = MOBILE ? Math.max(1, 4 - XTR) : 18, modelX = {}; let mTv = 0, mBand = false;
 function modelTick(dt) {
   if ((mTv -= dt) > 0) return; mTv = .4; const L = [];
   for (const c of cars) if (MODEL[c.type]) { c.mD = c === P.car ? -2 : c === own ? hyp(c.x - cam.position.x, c.z - cam.position.z) - 6 : hyp(c.x - cam.position.x, c.z - cam.position.z) - (c.m.glbOn ? 1.5 : 0); if (c.mD < MR * 1.5) L.push(c); }
   L.sort((a, b) => a.mD - b.mD); const kor = new Set(L.filter(c => c.mD < MR && modelT[c.type]).slice(0, MSON));
   for (const c of cars) if (c.m.glbOn && !kor.has(c)) modelHolat(c, false); for (const c of kor) { modelQoy(c); if (!c.m.glbOn) modelHolat(c, true); }
-  if (mBand) return; const k = L.slice(0, MSON + 2).find(c => !modelT[c.type] && (modelX[c.type] || 0) < 2); if (k) { mBand = true; modelYukla(k.type).finally(() => { mBand = false; mTv = 0; }); return; }
+  if (mBand) return; const k = L.slice(0, Math.min(MSON + 2, MXOTIRA)).find(c => !modelT[c.type] && (modelX[c.type] || 0) < 2); if (k) { mBand = true; modelYukla(k.type).finally(() => { mBand = false; mTv = 0; }); return; }
   const T = Object.keys(modelT); if (T.length > MXOTIRA) { const yaqin = {}; for (const c of cars) if (modelT[c.type]) yaqin[c.type] = Math.min(yaqin[c.type] ?? 1e9, c.mD); const t = T.sort((a, b) => (yaqin[b] ?? 1e9) - (yaqin[a] ?? 1e9))[0]; if ((yaqin[t] ?? 1e9) > MR * 1.3 || MOBILE && !cars.some(c => c.type === t && c.m.glbOn)) modelOchir(t); }
 }
 function modelOchir(tur) { const t = modelT[tur]; delete modelT[tur]; for (const c of cars) if (c.type === tur && c.m.glb) { modelHolat(c, false); c.m.glb.removeFromParent(); c.m.glbBoyoq.forEach(q => q.dispose()); c.m.glb = c.m.g1 = c.m.glbBoyoq = null; }

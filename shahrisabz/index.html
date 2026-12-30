@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="versiya" content="3bc855a47dae">
+<meta name="versiya" content="04d168dfcfa1">
 <title>Shahrisabz Taxi: bepul 3D taksi o'yini</title>
 <meta name="description" content="Shahrisabz Taxi: brauzerda bepul 3D taksi o'yini. Qorli Shahrisabzning haqiqiy ko'chalarida taksi haydang, yo'lovchi tashing, Oqsaroy, Ko'k Gumbaz va hayvonot bog'ini kezing.">
 <link rel="canonical" href="https://shahrisabz-taxi.vercel.app/">
@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700&family=Unbounded:wght@700;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=0894c685c0">
+<link rel="stylesheet" href="style.css?v=f421364188">
 </head>
 <body>
 <canvas id="c" aria-label="O'yin maydoni"></canvas>
@@ -47,6 +47,7 @@
   <div id="spd" hidden><canvas id="rpm" width="720" height="52"></canvas><div class="dq"><button id="lAbs" aria-label="ABS: g'ildirak qulflanishiga qarshi tizim">ABS</button><button id="lTsc" aria-label="TSC: joyidan sirpanishga qarshi tizim">TSC</button><div class="dv"><b id="kmh">0</b><span><small>KM/SOAT</small><b id="gear">N</b></span></div><button id="lSh" aria-label="SH: rul yordamchisi">SH</button><button id="lDr" tabindex="-1" aria-label="Sirpanish chirog'i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16.500v-3l1.200-3.500a1.500 1.500 0 0 1 1.400-1h4.800a1.500 1.500 0 0 1 1.400 1l1.200 3.500v3zM7 13.500h10M4 20c2-1.500 0-3 2-4.500M20 20c-2-1.500 0-3-2-4.500M9 4.500 7 6.500M15 4.500l2 2"/></svg></button></div><div class="fu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6.500 6.500h5v4h-5zM14 12h1.500a2 2 0 0 1 2 2v3a1.700 1.700 0 0 0 3.400 0V9L18 6"/></svg><u><i id="fuel"></i></u><span id="fuelT"></span></div></div>
   <div id="emo" hidden role="dialog" aria-label="Emotsiyalar"><header><b>Emotsiyalar</b><button id="emoX" class="ik" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="emoL"></div></div>
   <div id="onP" hidden role="dialog" aria-label="Onlayn o'yin"><header><b>Onlayn</b><nav hidden><button data-t="odam">O'yinchilar</button><button data-t="gap">Suhbat</button></nav><button id="onX" class="ik" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="onT"></div></div>
+  <div id="sinov" hidden><span id="snN"></span><b id="snT"></b><button id="snQ">Qaytarish</button></div>
   <div id="onF" aria-live="polite"></div>
   <div id="fps" hidden></div>
   <div id="touch">
@@ -64,13 +65,14 @@
   <div id="xTug"><button id="xMen" aria-label="Mening o'rnim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.500V5.500M12 18.500v3M2.500 12h3M18.500 12h3"/></svg></button><button id="xP" aria-label="Kattalashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="xM" aria-label="Kichraytirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
   <div id="xKar" hidden><div><b id="xNom"></b><span id="xInf"></span><small id="xIzoh"></small></div><button id="xYol">Yo'l chizish</button><button id="xYop" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <small id="xMan">© OpenStreetMap hissadorlari</small></div>
+<div id="avto" hidden role="dialog" aria-label="Avtosalon"><header><b>Avtosalon</b><span id="avPul"></span><button id="avX" class="ik" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><nav id="avFil"></nav><ul id="avRoy"></ul></div>
 <div id="shop" hidden><div><b id="sT"></b><p id="sP"></p><ul id="sL"></ul><button id="sX">Chiqish</button></div></div>
 
 <div id="sud" hidden><button id="sudS">O'tkazib yuborish</button><div id="sudT" hidden><button id="sudA"><b>Aybimga iqrorman</b><small>Jarima yarmiga kamayadi</small></button><button id="sudH"><b>O'zimni himoya qilaman</b><small>Oqlanishingiz ham, to'liq jarima olishingiz ham mumkin</small></button></div></div>
 <div id="title">
   <h1>Shahrisabz<br>Taxi</h1>
   <p>Haqiqiy Shahrisabz ko'chalarida taksi haydang: buyurtma oling, mashhur mehmonlarni tashing, qoidani buzmang.</p>
-  <div id="btns" hidden><button id="go">O'yinni boshlash</button><button id="fresh" hidden>Yangidan boshlash</button><button id="bYangi" hidden>Yangi versiyani ochish</button><button id="bSoz0">Sozlamalar</button></div>
+  <div id="btns" hidden><button id="go">O'yinni boshlash</button><button id="fresh" hidden>Yangidan boshlash</button><button id="bAvto" hidden>Avtosalon</button><button id="bKun2" hidden>Topshiriqlar</button><button id="bYangi" hidden>Yangi versiyani ochish</button><button id="bSoz0">Sozlamalar</button></div>
   <div id="load">Shaharga qor yog'moqda…</div>
   <p id="bur">Telefonni yotiq ushlang: shunda o'ynash qulayroq.</p>
   <p id="ios" hidden>To'liq ekran uchun: Safari'da "Ulashish" tugmasini bosing va "Bosh ekranga qo'shish" ni tanlang.</p>
@@ -104,14 +106,15 @@
 <script src="js/havo.js?v=928d4a470f"></script>
 <script src="js/salon.js?v=149686c43b"></script>
 <script src="js/zarar.js?v=13fd4e8001"></script>
-<script src="js/eshik.js?v=feb571e4fd"></script>
+<script src="js/eshik.js?v=3f05bd532f"></script>
 <script src="js/boshqaruv.js?v=6052d148ff"></script>
 <script src="js/sud.js?v=c3e8b8e89b"></script>
 <script src="js/xizmat.js?v=f1a31e5e18"></script>
-<script src="js/model.js?v=8f09bb4446"></script>
+<script src="js/model.js?v=8f6dc15fe7"></script>
 <script src="js/ega.js?v=c5244d9028"></script>
 <script src="js/xarita.js?v=cee2720e34"></script>
-<script src="js/game.js?v=4357b2daf6"></script>
+<script src="js/game.js?v=c12ee14f5c"></script>
+<script src="js/dokon.js?v=df234d61f1"></script>
 <script src="js/emotsiya.js?v=8e9d2c3f56"></script>
 <script src="js/onlayn.js?v=57d13e99f8"></script>
 <script src="js/yangilash.js?v=91c7ad0de6"></script>
