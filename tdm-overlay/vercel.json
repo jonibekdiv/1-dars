@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/j/:r([a-z0-9]{6,32})", "destination": "/join.html?r=:r", "permanent": false }
+  ]
+}

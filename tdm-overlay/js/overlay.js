@@ -79,6 +79,39 @@
     const html = l.length ? `<h4>Top 3</h4>` + l.map((p, i) => `<div class="m${i + 1}"><i>${i + 1}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><strong>${p.n}</strong></div>`).join('') : '', sig = s.top3 + html;
     if (el.dataset.h !== sig) { el.dataset.h = sig; el.className = s.top3 === 'r' ? 'r' : ''; el.innerHTML = html ? `<section>${html}</section>` : ''; }
   }
+  /* sign-up during the game: a small QR and the short link in the lower corner */
+  function qr(s) {
+    const on = s.scene === 'game' && s.join && (s.jq === 'l' || s.jq === 'r') && s.queue.length + s.out.length < 62, el = $('qr'), sig = on ? s.jq : '';
+    if (el.dataset.h === sig) return; el.dataset.h = sig; el.className = sig;
+    if (!on) { leave(el); return; }
+    const u = new URL(TDM.link('join', room)), box = document.createElement('section');
+    box.innerHTML = `<h4>Join now</h4><p>Turnirga yozilish</p>${u.pathname.startsWith('/j/') ? `<small>${esc(u.host)}</small><b>${esc(u.pathname)}</b>` : ''}`;
+    box.prepend(TDM.canvasQR(u.href, 380)); el.replaceChildren(box);
+  }
+  /* sponsors: one card after another during the game, all together on their own screen and in the break */
+  let spons = [], sver = -1, sat = 0, snext = 0, sdoc = null;
+  async function sponsLoad(s) {
+    if (sver === s.spv) return; const v = sver = s.spv;
+    const l = v ? await (sdoc || (sdoc = TDM.sponsors(room))).load() : [];
+    if (l === null) { if (sver === v) sver = -1; return; }               // no answer: the next state tries again
+    if (sver === v) { spons = l; if (cur) full(cur); }
+  }
+  const logo = p => p.l ? `<span class="lg"><img src="${esc(p.l)}" alt=""></span>` : '';
+  const SHOW = 9000;
+  function sponCard() {
+    const p = spons[snext++ % spons.length], box = document.createElement('section'), el = $('spon'); sat = Date.now();
+    el.className = cur.spp + (cur.spp !== 'bc' && (cur.top3 === 'r' ? 'tr' : cur.top3 === 'l' ? 'tl' : '') === cur.spp ? ' low' : '');
+    box.innerHTML = `${logo(p)}<div><small>Sponsor</small><b>${esc(p.n)}</b>${p.t ? `<p>${esc(p.t)}</p>` : ''}</div><i></i>`;
+    leave(el); el.append(box); setTimeout(() => { if (box.isConnected && !box.classList.contains('bye')) leave(el); }, SHOW);
+  }
+  function sponTick() {
+    if (!cur) return; if (sver !== cur.spv) sponsLoad(cur);
+    const on = cur.spg && cur.scene === 'game' && spons.length;
+    if (!on) { if ($('spon').querySelector('section:not(.bye)')) leave($('spon')); return; }
+    if (Date.now() - sat >= Math.max(SHOW + 700, cur.spe * 1000)) sponCard();
+  }
+  setInterval(sponTick, 500);
+  const wall = () => `<div class="wall n${spons.length}">${spons.map((p, i) => `<div style="--i:${i}">${logo(p) || `<span class="lg nm">${esc(p.n)}</span>`}${p.l ? `<b>${esc(p.n)}</b>` : ''}${p.t ? `<p>${esc(p.t)}</p>` : ''}</div>`).join('')}</div>`;
   /* numbers of the duel for the winner screen */
   function stats(s) {
     const d = TDM.duel(s), x = d.top.a === d.top.b ? null : d.top.a > d.top.b ? 'a' : 'b', cell = (t, v, c) => `<li class="${c || ''}"><small>${t}</small><b>${v}</b></li>`;
@@ -107,11 +140,11 @@
   function full(s) {
     const all = $('full'), w = TDM.matchWinner(s);
     const kind = s.scene === 'vs' ? 'vs' : s.scene === 'win' && w ? 'win' : s.scene === 'table' ? 'table' : s.scene === 'final' && TDM.finished(s) ? 'table final'
-      : s.scene === 'break' ? 'break' : s.scene === 'rank' || s.scene === 'week' ? 'table rank' : s.scene === 'prize' ? 'table prize' : s.scene === 'join' ? 'join' : '';
+      : s.scene === 'break' ? 'break' : s.scene === 'rank' || s.scene === 'week' ? 'table rank' : s.scene === 'prize' ? 'table prize' : s.scene === 'join' ? 'join' : s.scene === 'spons' && spons.length ? 'spons' : '';
     if (kind === 'table rank' && all.dataset.kind !== s.scene) { all.dataset.kind = s.scene; rdoc = null; loadRating(); } else if (kind !== 'table rank') all.dataset.kind = '';
     if (kind === 'table rank' && !rdoc) return;
     const rk = kind === 'table rank' ? TDM.rating(rdoc, s, s.scene === 'week').slice(0, 10) : null;
-    const sig = kind + JSON.stringify([rk, s.vote && kind === 'vs' && s.did, s.streak, s.prize, kind === 'win' && s.hist, kind === 'break' && s.brk, s.a, s.b, s.title, s.mins, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
+    const sig = kind + JSON.stringify([rk, s.vote && kind === 'vs' && s.did, s.streak, s.prize, kind === 'win' && s.hist, kind === 'break' && s.brk, (kind === 'break' || kind === 'spons') && sver + ':' + spons.length, s.a, s.b, s.title, s.mins, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
     if (all.dataset.sig === sig) return;                  // same screen: do not replay its animation
     all.dataset.sig = sig;
     leave(all);                                           // the next screen appears over the old one
@@ -120,7 +153,8 @@
     box.className = `scr ${kind} ${kind === 'win' ? w : ''}`;
     all.append(box);
     if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div>${BOLT}<div class="v">VS</div><div class="cap fmt">${s.maps} MAPS ▪ ${s.mins} MIN</div>${s.vote ? '<div class="poll"><div><h3>Who wins?</h3><div class="bar"></div><em></em></div></div>' : ''}`;
-    else if (kind === 'break') box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1></h1><div class="left"></div>${s.queue.length ? `<p>Next: ${esc(s.queue[0].name)}</p>` : ''}`;
+    else if (kind === 'break') box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1></h1><div class="left"></div>${s.queue.length ? `<p>Next: ${esc(s.queue[0].name)}</p>` : ''}${spons.length ? wall() : ''}`;
+    else if (kind === 'spons') box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1>${spons.length > 1 ? 'Our sponsors' : 'Our sponsor'}</h1>${wall()}`;
     else if (kind === 'join') { box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1>Join the duel</h1><h2>Turnirga yozilish: kamerani QR'ga tuting</h2>`; box.append(TDM.canvasQR(TDM.link('join', room), 1040)); }
     else if (kind === 'table prize') box.innerHTML = `<h1>Prize pool</h1><h2>${esc(s.title)}</h2><ol>${prizes(s).map((t, i) => t ? `<li class="m${i + 1}"><i>${i + 1}</i><b>${PLACE[i]} place</b><strong class="sum">${esc(t)}</strong></li>` : '').join('')}</ol>`;
     else if (kind === 'table rank') box.innerHTML = `<h1>${s.scene === 'week' ? 'Best of the week' : 'All-time ranking'}</h1><h2>${esc(s.title)}</h2><ol>${rk.map((p, i) => `<li class="${i < 3 ? 'm' + (i + 1) : ''}"><i>${i + 1}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><em>${p.t ? '🏆 ×' + p.t : ''}</em><strong>${p.w}<small>${p.w === 1 ? 'win' : 'wins'}</small></strong></li>`).join('')}</ol>${rk.length ? '' : '<p>No results yet</p>'}`;
@@ -164,8 +198,8 @@
     $('ttl').textContent = n > s.maps ? 'EXTRA MAP' : `MAP ${n}/${s.maps}`;
     tick();
     $('hud').classList.toggle('off', s.scene !== 'game');
-    full(s); mapCard(s); strip(s); top3(s);
-    if (prev) events(prev, s);
+    full(s); mapCard(s); strip(s); top3(s); qr(s); sponsLoad(s);
+    if (prev) { events(prev, s); if (s.spn !== prev.spn && s.scene === 'game' && spons.length) sponCard(); }
     prev = s; tick();
   }
 

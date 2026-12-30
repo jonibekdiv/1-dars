@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
-<header><b>TDM DUEL</b><span id="status">Ulanmoqda…</span></header>
+<header><label id="cupbox"><span class="vh">Turnir</span><select id="cups"></select></label><span id="status">Ulanmoqda…</span></header>
 <button id="mini" data-tab="game" aria-label="O'yin bo'limiga qaytish"><b id="mna"></b><strong id="msc">0 : 0</strong><b id="mnb"></b><span id="mt">10:00</span></button>
 <main>
 <nav id="tabs" aria-label="Bo'limlar">
@@ -17,6 +17,7 @@
   <button data-tab="screen"><i>📺</i>Ekran</button>
   <button data-tab="people"><i>👥</i>O'yinchilar<em id="njoin" hidden></em></button>
   <button data-tab="cup"><i>🏆</i>Turnir</button>
+  <button data-tab="spons"><i>🤝</i>Homiylar</button>
   <button data-tab="setup"><i>⚙️</i>Sozlama</button>
 </nav>
 <div class="tab" id="t-game">
@@ -53,13 +54,17 @@
   <section class="card"><h2>Tanaffus va e'lonlar</h2>
     <div class="brk"><button id="rest">☕ Tanaffus</button><label>Daqiqa<input id="restmin" type="number" min="1" max="60" value="5" inputmode="numeric"></label></div>
     <div class="row"><button data-act="scene" data-v="join">📲 Yozilish QR</button><button data-act="scene" data-v="prize" id="prizebtn">💰 Sovrin</button></div>
+    <div class="row"><button data-act="scene" data-v="spons" id="sponbtn">🤝 Homiylar ekrani</button></div>
   </section>
 </div>
 
 <div class="tab" id="t-people">
   <section class="card"><h2>O'yinchilar o'zi yoziladi</h2>
     <label class="sw"><input type="checkbox" data-sw="join"><span>Ro'yxat ochiq</span></label>
-    <div id="joinbox"><ul id="joins"></ul><div class="row"><button data-copy="join">🔗 Yozilish havolasini nusxalash</button></div></div>
+    <div id="joinbox"><ul id="joins"></ul><p class="url" id="joinurl"></p>
+      <div class="row"><button data-copy="join">🔗 Linkni nusxalash</button><button data-copy="chat">💬 Chat uchun matn</button></div>
+      <p class="hint">Linkni YouTube chatiga qadab qo'ying yoki strim tavsifiga yozing.</p></div>
+    <label class="tg">O'yin paytida ekranda QR va link<select data-f="jq"><option value="r">O'ng burchakda</option><option value="l">Chap burchakda</option><option value="off">Ko'rinmasin</option></select></label>
     <label class="tg">So'rovlar yoziladigan Telegram username<input data-f="tg" maxlength="60" placeholder="Rangerbek" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="hint">Bo'sh qoldirsangiz, Telegram ochilmaydi, so'rov faqat shu pultga keladi.</p>
   </section>
@@ -89,6 +94,13 @@
 </div>
 
 <div class="tab" id="t-cup">
+  <section class="card"><h2>Turnirlarim</h2>
+    <ul id="cuplist"></ul>
+    <h3>Yana bitta turnir ochish</h3>
+    <div class="grid"><label>Turnir nomi<input id="cupname" maxlength="22" placeholder="TDM Kechki" autocomplete="off"></label><label>&nbsp;<button id="cupnew">+ Ochish</button></label></div>
+    <p class="hint">Har turnirning o'yinchilari, hisobi, lobbisi, OBS va yozilish linki alohida. Sozlamalar va homiylar hozirgisidan ko'chiriladi.</p>
+    <div class="row"><button id="cupall">📋 Hamma turnirlar linki</button><button id="cupmove">📱 Boshqa qurilmaga o'tkazish</button></div>
+  </section>
   <section class="card"><h2>Qoidalar</h2>
     <div class="grid">
       <label>Turnir nomi<input data-f="title" maxlength="22" autocomplete="off"></label><label>Karta (daqiqa)<input data-f="mins" type="number" min="1" max="60" inputmode="numeric"></label>
@@ -98,7 +110,8 @@
   <section class="card"><h2>Sovrin</h2>
     <div class="prz"><label>1-o'rin<input data-f="prize.p1" maxlength="22" placeholder="500 000 so'm" autocomplete="off"></label><label>2-o'rin<input data-f="prize.p2" maxlength="22" autocomplete="off"></label><label>3-o'rin<input data-f="prize.p3" maxlength="22" autocomplete="off"></label></div>
   </section>
-  <section class="card"><h2>Yangi turnir boshlash</h2>
+  <section class="card"><h2>O'yinchilar ro'yxati bilan boshlash</h2>
+    <p class="hint top">Tepada tanlangan turnirni boshidan boshlaydi. Hozirgi natija "Oldingi turnirlar"ga saqlanadi.</p>
     <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;O'z niki, bayroq, PUBG niki&#10;Aziz, uz, ZEUSxAZIZ&#10;Sardor, kz, SARDORpro"></textarea>
     <div class="row"><button id="start">▶ Turnirni boshlash</button></div>
   </section>
@@ -112,6 +125,24 @@
   </section>
   <section class="card"><h2>Oldingi turnirlar</h2>
     <div id="old"></div>
+  </section>
+</div>
+
+<div class="tab" id="t-spons">
+  <section class="card"><h2>Homiylar</h2>
+    <ul id="splist"></ul>
+    <h3>Homiy qo'shish</h3>
+    <div class="prz"><label>Nomi<input id="spname" maxlength="24" placeholder="Zeus Shop" autocomplete="off"></label><label>Qisqa yozuv (ixtiyoriy)<input id="sptext" maxlength="40" placeholder="Telegram: @zeusshop" autocomplete="off"></label>
+      <label>Logotip (ixtiyoriy)<input id="splogo" type="file" accept="image/*"></label></div>
+    <div class="row"><button id="spadd">+ Homiyni qo'shish</button></div>
+    <p class="hint" id="spst" role="status"></p>
+  </section>
+  <section class="card"><h2>O'yin paytida</h2>
+    <label class="sw"><input type="checkbox" data-sw="spg"><span>Homiylar o'yin paytida chiqib tursin</span></label>
+    <div class="prz"><label>Qancha vaqtda bir chiqsin<select data-f="spe"><option value="0">To'xtovsiz, navbat bilan</option><option value="30">Har 30 soniyada</option><option value="60">Har 1 daqiqada</option><option value="120">Har 2 daqiqada</option><option value="300">Har 5 daqiqada</option></select></label>
+      <label>Joyi<select data-f="spp"><option value="tr">O'ng tepada</option><option value="tl">Chap tepada</option><option value="bc">Pastda o'rtada</option></select></label></div>
+    <div class="row"><button id="spnow">▶ Hozir ko'rsatish</button></div>
+    <p class="hint">Homiylar tanaffus ekranida ham o'zi chiqadi. Hammasini katta qilib ko'rsatish: Ekran → "Homiylar ekrani".</p>
   </section>
 </div>
 

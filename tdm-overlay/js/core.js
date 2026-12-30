@@ -20,7 +20,7 @@ const TDM = (() => {
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
     mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: MAPS, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null,
     hist: [], did: '0', tid: 0,                                          // finished maps of this duel; id of the duel; when the tournament started
-    tg: 'Rangerbek', vote: false, join: false, strip: true, top3: 'l', snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0,
+    tg: 'Rangerbek', vote: false, join: false, strip: true, top3: 'l', jq: 'r', spv: 0, spg: true, spe: 60, spp: 'tr', spn: 0, snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0,
     dt: 0, pt: 0, durs: [] });                                           // first start of the clock in this duel / in the one before; how long the last duels took
   const wins = (s, x) => s.res.filter(r => r === x).length;
   /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
@@ -176,11 +176,34 @@ const TDM = (() => {
 
   /* room + key: from the link, else the ones this browser used before, else new ones */
   const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+  /* the tournaments this browser controls: [{room, key, name}]. Each one is a room of its own, nothing is shared between them */
+  const CUPS = 'tdm:cups' + (local ? ':local' : ''), okRoom = r => /^[a-z0-9]{6,32}$/.test(r || '');
+  const cups = () => { try { return JSON.parse(localStorage.getItem(CUPS) || '[]').filter(c => c && okRoom(c.room) && c.key); } catch (e) { return []; } };
+  const cupsSave = l => { try { localStorage.setItem(CUPS, JSON.stringify(l.slice(0, 40))); } catch (e) { /* private mode */ } };
+  function cupKeep(room, key, name) {                                    // add it, or give it its new name
+    const l = cups(), c = l.find(x => x.room === room);
+    if (!c) l.push({ room, key, name: name || '' }); else { if (c.key === key && (!name || c.name === name)) return; c.key = key; if (name) c.name = name; }
+    cupsSave(l);
+  }
+  const cupDrop = room => cupsSave(cups().filter(c => c.room !== room));
+  /* a new tournament takes the settings and the sponsors of the present one, but no players and no results */
+  async function cupNew(name, from) {
+    const s = fresh(), room = rnd(8), key = rnd(24);
+    for (const k of ['tg', 'mins', 'target', 'snd', 'top3', 'jq', 'strip', 'vote', 'spg', 'spe', 'spp']) s[k] = from.s[k];
+    s.title = name; s.clock = full(s); s.v = Date.now();
+    if (from.spons && from.spons.length) s.spv = s.v;
+    const r = await open(room, () => {}, true).save(key, s); if (r !== 'ok') return null;
+    if (s.spv && await open(room + 's', () => {}, true).save(key, { v: s.v, list: from.spons }) !== 'ok') { s.spv = 0; }
+    cupKeep(room, key, name); return { room, key };
+  }
+  const peek = async room => { if (local) { try { return JSON.parse(localStorage.getItem('tdm:room:' + room)); } catch (e) { return null; } } return rpc('tdm_get', { r: room }); };
   function ids() {
+    for (const p of (hash.get('all') || '').split('~')) { const [r, k] = p.split('.'); if (okRoom(r) && k && k.length >= 16) { cupKeep(r, k); if (!hash.get('r')) { hash.set('r', r); hash.set('k', k); } } }
     let room = hash.get('r') || q.get('r') || '', key = hash.get('k') || '';
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('tdm:me') || '{}'); } catch (e) { /* private mode */ }
     if (!room) { room = saved.room || rnd(8); key = saved.key || rnd(24); }
     if (!key && saved.room === room) key = saved.key;
+    if (!key) key = (cups().find(c => c.room === room) || {}).key || '';
     try { localStorage.setItem('tdm:me', JSON.stringify({ room, key })); } catch (e) { /* private mode */ }
     return { room, key };
   }
@@ -239,6 +262,24 @@ const TDM = (() => {
       }
     };
   }
+  /* sponsors: {v, list: [{n: name, t: text, l: logo as a data link}]}, a document of its own (room + 's') because of the logos */
+  const LOGO = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
+  function sponsors(room, key) {
+    let cur = null;
+    const doc = open(room + 's', d => { cur = d; }, true), clean = () => ((cur && cur.list) || []).filter(x => x && (x.n || x.l)).slice(0, 6).map(x => ({ n: String(x.n || ''), t: String(x.t || ''), l: LOGO.test(x.l || '') ? x.l : '' }));
+    return {
+      load: async () => await doc.load(true) ? clean() : null,
+      async change(fn) {                                                 // fn: list -> new list; gives the version saved, or null
+        for (let i = 0; i < 3; i++) {
+          if (!await doc.load(true)) return null;
+          const n = { v: Math.max(Date.now(), ((cur && cur.v) || 0) + 1), list: fn(clean()).slice(0, 6) }, r = await doc.save(key, n, cur ? cur.v : undefined);
+          if (r === 'ok') { cur = n; return n.v; }
+          if (r !== 'stale') return null;
+        }
+        return null;
+      }
+    };
+  }
   /* the rating is a document of its own (room + 'r'); a tournament is added once, when the next one starts */
   function ratings(room, key) {
     let cur = null;
@@ -268,6 +309,7 @@ const TDM = (() => {
   const side0 = (s, x) => s.flip ? (x === 'a' ? 'b' : 'a') : x;
   const voteOpen = s => !!s.vote && !s.res.length && !(s.sa + s.sb >= 10);
   const canvasQR = (text, px) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), c = document.createElement('canvas'), k = Math.max(1, Math.floor(px / (n + 4))); c.width = c.height = (n + 4) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 2) * k, (y + 2) * k, k, k); return c; };
-  const link = (page, room) => new URL(`${page}.html?r=${room}`, location.href).href;
-  return { wait, about, clockAt, local, leaders, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
+  /* the sign-up link is short on the site (vercel.json), so it can be read from the screen */
+  const link = (page, room) => page === 'join' && !local && location.hostname.endsWith('.vercel.app') ? `${location.origin}/j/${room}` : new URL(`${page}.html?r=${room}`, location.href).href;
+  return { cups, cupKeep, cupDrop, cupNew, peek, sponsors, wait, about, clockAt, local, leaders, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
 })();

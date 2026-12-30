@@ -53,7 +53,7 @@
   let tally = null;
   function vote() {
     $('title').textContent = 'Kim yutadi?';
-    const my = mem.v && mem.v.id === room + s.did ? mem.v.x : null, open = TDM.voteOpen(s);
+    const my = mem['v:' + room] && mem['v:' + room].id === s.did ? mem['v:' + room].x : null, open = TDM.voteOpen(s);
     if (!s.vote) return put('<div class="big">Hozir ovoz berish yo\'q</div><p>Boshlanganda shu sahifa o\'zi yangilanadi.</p>');
     const n = x => tally ? tally[TDM.side0(s, x)] : 0, all = n('a') + n('b'), pc = x => all ? x === 'a' ? Math.round(n('a') / all * 100) : 100 - Math.round(n('a') / all * 100) : 0;
     const see = my || !open, b = x => `<button class="pick ${x}${my && TDM.side0(s, x) === my ? ' my' : ''}" data-vote="${x}" ${open ? '' : 'disabled'}>${flag(s[x].flag)}<b>${esc(s[x].name)}</b>${see ? `<strong>${pc(x)}%</strong><i style="width:${pc(x)}%"></i>` : ''}</button>`;
@@ -66,7 +66,7 @@
     if (b.dataset.cp) { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = 'Nusxalandi ✓'; } catch (err) { say('Nusxalab bo\'lmadi, qo\'lda yozing'); } return; }
     if (!b.dataset.vote || busy) return;
     busy = true; const x = TDM.side0(s, b.dataset.vote), r = await TDM.rpc('tdm_vote', { r: room, dl: s.did, dv: mem.dev, x }); busy = false;
-    if (r === 'ok') { say(''); mem.v = { id: room + s.did, x }; keep(); await count(); } else say(r === 'closed' ? 'Ovoz berish tugadi' : 'Internetni tekshirib, qayta bosing');
+    if (r === 'ok') { say(''); mem['v:' + room] = { id: s.did, x }; keep(); await count(); } else say(r === 'closed' ? 'Ovoz berish tugadi' : 'Internetni tekshirib, qayta bosing');
   });
 
   if (page === 'join') setInterval(() => { if (s) line(); }, 5000);

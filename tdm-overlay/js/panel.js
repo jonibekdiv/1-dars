@@ -6,7 +6,7 @@
   const extra = TDM.local ? '?local=1' : '';
   const panelUrl = `${location.origin}${location.pathname}${extra}#r=${room}&k=${key}`;
   const obsUrl = new URL(`overlay.html?r=${room}${TDM.local ? '&local=1' : ''}`, location.href).href;
-  history.replaceState(null, '', panelUrl);
+  history.replaceState(null, '', panelUrl); TDM.cupKeep(room, key);
 
   let state = TDM.fresh(), dirty = false, saving = false, denied = false;
   const status = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
@@ -21,14 +21,76 @@
   }
 
   /* sections: one at a time on a phone; on a wide screen the game stays on the left */
-  const TABS = ['game', 'screen', 'people', 'cup', 'setup'];
+  const TABS = ['game', 'screen', 'people', 'cup', 'spons', 'setup'];
   function tab(t) {
     if (!TABS.includes(t)) t = 'game';
     document.body.dataset.tab = t; try { localStorage.setItem('tdm:tab', t); } catch (e) { /* private mode */ }
     all('#tabs button').forEach(b => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); if (t === 'cup') setTimeout(peekAll);
   }
   { let t = ''; try { t = localStorage.getItem('tdm:tab'); } catch (e) { /* private mode */ } tab(t); }
+
+  /* several tournaments side by side: each is a room of its own, this page controls one of them */
+  const urlOf = c => `${location.origin}${location.pathname}${extra}#r=${c.room}&k=${c.key}`, obsOf = c => new URL(`overlay.html?r=${c.room}${TDM.local ? '&local=1' : ''}`, location.href).href;
+  const go = c => { if (dirty || saving) return alert('Oxirgi o\'zgarish saqlanmoqda, bir soniyadan keyin bosing'); location.hash = urlOf(c).split('#')[1]; location.reload(); };
+  const info = {};
+  function showCups() {
+    const l = TDM.cups(), nm = c => c.room === room ? state.title : c.name || c.room;
+    if (document.activeElement !== $('cups')) { list('cups', l.map(c => `<option value="${c.room}">${esc(nm(c))}</option>`).join('') + '<option value="+">+ Yangi turnir</option>'); $('cups').value = room; }
+    list('cuplist', l.map(c => { const s = c.room === room ? state : info[c.room]; return `<li${c.room === room ? ' class="me"' : ''}><span>${esc(nm(c))}<small>${s ? `${esc(s.a.name)} ${s.sa} : ${s.sb} ${esc(s.b.name)} · navbatda ${s.queue.length}` : s === null ? 'Topilmadi' : '…'}</small></span>${c.room === room ? '<em>ochiq</em>' : `<button data-cup="${c.room}" class="on">Ochish</button><button data-cupx="${c.room}" aria-label="Ro'yxatdan olib tashlash">✕</button>`}</li>`; }).join(''));
+  }
+  async function peekAll() {
+    if (document.hidden || document.body.dataset.tab !== 'cup') return;
+    await Promise.all(TDM.cups().filter(c => c.room !== room).map(async c => { const s = await TDM.peek(c.room); if (s) { info[c.room] = Object.assign(TDM.fresh(), s); TDM.cupKeep(c.room, c.key, s.title); } }));
+    showCups();
+  }
+  setInterval(peekAll, 8000);
+  addEventListener('hashchange', () => { const h = new URLSearchParams(location.hash.slice(1)); if ((h.get('r') && h.get('r') !== room) || h.get('all')) location.reload(); });   // another control link opened in this tab
+  async function newCup(b) {
+    const name = $('cupname').value.trim(); if (!name) return $('cupname').focus();
+    if (TDM.cups().some(c => (c.room === room ? state.title : c.name).toLowerCase() === name.toLowerCase())) return alert('Bunday nomli turnir bor. Adashmaslik uchun boshqa nom yozing.');
+    if (TDM.cups().length >= 40) return alert('Ro\'yxat to\'la (40 ta). Keraksizini olib tashlang.');
+    b.disabled = true; const c = await TDM.cupNew(name, { s: state, spons }); b.disabled = false;
+    if (!c) return alert('Ochilmadi, internetni tekshirib qayta bosing');
+    try { localStorage.setItem('tdm:tab', 'people'); } catch (e) { /* private mode */ }
+    go(c);
+  }
+
+  /* sponsors */
+  const sp = TDM.sponsors(room, key); let spons = [], sver = null;
+  function showSpons() {
+    list('splist', spons.map((p, i) => `<li>${p.l ? `<img class="logo" src="${esc(p.l)}" alt="">` : ''}<span>${esc(p.n || 'Logotip')}${p.t ? `<small>${esc(p.t)}</small>` : ''}</span><button data-spx="${i}" aria-label="Homiyni o'chirish">✕</button></li>`).join('') || '<li class="none">Hali homiy yo\'q</li>');
+    $('spnow').disabled = $('sponbtn').disabled = !spons.length; $('spadd').disabled = spons.length >= 6;
+  }
+  async function loadSpons() { if (sver === state.spv) return; const v = sver = state.spv, l = v ? await sp.load() : []; if (l) { if (sver === v) { spons = l; showSpons(); } } else if (sver === v) sver = null; }
+  setInterval(loadSpons, 4000);
+  async function saveSpons(fn, done) {
+    $('spst').textContent = 'Saqlanmoqda…'; const v = await sp.change(fn);
+    if (!v) { $('spst').textContent = '⚠ Saqlanmadi, qayta bosing'; return false; }
+    $('spst').textContent = done; act('set', 'spv', v); sver = null; await loadSpons(); return true;
+  }
+  /* the logo is made small enough to travel with the rest: at most about 10 KB */
+  async function shrink(file) {
+    const url = URL.createObjectURL(file), im = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+    if (!im || !im.naturalWidth && !im.width) { URL.revokeObjectURL(url); return null; }
+    const w = im.naturalWidth || 300, h = im.naturalHeight || 300; let out = null, clear = false;
+    for (const box of [360, 300, 240, 200, 160, 130, 100, 80]) {
+      const k = Math.min(box / w, box * .6 / h, file.type === 'image/svg+xml' ? 99 : 1), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+      if (box === 360) { const d = g.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { clear = true; break; } }
+      const tries = [c.toDataURL('image/webp', .85), clear ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85)].filter(u => u.length <= 13500 && /^data:image\/(webp|png|jpeg)/.test(u));
+      if (tries.length) { out = tries.sort((x, y) => x.length - y.length)[0]; break; }
+    }
+    URL.revokeObjectURL(url); return out;
+  }
+  async function addSpon(b) {
+    const n = $('spname').value.trim(), t = $('sptext').value.trim(), f = $('splogo').files[0]; let l = '';
+    if (!n && !f) return alert('Homiy nomini yozing yoki logotip tanlang');
+    b.disabled = true;
+    try {
+      if (f) { l = await shrink(f); if (!l) { $('spst').textContent = '⚠ Bu rasm ochilmadi. PNG yoki JPG tanlang'; return; } }
+      if (await saveSpons(x => x.concat({ n, t, l }), 'Homiy qo\'shildi ✓')) $('spname').value = $('sptext').value = $('splogo').value = '';
+    } finally { b.disabled = spons.length >= 6; }
+  }
 
   /* rating over all tournaments, this one included */
   const rate = TDM.ratings(room, key); let rdoc = null;
@@ -97,6 +159,7 @@
     all('.kill').forEach(b => { b.disabled = !!(s.done || mw) || denied; });
     $('draw').disabled = $('end').disabled = !!(s.done || mw);
     $('mna').textContent = s.a.name; $('mnb').textContent = s.b.name; $('msc').textContent = `${s.sa} : ${s.sb}`; $('njoin').hidden = !s.join || !joins.length;
+    if (s.v) TDM.cupKeep(room, key, s.title); showCups(); $('joinurl').textContent = TDM.link('join', room);
     $('next').disabled = !s.done || !!mw; $('next').classList.toggle('on', !!s.done && !mw); $('foe').classList.toggle('on', !!mw && !!s.queue.length);
     $('foe').disabled = !mw || !s.queue.length;
     $('prizebtn').disabled = !Object.values(s.prize || {}).some(Boolean);
@@ -168,8 +231,25 @@
 
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.cup) return go(TDM.cups().find(c => c.room === b.dataset.cup));
+    if (b.dataset.cupx) {
+      const c = TDM.cups().find(x => x.room === b.dataset.cupx);
+      if (c && confirm(`"${c.name || c.room}" shu ro'yxatdan olib tashlansinmi? Turnirning o'zi o'chmaydi, lekin boshqaruv linki saqlanmagan bo'lsa, uni qayta ocholmaysiz.`)) { TDM.cupDrop(c.room); showCups(); }
+      return;
+    }
+    if (b.id === 'cupnew') return newCup(b);
+    if (b.dataset.spx) { const p = spons[b.dataset.spx]; if (p && confirm(`"${p.n || 'Logotip'}" o'chirilsinmi?`)) { b.disabled = true; let gone = false; if (!await saveSpons(l => l.filter(x => gone || !(gone = x.n === p.n && x.t === p.t && x.l === p.l)), 'O\'chirildi ✓')) b.disabled = false; } return; }
+    if (b.id === 'spadd') return addSpon(b);
+    if (b.id === 'spnow') { if (state.scene !== 'game' && !confirm('Ekran "Hisob"ga o\'tkazilsinmi? Homiy kartasi o\'yin ekranida chiqadi.')) return; if (state.scene !== 'game') act('scene', 'game'); return act('set', 'spn', state.spn + 1); }
+    if (b.id === 'cupmove' && !confirm('Bu linkda HAMMA turnirlaringizning boshqaruv kaliti bor. Uni faqat o\'zingizga yuboring.')) return;
+    if (b.id === 'cupall' || b.id === 'cupmove') {
+      const l = TDM.cups(), u = b.id === 'cupmove' ? `${location.origin}${location.pathname}${extra}#all=${l.map(c => c.room + '.' + c.key).join('~')}`
+        : l.map(c => `${c.room === room ? state.title : c.name || c.room}\nOBS: ${obsOf(c)}\nYozilish: ${TDM.link('join', c.room)}`).join('\n\n'), t = b.textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'Nusxalandi ✓'; setTimeout(() => { b.textContent = t; }, 1500); }, () => prompt('Havola:', u));
+      return;
+    }
     if (b.dataset.copy) {
-      const u = b.dataset.copy === 'obs' ? obsUrl : b.dataset.copy === 'panel' ? panelUrl : TDM.link(b.dataset.copy, room), old = b.textContent;
+      const u = b.dataset.copy === 'chat' ? `🎮 ${state.title} turniriga yozilish ochiq! Shu link orqali yoziling: ${TDM.link('join', room)}` : b.dataset.copy === 'obs' ? obsUrl : b.dataset.copy === 'panel' ? panelUrl : TDM.link(b.dataset.copy, room), old = b.textContent;
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'Nusxalandi ✓'; setTimeout(() => { b.textContent = old; }, 1500); }, () => prompt('Havola:', u));
       return;
     }
@@ -184,7 +264,7 @@
     if (b.id === 'start') {
       const text = $('list').value;
       if (text.split('\n').filter(l => l.split(',')[0].trim()).length < 2) return alert('Kamida 2 ta o\'yinchi yozing');
-      if (!confirm('Yangi turnir boshlansinmi? Hozirgisining natijasi "Oldingi turnirlar"ga saqlanadi.')) return;
+      if (!confirm(`"${state.title}" turniri shu ro'yxat bilan boshidan boshlansinmi? Hozirgi natijasi "Oldingi turnirlar"ga saqlanadi.`)) return;
       b.disabled = true;
       const ok = !TDM.played(state) || (await rate.add(state) && await old.add(TDM.summary(state)));
       b.disabled = false;
@@ -201,6 +281,11 @@
     if (b.dataset.act) act(b.dataset.act, b.dataset.v);
   });
   document.addEventListener('change', e => {
+    if (e.target.id === 'cups') {
+      const v = e.target.value, c = TDM.cups().find(x => x.room === v); e.target.value = room; e.target.blur();
+      if (v === '+') { tab('cup'); return $('cupname').focus(); }
+      if (c && v !== room) go(c); return;
+    }
     const w = e.target.dataset.sw; if (w) { act('set', w, e.target.checked); if (w === 'join') loadJoins(); return; }
     const x = e.target.dataset.pick;
     if (x) {
@@ -212,7 +297,7 @@
     }
     const f = e.target.dataset.f; if (!f) return;
     let v = e.target.value.trim();
-    if (f === 'snd') v = +v;
+    if (f === 'snd' || f === 'spe') v = +v;
     if (f === 'tg') {
       v = v.replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, '').replace(/^@/, '').replace(/[/?].*$/, '');
       if (v && !/^[a-z]\w{3,31}$/i.test(v)) { alert('Telegram username noto\'g\'ri. Masalan: Rangerbek'); e.target.value = state.tg || ''; return; }
@@ -227,10 +312,10 @@
   all('select[data-f$=".flag"], #addFlag').forEach(el => { el.innerHTML = '<option value="">—</option>' + TDM.FLAGS.map(c => `<option value="${c}">${c.toUpperCase()}</option>`).join(''); });
   $('prev').src = obsUrl + '&bg=1';
   for (const id of ['addName', 'addNick']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
-  render(); showOld(); showJoins(); loadRating();
+  showSpons(); render(); showOld(); showJoins(); loadRating();
   net.load().then(ok => {
     if (!ok) return status('Serverga ulanib bo\'lmadi', true);
-    status(TDM.local ? 'Faqat shu brauzerda' : 'Ulandi ✓'); loadJoins(); lobby();
+    status(TDM.local ? 'Faqat shu brauzerda' : 'Ulandi ✓'); loadJoins(); lobby(); loadSpons();
     if (!state.v) { state.v = nextV(0); dirty = true; flush(); }        // first visit: claim the room
   });
 })();

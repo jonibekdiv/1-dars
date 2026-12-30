@@ -49,12 +49,12 @@ li small.w{color:#ffd23f}
 
 /* sections */
 header{padding:12px 16px;font-size:18px}
-.tab{display:none} [data-tab=game] #t-game,[data-tab=screen] #t-screen,[data-tab=people] #t-people,[data-tab=cup] #t-cup,[data-tab=setup] #t-setup{display:block}
+.tab{display:none} [data-tab=game] #t-game,[data-tab=screen] #t-screen,[data-tab=people] #t-people,[data-tab=cup] #t-cup,[data-tab=spons] #t-spons,[data-tab=setup] #t-setup{display:block}
 main{padding-bottom:88px}
 .card{background:#111624;border:1px solid #1f2940;border-radius:12px;padding:14px;margin-top:12px} .card:first-child{margin-top:0}
 .card h2{margin:0 0 10px;font-size:15px;text-transform:none;letter-spacing:0;color:#fff} .card h3{font:600 13px system-ui;color:#9aa6bd;margin:14px 0 6px} .card .row:first-of-type{margin-top:0} .card iframe{margin-top:0;display:block} .card iframe+.row{margin-top:8px!important}
 .card input,.card select,.card textarea{background:#0b0e16} .tg{margin-top:12px} .players label+label{margin-bottom:10px}
-#tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#111624;border-top:1px solid #2d3750;padding-bottom:env(safe-area-inset-bottom)}
+#tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:#111624;border-top:1px solid #2d3750;padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 0 9px;min-width:0;background:none;border-radius:0;font-size:11px;color:#9aa6bd;border-top:3px solid transparent} #tabs i{font:20px/24px system-ui} #tabs [aria-current]{color:#ffd23f;border-top-color:#ffd23f}
 #tabs em{position:absolute;top:3px;left:calc(50% + 8px);min-width:20px;padding:0 5px;border-radius:10px;background:#ff2d46;color:#fff;font:700 12px/20px system-ui}
 #mini{position:sticky;z-index:4;top:0;display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:10px;width:100%;padding:9px 16px;background:#1a2133;border-radius:0;text-align:left} [data-tab=game] #mini{display:none}
@@ -64,6 +64,12 @@ main{padding-bottom:88px}
   #mini,#tabs [data-tab=game]{display:none!important}
   main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;gap:12px 20px;max-width:1240px;padding:16px;align-items:start}
   #t-game{display:block;grid-column:1;grid-row:1/3;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto} .tab:not(#t-game){grid-column:2;grid-row:2} [data-tab=game] #t-screen{display:block}
-  #tabs{position:sticky;top:0;grid-column:2;grid-row:1;grid-template-columns:repeat(4,1fr);border:1px solid #2d3750;border-radius:12px;overflow:hidden}
+  #tabs{position:sticky;top:0;grid-column:2;grid-row:1;grid-template-columns:repeat(5,1fr);border:1px solid #2d3750;border-radius:12px;overflow:hidden}
   [data-tab=game] #tabs [data-tab=screen]{color:#ffd23f;border-top-color:#ffd23f}
 }
+/* tournaments and sponsors */
+header{gap:12px} #cupbox{flex:1;max-width:340px} #cups{height:42px;padding:0 10px;font:700 17px Oswald,sans-serif;letter-spacing:1px;background:rgba(7,11,20,.8);border-color:#ffd23f} #status{text-align:right}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cuplist .me{background:#14261b;border-radius:8px;padding-left:10px;padding-right:10px} li button.on{color:#101010} .hint.top{margin:0 0 8px} .url{margin-top:10px;color:#ffd23f;font-weight:700;user-select:all}
+.logo{flex:none;width:72px;height:44px;padding:4px;object-fit:contain;background:#fff;border-radius:6px} input[type=file]{height:auto;font-size:14px}
+@media (max-width:380px){#tabs button{font-size:9.5px}}
