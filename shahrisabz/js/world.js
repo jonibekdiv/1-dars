@@ -292,7 +292,7 @@ function choyxona() { const T = LOT.choy; addPlace('choyxona', 'Milliy choyxona'
     });
   }); }
 function avtosalon() { const T = LOT.salon; addPlace('salon', 'Avtosalon', T.x, T.z, 24, "Shahrisabzdan jahongacha: Gentra'dan sportkargacha.", false);
-  place(T.x, T.z, T.r, () => { B.road.quad(-26, -3, 26, 17, .06, 0x808084, 0); place(0, -8, Math.PI, () => place(-56, -222, 0, () => {
+  place(T.x, T.z, T.r, () => { B.road.quad(-26, -3, 26, 17, .06, 0x808084, 0); B.road.quad(26, -14, 50, 17, .06, 0x808084, 0); place(0, -8, Math.PI, () => place(-56, -222, 0, () => {
     B.plain.box(56, 0, 222, 44, .35, 11, 0x2a2d32).box(56, 5.4, 221.5, 46, 1.5, 13, 0x15181d).box(56, .3, 227, 44, 5.2, .4, 0xeceae4).box(34.3, .3, 222, .4, 5.2, 11, 0xeceae4).box(77.7, .3, 222, .4, 5.2, 11, 0xeceae4).box(56, 5.3, 221.4, 45, .12, 12, 0xffffff); for (let i = 0; i < 12; i++) B.plain.box(34.5 + i * 3.91, .3, 216.6, .12, 5.1, .16, 0x2f3338);
     B.glass.box(56, .3, 216.7, 43, 5.1, .06, 0x32414c); for (let i = 0; i < 6; i++) B.glow.box(39 + i * 6.8, 5.2, 219.5, 4.6, .06, .5, 0xfff4e0); B.glow.box(56, 5.42, 214.98, 46, .08, .06, 0xfff4e0); col(56, 222, 44, 11, 7);
     label('AVTOSALON', 56, 6.15, 214.94, 13, 1.2, Math.PI);
@@ -495,8 +495,9 @@ async function osmBuildings() {
 }
 function blockLots() { /* bo'sh joylarni hovli, do'kon va ko'p qavatli uylar bilan to'ldirish */
   const HV = [[], [], [], [], [], [], [], []], SV = Array.from({ length: 10 }, () => []), FV = [[], [], [], []], M = (T, sx) => { const m = new THREE.Matrix4().makeRotationY(T.r); m.scale(new THREE.Vector3(sx, 1, 1)); m.setPosition(T.x, 0, T.z); m.c = new THREE.Color().setHSL(.09, .12, rr(.78, .97)); return m; }, zone = (x, z) => Math.abs(Math.floor(x / CH) * 7 + Math.floor(z / CH) * 13);
+  const avtoHovli = T => { const A = LOT.salon; if (!A) return false; const dx = T.x - A.x, dz = T.z - A.z, c = Math.cos(A.r), n = Math.sin(A.r), x = dx * c - dz * n, z = dx * n + dz * c; return x > 24 && x < 61 && z > -26 && z < 28; }; /* avtosalonning ochiq hovlisi: tasodifiy uy tushmaydi */
   const put = (e, s, d, W, D, ex, kind) => { const T = lotAt(e, d, s, W, D, ex); if (!inCity(T.x, T.z) || !free(T.x, T.z, W, D, T.r)) return false; fill(T.x, T.z, W, D, T.r); const q = zone(T.x, T.z);
-    if (kind === 's') { SV[q % 10].push(M(T, (W - .4) / 26)); place(T.x, T.z, T.r, () => col(0, 0, W, D - 2, 6)); } else if (kind === 'f') { FV[q % 4].push(M(T, 1)); place(T.x, T.z, T.r, () => col(0, 0, W - 2, 13, 14)); } else { HV[(q + (rnd() < .5 ? 0 : 3)) % 8].push(M(T, (W - .6) / 16)); place(T.x, T.z, T.r, () => col(0, 0, W - .6, D - .6, 4)); if (rnd() < .5) { const a = loc(T, W * rr(-.35, .35), D * .3); trees.push([a[0], a[1], rr(.5, .8), 0]); } } return true; };
+    if (kind === 's') { SV[q % 10].push(M(T, (W - .4) / 26)); place(T.x, T.z, T.r, () => col(0, 0, W, D - 2, 6)); } else if (kind === 'f') { FV[q % 4].push(M(T, 1)); place(T.x, T.z, T.r, () => col(0, 0, W - 2, 13, 14)); } else { const u = HV[(q + (rnd() < .5 ? 0 : 3)) % 8], m = M(T, (W - .6) / 16), bo = avtoHovli(T); if (!bo) { u.push(m); place(T.x, T.z, T.r, () => col(0, 0, W - .6, D - .6, 4)); } if (rnd() < .5) { const a = loc(T, W * rr(-.35, .35), D * .3), k = rr(.5, .8); if (!bo) trees.push([a[0], a[1], k, 0]); } } return true; };
   const row = (e, ex, kind, W0, W1, D, p) => { for (const s of [-1, 1]) for (let d = e.ta + 1; d < e.len - e.tb - 6;) { const W = kind === 'f' ? 54 : rr(W0, W1); if (d + W > e.len - e.tb + 3) break; if (rnd() < p && put(e, s, d + W / 2, W, D, ex, kind)) d += W + .2; else d += kind === 'f' ? 14 : 4; } };
   const by = E.slice().sort((a, b) => b.c - a.c); for (const e of by) { if (e.c >= 2) { row(e, 3, 'f', 0, 0, 17, .16); row(e, 0, 's', 24, 30, 13, .85); } else if (e.c) row(e, -2.4, 's', 22, 27, 13, .3); }
   for (const e of by) row(e, e.c > 1 ? -2 : e.c ? -1.5 : 0, 'h', 14, 18.5, 22, .97); for (const e of by) { row(e, e.c > 1 ? 13 : 22.4, 'h', 14, 18.5, 22, .85); }

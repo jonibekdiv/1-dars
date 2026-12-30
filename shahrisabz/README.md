@@ -34,7 +34,8 @@ WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani
 O'lcham, yo'nalish va yo'lga tegish o'zi to'g'rilanadi. Model teskari tursa, `bur: 180` qo'shing. Fayl ochilmasa, kodda chizilgan mashina qoladi, sababi brauzer konsolida (F12) yoziladi.
 - G'ildirak aylanishi uchun uning nomida `wheel`, `tire`, `rim` yoki `gildirak` bo'lsin (Blender'da tekshiriladi).
 - Model yengil bo'lsin: 60 000 uchburchak va 40 ta shakldan kam, rasmlari 1024 px gacha. Draco bilan siqilgan fayl ochilmaydi.
-- Telefonda model yuklanmaydi, kerak bo'lsa `telefon: true` yozing.
+- Faqat yaqindagi mashinaning modeli yuklanadi. Bir vaqtda ko'rinadigani: "yuqori" 10, "o'rta" 6, telefonda 2 ta (`js/model.js`, `MSON`). Qolganlari chizilgan holda turadi.
+- Raqam joyi: `raqam: [old y, z, qiyalik, orqa y, z, qiyalik]` (metr).
 - GLB mashinada eshik ochilishi, pachoq, qor va kir ko'rinmaydi. Uzoqdan va salon ichidan kodda chizilgan mashina ko'rinadi.
 - Modelni litsenziyasi ruxsat bergan joydan oling va `LICENSES.md` ga yozing.
 

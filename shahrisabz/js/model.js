@@ -10,31 +10,33 @@
    y        yo'lga nisbatan qo'shimcha balandlik (metr), odatda kerak emas
    gildirak g'ildirak nomi uchun boshqa qolip, masalan /koleso/i
    boyoq    kuzov bo'yog'i materialining nomi, masalan /CarPaint/i: har mashina o'z rangini oladi
-   telefon  true bo'lsa, telefonda ham yuklanadi (faqat yengil model uchun) */
+   raqam    raqam taxtasi joyi: [old y, z, qiyalik, orqa y, z, qiyalik] (metr, radian); yozilmasa chizilgan mashinadagi joyda turadi */
 const MODEL = {
-  konsept: { fayl: 'modellar/konsept.glb', boyoq: /^Kuzov$/ },
-  phantom: { fayl: 'modellar/phantom.glb', bur: 0, boyoq: /^Kuzov$/ },
-  ghost: { fayl: 'modellar/ghost.glb', bur: 0, boyoq: /^Kuzov$/ },
-  maybach: { fayl: 'modellar/maybach.glb', bur: 0, boyoq: /^Kuzov$/ },
-  cls: { fayl: 'modellar/cls.glb', bur: 0, boyoq: /^Kuzov$/ },
-  bentley: { fayl: 'modellar/bentley.glb', bur: 0, boyoq: /^Kuzov$/ },
+  konsept: { fayl: 'modellar/konsept.glb', raqam: [0.42, 2.19, -0.03, 0.675, -2.19, 0.18], boyoq: /^Kuzov$/ },
+  phantom: { fayl: 'modellar/phantom.glb', raqam: [0.48, 2.996, -0.04, 0.675, -2.96, 0.24], bur: 0, boyoq: /^Kuzov$/ },
+  ghost: { fayl: 'modellar/ghost.glb', raqam: [0.465, 2.781, 0, 0.585, -2.777, 0.03], bur: 0, boyoq: /^Kuzov$/ },
+  maybach: { fayl: 'modellar/maybach.glb', raqam: [0.42, 2.735, -0.08, 0.6, -2.726, -0.04], bur: 0, boyoq: /^Kuzov$/ },
+  cls: { fayl: 'modellar/cls.glb', raqam: [0.375, 2.492, 0, 0.72, -2.49, 0.22], bur: 0, boyoq: /^Kuzov$/ },
+  bentley: { fayl: 'modellar/bentley.glb', raqam: [0.315, 2.196, -0.09, 0.765, -2.141, 0], bur: 0, boyoq: /^Kuzov$/ },
   // cobalt: { fayl: 'modellar/cobalt.glb' },
   // malibu: { fayl: 'modellar/malibu.glb', bur: 180, boyoq: /CarPaint/i },
 };
 
+for (const k in LYUKS) MODEL[k] = { fayl: `modellar/${k}.glb`, bur: 0, boyoq: /^Kuzov$/, raqam: LYUKS[k][16] }; /* 44 ta qimmat mashina: js/lyuks.js */
+
 const GILDIRAK = /wheel|tire|tyre|(^|[^a-z])rim([^a-z]|$)|g.?ildirak|koleso/i, GILDIRAK_EMAS = /steer|arch|well|spare|zapas|cover_body/i;
 const OLDI = /front|oldi|(^|[^a-z])f[lr]?([^a-z]|$)/i, KERAKMAS = /^(ground|shadow|backdrop)/i, BOYOQ = /paint|kuzov|^body|carrosserie|kraska/i;
-const SOYASIZ = /^(Xrom|Salon|Rangli|Chiroq|Qizil|Panjara|Loyqora|wheel_(disk|qora|rangli))/; /* mayda qismlar soyasi kuzov soyasi ichida qoladi, chizilmasa tezroq */
+const SOYASIZ = /^(Xrom|Salon|Rangli|Chiroq|Qizil|Panjara|Loyqora|Yaltiroq|wheel_(disk|qora|rangli|yal))/; /* mayda qismlar soyasi kuzov soyasi ichida qoladi, chizilmasa tezroq */
 const modelT = {}; /* tur -> tayyor qolip. Yo'q bo'lsa zaxira ko'rinadi */
 
 /* ---------- 1. Yuklash ---------- */
-const skript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Fayl topilmadi: ' + src)); }; document.head.append(s); });
+const skript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); no(new Error('Fayl topilmadi: ' + src)); }; document.head.append(s); });
 async function modelFayl(url) {
   if (!THREE.GLTFLoader) await skript('lib/GLTFLoader.js'); /* yuklagich faqat model bo'lsa olinadi */
   const L = new THREE.GLTFLoader();
   if (location.protocol !== 'file:') return L.loadAsync(url);
   /* index.html ikki marta bosib ochilganda brauzer .glb ni o'qishga ruxsat bermaydi: modellar/qosh.html yasagan .glb.js olinadi */
-  await skript(url + '.js'); const b = atob(window.GLB[url.split('/').pop()]), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i);
+  await skript(url + '.js'); const n = url.split('/').pop(), b = atob(window.GLB[n]); delete window.GLB[n]; const a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i);
   return L.parseAsync(a.buffer, '');
 }
 
@@ -87,32 +89,53 @@ function gildiraklar(G, T) {
   return Q.map(w => { const c = w.q.getCenter(new THREE.Vector3()), r = w.q.getSize(s).y / 2, ich = new THREE.Group(); for (const [h, mt] of w.L) { w.q.getBoundingSphere(h.boundingSphere); const q = new THREE.Mesh(h, mt); q.position.copy(c).negate(); q.castShadow = !SOYASIZ.test(mt.name); ich.add(q); } return { c, r, ich }; });
 }
 
-/* ---------- Mashinaga qo'yish ---------- */
+/* ---------- 4. Mashinaga qo'yish ---------- */
 function modelQoy(c) {
   const t = modelT[c.type], m = c.m; if (!t || m.glb) return; const k = t.T.clone(true); /* shakl va rasm umumiy, xotira bir marta ketadi */
-  m.tabiiy = m.near.children.filter(o => o !== c.drv && o !== c.pax && o !== c.c1 && o !== c.dr?.g && o !== SL.g && o !== oynaO.g && o !== arM); m.glb = k; m.near.add(k); if (c.dr) c.dr.g.visible = false;
+  m.glb = k; m.near.add(k);
   /* bo'yoq: rasmsiz kuzov materiali har mashinada alohida nusxa bo'ladi */
   let bm; k.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !t.bq.test(o.material.name) || o.material.map) return; bm ||= new Map(); if (!bm.has(o.material)) bm.set(o.material, o.material.clone()); o.material = bm.get(o.material); }); m.glbBoyoq = bm ? [...bm.values()] : []; m.glbBoyoq.forEach(q => q.color.copy(m.mats[0].color));
-  if (t.gl) { /* aylantirish game.js dagi syncCar da: rotation.x = yurgan masofa / radius, oldingi ikkitasida rotation.y = rul */
-    m.wheels.forEach(w => w.removeFromParent()); m.wr = t.gl[0].r; m.wheels = t.gl.map(w => { const g = new THREE.Group(); g.rotation.order = 'YXZ'; g.position.copy(w.c); g.add(w.ich.clone(true)); m.add(g); return g; }); } else m.wheels.forEach(w => w.children.forEach(q => q.scale.setScalar(0)));
-  const d = t.tom - c.S.H; m.body.children.forEach(o => { if (o !== m.near && o !== m.far && !o.isSprite && o.position.y > c.S.H) o.position.y += d; }); /* TAXI yozuvi va YPX chirog'i tomga tushadi */
-  k.visible = m.ichkari !== true; m.tabiiy.forEach(o => o.visible = !k.visible);
+  /* aylantirish game.js dagi syncCar da: rotation.x = yurgan masofa / radius, oldingi ikkitasida rotation.y = rul */
+  if (t.gl) m.g1 = t.gl.map(w => { const g = new THREE.Group(); g.rotation.order = 'YXZ'; g.position.copy(w.c); g.add(w.ich.clone(true)); return g; });
+  m.g0 = m.wheels; m.wr1 = t.gl?.[0].r; m.tomF = t.tom - c.S.H; m.glbOn = false;
 }
-/* salon ko'rinishida (C) kodda chizilgan mashina, tashqarida GLB ko'rinadi */
-function modelKor(c) { if (modelKor.c === c) return; for (const [q, ich] of [[modelKor.c, false], [c, true]]) { if (!q) continue; q.m.ichkari = ich; if (!q.m.glb) continue; q.m.glb.visible = !ich; q.m.tabiiy.forEach(o => o.visible = ich); } modelKor.c = c; }
+/* GLB ni ko'rsatish yoki chizilgan mashinaga qaytish. Salon ko'rinishida (C) doim chizilgani */
+function modelHolat(c, on) {
+  const m = c.m; if (!m.glb) return; const kor = on && !m.ichkari;
+  if (on !== m.glbOn) { m.glbOn = on; const G = on && m.g1 ? m.g1 : m.g0; m.wheels.forEach(w => w.removeFromParent()); m.wheels = G; G.forEach(w => m.add(w)); m.wr = on && m.wr1 ? m.wr1 : 0; if (!m.g1) G.forEach(w => w.children.forEach(q => q.scale.setScalar(on ? 0 : 1)));
+    m.body.children.forEach(o => { if (o !== m.near && o !== m.far && !o.isSprite && o.position.y > c.S.H - .02 + (on ? 0 : m.tomF)) o.position.y += on ? m.tomF : -m.tomF; }); /* TAXI yozuvi va YPX chirog'i tomga tushadi */ }
+  m.glb.visible = kor; m.tabiiy ||= m.near.children.filter(o => o !== m.glb && o !== c.drv && o !== c.pax && o !== c.c1 && o !== c.dr?.g && o !== SL.g && o !== oynaO.g && o !== arM && !m.plates?.includes(o)); m.tabiiy.forEach(o => o.visible = !kor); if (c.dr) c.dr.g.visible = !kor;
+  const J = MODEL[c.type].raqam, oz = (c.S.zF + c.S.zR) / 2; m.plates?.forEach((p, i) => { p.userData.j ||= [p.position.y, p.userData.z, 0]; const [y, z, q] = kor && J ? [J[i * 3], J[i * 3 + 1] + oz, J[i * 3 + 2]] : p.userData.j; p.position.y = y; p.position.z = p.userData.z = z; p.rotation.order = 'YXZ'; p.rotation.x = -q; }); if (c.m.uHt) joyla(c);
+}
+function modelKor(c) { if (modelKor.c === c) return; for (const [q, ich] of [[modelKor.c, false], [c, true]]) { if (!q) continue; q.m.ichkari = ich; modelHolat(q, !!q.m.glbOn); } modelKor.c = c; }
 
-/* O'yin ochilgach, orqa fonda birma-bir yuklanadi: o'yin kutib turmaydi va xato bo'lsa ham davom etadi */
-async function modelYukla() {
-  for (const tur in MODEL) { const M = MODEL[tur], S = CARS[tur]; if (MOBILE && !M.telefon) continue;
-    try {
-      if (!S?.pt) throw new Error(`"${tur}" nomli yengil mashina CARS da yo'q`);
-      const t = qolip(await modelFayl(M.fayl), S, M), sh = new THREE.Group(); sh.add(t.T.clone(true)); t.gl?.forEach(w => sh.add(w.ich.clone(true)));
-      /* shader va rasmlar oldindan tayyorlanadi, mashina chiqqanda kadr to'xtamaydi */
-      renderer.setRenderTarget(post.rt); const p = renderer.compileAsync(sh, cam, scene); renderer.setRenderTarget(null); await p;
-      const R = new Set(); sh.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const k in m) if (m[k]?.isTexture) R.add(m[k]); }); for (const x of R) { renderer.initTexture(x); await nafas(); }
-      modelT[tur] = t; cars.forEach(c => { if (c.type === tur) modelQoy(c); });
-    } catch (e) { /* zaxira: kodda chizilgan mashina joyida qoladi */
-      console.warn(`[model] ${tur}: ${M.fayl} yuklanmadi, zaxira mashina ko'rsatilyapti.`, e);
-      if (/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)) toast(`${S?.name || tur}: 3D model yuklanmadi`, "Zaxira mashina ko'rsatilyapti"); /* faqat o'z kompyuteringizda chiqadi */
-    } }
+/* ---------- 5. Faqat kerakligini yuklash ---------- */
+/* 50 ta model birdan yuklansa kuchsiz kompyuter va telefon qotadi. Shuning uchun:
+   - yaqinlashilgan mashinaning modeli yuklanadi, bir vaqtda bittadan;
+   - eng yaqin bir nechtasi GLB bo'lib ko'rinadi, qolgani yengil chizilgan holda turadi;
+   - uzoqda qolganlari xotiradan o'chiriladi. */
+const MSON = TEJAM ? 1 : MOBILE ? 2 : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = TEJAM ? 2 : MOBILE ? 4 : 18, modelX = {}; let mTv = 0, mBand = false;
+function modelTick(dt) {
+  if ((mTv -= dt) > 0) return; mTv = .4; const L = [];
+  for (const c of cars) if (MODEL[c.type]) { c.mD = c === P.car ? -2 : c === own ? hyp(c.x - cam.position.x, c.z - cam.position.z) - 6 : hyp(c.x - cam.position.x, c.z - cam.position.z) - (c.m.glbOn ? 1.5 : 0); if (c.mD < MR * 1.5) L.push(c); }
+  L.sort((a, b) => a.mD - b.mD); const kor = new Set(L.filter(c => c.mD < MR && modelT[c.type]).slice(0, MSON));
+  for (const c of cars) if (c.m.glbOn && !kor.has(c)) modelHolat(c, false); for (const c of kor) { modelQoy(c); if (!c.m.glbOn) modelHolat(c, true); }
+  if (mBand) return; const k = L.slice(0, MSON + 2).find(c => !modelT[c.type] && (modelX[c.type] || 0) < 2); if (k) { mBand = true; modelYukla(k.type).finally(() => { mBand = false; mTv = 0; }); return; }
+  const T = Object.keys(modelT); if (T.length > MXOTIRA) { const yaqin = {}; for (const c of cars) if (modelT[c.type]) yaqin[c.type] = Math.min(yaqin[c.type] ?? 1e9, c.mD); const t = T.sort((a, b) => (yaqin[b] ?? 1e9) - (yaqin[a] ?? 1e9))[0]; if ((yaqin[t] ?? 1e9) > MR * 1.3 || MOBILE && !cars.some(c => c.type === t && c.m.glbOn)) modelOchir(t); }
+}
+function modelOchir(tur) { const t = modelT[tur]; delete modelT[tur]; for (const c of cars) if (c.type === tur && c.m.glb) { modelHolat(c, false); c.m.glb.removeFromParent(); c.m.glbBoyoq.forEach(q => q.dispose()); c.m.glb = c.m.g1 = c.m.glbBoyoq = null; }
+  const M = new Set(), f = o => { if (!o.isMesh) return; o.geometry.dispose(); [].concat(o.material).forEach(m => M.add(m)); }; t.T.traverse(f); t.gl?.forEach(w => w.ich.traverse(f)); M.forEach(m => { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); }); }
+async function modelYukla(tur) {
+  const M = MODEL[tur], S = CARS[tur];
+  try {
+    if (!S?.pt) throw new Error(`"${tur}" nomli yengil mashina CARS da yo'q`);
+    const f = await modelFayl(M.fayl); await nafas(); const t = qolip(f, S, M), sh = new THREE.Group(); await nafas(); sh.add(t.T.clone(true)); t.gl?.forEach(w => sh.add(w.ich.clone(true)));
+    /* shader va rasmlar oldindan tayyorlanadi, mashina chiqqanda kadr to'xtamaydi */
+    renderer.setRenderTarget(post.rt); const p = renderer.compileAsync(sh, cam, scene); renderer.setRenderTarget(null); await p;
+    const R = new Set(); sh.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const k in m) if (m[k]?.isTexture) R.add(m[k]); }); for (const x of R) { renderer.initTexture(x); await nafas(); }
+    modelT[tur] = t;
+  } catch (e) { /* zaxira: kodda chizilgan mashina joyida qoladi */
+    modelX[tur] = (modelX[tur] || 0) + 1; console.warn(`[model] ${tur}: ${M.fayl} yuklanmadi, zaxira mashina ko'rsatilyapti.`, e);
+    if (/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)) toast(`${S?.name || tur}: 3D model yuklanmadi`, "Zaxira mashina ko'rsatilyapti"); /* faqat o'z kompyuteringizda chiqadi */
+  }
 }
