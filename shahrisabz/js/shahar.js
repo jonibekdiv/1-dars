@@ -33,6 +33,30 @@ function mahallaMasjid(x, z, nm = 'Mahalla masjidi', jome = false) {
   for (const s of [-1, 1]) trees.push([...loc(T, s * (T.W / 2 - 3.4), T.D / 2 - 4), rr(.7, 1), 0]);
 }
 
+/* ---------- Oisha Ona jome masjidi (yaqinda ochilgan) ----------
+   O'rni, o'lchami, tomi, gumbazi va minorasi sun'iy yo'ldosh suratidan: 39.05894, 66.8172. Google'da old tomonining surati yo'q, shuning uchun eshik va panjara naqshi umumiy uslubda. */
+const OI = { x: -1012, z: 187 };
+function oqMinora(x, z, h, r) { const S = MOBILE ? 16 : 26, W = 0xf6f4ee, K = 0x1b3f8f, T = h * .7;
+  B.plain.box(x, 0, z, r * 3, 2.4, r * 3, W).cyl(x, 2.4, z, r * 1.12, r * 1.3, .5, 0xe6e2d8, S).cyl(x, 2.9, z, r * .88, r, T - 2.9, W, S); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; B.plain.cyl(x + Math.sin(a) * r * .9, 2.9, z + Math.cos(a) * r * .9, .1, .13, T - 3.4, 0xffffff, 6); }
+  for (const y of [T * .4, T * .72]) B.tile.cyl(x, y, z, r * 1.06, r * 1.06, .5, 0xffffff, S, Math.round(r * 9), .6); for (let k = 0; k < 3; k++) B.plain.cyl(x, T + k * .3, z, r * (1.1 + k * .2), r * (.95 + k * .2), .32, k % 2 ? 0xe6e2d8 : W, S);
+  const y = T + .95; B.plain.cyl(x, y, z, r * 1.6, r * 1.6, .16, W, S); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; B.plain.cyl(x + Math.sin(a) * r * 1.5, y + .16, z + Math.cos(a) * r * 1.5, .035, .035, .9, K, 5); } { const g = new THREE.TorusGeometry(r * 1.5, .05, 6, 28); g.rotateX(Math.PI / 2); B.plain.add(g, x, y + 1.06, z, K); }
+  const L = h * .15; for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; B.plain.cyl(x + Math.sin(a) * r * .78, y + .16, z + Math.cos(a) * r * .78, .12, .13, L, W, 8); } B.plain.cyl(x, y + .16, z, r * .34, r * .34, L, 0xd9d4c8, 10).cyl(x, y + .16 + L, z, r * 1.05, r * .95, .34, W, S); B.dome.add(domeGeo(r * .98, 0), x, y + .5 + L, z, K);
+  const t = y + .5 + L + r * 1.45; B.gold.cyl(x, t - .2, z, .04, .09, 1.5, 0xe0b04a, 8); { const g = new THREE.TorusGeometry(.26, .045, 8, 18, TAU * .8); g.rotateZ(Math.PI * .62); B.gold.add(g, x, t + 1.6, z, 0xe0b04a); } col(x, z, r * 3, r * 3, h); }
+function oishaOna() {
+  addPlace('oisha', 'Oisha Ona jome masjidi', OI.x, OI.z + 14, 30, "Shahardagi yangi jome masjidi: to'q ko'k tomli, oq minorali. O'rni va o'lchami xaritadan."); gaps.push([OI.x, OI.z + 14, 28]); SPOTS.push([OI.x - 8, OI.z + 15, 5, 6]);
+  place(OI.x, OI.z, 0, () => { const W = 0xf6f4ee, K = 0x173a86, KD = 0x112c68, H = 8.2; B.pave.quad(-27, -12, 27, 17, .05, 0xdcd8cd, .25);
+    /* asosiy namozxona va sharqiy qanot */ const Q = (x, z, w, d, h) => { B.plain.box(x, 0, z, w, h, d, W).box(x, 0, z, w + .3, .8, d + .3, 0xb9b3a6).box(x, h - .1, z, w + .7, .35, d + .7, 0xe6e2d8); col(x, z, w, d, h); };
+    Q(-9.5, 0, 33, 22, H); Q(16.5, 2, 19, 18, H - 1.4); B.dome.roof(-9.5, H + .2, 0, 33, 22, 3.4, K, .9); B.dome.roof(16.5, H - 1.2, 2, 19, 18, 2.6, K, .8);
+    for (let i = 0; i < 17; i++) B.plain.box(-9.5 - 16.8 + i * 2.1, H + .16, 11.86, .05, .14, .1, KD);
+    /* gumbaz: oq barabanda derazalar */ const gx = -15.7, gz = -2.6; B.plain.cyl(gx, H - .2, gz, 5, 5.1, 4.6, W, 36); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; B.lit.add(archGeo(1.05, 2, .1), gx + Math.sin(a) * 5, H + 1.7, gz + Math.cos(a) * 5, 0x2a3f58, a); } B.tile.cyl(gx, H + 4.05, gz, 5.12, 5.12, .35, 0xffffff, 36, 40, .4); B.dome.add(domeGeo(5, 0), gx, H + 4.4, gz, K); { const t = H + 4.4 + 7; B.gold.cyl(gx, t - .5, gz, .06, .16, 2.4, 0xe0b04a, 10); const g = new THREE.TorusGeometry(.42, .07, 8, 20, TAU * .8); g.rotateZ(Math.PI * .62); B.gold.add(g, gx, t + 2.3, gz, 0xe0b04a); }
+    /* janubiy peshayvon: ravoqlar qatori */ const F = 11, n = 9; B.plain.box(-9.5, 0, F + 1.6, 33, .35, 3.4, 0xc9c4b8).box(-9.5, 5.1, F + 1.7, 33.4, .4, 3.6, W).box(-9.5, 5.5, F + 3.3, 33.4, .7, .2, W); for (let i = 0; i < n; i++) { const x = -9.5 - 16.5 + 33 * (i + .5) / n; B.plain.add(portalGeo(33 / n, 4.8, 2.7, 4.1, .4), x, .35, F + 3, W); oyna(x, .9, F + .02, 1.7, 3); B.lit.add(archGeo(1.3, 1.5, .06), x, 6, F + .03, 0x2a3f58); } for (let i = 0; i <= n; i++) col(-26 + 33 * i / n, F + 3, .8, .5, 5);
+    for (let i = 0; i < 4; i++) { const x = 9.4 + 4.7 * i; oyna(x, .9, F + .02, 1.6, 3.2); } for (const s of [-1, 1]) for (let i = 0; i < 4; i++) oyna(s < 0 ? -26.01 : 26.01, 1.4, -8 + i * 4.8, 1.5, 3.4, s * Math.PI / 2);
+    /* bosh eshik: kesilgan peshtoq */ B.plain.add(portalGeo(7.4, 8.8, 3.4, 5.8, 1), 1.6, 0, F + 3.4, W); B.naqsh.wall(1.6, 6.7, F + 4.42, 6.4, 1.3, .06, 0xffffff, 1.1, 1.1); B.plain.add(archGeo(2.5, 4, .14), 1.6, .35, F + .1, 0x5b3418); label('OISHA ONA MASJIDI', 1.6, 6.1, F + 4.5, 5.6, .7);
+    oqMinora(-23.6, 13.6, 30, 1.7);
+    /* oq panjara devor, uch darvoza */ for (const [a, b] of [[-20.5, -3], [6, 26.5]]) { const L = b - a, c = (a + b) / 2; B.plain.box(c, 0, 16.6, L, .8, .3, W).box(c, 1.9, 16.6, L, .06, .06, K); for (let i = 0; i <= L / .5; i++) B.plain.cyl(a + i * .5, .8, 16.6, .022, .022, 1.15, K, 5); col(c, 16.6, L, .4, 1.9); } for (const x of [-3, 6]) B.plain.box(x, 0, 16.6, .7, 2.6, .7, W).box(x, 2.6, 16.6, .9, .16, .9, 0xe6e2d8);
+  }); for (const [x, z] of [[-15, 15.6], [-9, 15.6], [12, 14.8], [20, 14.8]]) trees.push([OI.x + x, OI.z + z, .55, 0]);
+}
+
 /* ---------- Chubin madrasasi: Tarix va moddiy madaniyat muzeyi ---------- */
 const MZ = { x: 107, z: 411, r: Math.PI / 2, V: [] }; /* old tomoni sharqqa: yo'lga; hovliga kirib, vitrinalarni ko'rish mumkin */
 function muzey() {
