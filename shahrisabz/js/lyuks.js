@@ -1,4 +1,4 @@
-/* 44 ta qimmat mashina: modellar/<kalit>.glb (manba va mualliflar: LICENSES.md)
+/* 50 ta qimmat mashina: modellar/<kalit>.glb (manba va mualliflar: LICENSES.md)
    Kalit: [nomi, zaxira sifatida cho'ziladigan chizilgan mashina, uzunlik, en, balandlik, g'ildiraklar orasining yarmi, g'ildirak radiusi (metr),
    eng katta tezlik (km/soat), tezlanish, bak, og'irlik (kg), tormoz, yon tutish, narx, toifa (1 Comfort, 2 Biznes), rang,
    raqam taxtasi joyi: old y, z, qiyalik, orqa y, z, qiyalik] */
@@ -47,5 +47,13 @@ const LYUKS = {
   projone: ['Mercedes-AMG One', 'urakan', 4.76, 2.01, 1.232, 1.361, .344, 352, 18.4, 55, 1695, 15.2, 1.46, 40000000, 2, 0xaeb4b9, [.33, 2.332, -.39, .57, -2.242, .33]],
   jesco: ['Koenigsegg Jesco', 'urakan', 4.61, 2.03, 1.198, 1.349, .352, 400, 18.8, 72, 1420, 15, 1.46, 44000000, 2, 0xdedfdc, [.345, 2.218, .02, .39, -2.261, -.09]],
   veyron: ['Bugatti Veyron', 'urakan', 4.46, 1.998, 1.2, 1.342, .333, 407, 19.6, 100, 1888, 14.6, 1.4, 48000000, 2, 0x1c4f9c, [.585, 2.105, .5, .585, -2.218, .05]],
+  /* oltita drift mashinasi: bo'yoq, qanot, lab va arkalar asbob/drift.mjs da modelga tikilgan */
+  evo8: ['Lancer Evo drift', 'm5', 4.566, 1.88, 1.448, 1.297, .337, 265, 13.4, 55, 1410, 13, 1.16, 7600000, 2, 0xcf1a20, [.4, 2.167, 0, .6, -2.292, 0]],
+  rx7fd: ['Mazda RX-7 drift', 'p911', 4.38, 1.96, 1.23, 1.223, .327, 270, 14, 76, 1280, 13, 1.16, 9400000, 2, 0xf27a12, [.31, 1.977, 0, .56, -2.197, 0]],
+  z33q: ['Nissan 350Z qora drift', 'p911', 4.388, 1.93, 1.33, 1.32, .373, 260, 13, 80, 1470, 13, 1.16, 7900000, 2, 0x2e3035, [.42, 2.13, 0, .66, -2.194, 0]],
+  z33t: ['Nissan 350Z tilla drift', 'p911', 4.388, 1.93, 1.33, 1.32, .373, 260, 13, 80, 1470, 13, 1.16, 8000000, 2, 0xc79a1a, [.42, 2.13, 0, .66, -2.194, 0]],
+  s15: ['Nissan Silvia drift', 'p911', 4.438, 1.88, 1.172, 1.247, .339, 255, 12.8, 65, 1240, 13, 1.16, 7300000, 2, 0x161d5e, [.385, 2.187, 0, .46, -2.228, 0]],
+  rx8: ['Mazda RX-8 drift', 'p911', 4.497, 1.85, 1.342, 1.36, .333, 250, 12.4, 65, 1350, 13, 1.16, 7000000, 2, 0x5fc0ea, [.42, 2.176, 0, .6, -2.232, 0]],
 };
+const DRIFT = ['evo8', 'rx7fd', 'z33q', 'z33t', 's15', 'rx8'];
 for (const k in LYUKS) { const [name, asos, L, W, H, wb, wr, km, acc, tank, kg, tor, yon] = LYUKS[k]; chozma(k, asos, { name, L, W, H, wb, wr, top: km / 3.6, acc, tank, asos }); Object.assign(CARS[k], { key: k, kg, tor, yon }); if (CARS[asos].two) CARS[k].two = 1; }

@@ -292,7 +292,7 @@ function choyxona() { const T = LOT.choy; addPlace('choyxona', 'Milliy choyxona'
     });
   }); }
 function avtosalon() { const T = LOT.salon; addPlace('salon', 'Avtosalon', T.x, T.z, 24, "Shahrisabzdan jahongacha: Gentra'dan sportkargacha.", false);
-  place(T.x, T.z, T.r, () => { B.road.quad(-26, -3, 26, 17, .06, 0x808084, 0); B.road.quad(26, -14, 50, 17, .06, 0x808084, 0); place(0, -8, Math.PI, () => place(-56, -222, 0, () => {
+  place(T.x, T.z, T.r, () => { B.road.quad(-26, -3, 26, 17, .06, 0x808084, 0); B.road.quad(26, -22, 50, 17, .06, 0x808084, 0); place(0, -8, Math.PI, () => place(-56, -222, 0, () => {
     B.plain.box(56, 0, 222, 44, .35, 11, 0x2a2d32).box(56, 5.4, 221.5, 46, 1.5, 13, 0x15181d).box(56, .3, 227, 44, 5.2, .4, 0xeceae4).box(34.3, .3, 222, .4, 5.2, 11, 0xeceae4).box(77.7, .3, 222, .4, 5.2, 11, 0xeceae4).box(56, 5.3, 221.4, 45, .12, 12, 0xffffff); for (let i = 0; i < 12; i++) B.plain.box(34.5 + i * 3.91, .3, 216.6, .12, 5.1, .16, 0x2f3338);
     B.glass.box(56, .3, 216.7, 43, 5.1, .06, 0x32414c); for (let i = 0; i < 6; i++) B.glow.box(39 + i * 6.8, 5.2, 219.5, 4.6, .06, .5, 0xfff4e0); B.glow.box(56, 5.42, 214.98, 46, .08, .06, 0xfff4e0); col(56, 222, 44, 11, 7);
     label('AVTOSALON', 56, 6.15, 214.94, 13, 1.2, Math.PI);

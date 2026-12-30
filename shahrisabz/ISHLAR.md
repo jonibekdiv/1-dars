@@ -161,3 +161,12 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Trafik, yo'lovchilar, vaqt va ob-havo har kimda alohida.
 - Bepul tarif chegarasi: 200 ulanish, sekundiga 100 xabar. Bir xonada 40 kishi, undan keyin keyingi xona.
 - Sinov: ikkita brauzer oynasi bir-birini ko'rdi, chat, mikrofon va chiqish ishladi (server taqlidi bilan); haqiqiy serverga alohida ulanib ro'yxat va xabar tekshirildi. Haqiqiy ikki qurilma orasida hali sinalmagan.
+
+## 28. M5 raqami, yangi qahramon, suyanish va oltita drift mashinasi (2026-12-30)
+
+- Egasining M5 raqami: 70 | 000 JAS (`EGAR`, js/ega.js).
+- Qahramon: to'q kurtka, xaki kargo shim, marjon, uzunroq qora soch, yangi yuz. Rasm `asbob/kiyim.py` bilan `assets/qahramon.js` ga yoziladi, soch va shakl js/people.js da (`...Q` nomli odam). Yuz o'ylab topilgan: suratdagi aktyor yuzi ko'chirilmagan.
+- Suyanish (`suyan`, js/emotsiya.js): old qanotga yarim o'tirish, oyoqlar chalishgan, qo'llar cho'ntakda, ikki tomonda ham ishlaydi.
+- Drift mashinalari (`DRIFT`, js/lyuks.js): evo8, rx7fd, z33q, z33t, s15, rx8. Avval `asbob/model-umumiy.mjs` (sozlamasi ruyxat.mjs), keyin `asbob/drift.mjs` (dizayn: drift-dizayn.mjs) bo'yoqni bitta rasmga tikadi, qanot, lab, ostona, support va arkalarni qo'shadi. Telefonda rasm kichraytiriladi (js/model.js).
+- Evo 8 ning erkin litsenziyali 3D modeli topilmadi: asos Evo 5. RX-7 ham maxsus keng kuzov emas, oddiy FD kengaytirilgan. Homiy va zavod belgilari qo'yilmagan, yozuvlar o'yinniki.
+- Avtosalonda alohida qatorda turadi, narxi 7 000 000 dan 9 400 000 gacha.

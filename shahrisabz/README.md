@@ -56,6 +56,7 @@ O'lcham, yo'nalish va yo'lga tegish o'zi to'g'rilanadi. Model teskari tursa, `bu
 - `js/markaz.js`: hokimlik, Osh markazi, bolalar shifoxonasi
 - `js/emotsiya.js`: emotsiyalar va piyodalar bilan suhbat
 - `js/ega.js`: egasining shaxsiy M5 F90 mashinasi
+- `asbob/drift.mjs`, `asbob/drift-dizayn.mjs`: oltita drift mashinasining bo'yog'i va qanotlarini modelga tikadi; `asbob/kiyim.py`: qahramon kiyimi va yuzi (`assets/qahramon.js`)
 - `js/onlayn.js`: onlayn o'yin, suhbat, ovoz (Supabase Realtime + WebRTC)
 - `js/shahar.js`: masjidlar, minoralar, muzey, yoqilg'i shoxobchalari va do'konlar
 - `js/world.js`: shahar, osmon, kun va tun

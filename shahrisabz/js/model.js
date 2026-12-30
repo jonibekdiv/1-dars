@@ -22,7 +22,9 @@ const MODEL = {
   // malibu: { fayl: 'modellar/malibu.glb', bur: 180, boyoq: /CarPaint/i },
 };
 
-for (const k in LYUKS) MODEL[k] = { fayl: `modellar/${k}.glb`, bur: 0, boyoq: /^Kuzov$/, raqam: LYUKS[k][16] }; /* 44 ta qimmat mashina: js/lyuks.js */
+for (const k in LYUKS) MODEL[k] = { fayl: `modellar/${k}.glb`, bur: 0, boyoq: /^Kuzov$/, raqam: LYUKS[k][16] }; /* 50 ta qimmat mashina: js/lyuks.js */
+/* drift mashinalari: rangi rasmda. Telefonda rasm to'rt barobar kichraytiriladi, xotira tejaladi */
+for (const k of DRIFT) MODEL[k].sozla = T => { if (MOBILE) T.traverse(o => { const m = o.material?.map, i = m?.image; if (!i || i.width < 1500) return; const c = document.createElement('canvas'); c.width = i.width >> 1; c.height = i.height >> 1; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); i.close?.(); const t = new THREE.CanvasTexture(c); t.colorSpace = m.colorSpace; t.flipY = false; m.dispose(); o.material.map = t; }); };
 
 const GILDIRAK = /wheel|tire|tyre|(^|[^a-z])rim([^a-z]|$)|g.?ildirak|koleso/i, GILDIRAK_EMAS = /steer|arch|well|spare|zapas|cover_body/i;
 const OLDI = /front|oldi|(^|[^a-z])f[lr]?([^a-z]|$)/i, KERAKMAS = /^(ground|shadow|backdrop)/i, BOYOQ = /paint|kuzov|^body|carrosserie|kraska/i;

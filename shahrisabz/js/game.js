@@ -337,7 +337,7 @@ function step(dt) {
 }
 /* avtosalon hovlisi: hamma qimmat mashina qatorda turadi (telefonda har to'rtinchisi). Narxi osha boradi */
 function salonHovli() { const J = []; for (const x of [-24, -20.5]) J.push([x, 11, .35]); for (const x of [-24, -20.5, -17, -13.5, 8.5, 11.5, 14.5, 17.5, 20.5, 23.5]) J.push([x, 3.4, .35]); /* o'rtasi bo'sh: do'kon belgisi shu yerda */ for (const z of [12.5, 5, -2.5, -10]) for (let i = 0; i < 8; i++) J.push([28.5 + i * 2.72, z, 0]);
-  AUTO.filter(a => LYUKS[a[0]]).forEach(([t, , , rang], i) => { if (MOBILE && i % 4) return; const [x, z, b] = J[i], q = loc(LOT.salon, x, z), c = addCar(t, rang, q[0], q[1], LOT.salon.r + b, 'parked', 'vitrina'); c.deco = ''; c.vit = 1; c.sn = 0; c.locked = `${CARS[t].name}. Sotib olish uchun avtosalon belgisiga boring`; }); }
+  /* drift mashinalari alohida qatorda */ [...AUTO.filter(a => LYUKS[a[0]] && !DRIFT.includes(a[0])), ...DRIFT.map(k => AUTO.find(a => a[0] === k))].forEach(([t, , , rang], i) => { if (MOBILE && i % 4) return; const e = i - (AUTO.filter(a => LYUKS[a[0]]).length - DRIFT.length), [x, z, b] = e < 0 ? J[i] : [30 + e * 3.4, -18.2, .5], q = loc(LOT.salon, x, z), c = addCar(t, rang, q[0], q[1], LOT.salon.r + b, 'parked', 'vitrina'); c.deco = ''; c.vit = 1; c.sn = 0; c.locked = `${CARS[t].name}. Sotib olish uchun avtosalon belgisiga boring`; }); }
 let culT = 0, culS = '', titleE, mmN = 0; /* mmN: telefonda kichik xarita va yozuvlar har uchinchi kadrda yangilanadi */
 function frame(ts) { requestAnimationFrame(frame); const raw = (ts - last) / 1000 || .016; let dt = clamp(raw, 0, .1); last = ts; skyU.time.value = ts / 1000;
   modelTick(dt); onlaynTick(dt); if (state !== 'pause') { kolTick(dt); zooTick(dt); } carousel.g.rotation.y += dt * .35;
