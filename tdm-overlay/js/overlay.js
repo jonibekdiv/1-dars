@@ -163,12 +163,13 @@
     else if (kind === 'win') box.innerHTML = `<small>${TDM.finished(s) ? 'Champion' : 'Winner'}</small><div class="light"></div><div class="who"><div>${img(s[w].flag)}<b style="font-size:${fitPx(s[w].name, 1500, 170)}px">${esc(s[w].name)}</b></div><span>${TDM.wins(s, w)} : ${TDM.wins(s, w === 'a' ? 'b' : 'a')}</span>${king(s, w)}${stats(s)}</div>`;
     else {
       const rows = kind === 'table final'
-        ? TDM.places(s).map((p, i) => row(s, i + 1, p, esc([i ? '' : 'CHAMPION', prizes(s)[i]].filter(Boolean).join(' · ')), i < 3 ? 'm' + (i + 1) : ''))
+        ? TDM.places(s).map((p, i) => row(s, i + 1, p, [i ? '' : 'CHAMPION', esc(prizes(s)[i] || '')].filter(Boolean).join('<br>'), i < 3 ? 'm' + (i + 1) : ''))
         : [row(s, '⚔', s.a, 'PLAYING', 'now a'), row(s, '⚔', s.b, 'PLAYING', 'now b')]
           .concat(s.queue.map((p, i) => row(s, i + 1, p, 'NEXT'))).concat(s.out.slice().reverse().map(p => row(s, '✕', p, 'OUT', 'gone')));
       box.innerHTML = `<h1>${kind === 'table final' ? 'Final standings' : 'Tournament'}</h1><h2>${esc(s.title)}</h2><ol class="${rows.length > 10 ? 'two' : ''}">${rows.slice(0, 20).join('')}</ol>${rows.length > 20 ? `<p>+ ${rows.length - 20} more</p>` : ''}`;
     }
     box.querySelectorAll('ol li').forEach((li, i) => li.style.setProperty('--i', i));
+    box.querySelectorAll('ol li b').forEach(b => { const k = b.clientWidth / b.scrollWidth; if (k < 1) b.style.fontSize = Math.floor(parseFloat(getComputedStyle(b).fontSize) * k * .98) + 'px'; });      // a long name next to a long prize
     if (kind === 'vs' && s.vote) { box.querySelector('.poll').prepend(TDM.canvasQR(TDM.link('vote', room), 420)); poll(s); votes(); }
   }
 

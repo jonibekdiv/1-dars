@@ -106,8 +106,8 @@ b,strong,h1,h2,h3,h4,i{font-weight:700;font-style:normal}
 @keyframes row{from{transform:translateX(-50px);opacity:0}}
 .table li i{width:64px;text-align:center;font-size:40px}
 .table li img{width:54px;height:36px;object-fit:cover} .table li img:not([src]){visibility:hidden}
-.table li b{font-size:38px;flex:1;white-space:nowrap;overflow:hidden;letter-spacing:1px}
-.table li em{font-style:normal;font-size:24px;letter-spacing:4px;color:#a9b8d2}
+.table li b{font-size:38px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;letter-spacing:1px}
+.table li em{font-style:normal;font-size:24px;letter-spacing:4px;color:#a9b8d2;white-space:nowrap;text-align:right} .table li.m1 em{line-height:40px}
 .table li.now{background:linear-gradient(90deg,var(--c2),rgba(10,15,27,.9));border-color:var(--c)} .table li.now em{color:var(--c)}
 .table li.gone b,.table li.gone i,.table li.gone em{opacity:.45} .table li.gone img{opacity:.4}
 .table li.m1{height:104px;background:linear-gradient(90deg,#a06b00,#5b3a00 60%,rgba(10,15,27,.9));border-color:var(--gold)} .table li.m1 b{font-size:54px} .table li.m1 i{font-size:60px} .table li.m1 em{color:var(--gold);font-size:32px}
