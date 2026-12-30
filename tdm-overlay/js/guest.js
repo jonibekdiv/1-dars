@@ -23,12 +23,19 @@
   /* the whole queue with estimated times */
   const when = i => { const w = TDM.wait(s, i), t = TDM.about(w.ms); return w.live ? t ? `taxminan ${t}dan keyin (~${TDM.clockAt(w.ms)})` : 'tez orada' : `turnir boshlangach taxminan ${t || '5 daqiqa'}dan keyin`; };
   function line() {
-    const m = mem['j:' + room], h = s.queue.length ? `<h2>Navbat</h2><ol>${s.queue.map((p, i) => { const w = TDM.wait(s, i), t = TDM.about(w.ms); return `<li${same(p, m) ? ' class="me"' : ''}><i>${i + 1}</i>${flag(p.flag)}<b>${esc(p.name)}</b><span>${t ? '~' + t : 'tez orada'}${w.live && t ? `<small>${TDM.clockAt(w.ms)}</small>` : ''}</span></li>`; }).join('')}</ol><p>${TDM.wait(s, 0).live ? 'Vaqt taxminiy, duellar tezligiga qarab o\'zgaradi.' : 'Vaqt turnir boshlangandan keyin hisoblanadi.'}</p>` : '';
+    const m = mem['j:' + room], ko = s.br && TDM.koNext(s).map((g, i) => ({ g, i })).filter(x => x.g.a && x.g.b);
+    const h = s.br ? ko.length ? `<h2>Keyingi o'yinlar</h2><ol>${ko.map(({ g, i }, k) => { const t = TDM.about(TDM.wait(s, i).ms); return `<li${same(g.a, m) || same(g.b, m) ? ' class="me"' : ''}><i>${k + 1}</i><b>${esc(g.a.name)} — ${esc(g.b.name)}</b><span>${t ? '~' + t : 'tez orada'}</span></li>`; }).join('')}</ol><p>Vaqt taxminiy, duellar tezligiga qarab o'zgaradi.</p>` : '' : s.queue.length ? `<h2>Navbat</h2><ol>${s.queue.map((p, i) => { const w = TDM.wait(s, i), t = TDM.about(w.ms); return `<li${same(p, m) ? ' class="me"' : ''}><i>${i + 1}</i>${flag(p.flag)}<b>${esc(p.name)}</b><span>${t ? '~' + t : 'tez orada'}${w.live && t ? `<small>${TDM.clockAt(w.ms)}</small>` : ''}</span></li>`; }).join('')}</ol><p>${TDM.wait(s, 0).live ? 'Vaqt taxminiy, duellar tezligiga qarab o\'zgaradi.' : 'Vaqt turnir boshlangandan keyin hisoblanadi.'}</p>` : '';
     if ($('line').dataset.h !== h) { $('line').dataset.h = h; $('line').innerHTML = h; }
   }
   function join() {
     $('title').textContent = s.title;
     const m = mem['j:' + room], i = s.queue.findIndex(p => same(p, m)), plays = same(s.a, m) || same(s.b, m);
+    if (m && s.br && !plays) {
+      const l = TDM.koNext(s), k = l.findIndex(g => (g.a && same(g.a, m)) || (g.b && same(g.b, m)));
+      if (k >= 0) { const foe = same(l[k].a || {}, m) ? l[k].b : l[k].a; return put(`<div class="big ok">✅ Setkadasiz</div><p class="when">Siz ${when(k)} o'ynaysiz</p><p>Raqibingiz: ${foe ? esc(foe.name) : 'hali aniqlanmagan'}</p>${lobby(false)}`); }
+      if (s.out.some(p => same(p, m))) return put('<div class="big">Turnirdan chiqdingiz</div><p>Ishtirok uchun rahmat!</p>');
+      if (i >= 0) return put(`<div class="big ok">✅ Zaxiradasiz: ${i + 1}-o'rin</div><p>Kimdir kelmasa, o'rniga siz kirasiz.</p>${lobby(false)}`);
+    }
     if (m && (plays || i >= 0)) return put(`<div class="big ok">${plays ? '⚔ Hozir siz o\'ynaysiz!' : `✅ Navbatdasiz: ${i + 1}-o'rin`}</div>${plays ? '' : `<p class="when">Siz ${when(i)} o'ynaysiz</p>`}<p>${esc(m.name)} · ${esc(m.g)}</p>${lobby(plays)}`);
     if (!s.join) return put('<div class="big">Hozir ro\'yxat yopiq</div><p>Ochilganda shu sahifa o\'zi yangilanadi.</p>');
     if (m && !m.edit && (!me || (!me.wait && me.n < 2))) return put('<div class="big">Tekshirilmoqda…</div>');     // accepted a moment ago: the queue follows
@@ -73,7 +80,7 @@
   const draw = () => page === 'join' ? join() : vote();
   if (!/^[a-z0-9]{6,32}$/.test(room)) return put('<div class="big">Havola noto\'g\'ri</div>');
   let did = '', on = '';
-  const net = TDM.open(room, n => { s = n; if (page === 'join') line(); if (did !== s.did) { did = s.did; tally = null; count(); } const o = JSON.stringify([s.a.g, s.b.g, s.queue.length, s.join]); if (o !== on) { on = o; who(); } if (page !== 'join' || !typing()) draw(); }, true);
+  const net = TDM.open(room, n => { s = n; if (page === 'join') line(); if (did !== s.did) { did = s.did; tally = null; count(); } const o = JSON.stringify([s.a.g, s.b.g, s.queue.length, s.join, s.br && s.br.c]); if (o !== on) { on = o; who(); } if (page !== 'join' || !typing()) draw(); }, true);
   const again = async () => { if (!await net.load() && !s) put('<div class="big">Internet yo\'q</div>'); else if (!s) put('<div class="big">Bunday turnir yo\'q</div>'); };
   again(); TDM.syncClock(); setInterval(() => { if (!document.hidden) again(); }, 5000); setInterval(() => { if (!document.hidden) { count(); who(); } }, 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { again(); who(); } });

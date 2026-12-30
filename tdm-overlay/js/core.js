@@ -20,7 +20,7 @@ const TDM = (() => {
   const fresh = () => ({ v: 0, title: 'TDM DUEL', a: who('PLAYER 1', 'uz'), b: who('PLAYER 2', 'kz'), queue: [], out: [],
     mins: 10, clock: { at: null, left: 600000 }, target: 40, maps: MAPS, sa: 0, sb: 0, seq: '', res: [], done: null, streak: { x: null, n: 0 }, scene: 'game', log: [], back: null,
     hist: [], did: '0', tid: 0,                                          // finished maps of this duel; id of the duel; when the tournament started
-    tg: 'Rangerbek', vote: false, join: false, strip: true, top3: 'l', jq: 'r', spv: 0, spg: true, spe: 60, spp: 'tr', spn: 0, snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0,
+    tg: 'Rangerbek', vote: false, join: false, strip: true, top3: 'l', jq: 'r', spv: 0, spg: true, spe: 60, spp: 'tr', spn: 0, snd: 60, prize: { p1: '', p2: '', p3: '' }, brk: 0, br: null, fmt: 'q', brs: 'duel',
     dt: 0, pt: 0, durs: [] });                                           // first start of the clock in this duel / in the one before; how long the last duels took
   const wins = (s, x) => s.res.filter(r => r === x).length;
   /* decided as soon as the other side can no longer catch up; level after all maps = one more map */
@@ -40,9 +40,32 @@ const TDM = (() => {
     } catch (e) { /* keep this device's clock */ }
   };
 
-  const finished = s => !!matchWinner(s) && !s.queue.length;
+  /* knockout bracket: br = {n: 4|8|16|32, pl: [players], m: [[player A, player B, maps A, maps B, winner 0|1|-1]], c: match on
+     screen, a, b: the players on side a / b}. Player -1 = not known yet, -2 = nobody (the other one goes on without playing).
+     Matches stand round after round; the queue of the room holds the reserves meanwhile */
+  const koOff = (n, r) => n - (n >> r), koRound = (n, i) => { let r = 0; while (i >= koOff(n, r + 1)) r++; return r; };
+  const koPut = (br, i, w) => { const r = koRound(br.n, i), j = i - koOff(br.n, r), m = br.m[i]; m[4] = w; if (i < br.n - 2) br.m[koOff(br.n, r + 1) + (j >> 1)][j & 1] = m[w]; };
+  const koP = (s, i) => i < 0 ? null : i === s.br.a ? s.a : i === s.br.b ? s.b : s.br.pl[i];
+  /* the bracket as it stands now, the duel on screen included */
+  function koNow(s) {
+    const o = s.br, br = { n: o.n, m: o.m.map(x => x.slice()) }, m = br.m[o.c], w = matchWinner(s), rev = o.a !== m[0];
+    m[2] = wins(s, rev ? 'b' : 'a'); m[3] = wins(s, rev ? 'a' : 'b'); if (w) koPut(br, o.c, (w === 'a') !== rev ? 0 : 1);
+    return br;
+  }
+  const koView = s => koNow(s).m.map((m, i) => ({ i, r: koRound(s.br.n, i), a: koP(s, m[0]), b: koP(s, m[1]), bye: m[0] === -2 || m[1] === -2, sa: m[2], sb: m[3], w: m[4], live: i === s.br.c && m[4] < 0 }));
+  const koNext = s => koView(s).filter(m => m.w < 0 && m.i !== s.br.c);
+  const koName = (n, r) => ({ 2: 'Grand final', 4: 'Semi final', 8: 'Quarter final' })[n >> r] || 'Round of ' + (n >> r);
+  /* who plays after the present duel: [{a, b}] in a bracket, [{a}] in the queue */
+  const coming = s => s.br ? koNext(s).filter(m => m.a && m.b) : s.queue.map(p => ({ a: p }));
+  const everyone = s => s.br ? s.br.pl.map((p, i) => koP(s, i)) : [s.a, s.b].concat(s.queue, s.out.slice().reverse());
+  const finished = s => !!matchWinner(s) && (s.br ? s.br.c === s.br.n - 2 : !s.queue.length);
   /* places when the tournament is over: champion, the last loser, then the earlier ones */
-  const places = s => { const w = matchWinner(s) || 'a'; return [s[w], s[w === 'a' ? 'b' : 'a']].concat(s.out.slice().reverse()); };
+  const places = s => {
+    const w = matchWinner(s) || 'a';
+    if (s.br) {                                                          // by the round a player reached; 3rd = who lost the semi final to the champion
+      const v = koView(s), at = p => { const l = v.filter(m => m.a === p || m.b === p).pop(); return l.r * 2 + (l.w >= 0 && (l.w ? l.b : l.a) === p ? 1 : 0) + (l.w >= 0 && (l.w ? l.b : l.a) === s[w] ? .5 : 0); };
+      return everyone(s).map(p => [p, at(p)]).sort((x, y) => y[1] - x[1]).map(x => x[0]);
+    } return [s[w], s[w === 'a' ? 'b' : 'a']].concat(s.out.slice().reverse()); };
 
   /* seq = who made each kill of this map, in order ("aab…"): streaks come from it */
   const run = s => { const m = /(a+|b+)$/.exec(s.seq); return m ? m[0].length : 0; };
@@ -51,7 +74,7 @@ const TDM = (() => {
   /* duels won so far; the duel on screen counts as soon as it is decided */
   const won = (s, p) => (p.w || 0) + (matchWinner(s) && s[matchWinner(s)] === p ? 1 : 0);
   /* most duels won so far in this tournament; equal wins: whoever is still in comes first */
-  const leaders = s => [s.a, s.b].concat(s.queue, s.out.slice().reverse()).map(p => ({ name: p.name, flag: p.flag, n: won(s, p) })).filter(p => p.n).sort((x, y) => y.n - x.n).slice(0, 3);
+  const leaders = s => everyone(s).map(p => ({ name: p.name, flag: p.flag, n: won(s, p) })).filter(p => p.n).sort((x, y) => y.n - x.n).slice(0, 3);
   const played = s => s.out.length > 0 || s.res.length > 0;
   /* numbers of the whole duel; the map being played counts too */
   const duel = s => {
@@ -83,7 +106,7 @@ const TDM = (() => {
     const p = Object.assign({}, doc && doc.p), ids = (doc && doc.ids) || [];
     if (s && s.tid && !ids.includes(s.tid) && played(s)) {
       const wk = week(s.tid), champ = finished(s) ? places(s)[0] : null;
-      for (const e of [s.a, s.b].concat(s.queue, s.out)) {
+      for (const e of everyone(s)) {
         const k = nick(e), n = won(s, e); if (!k || !n) continue;
         const o = p[k] || ['', '', 0, 0, '', 0];
         p[k] = [e.name, e.flag, o[2] + n, o[3] + (e === champ ? 1 : 0), o[4] > wk ? o[4] : wk, o[4] === wk ? o[5] + n : o[4] > wk ? o[5] : n];
@@ -94,14 +117,17 @@ const TDM = (() => {
   const rating = (doc, s, weekly) => { const wk = week(now()); return Object.values(rate(doc, s)).filter(e => !weekly || e[4] === wk).map(e => ({ name: e[0], flag: e[1], w: weekly ? e[5] : e[2], t: weekly ? 0 : e[3] })).sort((x, y) => y.w - x.w || y.t - x.t); };
 
   /* what is kept of a tournament when the next one starts */
-  const summary = s => ({ at: Date.now(), title: s.title, over: finished(s), list: (matchWinner(s) ? places(s) : [s.a, s.b].concat(s.out.slice().reverse())).map(p => [p.name, won(s, p)]) });
+  const summary = s => ({ at: Date.now(), title: s.title, over: finished(s), list: (s.br || matchWinner(s) ? places(s) : [s.a, s.b].concat(s.out.slice().reverse())).map(p => [p.name, won(s, p)]) });
 
   /* rules: every change goes through these, on a copy of the state */
   const remember = (s, side) => { s.log = s.log.concat([Object.assign({ side, sa: s.sa, sb: s.sb, res: s.res.slice(), done: s.done, scene: s.scene, maps: s.maps }, side ? {} : { clock: s.clock, seq: s.seq })]).slice(-40); };
   const endMap = (s, r) => { if (!s.tid) s.tid = Date.now(); s.clock = { at: null, left: left(s) }; s.done = r; s.res = s.res.concat(r); s.hist = s.hist.concat({ sa: s.sa, sb: s.sb, seq: s.seq }); if (matchWinner(s)) s.scene = 'win'; };
   const reset = s => { s.sa = s.sb = 0; s.seq = ''; s.res = []; s.done = null; s.log = []; s.hist = []; s.dt = s.pt = 0; s.did = now().toString(36) + Math.floor(Math.random() * 1296).toString(36); s.maps = MAPS; s.clock = full(s); };
-  const keep = s => { s.back = JSON.parse(JSON.stringify({ a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log.slice(-12), scene: s.scene, maps: s.maps, hist: s.hist, did: s.did, dt: s.dt, pt: s.pt, durs: s.durs })); };
+  const keep = s => { s.back = JSON.parse(JSON.stringify({ br: s.br, a: s.a, b: s.b, queue: s.queue, out: s.out, sa: s.sa, sb: s.sb, seq: s.seq, res: s.res, done: s.done, clock: s.clock, streak: s.streak, log: s.log.slice(-12), scene: s.scene, maps: s.maps, hist: s.hist, did: s.did, dt: s.dt, pt: s.pt, durs: s.durs })); };
   const empty = p => /^PLAYER [12]$/.test(p.name) && !p.w;               // nobody was entered here yet
+  /* put match i on the screen */
+  function koLoad(s, i) { const b = s.br, dt = s.dt; b.c = i; [b.a, b.b] = b.m[i]; s.a = b.pl[b.a]; s.b = b.pl[b.b]; s.streak = { x: null, n: 0 }; reset(s); s.pt = dt; s.scene = 'vs'; }
+  const koKeep = s => { s.br.pl[s.br.a] = s.a; s.br.pl[s.br.b] = s.b; };   // names corrected during the duel, wins
   const fewest = s => Math.max(MAPS, mapNo(s));
   const ACT = {
     kill(s, x) {
@@ -127,8 +153,14 @@ const TDM = (() => {
       if (!s.back) return false;                                        // right after "next opponent": bring the old duel back
       Object.assign(s, s.back); s.back = null;
     },
-    nextFoe(s, stay) {                                                   // stay: the loser goes to the end of the queue instead of out
-      const w = matchWinner(s); if (!w || !(s.queue.length || stay)) return false;
+    nextFoe(s, stay, go) {                                                   // stay: the loser goes to the end of the queue instead of out
+      const w = matchWinner(s);
+      if (s.br) {                                                        // bracket: the winner goes one round on, the next pair comes in
+        const n = w && !stay && coming(s), i = n && (go === undefined ? n[0] : n.find(m => m.i === +go)); if (!i) return false;
+        keep(s); const m = koNow(s).m; s[w] = Object.assign({}, s[w], { w: (s[w].w || 0) + 1 }); koKeep(s);
+        s.br.m = m; s.out = s.out.concat(s[w === 'a' ? 'b' : 'a']); koLoad(s, i.i); return;
+      }
+      if (!w || !(s.queue.length || stay)) return false;
       const l = w === 'a' ? 'b' : 'a';
       keep(s);
       s.streak = { x: w, n: s.streak.x === w ? s.streak.n + 1 : 1 };
@@ -141,7 +173,7 @@ const TDM = (() => {
     swap(s) {
       const o = { a: 'b', b: 'a' }, f = x => o[x] || x, turn = t => t.replace(/[ab]/g, f);
       const both = e => { [e.sa, e.sb] = [e.sb, e.sa]; e.res = e.res.map(f); e.done = f(e.done); if (e.side) e.side = f(e.side); if (e.seq) e.seq = turn(e.seq); return e; };
-      both(s); [s.a, s.b] = [s.b, s.a]; s.streak = { x: f(s.streak.x), n: s.streak.n };
+      both(s); [s.a, s.b] = [s.b, s.a]; if (s.br) [s.br.a, s.br.b] = [s.br.b, s.br.a]; s.streak = { x: f(s.streak.x), n: s.streak.n };
       s.log = s.log.map(e => both(Object.assign({}, e)));
       s.hist = s.hist.map(h => ({ sa: h.sb, sb: h.sa, seq: turn(h.seq) })); s.flip = !s.flip;
     },
@@ -152,21 +184,38 @@ const TDM = (() => {
        duel this is "next opponent" with the chosen one, so the win is counted */
     pick(s, x, i) {
       const p = s.queue[i], w = matchWinner(s); if (!p || w === x) return false;
+      if (w && s.br) return false;
       if (w) { s.queue = [p].concat(s.queue.filter((y, j) => j !== +i)); return ACT.nextFoe(s); }
       keep(s);
       s.queue = empty(s[x]) ? s.queue.filter((y, j) => j !== +i) : s.queue.map((y, j) => j === +i ? s[x] : y);
-      s[x] = p; if (s.streak.x === x) s.streak = { x: null, n: 0 };
+      s[x] = p; if (s.br) koKeep(s); if (s.streak.x === x) s.streak = { x: null, n: 0 };
       reset(s); if (s.scene !== 'vs') s.scene = 'game';
     },
     /* "name" or "name, kz" per line, in the order they play */
     start(s, text) {
       const list = String(text).split('\n').map(parse).filter(p => p.name).slice(0, 64);
       if (list.length < 2) return false;
-      s.a = list[0]; s.b = list[1]; s.queue = list.slice(2); s.out = []; s.streak = { x: null, n: 0 }; s.back = null; s.tid = Date.now(); reset(s); s.scene = 'vs';
+      s.br = null; s.fmt = 'q'; s.a = list[0]; s.b = list[1]; s.queue = list.slice(2); s.out = []; s.streak = { x: null, n: 0 }; s.back = null; s.tid = Date.now(); reset(s); s.scene = 'vs';
+    },
+    /* bracket: neighbours in the list play each other; free places are spread over the bracket */
+    startKo(s, text) {
+      const all = String(text).split('\n').map(parse).filter(p => p.name), list = all.slice(0, 32); if (list.length < 3) return false;
+      let n = 4; while (n < list.length) n *= 2;
+      const h = n / 2, bits = Math.log2(h), byes = Array.from({ length: h }, (_, i) => h - 1 - parseInt(i.toString(2).padStart(bits, '0').split('').reverse().join(''), 2)).slice(0, n - list.length);
+      const br = { n, pl: list, m: Array.from({ length: n - 1 }, () => [-1, -1, 0, 0, -1]), c: 0, a: 0, b: 0 }; let k = 0;
+      for (let i = 0; i < h; i++) { br.m[i][0] = k++; br.m[i][1] = byes.includes(i) ? -2 : k++; }
+      byes.forEach(i => koPut(br, i, 0));
+      s.br = br; s.fmt = 'k'; s.queue = all.slice(32, 90); s.out = []; s.back = null; s.tid = Date.now(); s.dt = 0; koLoad(s, br.m.findIndex(m => m[4] < 0 && m[0] >= 0 && m[1] >= 0));
+    },
+    /* another pair plays first: only before the present duel has begun, or after it is decided */
+    koGo(s, i) {
+      if (!s.br) return false; if (matchWinner(s)) return ACT.nextFoe(s, false, i);
+      if (s.res.length || s.sa || s.sb || s.clock.at !== null || !coming(s).some(m => m.i === +i)) return false;
+      keep(s); koKeep(s); koLoad(s, +i);
     },
     /* line = text, or {name, flag, g} from the sign-up page */
     add(s, line) { const p = typeof line === 'object' ? who(line.name, FLAGS.includes(line.flag) ? line.flag : '', line.g) : parse(line); if (!p.name || s.queue.length + s.out.length > 61) return false; s.queue = s.queue.concat(p); s.back = null; },
-    again(s, i) { if (i === 'now') return ACT.nextFoe(s, true); const p = s.out[i]; if (!p) return false; s.out = s.out.filter((x, j) => j !== +i); s.queue = s.queue.concat(p); s.back = null; },
+    again(s, i) { if (s.br) return false; if (i === 'now') return ACT.nextFoe(s, true); const p = s.out[i]; if (!p) return false; s.out = s.out.filter((x, j) => j !== +i); s.queue = s.queue.concat(p); s.back = null; },
     drop(s, i) { if (!s.queue[i]) return false; s.queue = s.queue.filter((x, j) => j !== +i); s.back = null; },
     scene(s, v) { s.scene = v; },
     /* break: countdown on the screen; a running map clock is stopped */
@@ -189,7 +238,7 @@ const TDM = (() => {
   /* a new tournament takes the settings and the sponsors of the present one, but no players and no results */
   async function cupNew(name, from) {
     const s = fresh(), room = rnd(8), key = rnd(24);
-    for (const k of ['tg', 'mins', 'target', 'snd', 'top3', 'jq', 'strip', 'vote', 'spg', 'spe', 'spp']) s[k] = from.s[k];
+    for (const k of ['tg', 'mins', 'target', 'snd', 'top3', 'jq', 'strip', 'vote', 'brs', 'fmt', 'spg', 'spe', 'spp']) s[k] = from.s[k];
     s.title = name; s.clock = full(s); s.v = Date.now();
     if (from.spons && from.spons.length) s.spv = s.v;
     const r = await open(room, () => {}, true).save(key, s); if (r !== 'ok') return null;
@@ -311,5 +360,5 @@ const TDM = (() => {
   const canvasQR = (text, px) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), c = document.createElement('canvas'), k = Math.max(1, Math.floor(px / (n + 4))); c.width = c.height = (n + 4) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 2) * k, (y + 2) * k, k, k); return c; };
   /* the sign-up link is short on the site (vercel.json), so it can be read from the screen */
   const link = (page, room) => page === 'join' && !local && location.hostname.endsWith('.vercel.app') ? `${location.origin}/j/${room}` : new URL(`${page}.html?r=${room}`, location.href).href;
-  return { cups, cupKeep, cupDrop, cupNew, peek, sponsors, wait, about, clockAt, local, leaders, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
+  return { koView, koName, koRound, koNext, coming, cups, cupKeep, cupDrop, cupNew, peek, sponsors, wait, about, clockAt, local, leaders, archive, ratings, rating, rpc, side0, voteOpen, canvasQR, link, duel, row, breakLeft, FLAGS, fresh, left, mmss, syncClock, run, best, wins, matchWinner, mapNo, finished, places, fewest, won, played, summary, ACT, ids, open };
 })();

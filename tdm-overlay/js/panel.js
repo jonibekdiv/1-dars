@@ -150,6 +150,7 @@
   setInterval(tick, 200);
   TDM.syncClock(); setInterval(TDM.syncClock, 300000);
 
+  const KO = { 'Quarter final': 'Chorak final', 'Semi final': 'Yarim final', 'Grand final': 'Final' };
   function render() {
     const s = state, mw = TDM.matchWinner(s), over = TDM.finished(s);
     for (const x of ['a', 'b']) {
@@ -160,22 +161,28 @@
     $('draw').disabled = $('end').disabled = !!(s.done || mw);
     $('mna').textContent = s.a.name; $('mnb').textContent = s.b.name; $('msc').textContent = `${s.sa} : ${s.sb}`; $('njoin').hidden = !s.join || !joins.length;
     if (s.v) TDM.cupKeep(room, key, s.title); showCups(); $('joinurl').textContent = TDM.link('join', room);
-    $('next').disabled = !s.done || !!mw; $('next').classList.toggle('on', !!s.done && !mw); $('foe').classList.toggle('on', !!mw && !!s.queue.length);
-    $('foe').disabled = !mw || !s.queue.length;
+    $('next').disabled = !s.done || !!mw; $('next').classList.toggle('on', !!s.done && !mw); $('foe').classList.toggle('on', !!mw && !!TDM.coming(s).length);
+    $('foe').disabled = !mw || !TDM.coming(s).length; $('foe').textContent = s.br ? '⚔ Keyingi juftlik' : '⚔ Keyingi raqib'; $('kohint').hidden = s.fmt !== 'k';
+    all('[data-brs]').forEach(b => { b.classList.toggle('on', b.dataset.brs === s.brs); b.setAttribute('aria-pressed', b.dataset.brs === s.brs); });
     $('prizebtn').disabled = !Object.values(s.prize || {}).some(Boolean);
     all('[data-sw]').forEach(el => { el.checked = !!s[el.dataset.sw]; }); $('votelink').hidden = !s.vote; $('joinbox').hidden = !s.join; $('rest').classList.toggle('on', s.scene === 'break');
     $('winbtn').disabled = !mw; $('finalbtn').disabled = !over;
     $('maps').textContent = Math.max(s.maps, TDM.mapNo(s)); $('less').disabled = s.maps <= TDM.fewest(s);
     const n = TDM.mapNo(s), draws = s.res.filter(r => r === 'd').length;
-    $('note').textContent = over ? `🏆 Chempion: ${s[mw].name}` : mw ? `${s[mw].name} yutdi — "Keyingi raqib"ni bosing`
+    $('note').textContent = over ? `🏆 Chempion: ${s[mw].name}` : mw ? `${s[mw].name} yutdi — "${s.br ? 'Keyingi juftlik' : 'Keyingi raqib'}"ni bosing`
       : s.done ? (s.done === 'd' ? 'Durang' : `${s[s.done].name} kartani oldi`) + ' — "Keyingi karta"ni bosing'
       : (n > s.maps ? 'Hal qiluvchi karta' : `Karta ${n}/${s.maps}`) + (draws ? ` · durang: ${draws}` : '');
-    const li = (p, act, i, label) => `<li><span>${esc(p.name)}${p.g ? `<small>${esc(p.g)}</small>` : ''}${act === 'drop' ? `<small class="w" data-w="${i}"></small>` : ''}</span><em>${TDM.won(s, p)} g'alaba</em><button data-act="${act}" data-v="${i}">${label}</button></li>`;
+    const li = (p, act, i, label) => `<li><span>${esc(p.name)}${p.g ? `<small>${esc(p.g)}</small>` : ''}${act === 'drop' && !s.br ? `<small class="w" data-w="${i}"></small>` : ''}</span><em>${TDM.won(s, p)} g'alaba</em>${s.br && act === 'again' ? '' : `<button data-act="${act}" data-v="${i}">${label}</button>`}</li>`;
+    $('ko').hidden = !s.br; $('qh').textContent = s.br ? 'Setka o\'yinlari' : 'Navbat';
+    if (s.br) {
+      const free = !!mw || !(s.res.length || s.sa || s.sb || s.clock.at !== null), nm = p => p ? esc(p.name) : '?';
+      list('kolist', TDM.koNext(s).map(m => `<li><span>${nm(m.a)} — ${nm(m.b)}<small>${KO[TDM.koName(s.br.n, m.r)] || TDM.koName(s.br.n, m.r).replace('Round of ', '') + ' talik'}</small></span>${m.a && m.b ? `<button data-act="koGo" data-v="${m.i}"${free ? '' : ' disabled'}>⚔ Hozir shu</button>` : ''}</li>`).join('') || '<li class="none">Oxirgi o\'yin</li>');
+    }
     list('queue', s.queue.map((p, i) => li(p, 'drop', i, '✕')).join('') || '<li class="none">Hech kim yo\'q</li>');
     const lost = mw && s[mw === 'a' ? 'b' : 'a'];
     list('out', ((lost ? li(lost, 'again', 'now', '↩') : '') + s.out.map((p, i) => li(p, 'again', i, '↩')).reverse().join('')) || '<li class="none">Hech kim yo\'q</li>');
-    const opts = `<option value="">${s.queue.length ? 'Navbatdan tanlash' : 'Navbat bo\'sh'}</option>` + s.queue.map((p, i) => `<option value="${i}">${i + 1}. ${esc(p.name)}</option>`).join('');
-    all('[data-pick]').forEach(el => { if (el !== document.activeElement) list(el.id, opts); el.disabled = !s.queue.length || mw === el.dataset.pick; });
+    const opts = `<option value="">${s.queue.length ? (s.br ? 'Zaxiradan almashtirish' : 'Navbatdan tanlash') : (s.br ? 'Zaxira bo\'sh' : 'Navbat bo\'sh')}</option>` + s.queue.map((p, i) => `<option value="${i}">${i + 1}. ${esc(p.name)}</option>`).join('');
+    all('[data-pick]').forEach(el => { if (el !== document.activeElement) list(el.id, opts); el.disabled = !s.queue.length || mw === el.dataset.pick || !!(mw && s.br); });
     all('[data-act="scene"]').forEach(b => b.classList.toggle('on', b.dataset.v === s.scene));
     all('[data-f]').forEach(el => {
       if (el === document.activeElement) return;
@@ -261,15 +268,25 @@
     if (b.id === 'ldel') return lobby({});
     if (b.id === 'poster') return poster(b);
     if (b.id === 'share') return navigator.share({ files: [pic.file] }).catch(() => {});
+    if (b.dataset.brs) return act('set', 'brs', b.dataset.brs);
+    const lines = () => $('list').value.split('\n').filter(l => l.split(',')[0].trim());
+    if (b.id === 'fill') {
+      const l = [state.a, state.b].concat(state.queue).filter(p => !/^PLAYER [12]$/.test(p.name)).map(p => [p.name.replace(/,/g, ' '), p.flag, p.g].filter(Boolean).join(', '));
+      if (!l.length) return alert('Navbatda hech kim yo\'q');
+      if (lines().length && !confirm('Yozilgan ro\'yxat navbatdagilar bilan almashtirilsinmi?')) return;
+      $('list').value = l.join('\n'); return;
+    }
+    if (b.id === 'mix') { const l = lines(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } $('list').value = l.join('\n'); return; }
     if (b.id === 'start') {
-      const text = $('list').value;
-      if (text.split('\n').filter(l => l.split(',')[0].trim()).length < 2) return alert('Kamida 2 ta o\'yinchi yozing');
-      if (!confirm(`"${state.title}" turniri shu ro'yxat bilan boshidan boshlansinmi? Hozirgi natijasi "Oldingi turnirlar"ga saqlanadi.`)) return;
+      const text = $('list').value, ko = state.fmt === 'k', n = lines().length;
+      if (n < (ko ? 3 : 2)) return alert(ko ? 'Setka uchun kamida 3 ta o\'yinchi yozing' : 'Kamida 2 ta o\'yinchi yozing');
+      if (ko && n > 32 && !confirm(`Setkaga 32 ta o'yinchi sig'adi. Qolgan ${n - 32} tasi zaxirada turadi. Davom etilsinmi?`)) return;
+      if (!confirm(`"${state.title}" turniri (${ko ? 'Setka' : 'Navbat'}) shu ro'yxat bilan boshidan boshlansinmi? Hozirgi natijasi "Oldingi turnirlar"ga saqlanadi.`)) return;
       b.disabled = true;
       const ok = !TDM.played(state) || (await rate.add(state) && await old.add(TDM.summary(state)));
       b.disabled = false;
       if (!ok && !confirm('Eski turnir natijasini saqlab bo\'lmadi (internet?). Baribir boshlansinmi?')) return;
-      act('start', text); showOld(); loadRating(); tab('game');
+      act(ko ? 'startKo' : 'start', text); showOld(); loadRating(); tab('game');
       return;
     }
     if (b.id === 'add') {

@@ -115,7 +115,10 @@ language sql stable security definer set search_path = '' as $$
       from public.tdm_guests g join public.tdm_rooms t on t.room = g.room join public.tdm_lobby l on l.room = g.room
       where g.room = r and g.kind = 'p' and g.duel = '' and g.dev = dv
         and (g.d ->> 'g' in (t.data -> 'a' ->> 'g', t.data -> 'b' ->> 'g')
-          or (l.d ->> 'all' = 'true' and exists (select 1 from jsonb_array_elements(t.data -> 'queue') q where q ->> 'g' = g.d ->> 'g')))), '{}'::jsonb);
+          or (l.d ->> 'all' = 'true' and (exists (select 1 from jsonb_array_elements(t.data -> 'queue') q where q ->> 'g' = g.d ->> 'g')
+            or (jsonb_typeof(t.data -> 'br' -> 'pl') = 'array'      -- bracket: everybody who is not out yet
+              and exists (select 1 from jsonb_array_elements(t.data -> 'br' -> 'pl') q where q ->> 'g' = g.d ->> 'g')
+              and not exists (select 1 from jsonb_array_elements(t.data -> 'out') q where q ->> 'g' = g.d ->> 'g')))))), '{}'::jsonb);
 $$;
 
 revoke execute on function public.tdm_join_ok(text, text, bigint), public.tdm_lobby(text, text, jsonb), public.tdm_me(text, text) from public;

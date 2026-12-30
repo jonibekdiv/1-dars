@@ -49,6 +49,8 @@
   </section>
   <section class="card"><h2>Jadvallar</h2>
     <div class="row"><button data-act="scene" data-v="table">📋 Turnir holati</button><button data-act="scene" data-v="final" id="finalbtn">🏆 Yakuniy o'rinlar</button></div>
+    <h3>Setka ko'rinishi (Setka turnirida "Turnir holati" shu dizaynda chiqadi)</h3>
+    <div class="looks"><button data-brs="duel"><img src="img/br/t-duel.webp" alt="">Ko'k-qizil</button><button data-brs="gold"><img src="img/br/t-gold.webp" alt="">Qora-oltin</button><button data-brs="blood"><img src="img/br/t-blood.webp" alt="">Qonli qizil</button><button data-brs="snow"><img src="img/br/t-snow.webp" alt="">Qorli</button></div>
     <div class="row"><button data-act="scene" data-v="rank">🌍 Umumiy reyting</button><button data-act="scene" data-v="week">📅 Hafta eng yaxshisi</button></div>
   </section>
   <section class="card"><h2>Tanaffus va e'lonlar</h2>
@@ -68,7 +70,8 @@
     <label class="tg">So'rovlar yoziladigan Telegram username<input data-f="tg" maxlength="60" placeholder="Rangerbek" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="hint">Bo'sh qoldirsangiz, Telegram ochilmaydi, so'rov faqat shu pultga keladi.</p>
   </section>
-  <section class="card"><h2>Navbat</h2>
+  <section class="card"><h2 id="qh">Navbat</h2>
+    <div id="ko" hidden><ul id="kolist"></ul><h3>Zaxira (kelmagan o'yinchi o'rniga)</h3></div>
     <ul id="queue"></ul>
     <h3>O'yinchi qo'shish</h3>
     <div class="grid"><label>O'z niki (ekranda chiqadi)<input id="addName" maxlength="18" placeholder="Aziz" autocomplete="off"></label><label>Bayroq<select id="addFlag"></select></label>
@@ -111,8 +114,11 @@
     <div class="prz"><label>1-o'rin<input data-f="prize.p1" maxlength="22" placeholder="500 000 so'm" autocomplete="off"></label><label>2-o'rin<input data-f="prize.p2" maxlength="22" autocomplete="off"></label><label>3-o'rin<input data-f="prize.p3" maxlength="22" autocomplete="off"></label></div>
   </section>
   <section class="card"><h2>O'yinchilar ro'yxati bilan boshlash</h2>
+    <label class="tg">Turnir turi<select data-f="fmt"><option value="q">Navbat: yutgan qoladi</option><option value="k">Setka: yutqazgan chiqadi</option></select></label>
+    <p class="hint" id="kohint">3 tadan 32 tagacha o'yinchi. Ro'yxatda yonma-yon turgan ikkitasi o'zaro o'ynaydi. O'yinchi yetmasa, bo'sh joyga tushgani o'ynamay keyingi bosqichga o'tadi.</p>
     <p class="hint top">Tepada tanlangan turnirni boshidan boshlaydi. Hozirgi natija "Oldingi turnirlar"ga saqlanadi.</p>
     <textarea id="list" rows="6" placeholder="Har qatorga bitta o'yinchi, o'ynash tartibida.&#10;O'z niki, bayroq, PUBG niki&#10;Aziz, uz, ZEUSxAZIZ&#10;Sardor, kz, SARDORpro"></textarea>
+    <div class="row"><button id="fill">📥 Navbatdagilarni yozish</button><button id="mix">🔀 Aralashtirish</button></div>
     <div class="row"><button id="start">▶ Turnirni boshlash</button></div>
   </section>
   <section class="card"><h2>Natija rasmi</h2>

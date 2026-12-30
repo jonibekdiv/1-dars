@@ -66,8 +66,9 @@
   /* bottom line: who plays next, what is played for */
   function strip(s) {
     const on = s.strip && s.scene === 'game', pr = prizes(s);
-    const next = s.queue.slice(0, 3).map((p, i) => `<b>${i ? i + 1 + '. ' : ''}${esc(p.name)}</b><s data-w="${i}"></s>`).join('');
-    const html = on ? (next ? `<div class="nx"><i>Next</i>${next}${s.queue.length > 3 ? `<em>+${s.queue.length - 3}</em>` : ''}</div>` : '') + (pr.some(Boolean) ? `<div class="pz"><i>Prize</i>${pr.map((t, i) => t ? `<b><small>${PLACE[i]}</small>${esc(t)}</b>` : '').join('')}</div>` : '') : '';
+    const all = TDM.coming(s), pair = m => m.b ? `${m.a.name} vs ${m.b.name}` : m.a.name, few = s.br ? (all[1] && (pair(all[0]) + pair(all[1])).length < 44 ? 2 : 1) : 3;
+    const next = all.slice(0, few).map((m, i) => `<b>${i ? i + 1 + '. ' : ''}${esc(pair(m))}</b><s data-w="${i}"></s>`).join('');
+    const html = on ? (next ? `<div class="nx"><i>Next</i>${next}${!s.br && all.length > 3 ? `<em>+${all.length - 3}</em>` : ''}</div>` : '') + (pr.some(Boolean) ? `<div class="pz"><i>Prize</i>${pr.map((t, i) => t ? `<b><small>${PLACE[i]}</small>${esc(t)}</b>` : '').join('')}</div>` : '') : '';
     if ($('strip').dataset.h !== html) { $('strip').dataset.h = html; $('strip').innerHTML = html; }
     times();
   }
@@ -139,12 +140,12 @@
   const row = (s, place, p, note, cls) => `<li class="${cls || ''}"><i>${place}</i>${img(p.flag) || '<img alt="">'}<b>${esc(p.name)}</b><em>${note}</em>${wins(s, p)}</li>`;
   function full(s) {
     const all = $('full'), w = TDM.matchWinner(s);
-    const kind = s.scene === 'vs' ? 'vs' : s.scene === 'win' && w ? 'win' : s.scene === 'table' ? 'table' : s.scene === 'final' && TDM.finished(s) ? 'table final'
+    const kind = s.scene === 'vs' ? 'vs' : s.scene === 'win' && w ? 'win' : s.scene === 'table' ? (s.br ? 'bracket' : 'table') : s.scene === 'final' && TDM.finished(s) ? 'table final'
       : s.scene === 'break' ? 'break' : s.scene === 'rank' || s.scene === 'week' ? 'table rank' : s.scene === 'prize' ? 'table prize' : s.scene === 'join' ? 'join' : s.scene === 'spons' && spons.length ? 'spons' : '';
     if (kind === 'table rank' && all.dataset.kind !== s.scene) { all.dataset.kind = s.scene; rdoc = null; loadRating(); } else if (kind !== 'table rank') all.dataset.kind = '';
     if (kind === 'table rank' && !rdoc) return;
     const rk = kind === 'table rank' ? TDM.rating(rdoc, s, s.scene === 'week').slice(0, 10) : null;
-    const sig = kind + JSON.stringify([rk, s.vote && kind === 'vs' && s.did, s.streak, s.prize, kind === 'win' && s.hist, kind === 'break' && s.brk, (kind === 'break' || kind === 'spons') && sver + ':' + spons.length, s.a, s.b, s.title, s.mins, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
+    const nx = TDM.coming(s)[0], sig = kind + JSON.stringify([kind === 'bracket' && [s.brs, TDM.koView(s)], (kind === 'break' || kind === 'vs') && s.br && nx, rk, s.vote && kind === 'vs' && s.did, s.streak, s.prize, kind === 'win' && s.hist, kind === 'break' && s.brk, (kind === 'break' || kind === 'spons') && sver + ':' + spons.length, s.a, s.b, s.title, s.mins, s.maps, kind === 'win' && [w, s.res], kind.startsWith('table') && [s.queue, s.out, w]]);
     if (all.dataset.sig === sig) return;                  // same screen: do not replay its animation
     all.dataset.sig = sig;
     leave(all);                                           // the next screen appears over the old one
@@ -152,8 +153,9 @@
     const box = document.createElement('div');
     box.className = `scr ${kind} ${kind === 'win' ? w : ''}`;
     all.append(box);
-    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div>${BOLT}<div class="v">VS</div><div class="cap fmt">${s.maps} MAPS ▪ ${s.mins} MIN</div>${s.vote ? '<div class="poll"><div><h3>Who wins?</h3><div class="bar"></div><em></em></div></div>' : ''}`;
-    else if (kind === 'break') box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1></h1><div class="left"></div>${s.queue.length ? `<p>Next: ${esc(s.queue[0].name)}</p>` : ''}${spons.length ? wall() : ''}`;
+    if (kind === 'vs') box.innerHTML = card(s.a, 'a') + card(s.b, 'b') + `<div class="cap">${esc(s.title)}</div>${BOLT}<div class="v">VS</div><div class="cap fmt">${s.br ? TDM.koName(s.br.n, TDM.koRound(s.br.n, s.br.c)) + ' ▪ ' : ''}${s.maps} MAPS ▪ ${s.mins} MIN</div>${s.vote ? '<div class="poll"><div><h3>Who wins?</h3><div class="bar"></div><em></em></div></div>' : ''}`;
+    else if (kind === 'bracket') { box.className += ' ' + (Bracket.STYLES.includes(s.brs) ? s.brs : 'duel'); box.innerHTML = Bracket.html(s, prizes(s)[0]); }
+    else if (kind === 'break') box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1></h1><div class="left"></div>${nx ? `<p>Next: ${esc(nx.b ? nx.a.name + ' vs ' + nx.b.name : nx.a.name)}</p>` : ''}${spons.length ? wall() : ''}`;
     else if (kind === 'spons') box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1>${spons.length > 1 ? 'Our sponsors' : 'Our sponsor'}</h1>${wall()}`;
     else if (kind === 'join') { box.innerHTML = `<div class="cap">${esc(s.title)}</div><h1>Join the duel</h1><h2>Turnirga yozilish: kamerani QR'ga tuting</h2>`; box.append(TDM.canvasQR(TDM.link('join', room), 1040)); }
     else if (kind === 'table prize') box.innerHTML = `<h1>Prize pool</h1><h2>${esc(s.title)}</h2><ol>${prizes(s).map((t, i) => t ? `<li class="m${i + 1}"><i>${i + 1}</i><b>${PLACE[i]} place</b><strong class="sum">${esc(t)}</strong></li>` : '').join('')}</ol>`;

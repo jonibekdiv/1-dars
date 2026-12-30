@@ -73,3 +73,5 @@ header{gap:12px} #cupbox{flex:1;max-width:340px} #cups{height:42px;padding:0 10p
 #cuplist .me{background:#14261b;border-radius:8px;padding-left:10px;padding-right:10px} li button.on{color:#101010} .hint.top{margin:0 0 8px} .url{margin-top:10px;color:#ffd23f;font-weight:700;user-select:all}
 .logo{flex:none;width:72px;height:44px;padding:4px;object-fit:contain;background:#fff;border-radius:6px} input[type=file]{height:auto;font-size:14px}
 @media (max-width:380px){#tabs button{font-size:9.5px}}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px} .looks button{padding:4px 4px 8px;border:2px solid transparent;font-size:14px} .looks img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:6px} .looks .on{border-color:#ffd23f;background:#1a2133;color:#ffd23f}
+[hidden]{display:none!important}
