@@ -170,3 +170,9 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Drift mashinalari (`DRIFT`, js/lyuks.js): evo8, rx7fd, z33q, z33t, s15, rx8. Avval `asbob/model-umumiy.mjs` (sozlamasi ruyxat.mjs), keyin `asbob/drift.mjs` (dizayn: drift-dizayn.mjs) bo'yoqni bitta rasmga tikadi, qanot, lab, ostona, support va arkalarni qo'shadi. Telefonda rasm kichraytiriladi (js/model.js).
 - Evo 8 ning erkin litsenziyali 3D modeli topilmadi: asos Evo 5. RX-7 ham maxsus keng kuzov emas, oddiy FD kengaytirilgan. Homiy va zavod belgilari qo'yilmagan, yozuvlar o'yinniki.
 - Avtosalonda alohida qatorda turadi, narxi 7 000 000 dan 9 400 000 gacha.
+
+## 29. Telefonda eski versiya qolib ketishi (2026-12-30)
+
+- Sabab: `assets/` va `lib/` brauzer xotirasida 1 kundan 8 kungacha saqlanardi, ochiq qolgan sahifa esa o'zi yangilanmasdi.
+- `asbob/versiya.py` har bir faylga mazmunidan `?v=` yozadi. **Har bir joylashdan oldin ishga tushiriladi** (aks holda telefon yangi versiyani sezmaydi).
+- `js/yangilash.js`: sahifaga qaytilganda va har 10 daqiqada versiyani tekshiradi, o'yin o'rtasida emas, bosh ekran yoki pauzada saqlab qayta yuklaydi.
