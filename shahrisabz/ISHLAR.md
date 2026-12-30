@@ -1,6 +1,6 @@
 # Shahrisabz Taxi: ishlar daftari
 
-Oxirgi yangilanish: 2026-12-29 (18-bo'lim).
+Oxirgi yangilanish: 2026-12-30 (19-bo'lim).
 
 - O'yinni ochish: shu papkadagi `index.html`.
 - Ochiq sayt (hamma uchun): https://shahrisabz-taxi.vercel.app (Vercel, loyiha `shahrisabz-taxi`, `claude/project-thread-ognwnu` tarmog'idan qo'lda joylanadi)
@@ -98,3 +98,8 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Fizika: og'irlik, tezlanish va tormoz har mashinada boshqa, ho'l yo'lda tormoz yo'li uzunroq. Nexia 0-60 km/soat 4,5 s, 60 dan to'xtash 10,4 m (yomg'irda 14,3 m).
 - Xizmat (`js/xizmat.js`): moy, shina va tormoz eskiradi, mashina kirlanadi; ustaxonada almashtirish, bo'yash, disk, dvigatel va tormoz sozlash; avtoyuvish; kunlik 3 topshiriq (J); yo'lovchi kayfiyati keskin haydash va kir mashinadan tushadi.
 - Sinov: dasturiy brauzerda "past" (844x390), "o'rta" va "yuqori" sifatda xatosiz. Vaqtli vazifalar yo'li hisoblandi: non 88 s (chegara 180), tort 164 s (480), poyga 307 s (660), tirbandliksiz. Haqiqiy telefonda sinalmagan.
+
+## 19. Tayyor GLB mashina modellari (2026-12-30)
+- `js/model.js`: `MODEL` jadvaliga yozilgan turga GLB yuklanadi (qo'llanma README'da). Jadval hozir bo'sh, o'yin ko'rinishi o'zgarmagan: tayyor model fayli hali berilmagan.
+- Kodda chizilgan mashina zaxira, uzoq ko'rinish va salon uchun qoladi. G'ildiraklar nomi bo'yicha topiladi va uchburchaklari to'rt burchakka bo'linadi.
+- Sinov (dasturiy brauzer, "o'rta"): ikkita ochiq namuna model, 404, buzuq fayl va Draco fayl. Sinov modellari o'yinga qo'shilmagan. Haqiqiy noutbukda tezligi o'lchanmagan.

@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>GLB modelni tayyorlash</title>
+<style>body{font:17px/1.5 system-ui;max-width:34em;margin:3em auto;padding:0 1em}input{font:inherit;margin:1em 0}code{background:#eee;padding:.1em .3em}</style>
+<h1>GLB modelni tayyorlash</h1>
+<p>O'yinni <code>index.html</code> ni ikki marta bosib ochsangiz, brauzer <code>.glb</code> faylni o'qiy olmaydi. Faylni shu yerda tanlang, chiqqan <code>.glb.js</code> faylni ham <code>modellar</code> papkasiga qo'ying. Fayl hech qayerga yuborilmaydi.</p>
+<input type="file" accept=".glb" id="f" aria-label="GLB fayl"><p id="n" role="status"></p>
+<script>
+document.getElementById('f').onchange = async e => { const f = e.target.files[0], n = document.getElementById('n'); if (!f) return;
+  const b = new Uint8Array(await f.arrayBuffer()); if (String.fromCharCode(...b.slice(0, 4)) !== 'glTF') { n.textContent = "Bu GLB fayl emas. .gltf bo'lsa, Blender'da .glb qilib saqlang."; return; }
+  let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['(window.GLB||={})[' + JSON.stringify(f.name) + ']="' + btoa(s) + '"'], { type: 'text/javascript' })); a.download = f.name + '.js'; a.click();
+  n.textContent = a.download + ' tayyor, yuklab olingan fayllar orasida.'; };
+</script></html>

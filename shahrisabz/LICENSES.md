@@ -2,7 +2,7 @@
 
 - `assets/people.js`, `assets/skins.js`: Microsoft Rocketbox Avatar Library odamlari va harakatlari (kichraytirilgan, formati o'zgartirilgan). MIT, matni quyida. https://github.com/microsoft/Microsoft-Rocketbox
 - `assets/textures.js`: Poly Haven teksturalari (asfalt, qor, g'isht, suvoq, tosh, tom, po'stloq), CC0. https://polyhaven.com
-- `lib/three.min.js`: three.js r160, MIT, (c) 2010-2023 three.js authors. https://github.com/mrdoob/three.js
+- `lib/three.min.js`, `lib/GLTFLoader.js` (oddiy skriptga o'ralgan): three.js r160, MIT, (c) 2010-2023 three.js authors. https://github.com/mrdoob/three.js
 
 Mashina nomlari tegishli ishlab chiqaruvchilarga tegishli; o'yin ular bilan bog'liq emas. Mashina modellari kodda noldan yasalgan, logotiplar ishlatilmagan.
 

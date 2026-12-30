@@ -12,7 +12,7 @@ function eskir(c, dt) { if (c !== own) return; const v = Math.abs(c.v), km = v *
 
 /* ---------- Kir va bezash ---------- */
 const RANG = [['Oq', 0xf4f4f1], ['Qora', 0x141518], ['Kumush', 0xb9bec3], ['Ko\'k', 0x1f4f9a], ['Qizil', 0x9a1a20], ['Yashil', 0x1f5a3c], ['Sariq', 0xe0a800], ['Jigarrang', 0x5a3a26]], DISK = [['Zavod', 0], ['Qora', 0x34363a], ['Oltinrang', 0xffb640], ['Oq', 0xffffff]];
-const boya = (c, hex) => { const C = new THREE.Color(hex), hs = C.getHSL({}); if (hs.l > .8) C.multiplyScalar(.6); const mt = hs.s < .12 && hs.l > .8 ? 0 : .42; for (const m of c.m.mats) { m.color.copy(C); m.metalness = mt; } c.m.pm?.color.copy(C); };
+const boya = (c, hex) => { const C = new THREE.Color(hex), hs = C.getHSL({}); if (hs.l > .8) C.multiplyScalar(.6); const mt = hs.s < .12 && hs.l > .8 ? 0 : .42; for (const m of c.m.mats) { m.color.copy(C); m.metalness = mt; } c.m.pm?.color.copy(C); c.m.glbBoyoq?.forEach(m => m.color.copy(C)); };
 function bezat(c = own) { const b = bez(c); if (b.rang != null) boya(c, b.rang); if (b.disk) c.m.wheels.forEach(w => { const o = w.children[0]; o.material = c.dm ||= (() => { const m = wheelM.clone(); m.onBeforeCompile = wheelM.onBeforeCompile; m.metalness = .55; m.roughness = .35; return m; })(); c.dm.color.setHex(b.disk).multiplyScalar(b.disk === 0xffffff ? 1.35 : 1); }); else if (c.dm) c.m.wheels.forEach(w => w.children[0].material = wheelM); }
 const kirQoy = c => { const k = c === own ? .12 + S.kir * .85 : c.kr ??= .3 + Math.random() * .5; for (const q of c.m.mats) if (q.u.uKir) q.u.uKir.value = k; };
 

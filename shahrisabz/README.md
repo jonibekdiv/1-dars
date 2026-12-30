@@ -26,7 +26,20 @@ Qor yog'ayotgan Shahrisabzda taksi haydash haqidagi 3D brauzer o'yini. `index.ht
 ## Boshqaruv
 WASD: yurish va haydash, sichqoncha: qarash, F: mashina, E: amal yoki buyurtmani qabul qilish, N: rad etish, C: salon kamerasi, Shift: yugurish, Probel: sakrash va qo'l tormozi, H: signal, R: radio, T: antiradar, M: xarita, P: pauza. Telefonda ekrandagi tugmalar chiqadi.
 
+## Tayyor 3D mashina modelini qo'yish
+1. `.glb` faylni `modellar/` papkasiga soling, masalan `modellar/cobalt.glb`.
+2. `js/model.js` boshidagi `MODEL` ga qator qo'shing: `cobalt: { fayl: 'modellar/cobalt.glb' },`
+3. O'yinni `index.html` ni ikki marta bosib ochsangiz, `modellar/qosh.html` da shu faylni tanlang va chiqqan `cobalt.glb.js` ni ham `modellar/` ga qo'ying. Saytda bu qadam kerak emas.
+
+O'lcham, yo'nalish va yo'lga tegish o'zi to'g'rilanadi. Model teskari tursa, `bur: 180` qo'shing. Fayl ochilmasa, kodda chizilgan mashina qoladi, sababi brauzer konsolida (F12) yoziladi.
+- G'ildirak aylanishi uchun uning nomida `wheel`, `tire`, `rim` yoki `gildirak` bo'lsin (Blender'da tekshiriladi).
+- Model yengil bo'lsin: 60 000 uchburchak va 40 ta shakldan kam, rasmlari 1024 px gacha. Draco bilan siqilgan fayl ochilmaydi.
+- Telefonda model yuklanmaydi, kerak bo'lsa `telefon: true` yozing.
+- GLB mashinada eshik ochilishi, pachoq, qor va kir ko'rinmaydi. Uzoqdan va salon ichidan kodda chizilgan mashina ko'rinadi.
+- Modelni litsenziyasi ruxsat bergan joydan oling va `LICENSES.md` ga yozing.
+
 ## Fayllar
+- `js/model.js`, `lib/GLTFLoader.js`, `modellar/`: tayyor GLB mashina modellari
 - `js/util.js`, `js/materials.js`: geometriya, teksturalar, materiallar
 - `js/gfx.js`: chiroqlar nuri, qor, ho'l yo'l aksi, kino effektlari
 - `js/cars.js`: mashinalar (`CARS` ga yangi model qo'shiladi)
