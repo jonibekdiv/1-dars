@@ -1,7 +1,7 @@
 /* Egasining shaxsiy mashinasi: M5 F90 Competition, xrom kuzov va karbon.
    Faqat shaxsiy havola (#ega=...) bilan kirgan odamda bor. Kalitning ochiq yarmi shu yerda, maxfiy yarmi hech qayerda saqlanmaydi:
    onlaynda boshqa o'yinchilar imzoni shu ochiq yarim bilan tekshiradi, soxtasi oddiy mashina bo'lib ko'rinadi. */
-const EGAK = { kty: 'EC', crv: 'P-256', x: 'yLyPO68tsjrPDrSZ7FW9DHOPXdnIVRkj6TZAwCB7FdQ', y: '5P_0szJS_kLzx2wTR4_Y9xykunK4SyjU6j6EYh2Qf8I' }, EGAA = { name: 'ECDSA', hash: 'SHA-256' }, EGAM = ['m5f90', 0, 2, 0xcfd4d8];
+const EGAK = { kty: 'EC', crv: 'P-256', x: 'yLyPO68tsjrPDrSZ7FW9DHOPXdnIVRkj6TZAwCB7FdQ', y: '5P_0szJS_kLzx2wTR4_Y9xykunK4SyjU6j6EYh2Qf8I' }, EGAA = { name: 'ECDSA', hash: 'SHA-256' }, EGAM = ['m5f90', 0, 2, 0xcfd4d8], EGAR = '000 JAS'; /* raqami: 70 | 000 JAS */
 let EGA = null; /* maxfiy kalit: faqat egasida */
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), matn = s => new TextEncoder().encode(s);
 const egaImzo = async s => EGA ? b64(await crypto.subtle.sign(EGAA, EGA, matn(s))) : '';
