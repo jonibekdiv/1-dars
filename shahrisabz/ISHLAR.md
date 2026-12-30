@@ -135,3 +135,11 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Eshigi oldida ovqatlanish mumkin (narxlar o'yin uchun). Xarita va buyurtmalarga qo'shildi.
 - Shu joyda turgan umumiy "BANK" binosi olib tashlandi.
 - Sinov: "past" (telefon taqlidi), "o'rta", "yuqori": xatosiz.
+
+## 23. Kamroq trafik, texnikum, Hamkorbank va Bunker (2026-12-30)
+
+- Yo'ldagi oddiy mashinalar 38 tadan 16 taga, avtobuslar 6 tadan 3 taga, piyodalar 58 tadan 26 taga kamaydi (telefonda: 22 dan 10, 2 dan 1, 20 dan 10). Qimmat mashinalar soni o'zgarmadi: yo'lda 8 ta, joyida turganlari ham o'sha.
+- `js/binolar.js`: turizm va madaniy meros texnikumi (Yandex 39.054571, 66.848315), Hamkorbank (Google 39.05432, 66.849403), Bunker tuning markazi (Yandex 39.057768, 66.852709). Devor konturi va burchagi OSM binosidan, ko'rinishi Google'dagi suratlarga qarab.
+- Google texnikumga faqat shahar markazi nuqtasini beradi, shuning uchun o'rni Yandex va xaritadagi bino bo'yicha.
+- Bunker oldida ustaxona xizmati ishlaydi, qo'shimcha: keramika va polirovka. Google Maps'dagi alohida "Avto Bunker" ustaxonasi ham o'z nuqtasida (39.0561222, 66.8413618), uning tashqi surati yo'q, binosi umumiy ko'rinishda.
+- Bunker binosidagi qo'shni do'konlarning yozuvlari umumiy (suratda o'qilmaydi).
