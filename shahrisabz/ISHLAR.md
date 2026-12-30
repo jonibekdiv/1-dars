@@ -119,3 +119,13 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Raqamlar: `70 A 777 AA` ko'rinishida, bo'rtma harf, bayroq va UZ bilan; 777, 007, 070, 700, 111 kabi. Hamma mashina, yuk mashinasi va mototsiklda. O'yinchiniki doim `70 A 777 AA`.
 - Sinov (dasturiy brauzer): 50 modelning hammasi ochildi, old va orqa raqami ko'rildi; Veyron haydab ko'rildi, g'ildiragi aylandi. Haqiqiy telefon va noutbukda tezligi o'lchanmagan.
 - `asbob/model-umumiy.mjs` + `asbob/ruyxat.mjs`: 44 modelni tayyorlagan asbob va sozlamalari.
+
+## 21. Bugungi Shahrisabz xaritasi, telefon va kirish parvozi (2026-12-30)
+- Google Maps bilan solishtirildi (184 joy). `asbob/kocha.py`: `assets/map.js` ga yetishmagan 662 ko'cha bo'lagi (80,7 km) va 52 bino qo'shildi (manba OpenStreetMap, ODbL). Hammasi 2622 ko'cha bo'lagi, 1401 bino.
+- `js/joylar.js`: yangi 4 to'yxona, 14 restoran, 30 kafe, 9 supermarket, 38 do'kon. Joylar Google'dagi nuqtasidan 45 m dan uzoq emas; Registon 50 m, Zargarlik MFY 65 m; 16-maktabni qo'yib bo'lmadi.
+- Manzilsiz joyga Google shahar markazini beradi (39.0538, 66.8201): bu koordinata ISHLATILMAYDI. Shu sabab poliklinika va "Kuzmunchoq" nuqtasi olinmadi.
+- Oisha Ona jome masjidi (`oishaOna()`, `js/shahar.js`): o'rni, o'lchami, tomi, gumbazi va minorasi sun'iy yo'ldosh ko'rinishidan. Old tomonining surati Google'da yo'q, eshik va bezagi umumiy uslubda. Xo'jamurod Baxshi masjidining aniq nuqtasi topilmadi.
+- `js/xarita.js`: o'yin ichidagi xarita: surish, ikki barmoq, qidiruv, turlar, ro'yxat, yo'l chizish.
+- Kirish: 6 soniyalik parvoz (`kirish()`, `js/game.js`), ekranga bosilsa qisqaradi; tizimda harakat kamaytirilgan bo'lsa chiqmaydi.
+- Telefon: past tiniqlikdan boshlaydi va tez bo'lsa o'zi oshiradi; soya dasturlari yuklash paytida yig'iladi; HUD va kichik xarita har 3-kadrda; buyurtma oynasi va tezlik paneli ixcham.
+- Sinov (dasturiy brauzer, telefon taqlidi 844x390 va 390x844, "o'rta", "yuqori"): xatosiz; barmoq bilan surish, kattalashtirish, qidiruv, yo'l chizish ishladi. Eski versiyaga nisbatan yuklangandan keyingi xotira 343 dan 306 MB ga, uchburchak 364 dan 335 mingga tushdi. Haydash paytida hali 2 ta kichik shader yig'iladi (oldin 4). Haqiqiy telefonda sinalmagan.

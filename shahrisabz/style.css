@@ -93,7 +93,7 @@ body.sud #hud>*:not(#cb),body.sud #touch,body.sud #tip,body.sud #pin{visibility:
 @media(max-height:520px){#sudT button{padding:8px 12px}#sudT b{font-size:13px}#sudT small{font-size:12px}#sud::before,#sud::after{height:6vh}body.sud #say{font-size:14px}body.sud #cb,body.sud.drv #cb,body.sud.tch #cb{bottom:calc(6vh + 8px)}body.sud:has(#sudT:not([hidden])) #cb{bottom:calc(9vh + 84px)}}
 
 /* ---------- Bosh sahifa, xarita, do'kon ---------- */
-#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(20px,5vw,64px);padding-left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#0b1426e8,#0b142688 45%,#0b142600 75%)}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(20px,5vw,64px);padding-left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom));background:linear-gradient(75deg,#0b1426ee,#0b142699 38%,#0b142600 66%)}
 h1{font-weight:900;font-size:clamp(36px,9.6vw,124px);line-height:.95;letter-spacing:-.03em;color:var(--sun);text-shadow:0 4px 0 var(--navy)}
 #title p{font-size:18px;max-width:36em}
 #btns{display:flex;gap:10px;flex-wrap:wrap}#go{font-size:18px;padding:16px 30px}#fresh,#bSoz0{background:#ffffff26;color:#fff}
@@ -156,6 +156,14 @@ body:has(#app.on) #lt,body:has(#slip.on) #lt{visibility:hidden}
 #shop>div{padding:14px 18px;gap:8px}
 #soz header{padding:4px 8px 4px 18px}#soz header b{font-size:16px}#zT button{padding:6px 10px;min-height:42px}.zr{padding:8px 0}}
 @media(max-width:760px) and (orientation:portrait){#xTepa{flex-wrap:wrap}#xQd{flex:1 1 60%}#bmX{order:2}#xTur{order:3;flex:1 0 100%}#xRoy{right:var(--R);width:auto;top:calc(var(--T) + 112px);bottom:auto;max-height:52vh}#xKar{left:var(--L);right:var(--R);transform:none;max-width:none;flex-wrap:wrap}#xKar>div{flex:1 1 70%}#xYol{order:3;flex:1 1 100%}#xTug{bottom:calc(var(--P) + 190px)}#big.roy #xKar{left:var(--L);max-width:none}}
+/* kirish parvozi: faqat shahar ko'rinadi */
+#hud>*{transition:opacity .5s}body.kir #hud>*:not(#toast),body.kir #touch{opacity:0!important;pointer-events:none!important}body.kir #hud button{pointer-events:none}body.kir::before,body.kir::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#05070b;z-index:1}body.kir::before{top:0}body.kir::after{bottom:0}
+/* telefon, yotiq: buyurtma oynasi past va keng, yo'lni to'smaydi; yozuvlar ixcham */
+@media (orientation:landscape) and (max-height:520px){
+#app{width:min(460px,calc(100vw - 330px))!important;grid-template:"ah ac" auto "ol ab" auto "u u" auto/1fr 1.05fr;column-gap:14px!important;padding:8px 14px 10px!important}#app .ah{grid-area:ah}#app .ah b{display:none}#app .ah::before{content:"Buyurtma";font:700 13px Onest,sans-serif}#app .ap{display:none}#app ol{grid-area:ol;align-self:center;font-size:13px;gap:2px}#app .ac{grid-area:ac}#app .ac b{font-size:17px}#app u{grid-area:u}#app .ab{grid-area:ab}#app .ab button{min-height:44px;white-space:nowrap;padding:6px}
+body.tch:not(.drv) #cb{width:min(520px,calc(100vw - 330px))}#say b{display:inline;margin-right:6px}#say span,#say p{display:inline}#say{background:#0d1b2ec4}
+body.tch #lAbs,body.tch #lTsc,body.tch #lSh,body.tch #lDr{display:none}body.tch .dq{grid-template-columns:1fr}body.tch #spd{width:210px;min-width:0}}
+@media (orientation:portrait) and (max-width:760px){.tq .pul{display:none!important}#ikon{gap:0}body.tch #lAbs,body.tch #lTsc,body.tch #lSh,body.tch #lDr{display:none}body.tch .dq{grid-template-columns:1fr}body.tch #spd{width:230px}body.tch.drv #cb{bottom:calc(var(--P) + 312px)}#title{background:linear-gradient(0deg,#0b1426f0,#0b142699 48%,#0b142600 74%)}}
 @media(prefers-reduced-motion:reduce){#pin,#toast,#say,.zt,.zt::after{transition:none}}
 
 /* ichkaridan qaraganda haqiqiy asboblar ko'rinadi: ekrandagi panel kichrayib o'ngga suriladi */
