@@ -143,3 +143,21 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Google texnikumga faqat shahar markazi nuqtasini beradi, shuning uchun o'rni Yandex va xaritadagi bino bo'yicha.
 - Bunker oldida ustaxona xizmati ishlaydi, qo'shimcha: keramika va polirovka. Google Maps'dagi alohida "Avto Bunker" ustaxonasi ham o'z nuqtasida (39.0561222, 66.8413618), uning tashqi surati yo'q, binosi umumiy ko'rinishda.
 - Bunker binosidagi qo'shni do'konlarning yozuvlari umumiy (suratda o'qilmaydi).
+
+## 24. Emotsiyalar va gaplashadigan odamlar (2026-12-30)
+- `js/emotsiya.js`: 8 ta emotsiya (G yoki telefondagi kulgich tugmasi, 1-8): salom, qo'l silkish, mashinaga suyanish, kapotga o'tirish, qo'l qovushtirish, raqs, qarsak, selfi. Piyodalar yaqinlashganda salomlashadi, E bilan suhbatlashadi, emotsiyaga javob beradi.
+- Ovoz: brauzerda o'zbekcha ovoz bo'lsa shu, bo'lmasa sun'iy tovush. Yozib olingan haqiqiy ovoz yo'q.
+
+## 25. Hokimlik, Osh markazi, bolalar shifoxonasi, Bunker (2026-12-30)
+- `js/markaz.js`: uchala bino suratlarga qarab chizildi, o'rni Yandex sun'iy yo'ldosh ko'rinishi bilan solishtirildi. Yandex Osh markazini yopilgan deb belgilagan. Orqa tomonlari va ichi noma'lum.
+- Bunker old tomoni suratlarga qarab qaytadan chizildi (`js/binolar.js`).
+
+## 26. Egasining M5 F90 Competition mashinasi (2026-12-30)
+- `js/ega.js`: xrom kuzov, karbon tom, ostona va spoyler. Faqat shaxsiy havola bilan kirgan odamda ochiladi. Onlaynda imzo ochiq kalit bilan tekshiriladi, soxtasi Nexia bo'lib ko'rinadi. Shaxsiy havola repoda SAQLANMAYDI.
+
+## 27. Onlayn o'yin (2026-12-30)
+- `js/onlayn.js`: Supabase Realtime (`shahrisabz-taxi` loyihasi, jadval yo'q) ro'yxat, suhbat va tanishtirish uchun; yaqin 8 o'yinchi bilan harakat va ovoz to'g'ridan-to'g'ri WebRTC orqali. U ulanmasa harakat server orqali siyrakroq keladi, ovoz bo'lmaydi (TURN server yo'q).
+- Tugmalar: Y o'yinchilar, U yoki Enter suhbat, L mikrofon. Ovoz 35 m atrofida eshitiladi. Har bir o'yinchini o'chirib qo'yish mumkin.
+- Trafik, yo'lovchilar, vaqt va ob-havo har kimda alohida.
+- Bepul tarif chegarasi: 200 ulanish, sekundiga 100 xabar. Bir xonada 40 kishi, undan keyin keyingi xona.
+- Sinov: ikkita brauzer oynasi bir-birini ko'rdi, chat, mikrofon va chiqish ishladi (server taqlidi bilan); haqiqiy serverga alohida ulanib ro'yxat va xabar tekshirildi. Haqiqiy ikki qurilma orasida hali sinalmagan.

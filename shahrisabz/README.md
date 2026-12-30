@@ -53,6 +53,10 @@ O'lcham, yo'nalish va yo'lga tegish o'zi to'g'rilanadi. Model teskari tursa, `bu
 - `js/kol.js`: ko'l, attraksionlar va qayiqlar
 - `js/zoo.js`: hayvonot bog'i, hayvonlar va ajdar haykali
 - `js/binolar.js`: turizm texnikumi, Hamkorbank va Bunker tuning markazi
+- `js/markaz.js`: hokimlik, Osh markazi, bolalar shifoxonasi
+- `js/emotsiya.js`: emotsiyalar va piyodalar bilan suhbat
+- `js/ega.js`: egasining shaxsiy M5 F90 mashinasi
+- `js/onlayn.js`: onlayn o'yin, suhbat, ovoz (Supabase Realtime + WebRTC)
 - `js/shahar.js`: masjidlar, minoralar, muzey, yoqilg'i shoxobchalari va do'konlar
 - `js/world.js`: shahar, osmon, kun va tun
 - `js/game.js`: fizika, trafik, taksi (`FARE`, `VIP`), vazifalar (`MISSIONS`), do'konlar (`POI`)
