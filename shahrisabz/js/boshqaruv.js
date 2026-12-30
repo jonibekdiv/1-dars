@@ -28,7 +28,7 @@ const SOZ = [
     ['tan', 'tiniq', 'Tiniqlik', "Avtomatik: kadr sekinlashsa, o'zi pasayadi", [['avto', 'Avtomatik'], ['past', 'Past'], ['orta', "O'rta"], ['yuqori', 'Yuqori']]],
     ['tan', 'masofa', "Ko'rish masofasi", '', [['yaqin', 'Yaqin'], ['orta', "O'rta"], ['uzoq', 'Uzoq']]],
     ['tan', 'qor', "Qor va yomg'ir quyuqligi", '', [['yoq', "Yo'q"], ['oz', 'Siyrak'], ['kop', 'Qalin']]],
-    ['yoq', 'soya', 'Soyalar', ''], ...(MOBILE || ORTA ? [] : [['yoq', 'aks', "Yo'ldagi aks", '']]), ['yoq', 'xira', 'Tezlikda xiralashish', ''], ['yoq', 'fps', "Kadrlar sonini ko'rsatish", '']]],
+    ['yoq', 'soya', 'Soyalar', ''], ...(MOBILE || ORTA ? [] : [['yoq', 'aks', "Yo'ldagi aks", '']]), ['yoq', 'fps', "Kadrlar sonini ko'rsatish", '']]],
   ['Ovoz', IK('<path d="M4 9.500v5h3.500l5.500 4.500V5L7.500 9.500zM17 9a4.500 4.500 0 0 1 0 6M19.500 6.500a8 8 0 0 1 0 11"/>'), () => [['sur', 'ovoz', 'Umumiy ovoz', '', 0, 1], ['sur', 'dvig', 'Dvigatel', '', 0, 1], ['sur', 'musiqa', 'Radio', '', 0, 1]]],
   ["O'yin", IK('<path d="M7 8h10a5 5 0 0 1 4.900 6l-.6 3a2.400 2.400 0 0 1-4.200 1L15 15.500H9L6.900 18a2.400 2.400 0 0 1-4.200-1l-.6-3A5 5 0 0 1 7 8zM7.500 10.500v3M6 12h3M16 11v0M18 13v0"/>'), () => [
     ['tan', 'kuzat', 'Kamera masofasi', '', [['yaqin', 'Yaqin'], ['orta', "O'rta"], ['uzoq', 'Uzoq']]],

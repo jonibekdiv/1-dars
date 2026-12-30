@@ -192,3 +192,40 @@ body.onl #lt{top:calc(var(--T) + 42px)}
 @media (orientation:portrait) and (max-width:760px){#lt,body.onl #lt{top:calc(var(--T) + 230px)}#onP{left:12px;right:12px;width:auto;top:calc(var(--T) + 52px);max-height:62vh}#onF{top:auto;bottom:46vh;max-width:70vw}#onB{padding:0 10px;font-size:12px}#onC,#onM{position:absolute;left:120px;top:84px}#onM{top:128px}}
 @media (orientation:landscape) and (max-height:520px){body.onl:not(.almash) #lt{top:calc(var(--T) + 32px)}#onQ{margin:-4px 0 0}#onB{height:30px;font-size:12px;padding:0 10px}#onC,#onM{width:34px;height:34px;padding:7px}#onP{left:calc(var(--L) + 116px);max-height:calc(100vh - var(--T) - 8px);padding:6px 12px 10px}#onP header{margin-bottom:4px}.gaplar{height:32vh}.kichik{font-size:11px}#onF{top:auto;bottom:8px;left:50%;transform:translateX(-50%)}.teg b{font-size:12px}.teg p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.teg{transition:none}}
+/* TELEFON: buyurtma kichik kartada o'ng tomonda, ekran o'rtasi doim ochiq; hamma tugma ixcham */
+@media (max-height:520px) and (orientation:landscape),(max-width:760px) and (orientation:portrait){
+#app,#app.on{left:auto!important;right:var(--R)!important;top:calc(var(--T) + 42px)!important;width:206px!important;display:flex;flex-direction:column;gap:0!important;padding:7px 9px 8px!important;border-radius:13px;font-size:12px;line-height:1.25;box-shadow:0 4px 16px #0007}
+#app{transform:translateX(30px)}#app.on{transform:none}
+#app .ah{float:left}#app .ah b,#app .ah::before,#app .ap{display:none}#app .ah em{font-size:11px;padding:2px 7px;margin-right:7px}
+#app .ac{display:flex;gap:6px;align-items:baseline;min-height:19px}#app .ac b{font:800 15px Onest,sans-serif!important;white-space:nowrap}#app .ac span{font-size:11px;opacity:.8;white-space:nowrap}
+#app ol{clear:both;display:block;align-self:stretch!important;font-size:11.500px;margin:4px 0 5px}#app li{padding-left:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}#app li::before{left:1px;top:4px;width:7px;height:7px}
+#app u{height:3px;margin-bottom:6px}#app .ab{gap:6px}#app .ab button{min-height:36px;padding:4px 6px;font:700 13px Onest,sans-serif;border-radius:9px;white-space:nowrap}#aY{flex:1.5}
+#app .ah{position:absolute;left:9px;top:7px}#app .ac{order:-1;padding-left:0;justify-content:flex-end}
+body:has(#app.on) #info,body:has(#app.on) .th{visibility:hidden}#navV{display:none}body.tch .fu{font-size:10px}body.tch .fu u{width:64px}
+#slip dl{gap:1px 8px}
+#toast{font-size:18px;padding:0 24vw}#toast small{font-size:12px}
+.tq .ik{width:36px;height:36px;padding:8px}#money{font-size:13px}.ik{width:36px;height:36px;padding:8px}
+#onB{height:26px;font-size:11px;padding:0 9px 0 8px;border-radius:13px;gap:5px}#onB i{width:7px;height:7px}
+#say{font-size:12px;padding:5px 10px}#tip{font-size:12px;padding:5px 10px}#mis{font-size:12px;padding:5px 9px}#mis b{font-size:11.500px}
+}
+@media (max-height:520px) and (orientation:landscape){
+#chap{width:88px}#map{width:88px;height:88px;border-width:2px}#lt{left:calc(var(--L) + 98px);max-width:min(250px,calc(100vw - 440px))}#loc{font-size:10px}
+#joy{width:112px;height:112px}#joy i{left:33px;top:33px;width:44px;height:44px}#rul{width:116px;height:116px}#st button{width:70px;height:78px}
+#tb{gap:8px;grid-template:". emo" 50px "act car" 50px "jmp run" 50px/50px 50px}#tb button{width:48px;height:48px;padding:11px}
+body.attr #tb{grid-template:"cam act" 50px/50px 50px}
+body.drv #tb{grid-template:"cam cam hrn hrn act act" 38px "hb hb hb car car car" 40px "brk brk brk gas gas gas" 84px/20px 20px 20px 20px 20px 20px;gap:6px 4px}
+body.almash.drv #tb{grid-template:"act act hrn hrn cam cam" 38px "car car car hb hb hb" 40px "gas gas gas brk brk brk" 84px/20px 20px 20px 20px 20px 20px;gap:6px 4px}
+body.drv #tCam,body.drv #tHorn,body.drv #tb .act,body.drv #tb .car{width:38px;height:38px;padding:8px}
+body.drv #tb #tGas{width:58px;height:84px}body.drv #tb #tBrake{width:62px;height:66px}body.drv #tb #tHb,body.almash.drv #tb #tHb{width:40px;height:40px;padding:8px}
+#slip,#slip.on,body:has(#app.on) #slip.on{left:auto;right:calc(var(--R) + 216px);top:calc(var(--T) + 42px);width:220px;transform:none;padding:8px 11px;font-size:12px;gap:3px}#slip{border-top-width:4px}#slip strong{font-size:14px}#slip dl,#slip p{font-size:11.500px}
+body:has(#slip.on) #lt{visibility:visible}body:has(#app.on) #lt{visibility:visible}
+#toast{top:92px}body:has(#app.on) #tCam,body:has(#app.on) #tHorn,body.drv:has(#app.on) #tb .act,body:has(#app.on) #tEmo{visibility:hidden}body.tch #spd{width:170px}#kmh{font-size:27px}body.almash #app,body.almash #app.on{right:calc(var(--R))!important}
+body.almash.drv #chap{left:calc(var(--L) + 142px)}
+}
+@media (max-width:760px) and (orientation:portrait){
+#chap{width:92px}#map{width:92px;height:92px;border-width:2px}#lt{max-width:calc(100vw - 236px);top:calc(var(--T) + 196px)}body.onl #lt{top:calc(var(--T) + 196px)}
+#app,#app.on{top:calc(var(--T) + 84px)!important}
+#joy{width:108px;height:108px}#joy i{left:31px;top:31px;width:44px;height:44px}#st button{width:60px;height:78px}#rul{width:112px;height:112px}
+#tb{gap:9px;grid-template:". emo" 52px "act car" 52px "jmp run" 52px/52px 52px}#tb button{width:50px;height:50px;padding:11px}
+#toast{top:44%}body.tch #spd{width:164px;padding:4px 10px 6px}body.tch.drv #spd{bottom:calc(var(--P) + 192px)}#kmh{font-size:27px}#rpm{height:16px}body.tch.drv #cb{bottom:calc(var(--P) + 276px)}body:has(#app.on) #slip.on{top:calc(var(--T) + 204px)}#slip,#slip.on{top:calc(var(--T) + 84px);width:210px;padding:8px 11px;font-size:12px;gap:3px;border-top-width:4px!important}#slip strong{font-size:14px}#slip dl,#slip p{font-size:11.500px}#onC,#onM{left:98px}
+}

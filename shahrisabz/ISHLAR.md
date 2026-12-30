@@ -176,3 +176,10 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Sabab: `assets/` va `lib/` brauzer xotirasida 1 kundan 8 kungacha saqlanardi, ochiq qolgan sahifa esa o'zi yangilanmasdi.
 - `asbob/versiya.py` har bir faylga mazmunidan `?v=` yozadi. **Har bir joylashdan oldin ishga tushiriladi** (aks holda telefon yangi versiyani sezmaydi).
 - `js/yangilash.js`: sahifaga qaytilganda va har 10 daqiqada versiyani tekshiradi, o'yin o'rtasida emas, bosh ekran yoki pauzada saqlab qayta yuklaydi.
+
+## 30. Telefon: qayta-qayta yopilish, ixcham interfeys, xiralik (2026-12-30)
+- iPhone Safari sahifani xotira uchun yopib, qayta ochayotgan edi. Shahar endi bo'lib-bo'lib quriladi (`yengilla()`, js/world.js): yuklanishdagi eng yuqori xotira taxminan 751 MB dan 451 MB ga tushdi (emulyatsiyada o'lchangan, haqiqiy iPhone'da emas).
+- Yopilib qolish hisobi (js/util.js, `XTR`): o'yin yopilib qolgan bo'lsa keyingi ochilishda yengilroq rejim, 24 soat saqlanadi.
+- js/yangilash.js: yangi versiya chiqsa o'yin o'rtasida o'zi yangilanmaydi. Bosh sahifada o'zi yangilanadi, o'yinda esa pauza oynasida "Yangi versiyani ochish" tugmasi chiqadi.
+- Buyurtma oynasi telefonda o'ng tomonda, 206 piksel kenglikda; xarita, tugmalar, tezlik paneli ixchamlashdi (style.css oxiri).
+- Tezlikda xiralashish olib tashlandi, eng past tasvir aniqligi ko'tarildi.

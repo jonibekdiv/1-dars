@@ -116,7 +116,7 @@ function modelKor(c) { if (modelKor.c === c) return; for (const [q, ich] of [[mo
    - yaqinlashilgan mashinaning modeli yuklanadi, bir vaqtda bittadan;
    - eng yaqin bir nechtasi GLB bo'lib ko'rinadi, qolgani yengil chizilgan holda turadi;
    - uzoqda qolganlari xotiradan o'chiriladi. */
-const MSON = TEJAM ? 1 : MOBILE ? 2 : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = TEJAM ? 2 : MOBILE ? 4 : 18, modelX = {}; let mTv = 0, mBand = false;
+const MSON = XTR > 2 ? 0 : TEJAM ? 1 : MOBILE ? 2 : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = TEJAM ? 2 : MOBILE ? 4 : 18, modelX = {}; let mTv = 0, mBand = false;
 function modelTick(dt) {
   if ((mTv -= dt) > 0) return; mTv = .4; const L = [];
   for (const c of cars) if (MODEL[c.type]) { c.mD = c === P.car ? -2 : c === own ? hyp(c.x - cam.position.x, c.z - cam.position.z) - 6 : hyp(c.x - cam.position.x, c.z - cam.position.z) - (c.m.glbOn ? 1.5 : 0); if (c.mD < MR * 1.5) L.push(c); }

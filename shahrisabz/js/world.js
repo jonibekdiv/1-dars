@@ -480,7 +480,7 @@ function roundPoly(p) { /* ko'pburchak burchaklarini yoy bilan silliqlash: [x, z
 const OSMN = [0, 0];
 async function osmBuildings() {
   const L = [...NAMED.keys(), ...MAP.bl.filter(b => !NAMED.has(b))]; OSMN[1] = L.length;
-  let nq = 0; for (const ob of L) { if (++nq % 150 === 0) await nafas(); const nm = NAMED.get(ob); const area0 = centre(ob[2])[2]; if (area0 < 14) continue; const p = area0 > 5000 ? null : fitPoly(ob[2]); if (!p) { if (nm) civic(nm.lb, nm.x, nm.z, nm.o.W, nm.o.D, nm.o.fl, { ...nm.o }); continue; } OSMN[0]++; const n = p.length / 2, [cx, cz, area] = centre(p); let A = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; A += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
+  let nq = 0; for (const ob of L) { if (++nq % 150 === 0) { yengilla(); await nafas(); } const nm = NAMED.get(ob); const area0 = centre(ob[2])[2]; if (area0 < 14) continue; const p = area0 > 5000 ? null : fitPoly(ob[2]); if (!p) { if (nm) civic(nm.lb, nm.x, nm.z, nm.o.W, nm.o.D, nm.o.fl, { ...nm.o }); continue; } OSMN[0]++; const n = p.length / 2, [cx, cz, area] = centre(p); let A = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; A += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
     const fl = nm ? (area < 90 ? 1 : area < 240 ? 2 : 3) : area < 170 ? 1 : area < 420 ? 2 : area < 900 ? 3 : 4; if (nm) belgi(nm.lb, p, (n === 4 ? fl * 3.2 + 1.1 : fl * 3.2 + 1.3), nm.o);
     if (n === 4) { const w = hyp(p[2] - p[0], p[3] - p[1]), d = hyp(p[4] - p[2], p[5] - p[3]); let r = Math.atan2(-(p[3] - p[1]), p[2] - p[0]), W = w, D = d; if (d > w) { W = d; D = w; r += Math.PI / 2; } const s = snap(cx, cz), sx = Math.sin(r), sz = Math.cos(r); if (sx * (s.x - cx) + sz * (s.z - cz) < 0) r += Math.PI; fill(cx, cz, W + 1.5, D + 1.5, r);
       if (area < 260 && !nm) { const m = new THREE.Matrix4().makeRotationY(r); m.scale(new THREE.Vector3(W / 11, area < 40 ? .8 : 1, D / 8)); m.setPosition(cx, 0, cz); HOUSES.push(m); place(cx, cz, r, () => col(0, 0, W, D, 5)); } else place(cx, cz, r, () => flat(W, D, nm ? fl : D > 24 ? 2 : fl, !!nm)); continue; }
@@ -508,7 +508,7 @@ function blockLots() { /* bo'sh joylarni hovli, do'kon va ko'p qavatli uylar bil
 }
 /* mahalla ko'chalari: haqiqatdagidek ikki tomoni ham uzluksiz hovli devori va darvozalar */
 function devorlar() { const old = ROUND; ROUND = false; const DR = [0xe4cfa6, 0xd9c09a, 0xf0e8d8, 0xd2b08c, 0xe9dcc2, 0xc9bda6], GR = [0x1f6b52, 0x24508a, 0x7a3b22, 0x5b6166, 0x2f7f86];
-  for (const e of E) { if (e.c > 1) continue; const off = e.H + e.V + .15, L = e.len - e.ta - e.tb; if (L < 9) continue;
+  let qn = 0; for (const e of E) { if (e.c > 1) continue; if (++qn % 40 === 0) yengilla(); const off = e.H + e.V + .15, L = e.len - e.ta - e.tb; if (L < 9) continue;
     for (const s of [-1, 1]) { const n = Math.max(1, Math.round((L - 3) / 8)), st = (L - 3) / n; let c = pick(DR), h = rr(2, 2.5), k = Math.floor(rnd() * 3); for (let i = 0; i < n; i++) { const d0 = e.ta + 1.5 + i * st, A = at(e, d0, s * off), Z = at(e, d0 + st, s * off), m = at(e, d0 + st / 2, s * (off + 1.4)), q = oc(m[0], m[1]); if (k++ % 3 === 0) { c = pick(DR); h = rr(2, 2.5); }
         if (q < 0 || occ[q] || !inCity(m[0], m[1]) || inGap(m[0], m[1]) || onRoad(A[0], A[1], e, .9) || onRoad(Z[0], Z[1], e, .9)) continue; let kes = false; for (let q = Math.max(0, d0 - 16); q < Math.min(e.len, d0 + st + 16) && !kes; q += 2) { const o = at(e, q, 0), ux = Z[0] - A[0], uz = Z[1] - A[1], t = Math.min(1, Math.max(0, ((o[0] - A[0]) * ux + (o[1] - A[1]) * uz) / (ux * ux + uz * uz || 1))); kes = hyp(A[0] + ux * t - o[0], A[1] + uz * t - o[1]) < e.H + .35; } if (kes) continue; const x = (A[0] + Z[0]) / 2, z = (A[1] + Z[1]) / 2, l = hyp(Z[0] - A[0], Z[1] - A[1]), r = Math.atan2(Z[0] - A[0], Z[1] - A[1]), g = k % 3 === 1;
         const hs = xesh(Math.floor((k - 1) / 3) * 3.1 + e.len + s), tr = hs < .38 ? 1 : hs < .72 ? 0 : 2, gc = hs < .2 ? 0xf2e2c6 : 0xd9a183;
@@ -611,11 +611,14 @@ function setTime(t, px, pz) {
   MAT.win.emissiveIntensity = nightK * 2.4; MAT.glow.color.setScalar(.55 + nightK * 2.2); MAT.lit.emissive.setRGB(1, .6, .27).multiplyScalar(nightK * .9); if (lampPools) lampPools.material.opacity = nightK * .3; if (halo) halo.material.opacity = nightK * .85; lit.uNight.value = nightK; carU.night.value = nightK; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
 }
 
+/* telefonda qurilish xotirasi: to'plam kattalashsa darrov hududlarga bo'linadi, butun shahar bir joyda yig'ilib turmaydi */
+const splitB = k => split(B[k], MAT[k], !['road', 'mark', 'pave', 'glow', 'lit', 'glass', 'sgn'].includes(k), k === 'mark' ? .55 : 1);
+function yengilla() { if (MOBILE) for (const k in B) if (B[k].p.length > 6e5) { splitB(k); B[k].bosh(); } }
 let WSTAT = null;
 async function buildWorld(foiz) {
   const Q = [landmarks, async () => { CURV = true; civics(); await osmBuildings(); CURV = false; }, minoralar, roads, busStops, oqsaroy, jomeMasjid, oishaOna, assi, texnikum, hamkorbank, bunker, hokimiyat, oshMarkazi, bolalarShifoxonasi, kokGumbaz, dorusSaodat, chorsu, choyxona, zapravka, xizmatBino, supermarket, muzey, zooQur, avtosalon, sudBino, bozor, park, maqomPlaza, rayhon, navroz, uy, roadside, greens, () => { CURV = true; WSTAT = blockLots(); CURV = false; }, buildLand, buildTrees, buildLamps];
-  for (let i = 0; i < Q.length; i++) { await Q[i](); foiz(i / Q.length); await nafas(); }
-  for (const k in B) { await nafas(); if (B[k].p.length) split(B[k], MAT[k], !['road', 'mark', 'pave', 'glow', 'lit', 'glass', 'sgn'].includes(k), k === 'mark' ? .55 : 1); B[k] = null; }
+  for (let i = 0; i < Q.length; i++) { await Q[i](); yengilla(); foiz(i / Q.length); await nafas(); }
+  for (const k in B) { await nafas(); if (B[k].p.length) splitB(k); B[k] = null; }
   /* qatnov qismiga chiqib qolgan to'siqlar mashinani to'xtatmasin */
   const off = new Set(); for (const e of E) for (let d = 1; d < e.len; d += 2) for (const s of [-1, 1]) { const q = at(e, d, s * e.H / 2); for (const c of near(q[0], q[1])) if (c.h > .3 && !off.has(c) && inBox(c, q[0], q[1], .9)) off.add(c); }
   for (const c of off) c.h = -1; WSTAT.off = off.size;

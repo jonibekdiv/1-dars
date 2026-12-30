@@ -14,8 +14,13 @@ try { const q = JSON.parse(localStorage.getItem('shahrisabz-sozlama') || '{}'); 
 /* videokarta nomiga qarab boshlang'ich sifat: noutbukdagi o'rnatilgan videokarta "yuqori"ni ko'tara olmaydi */
 const GPU = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('webgl2', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return n; } catch { return ''; } })();
 const KUCH = COARSE || (navigator.hardwareConcurrency || 8) < 4 || /swiftshader|llvmpipe|basic render|(^|[^U])HD Graphics|Mali|Adreno|PowerVR/i.test(GPU) ? 'past' : /RTX|GTX (9[6-9]|1[06])\d|Radeon (RX|Pro) \d|Arc.{0,6} [AB]\d|Apple M\d/i.test(GPU) ? 'yuqori' : 'orta';
-/* oldingi safar o'yin ochilib ulgurmay sahifa yopilgan bo'lsa (telefonda xotira yetmagan), endi eng yengil holda ochiladi */
-let TEJAM = false; try { TEJAM = COARSE && +localStorage.getItem('sh-ochilish') > Date.now() - 864e5; localStorage.setItem('sh-ochilish', Date.now()); } catch { } if (TEJAM) QL = 'past'; addEventListener('pagehide', () => { try { localStorage.removeItem('sh-ochilish'); } catch { } }); /* oddiy yopilganda belgi o'chadi, faqat xotira yetmay yopilganda qoladi */
+/* telefonda xotira yetmasa brauzer sahifani ogohlantirmay yopadi va qayta ochadi. Belgi sahifa ko'rinib turganda yoqiq, odatdagi yopilishda o'chadi:
+   yoqiq qolgan bo'lsa, oldingi safar yiqilgan, endi bir pog'ona yengil ochiladi (bir kun davomida). iPhone doim tejamkor holatda */
+const IPHONE = /iP(hone|od)/.test(navigator.userAgent); let XTR = 0;
+try { if (COARSE) { const [n, t] = JSON.parse(localStorage.getItem('sh-xt') || '[0,0]'), y = Date.now(); XTR = t > y - 864e5 ? n : 0; if (localStorage.getItem('sh-ishda')) { XTR = Math.min(3, XTR + 1); localStorage.setItem('sh-xt', JSON.stringify([XTR, y])); } } } catch { }
+const ishda = v => { try { if (COARSE) v ? localStorage.setItem('sh-ishda', '1') : localStorage.removeItem('sh-ishda'); } catch { } }; ishda(!document.hidden);
+addEventListener('pagehide', () => ishda(false)); addEventListener('pageshow', () => ishda(true)); document.addEventListener('visibilitychange', () => ishda(!document.hidden));
+const TEJAM = COARSE && (IPHONE || XTR > 0); if (TEJAM) QL = 'past';
 const MOBILE = (QL || KUCH) === 'past';
 OPT.sifat = QL || KUCH; const ORTA = OPT.sifat === 'orta', ENGIL = OPT.sifat === 'yuqori' && KUCH !== 'yuqori'; /* ENGIL: 'yuqori' tanlangan, lekin videokarta kuchsiz. Chiroyli narsalar qoladi, har kadrdagi ortiqcha ish kesiladi */
 
@@ -156,7 +161,7 @@ function scatter(parts, L, far, cast = true, low = null) {
   const cells = new Map(); for (const m of L) { const k = chKey(m.elements[12], m.elements[14]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m); }
   for (const [k, M] of cells) for (const [set, lod] of low ? [[parts, 1], [low, 2]] : [[parts, 0]]) for (const [g, mat, tint] of set) { const q = new THREE.InstancedMesh(g, mat, M.length); M.forEach((m, i) => { q.setMatrixAt(i, m); if (tint && m.c) q.setColorAt(i, m.c); }); q.castShadow = cast; q.receiveShadow = true; q.computeBoundingSphere(); if (lod) { q.M = M; q.tint = tint; } addChunk(k, q, far, lod); }
 }
-const VIEW0 = TEJAM ? 230 : MOBILE ? 360 : ORTA ? 480 : ENGIL ? 470 : 660, FOG0 = VIEW0 * .94; let VIEW = VIEW0;
+const VIEW0 = XTR > 1 ? 170 : XTR ? 230 : TEJAM ? 300 : MOBILE ? 360 : ORTA ? 480 : ENGIL ? 470 : 660, FOG0 = VIEW0 * .94; let VIEW = VIEW0;
 const LODD = MOBILE ? 26 : ORTA ? 45 : ENGIL ? 48 : 75;
 /* har bir daraxt va uy alohida: yaqindagisi batafsil, uzoqdagisi sodda shaklda */
 function lodBol(o, x, z) { const q = o.m, y = o.lod === 1; let n = 0; for (const m of q.M) if (hyp(m.elements[12] - x, m.elements[14] - z) < LODD === y) { q.setMatrixAt(n, m); if (q.tint && m.c) q.setColorAt(n, m.c); n++; } q.count = n; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; return n > 0; }
