@@ -190,3 +190,10 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - Maqom Plaza oldida RX-7 va Silvia (hammaga ochiq). Egasining M5 i boshqa mashina tanlangan bo'lsa ham shu yerda turadi. Shaxsiy havola ochiq sahifada ham ishlaydi, "Meniki" bo'limiga ham qo'ysa bo'ladi.
 - Telefon HUD (style.css oxiri, faqat body.tch): burilish, manzil va kamera bitta ingichka qatorda, tezlik pastda bitta qator, ortiqcha yozuvlar yashirin. Xaritani bossa katta xarita, topshiriqlar pauzada. Tekshirish o'lchami: 693x270 (iPhone Safari, yotiq).
 - Telefonda bir vaqtda 3 tagacha batafsil mashina modeli (yiqilishdan keyin kamroq); yuklab-o'chirish aylanib qolmaydi.
+
+## 32. Yangi yil: salyut, archa, Qor bobo (2026-12-31)
+- `js/salyut.js`: salyut Toshkent vaqti bilan 00:00 dan 01:00 gacha (2026-12-31T19:00Z dan 20:00Z gacha). Vaqt saytning `Date` sarlavhasidan olinadi, telefon soati noto'g'ri bo'lsa ham adashmaydi. Oxirgi 10 soniya sanaladi, osmonda "2027" yoziladi. Shu soatda o'yin soati haqiqiy vaqtni ko'rsatadi, 01:00 dan keyin odatdagidek yuradi.
+- Oldindan ko'rish: manzil oxiriga `#salyut` qo'yib o'yin boshlansa, 20 soniyadan keyin yarim tun bo'ladi (faqat o'sha ochgan odamda).
+- `js/bayram.js`: Maqom Plaza oldida 12,5 metrlik archa, devor va tomdagi chiroqlar, Qor bobo, Qor qiz, chana va bug'ular, davra raqsi, qorbobo haykali, qorbo'ron. 2027-yil 14-yanvar oxirigacha turadi, keyin o'zi yo'qoladi.
+- She'r: Qor bobo yonida E ("She'r aytish"). Sovg'alar: 500 000 so'm; to'la bak va servis; 1 000 000 so'm; keyin har gal konfet va 20 000 so'm. Hisob `S.sov` da saqlanadi.
+- Videoga olish uchun: `window.KINO_MS` vaqtni qadamma-qadam yurgizadi.
