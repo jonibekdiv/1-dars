@@ -47,7 +47,7 @@ SALY.navbat = []; SALY.kech = []; const _sf = new THREE.Vector3();
 function salyOvoz(L, xil) { if (!SND.on || state === 'title') return; const t = SND.a.currentTime, v = clamp(150 / (L + 60), .12, .6); if (t - SALY.tovush < .16) return; SALY.tovush = t; const at = t + L / 340; SND.tone(58 + Math.random() * 18, .7, v, 'sine', at); SND.noise(.8, v * .75, 190, at); SND.noise(.16, v * .5, 900, at); if (xil === 2) for (let i = 0; i < 6; i++) SND.noise(.05, v * .3, 3200, at + .5 + i * .11 + Math.random() * .06); }
 /* har kadrda, setTime dan oldin: o'yin soati Toshkent vaqtiga keladi */
 function salyTick(dt) { if (!salyut) return; if (SALY.sinov && SALY.t0 === null && state === 'play') SALY.t0 = salyMs();
-  const t = salyVaqt(), T = salyMs() / 1000; salyut.u.uT.value = T; const ichida = t >= 0 && t < SALY.dav; if (SALY.sinov && t < -1000) return;
+  const t = SALY.t = salyVaqt(), T = salyMs() / 1000; salyut.u.uT.value = T; const ichida = t >= 0 && t < SALY.dav; if (SALY.sinov && t < -1000) return;
   if (ichida) S.t = Math.min(.999, t / 3600); else if (t < 0 && t > -300 && S.t > 5) S.t = Math.min(23.999, S.t + (24 - S.t) * Math.min(1, dt / Math.max(-t, .1)));
   const y = $('yilY'); if (y && (SALY.yN = (SALY.yN || 0) - dt) < 0) { SALY.yN = 1; y.hidden = SALY.sinov || t >= SALY.dav; y.textContent = ichida ? 'Yangi yil salyuti ketmoqda!' : 'Bugun 00:00 da shahar ustida salyut'; }
   if (t < 0 && t > -10.5 && state === 'play') { const n = Math.ceil(-t); if (n < SALY.son && n <= 10) { SALY.son = n; toast(String(n), 'Yangi yilgacha'); SND.on && SND.tone(n < 4 ? 880 : 620, .16, .16, 'triangle'); } }

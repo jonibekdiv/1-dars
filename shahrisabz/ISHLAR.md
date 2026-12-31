@@ -197,3 +197,12 @@ Egasining talabi: "taxminiy qilma, joylashuv va rasmlarni Google'dan ol". Yangi 
 - `js/bayram.js`: Maqom Plaza oldida 12,5 metrlik archa, devor va tomdagi chiroqlar, Qor bobo, Qor qiz, chana va bug'ular, davra raqsi, qorbobo haykali, qorbo'ron. 2027-yil 14-yanvar oxirigacha turadi, keyin o'zi yo'qoladi.
 - She'r: Qor bobo yonida E ("She'r aytish"). Sovg'alar: 500 000 so'm; to'la bak va servis; 1 000 000 so'm; keyin har gal konfet va 20 000 so'm. Hisob `S.sov` da saqlanadi.
 - Videoga olish uchun: `window.KINO_MS` vaqtni qadamma-qadam yurgizadi.
+
+## 33. Konsert va tezlashtirish (2026-12-31)
+
+Foydalanuvchi rasmida ko'rsatgan maydon (Maqom Plaza oldi, janubga qaragan tomon):
+- js/konsert.js: sahna markazi (511, -271.5), yuzi shimolga; ekranda 00:00 gacha sanoq; qo'shiqchi, ikki raqqosa, doirachi, klavishchi (telefonda klavishchi yo'q); tomoshabinlar ikki holatga qotirilgan, harakatini videokarta hisoblaydi.
+- Qor bobo (498.9, -284.2), Qor qiz (497.5, -285), chana (500.4, -280.6), bug'ular undan g'arbda. Archa joyida (498, -312.5), atrofidagi odamlar ham tomoshabinlar bilan bir xil usulda.
+- Sekinlik (foydalanuvchi noutbuki, Intel UHD, 'yuqori' sifat): kadrning yarmi soya va mashina-odam hisobi, salyut deyarli bepul. Odamlar va mashinalar ko'rinishi endi kadrda bir marta hisoblanadi, 15 kadrdan past bo'lsa sifat bittada pasayadi.
+- Yarim tun sanog'i va she'r paytida buyurtma kartasi chiqmaydi.
+- Sun'iy g'o'ng'illagan ovoz olib tashlandi.
