@@ -18,9 +18,17 @@ const MODEL = {
   maybach: { fayl: 'modellar/maybach.glb', raqam: [0.42, 2.735, -0.08, 0.6, -2.726, -0.04], bur: 0, boyoq: /^Kuzov$/ },
   cls: { fayl: 'modellar/cls.glb', raqam: [0.375, 2.492, 0, 0.72, -2.49, 0.22], bur: 0, boyoq: /^Kuzov$/ },
   bentley: { fayl: 'modellar/bentley.glb', raqam: [0.315, 2.196, -0.09, 0.765, -2.141, 0], bur: 0, boyoq: /^Kuzov$/ },
-  // cobalt: { fayl: 'modellar/cobalt.glb' },
-  // malibu: { fayl: 'modellar/malibu.glb', bur: 180, boyoq: /CarPaint/i },
 };
+/* shahar ko'chalaridagi oddiy mashinalar, taksi va politsiya: [old raqam y, z, qiyalik, orqa y, z, qiyalik] */
+const SHAHAR = {
+  nexia: [.435, 2.26, -.01, .8, -2.255, -.02], cobalt: [.45, 2.245, -.06, .78, -2.175, -.05], gentra: [.42, 2.261, .02, .72, -2.091, .19], tracker: [.465, 2.118, -.05, .63, -2.068, .37], onix: [.495, 2.221, .07, .505, -2.2, 0], malibu: [.42, 2.47, .02, .81, -2.332, .08],
+  matiz: [.435, 1.755, -.02, .7, -1.72, .1], damas: [.54, 1.745, .01, .705, -1.688, 0], jiguli: [.4, 2.03, 0, .585, -1.94, -.3], model3: [.42, 2.347, -.02, .72, -2.291, .28], gelik: [.63, 2.417, .02, .56, -2.4, 0] };
+const diskT = T => T.traverse(o => { if (o.isMesh && /^wheel_(yal|rangli)/.test(o.material.name)) o.material.color.setScalar(.42); }); /* kumushrang disk quyoshda oppoq bo'lib ketmaydi */
+for (const k in SHAHAR) MODEL[k] = { fayl: `modellar/${k}.glb`, bur: 0, boyoq: /^Kuzov$/, raqam: SHAHAR[k], sozla: /matiz|damas|onix|gelik/.test(k) ? null : diskT };
+MODEL.ypx = { ...MODEL.cobalt };
+/* bir xil mashinaning tayyor fayli ishlatiladi */
+for (const [k, f] of [['m5', 'm5cs'], ['p911', 'p911a']]) MODEL[k] = { fayl: `modellar/${f}.glb`, bur: 0, boyoq: /^Kuzov$/, uzunlik: LYUKS[f][2], raqam: LYUKS[f][16] };
+MODEL.sklass = { ...MODEL.maybach, uzunlik: CARS.maybach.L };
 
 for (const k in LYUKS) MODEL[k] = { fayl: `modellar/${k}.glb`, bur: 0, boyoq: /^Kuzov$/, raqam: LYUKS[k][16] }; /* 50 ta qimmat mashina: js/lyuks.js */
 /* drift mashinalari: rangi rasmda. Telefonda rasm to'rt barobar kichraytiriladi, xotira tejaladi */
@@ -91,10 +99,27 @@ function gildiraklar(G, T) {
   return Q.map(w => { const c = w.q.getCenter(new THREE.Vector3()), r = w.q.getSize(s).y / 2, ich = new THREE.Group(); for (const [h, mt] of w.L) { w.q.getBoundingSphere(h.boundingSphere); const q = new THREE.Mesh(h, mt); q.position.copy(c).negate(); q.castShadow = !SOYASIZ.test(mt.name); ich.add(q); } return { c, r, ich }; });
 }
 
+/* ---------- 3b. Yon bezak: politsiya chizig'i va taksi katagi GLB eshigining o'z egriligiga yopishadi ---------- */
+/* Har katakda kuzovning eng tashqi nuqtasi topiladi (nur otilmaydi, uchburchaklar bir marta aylanib chiqiladi: 10 ms atrofida). Pastki chet g'ildirak kamarini aylanib o'tadi */
+function yonBezak(t, S, y0, y1, zA, zB) {
+  const d = .012, nz = Math.round((zB - zA) / .03), ny = Math.ceil((y1 - y0) / d), X = [1, -1].map(() => new Float32Array((nz + 1) * (ny + 1))), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), dz = (zB - zA) / nz, dy = (y1 - y0) / ny;
+  t.T.updateMatrixWorld(true); t.T.traverse(o => { if (!o.isMesh || o.material.transparent || !/Kuzov/.test(o.material.name)) return; const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count;
+    for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, I ? I.getX(i + 1) : i + 1).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, I ? I.getX(i + 2) : i + 2).applyMatrix4(o.matrixWorld); if (Math.max(a.y, b.y, c.y) < y0 || Math.min(a.y, b.y, c.y) > y1) continue;
+      const D = (b.z - a.z) * (c.y - a.y) - (c.z - a.z) * (b.y - a.y); if (Math.abs(D) < 1e-9) continue; const M = X[a.x + b.x + c.x > 0 ? 0 : 1], i0 = Math.max(0, Math.ceil((Math.min(a.z, b.z, c.z) - zA) / dz)), i1 = Math.min(nz, Math.floor((Math.max(a.z, b.z, c.z) - zA) / dz)), j0 = Math.max(0, Math.ceil((Math.min(a.y, b.y, c.y) - y0) / dy)), j1 = Math.min(ny, Math.floor((Math.max(a.y, b.y, c.y) - y0) / dy));
+      for (let p = i0; p <= i1; p++) for (let q = j0; q <= j1; q++) { const z = zA + p * dz - a.z, y = y0 + q * dy - a.y, u = (z * (c.y - a.y) - (c.z - a.z) * y) / D, v = ((b.z - a.z) * y - z * (b.y - a.y)) / D; if (u < -1e-4 || v < -1e-4 || u + v > 1.0002) continue; const x = Math.abs(a.x + u * (b.x - a.x) + v * (c.x - a.x)), k = p * (ny + 1) + q; if (x > M[k]) M[k] = x; } } });
+  /* eshik va bamper orasidagi tirqishlar to'ldiriladi */ const N = ny + 1; for (const M of X) for (const [sh, n, m] of [[1, ny, nz], [N, nz, ny]]) for (let l = 0; l <= m; l++) { const o = sh === 1 ? l * N : l; for (let i = 1; i < n; i++) if (!(M[o + i * sh] > S.W * .4)) { let e = i; while (e < n && !(M[o + e * sh] > S.W * .4)) e++; const A = M[o + (i - 1) * sh], B = M[o + e * sh]; if (e - i < (sh === 1 ? 6 : 3) && A > S.W * .4 && B > S.W * .4) for (let k = i; k < e; k++) M[o + k * sh] = A + (B - A) * (k - i + 1) / (e - i + 1); i = e; } }
+  const P = [], U = [], I = [], r = 7; X.forEach((M, s) => { const sg = s ? -1 : 1, asos = P.length / 3, bor = [];
+    for (let p = 0; p <= nz; p++) { const k = p * (ny + 1); let q = ny; while (q > 0 && M[k + q - 1] > S.W * .4 && Math.abs(M[k + q - 1] - M[k + q]) < .045) q--; bor.push(M[k + ny] > S.W * .4 && q < ny - 3); for (let j = 0; j <= r; j++) { const f = q + (ny - q) * j / r, e = Math.floor(f), h = M[k + e] + ((M[k + Math.min(ny, e + 1)] || M[k + e]) - M[k + e]) * (f - e), u = p / nz; P.push(sg * (h + .006), y0 + f * dy, zA + p * dz); U.push(s ? u : 1 - u, f / ny); } }
+    for (let p = 0; p < nz; p++) if (bor[p] && bor[p + 1]) for (let j = 0; j < r; j++) { const A = asos + p * (r + 1) + j, B = A + r + 1; s ? I.push(A, B, A + 1, B, B + 1, A + 1) : I.push(A, A + 1, B, B, A + 1, B + 1); } });
+  if (!I.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+let taksiM; const taksiMat = () => taksiM ||= new THREE.MeshStandardMaterial({ roughness: .35, metalness: .05, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, map: canvasTex(1024, 64, (g, w, h) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 32; i++) { g.fillStyle = (i + j) % 2 ? '#111' : '#ffc400'; g.fillRect(i * 32, j * 32, 32, 32); } }, false) });
+function bezakQoy(c, t, k) { const S = c.S, ypx = c.type === 'ypx'; if (!ypx && !(c.deco === 'taxi' && SHAHAR[c.type])) return; const z = (S.zF + S.zR) / 2; t.bezak ??= (ypx ? yonBezak(t, S, .36, .84, z - 1.8, z + 1.78) : yonBezak(t, S, .62, .73, -S.wb + .42, S.wb - .42)) || 0; if (!t.bezak) return; if (ypx) liveT(); const q = new THREE.Mesh(t.bezak, ypx ? liveM : taksiMat()); q.receiveShadow = true; k.add(q); }
+
 /* ---------- 4. Mashinaga qo'yish ---------- */
 function modelQoy(c) {
   const t = modelT[c.type], m = c.m; if (!t || m.glb) return; const k = t.T.clone(true); /* shakl va rasm umumiy, xotira bir marta ketadi */
-  m.glb = k; m.near.add(k);
+  m.glb = k; m.near.add(k); bezakQoy(c, t, k);
   /* bo'yoq: rasmsiz kuzov materiali har mashinada alohida nusxa bo'ladi */
   let bm; k.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !t.bq.test(o.material.name) || o.material.map) return; bm ||= new Map(); if (!bm.has(o.material)) bm.set(o.material, o.material.clone()); o.material = bm.get(o.material); }); m.glbBoyoq = bm ? [...bm.values()] : []; m.glbBoyoq.forEach(q => q.color.copy(m.mats[0].color));
   /* aylantirish game.js dagi syncCar da: rotation.x = yurgan masofa / radius, oldingi ikkitasida rotation.y = rul */
@@ -116,7 +141,7 @@ function modelKor(c) { if (modelKor.c === c) return; for (const [q, ich] of [[mo
    - yaqinlashilgan mashinaning modeli yuklanadi, bir vaqtda bittadan;
    - eng yaqin bir nechtasi GLB bo'lib ko'rinadi, qolgani yengil chizilgan holda turadi;
    - uzoqda qolganlari xotiradan o'chiriladi. */
-const MSON = MOBILE ? Math.max(0, 3 - XTR) : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = MOBILE ? Math.max(1, 4 - XTR) : 18, modelX = {}; let mTv = 0, mBand = false;
+const MSON = MOBILE ? Math.max(0, 4 - XTR) : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = MOBILE ? Math.max(1, 4 - XTR) : 18, modelX = {}; let mTv = 0, mBand = false;
 function modelTick(dt) {
   if ((mTv -= dt) > 0) return; mTv = .4; const L = [];
   for (const c of cars) if (MODEL[c.type]) { c.mD = c === P.car ? -2 : c === own ? hyp(c.x - cam.position.x, c.z - cam.position.z) - 6 : hyp(c.x - cam.position.x, c.z - cam.position.z) - (c.m.glbOn ? 1.5 : 0); if (c.mD < MR * 1.5) L.push(c); }
@@ -126,7 +151,7 @@ function modelTick(dt) {
   const T = Object.keys(modelT); if (T.length > MXOTIRA) { const yaqin = {}; for (const c of cars) if (modelT[c.type]) yaqin[c.type] = Math.min(yaqin[c.type] ?? 1e9, c.mD); const t = T.sort((a, b) => (yaqin[b] ?? 1e9) - (yaqin[a] ?? 1e9))[0]; if ((yaqin[t] ?? 1e9) > MR * 1.3 || MOBILE && !cars.some(c => c.type === t && c.m.glbOn)) modelOchir(t); }
 }
 function modelOchir(tur) { const t = modelT[tur]; delete modelT[tur]; for (const c of cars) if (c.type === tur && c.m.glb) { modelHolat(c, false); c.m.glb.removeFromParent(); c.m.glbBoyoq.forEach(q => q.dispose()); c.m.glb = c.m.g1 = c.m.glbBoyoq = null; }
-  const M = new Set(), f = o => { if (!o.isMesh) return; o.geometry.dispose(); [].concat(o.material).forEach(m => M.add(m)); }; t.T.traverse(f); t.gl?.forEach(w => w.ich.traverse(f)); M.forEach(m => { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); }); }
+  const M = new Set(), f = o => { if (!o.isMesh) return; o.geometry.dispose(); [].concat(o.material).forEach(m => M.add(m)); }; t.T.traverse(f); t.bezak?.dispose?.(); t.gl?.forEach(w => w.ich.traverse(f)); M.forEach(m => { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); }); }
 async function modelYukla(tur) {
   const M = MODEL[tur], S = CARS[tur];
   try {
