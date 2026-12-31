@@ -49,6 +49,7 @@ O'lcham, yo'nalish va yo'lga tegish o'zi to'g'rilanadi. Model teskari tursa, `bu
 - `js/people.js`: odamlar va harakatlar
 - `assets/map.js`: OpenStreetMap ma'lumotidan tayyorlangan xarita
 - `js/roads.js`: ko'chalar tarmog'i, marshrut, svetofor va kameralar
+- `js/yer.js`, `assets/yer.js`: yer turi, dala, daraxt, temir yo'l, ombor va mahalla ichidagi uylar (`asbob/yer.py` yig'adi)
 - `js/navroz.js`: Navro'z bog'i, bayroq halqasi, aloqa binosi
 - `js/kol.js`: ko'l, attraksionlar va qayiqlar
 - `js/zoo.js`: hayvonot bog'i, hayvonlar va ajdar haykali

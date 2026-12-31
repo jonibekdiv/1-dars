@@ -232,3 +232,11 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - `assets/ovoz/p-uzun, p-tez, p-vert` (ElevenLabs sound effects v3 yozuvlari) va `p-oq, p-rats` (yig'ilgan); hammasini `asbob/sirena.py` kesadi. Eng yaqin ikki ekipajning o'z sirenasi: uzoqda cho'zib, 38 m dan yaqinda tez-tez. Masofa, tomon va Dopler hisoblanadi, mashina ichida ovoz bo'g'iqroq.
 - Noutbuk (Intel UHD, 'yuqori' sifat, 'Tiniqlik: yuqori' qo'lda tanlangan): 8-18 kadr/s o'lchandi. Qo'lda tanlangan tiniqlikda o'zi yengillashish umuman ishlamas edi, endi 22 kadrdan past bo'lsa ishlaydi. Showroom yonida kadriga 1 million uchburchak bor edi: 20 m dan narida yengil mashina, konsert olomoni va archa sharlari yengilroq.
 - Tunda osmon aksi har yarim soatda qayta yig'ilib kadrni ~150 ms to'xtatardi, endi yig'ilmaydi.
+
+## 37. Shaharni haqiqiy xaritaga moslash (2026-12-31)
+
+- `asbob/yer.py` -> `assets/yer.js`: Sentinel-2 (2026-08-31) dan 10 m li yer turi va tom rangi, Meta/WRI balandlik xaritasidan 56 050 daraxt, 394 dala, 14 ombor (sanoat hududi, Google'da ko'z bilan tekshirilgan), OSM dan 9 km temir yo'l.
+- `js/yer.js`: uylar faqat sun'iy yo'ldoshda qurilish bor joyga qo'yiladi, mahalla ichi to'ldiriladi (`ichUylar`), dala, temir yo'l, omborlar chiziladi. Asosiy ko'chadagi tasodifiy 5-9 qavatli uylar olib tashlandi.
+- Katta xarita va minixarita: dala, yashil hudud, har bir uy va temir yo'l.
+- Aniq emas: OSM da konturi yo'q uylarning shakli va fasadi ochiq ma'lumotda yo'q, ular umumiy ko'rinishda.
+- Sinov: kompyuter va telefon o'lchamida haydash va quvish, xato 0. Telefon emulyatsiyasida JS xotirasi 435 -> 491 MB. Haqiqiy iPhone'da sinalmagan.

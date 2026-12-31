@@ -92,3 +92,9 @@ SOFTWARE.
 `assets/map.js` © OpenStreetMap contributors. Ma'lumotlar Open Database License (ODbL) 1.0 asosida tarqatiladi: https://www.openstreetmap.org/copyright
 
 Shahrisabz hududidagi ko'chalar, binolar, suv va yashil hududlar metr koordinatalariga o'tkazilib, soddalashtirilgan. Ushbu hosila ma'lumotlar ham ODbL 1.0 asosida taqdim etiladi.
+
+## Sun'iy yo'ldosh ma'lumotlari (`assets/yer.js`)
+
+- Contains modified Copernicus Sentinel data 2026 (Sentinel-2, 2026-08-31): yer turi, dala chegaralari va tom ranglari shundan hisoblangan.
+- Meta & World Resources Institute, Global Canopy Height Maps, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): daraxtlarning o'rni shundan hisoblangan.
+- Temir yo'l: © OpenStreetMap contributors, ODbL 1.0.

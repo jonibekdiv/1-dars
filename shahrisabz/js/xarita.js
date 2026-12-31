@@ -1,6 +1,6 @@
 /* Shahar xaritasi: telefon va kompyuterda suriladi, kattalashadi; joylar turi bo'yicha belgi va rang bilan ko'rsatiladi.
    Ko'cha, bino va suv: OpenStreetMap; joylarning nomi va o'rni: js/joylar.js, js/world.js, js/shahar.js */
-const XRG = { yer: '#e9ebe8', shahar: '#f4f3ef', bog: '#c5e8c5', suv: '#9bd4ef', bino: '#dcd8cf', binoC: '#c9c4b9', chet: '#c3c7cb', katta: '#f7c85c', kattaC: '#d99f2b', yol: '#2a7bf6', yozuv: '#3c4043', area: { 1: '#e2e8dc', 2: '#c5e8c5', 3: '#a9dcae', 4: '#ead9bf' } };
+const XRG = { yer: '#f3f0ea', shahar: '#f3f0ea', bog: '#c5e8c5', suv: '#9bd4ef', bino: '#d3cabb', uy: '#e2dcd0', dala: { 1: '#cfe9c9', 2: '#dbe8b4', 3: '#eee0c2' }, binoC: '#c9c4b9', chet: '#c3c7cb', katta: '#f7c85c', kattaC: '#d99f2b', yol: '#2a7bf6', yozuv: '#3c4043', area: { 1: '#e2e8dc', 2: '#c5e8c5', 3: '#a9dcae', 4: '#ead9bf' } };
 const XRK = c => c === 3 ? XRG.katta : '#ffffff', XRC = c => c === 3 ? XRG.kattaC : XRG.chet;
 /* tur: [nomi, rangi, belgi (24x24 chiziq)] */
 const XT = {
@@ -24,13 +24,18 @@ function xYol(g, p, f) { g.beginPath(); for (let i = 0; i < p.length; i += 2) { 
 /* asos: yer, suv, bino, ko'chalar. b — ko'rinadigan chegara (m), k — masshtab (px/m) */
 function xAsos(g, f, k, b) {
   const ich = q => !b || q[1] > b[0] && q[0] < b[1] && q[3] > b[2] && q[2] < b[3], box = p => p.bx ||= box4(p), pol = (p, c) => { if (!ich(box(p))) return; g.fillStyle = c; xYol(g, p, f); g.closePath(); g.fill(); };
-  pol(MAP.bound, XRG.shahar); for (const p of MAP.parks) pol(p, XRG.bog); for (const [t, p] of MAP.area) pol(p, XRG.area[t]); for (const p of MAP.water) pol(p, XRG.suv);
+  for (const [t, , p] of SHYER.dala) pol(p, XRG.dala[t]);
+  for (const p of MAP.parks) pol(p, XRG.bog); for (const [t, p] of MAP.area) pol(p, XRG.area[t]); for (const p of MAP.water) pol(p, XRG.suv);
   g.lineCap = g.lineJoin = 'round'; g.strokeStyle = XRG.suv; for (const [, p] of MAP.riv) if (ich(box(p))) { g.lineWidth = Math.max(1.2, 7 * k); xYol(g, p, f); g.stroke(); }
+  if (k > .2) { /* har bir uy o'z o'rnida */ g.fillStyle = XRG.uy; g.beginPath(); for (let q = 0, U = UYR.a; q < UYR.length; q += 8) if (!b || U[q] > b[0] && U[q] < b[1] && U[q + 1] > b[2] && U[q + 1] < b[3]) uyYol(g, q, f); g.fill(); if (k > 1.1) { g.lineWidth = 1; g.strokeStyle = XRG.binoC; g.stroke(); } }
   if (k > .16) { g.lineWidth = 1; g.strokeStyle = XRG.binoC; for (const o of MAP.bl) if (ich(box(o[2]))) { pol(o[2], XRG.bino); if (k > .9) g.stroke(); } }
   const L = [[], [], [], []]; for (const e of E) { const q = e.bx ||= box4(e.p.flat()); if (ich(q)) L[e.c].push(e); }
   for (const cas of [1, 0]) L.forEach((l, c) => { if (cas && k < .3 && c < 2) return; const w = Math.max([.9, 1.5, 2.4, 3][c], HC[c] * 2 * k); g.strokeStyle = cas ? XRC(c) : k < .3 && c < 2 ? '#cfd3d7' : XRK(c); g.lineWidth = w + (cas ? Math.min(3, 1.4 + k) : 0); g.beginPath(); for (const e of l) e.p.forEach((p, i) => { const q = f(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); });
-  if (!b || ich(box(MAP.bound))) { g.setLineDash([12, 8]); g.strokeStyle = '#d9414e99'; g.lineWidth = 2; xYol(g, MAP.bound, f); g.closePath(); g.stroke(); g.setLineDash([]); }
+  temirChiz(g, f, k, p => ich(box(p)));
 }
+const uyYol = (g, q, f) => { for (let i = 0; i < 8; i += 2) { const a = f(UYR.a[q + i], UYR.a[q + i + 1]); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); } };
+/* temir yo'l: kulrang chiziq ustida oq uzuqlar */
+function temirChiz(g, f, k, ich) { g.lineCap = 'butt'; for (const [c, w, d] of [['#8b9197', 3.2, 0], ['#ffffff', 1.7, 1]]) { g.strokeStyle = c; g.lineWidth = w * Math.max(1, k * 1.1); if (d) g.setLineDash([Math.max(6, 9 * k), Math.max(6, 9 * k)]); for (const p of SHYER.temir) if (ich(p)) { xYol(g, p, f); g.stroke(); } } g.setLineDash([]); g.lineCap = 'round'; }
 function drawBase() { const g = mc.getContext('2d'); g.fillStyle = XRG.yer; g.fillRect(0, 0, MW, MH); xAsos(g, u2, MK, null); }
 /* ko'cha nomlari: chiziq bo'ylab */
 function xKocha(g, d, b, band) { const L = new Map(); for (const e of E) { if (!e.nm || !e.bx || e.bx[1] < b[0] || e.bx[0] > b[1] || e.bx[3] < b[2] || e.bx[2] > b[3] || (e.c < 2 && XM.k / d < .55)) continue; for (let i = 1; i < e.p.length; i++) { const a = xF(...e.p[i - 1]), c = xF(...e.p[i]), l = hyp(c[0] - a[0], c[1] - a[1]), m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; if (m[0] < 0 || m[1] < 0 || m[0] > XM.W || m[1] > XM.H) continue; const o = L.get(e.nm); if (!o || l > o[0]) L.set(e.nm, [l, m, Math.atan2(c[1] - a[1], c[0] - a[0]), e.c]); } }
