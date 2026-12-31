@@ -206,3 +206,4 @@ Foydalanuvchi rasmida ko'rsatgan maydon (Maqom Plaza oldi, janubga qaragan tomon
 - Sekinlik (foydalanuvchi noutbuki, Intel UHD, 'yuqori' sifat): kadrning yarmi soya va mashina-odam hisobi, salyut deyarli bepul. Odamlar va mashinalar ko'rinishi endi kadrda bir marta hisoblanadi, 15 kadrdan past bo'lsa sifat bittada pasayadi.
 - Yarim tun sanog'i va she'r paytida buyurtma kartasi chiqmaydi.
 - Sun'iy g'o'ng'illagan ovoz olib tashlandi.
+- js/ovoz.js: 36 ta gap haqiqiy o'zbekcha ovozda (ElevenLabs eleven_v4: Abdulloh erkaklar, Dilzoda ayollar va Qor qiz, Pahlavon Qor bobo, Guli qo'shiqchi). asbob/ovoz.py manba yozuvni bo'laklarga kesadi va olomon shovqinini yig'adi. Ro'yxatda yo'q gap ovozsiz, faqat pufakda. Yangi gap qo'shish: yozuv, asbob/ovoz.py dagi vaqtlar, js/ovoz.js dagi matn aynan bir xil bo'lsin.

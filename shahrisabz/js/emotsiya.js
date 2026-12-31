@@ -52,7 +52,7 @@ function emChal(h, k, dt) { if (!k && !h.ew) return; if (h.qs) { h.qs = 0; for (
 /* boshini nuqtaga burish (yelkadan oshmaydi) */
 function boshBur(h, x, z, dt, on = 1) { const a = on ? angDiff(Math.atan2(x - h.position.x, z - h.position.z), h.rotation.y) : 0; h.bb = lerp(h.bb || 0, Math.abs(a) < 1.9 ? clamp(a, -1, 1) : 0, Math.min(1, 5 * dt)); if (Math.abs(h.bb) < .02) return; h.updateMatrixWorld(true); bur(h, 'Neck', h.bb * .4); bur(h, 'Head', h.bb * .5); }
 
-/* ---------- Ovoz: faqat haqiqiy ovozda yozilgan gaplar eshitiladi (assets/ovoz.js); yozilmagani faqat pufakda chiqadi ---------- */
+/* ---------- Ovoz: faqat haqiqiy ovozda yozilgan gaplar eshitiladi (js/ovoz.js); yozilmagani faqat pufakda chiqadi ---------- */
 function gapir(txt, ayol, tus = 1, uz = 2) { if (typeof ovozAyt === 'function') ovozAyt(txt, ayol, tus, uz); }
 
 /* ---------- Bosh ustidagi gap pufagi ---------- */
@@ -86,7 +86,7 @@ function salomTick(p, dt) { const g = p.h, x = P.x - p.x, z = P.z - p.z, d = hyp
   else if (s.t > s.nx && !s.xayr) { if (s.b === 0) { s.b = 1; gapAyt(p, tanl(SALOM), Math.random() < .75 ? 'salom' : 'silkit'); if (!igM) { igM = 1; toastPlace(ekran ? 'Emotsiya tugmasini bosing' : 'G: emotsiyalar', 'Odamlar harakatingizga javob beradi'); } if (!EM.k) { mSalT = s.pt * .75; } } else if (s.b === 1) { s.b = 2; gapAyt(p, tanl(gapTop()), 'gap'); } else if (s.jv) { gapAyt(p, s.jv, 'gap'); s.jv = null; } else if (s.t > s.nx + 11) { s.xayr = 1; gapAyt(p, tanl(XAYR), 'silkit'); } }
   if (hyp(ax, az) > .05) g.rotation.y += angDiff(Math.atan2(ax, az), g.rotation.y) * Math.min(1, 6 * dt); g.position.set(p.x, .07, p.z); if (g.visible) { gait(g, v, dt); emChal(g, s.pt > .1 ? s.poz : null, dt); } return true; }
 /* har kadr: E bilan suhbat, tanishlar suhbati, G va raqamlar */
-function suhbatTick(dt) { if (P.sud) return; if (mSalT > 0 && (mSalT -= dt) <= 0 && !P.car && !EM.k) { mSal = 1.7; pufak(body, tanl(ALIK), '🤲'); }
+function suhbatTick(dt) { olomonTick(dt); if (P.sud) return; if (mSalT > 0 && (mSalT -= dt) <= 0 && !P.car && !EM.k) { mSal = 1.7; pufak(body, tanl(ALIK), '🤲'); }
   if (!P.car && !P.rd && !P.act) { let b = null; for (const p of peds) if (p.sg && !p.sg.do && !p.sg.re && !p.sg.xayr && p.sg.b >= 2) { const d = hyp(p.x - P.x, p.z - P.z); if (d < 3.6 && (!b || d < b.d)) b = { d, p }; } if (b && !tip && !b.p.sg.jv) { tip = 'Suhbatlashish'; if (hits.has('KeyE')) { hits.delete('KeyE'); const s = b.p.sg; let q; do q = tanl(SUHBAT); while (q === suhbatTick.o); suhbatTick.o = q; s.jv = [q[1], q[2]]; s.nx = s.t + pufak(body, q[0], '') + .15; s.pt = 0; if (!EM.k) P.h = Math.atan2(b.p.x - P.x, b.p.z - P.z); } } }
   if (P.car && hits.has('KeyH') && hyp(P.vx, P.vz) < 6) javobBer('signal', 15, .3);
   if ((ikT -= dt) < 0) { ikT = 6; if (!peds.some(p => p.sg?.do)) { const L = peds.filter(p => p.spot && !p.sg && !p.fall && p.h.visible && hyp(p.x - P.x, p.z - P.z) < 22); for (const a of L) { const b = L.find(k => k !== a && k.spot === a.spot && hyp(k.x - a.x, k.z - a.z) < 7 && ochiq(a.x, a.z, k.x, k.z, .2)); if (b) { sgBosh(a, { do: b, bosh: 1, L: tanl(IKKI), yur: 1 }); sgBosh(b, { do: a }); ikT = 20; break; } } } }
