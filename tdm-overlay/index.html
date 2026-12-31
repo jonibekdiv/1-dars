@@ -5,11 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>TDM Duel — boshqaruv</title>
+<meta name="theme-color" content="#070b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TDM Duel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="img/app/icon-192.png">
+<link rel="apple-touch-icon" href="img/app/icon-180.png">
+<!-- no manifest on iPhone / iPad: without it the home-screen icon keeps this very address, with the tournament in it -->
+<script>if (!(/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest">');</script>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
 <header><label id="cupbox"><span class="vh">Turnir</span><select id="cups"></select></label><span id="status">Ulanmoqda…</span></header>
+<div id="inbar" hidden><button id="inbar-go">📲 Ilova qilib o'rnatish</button><button id="inbar-no" aria-label="Yopish">✕</button></div>
 <button id="mini" data-tab="game" aria-label="O'yin bo'limiga qaytish"><b id="mna"></b><strong id="msc">0 : 0</strong><b id="mnb"></b><span id="mt">10:00</span></button>
 <main>
 <nav id="tabs" aria-label="Bo'limlar">
@@ -153,6 +163,11 @@
 </div>
 
 <div class="tab" id="t-setup">
+  <section class="card" id="incard"><h2>📲 Ilovani o'rnatish</h2>
+    <p class="hint top" id="inhow"></p>
+    <div class="row"><button id="inbtn" hidden>📲 O'rnatish</button></div>
+    <div id="inopen" hidden><label>Boshqa turnir yoki qurilmaning boshqaruv havolasi<input id="inlink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#r=…&k=…"></label><div class="row"><button id="inlink-go">Ochish</button></div></div>
+  </section>
   <section class="card"><h2>Havolalar</h2>
     <div class="row"><button data-copy="obs">📺 OBS havolasini nusxalash</button></div>
     <div class="row"><button data-copy="panel">📱 Boshqaruv havolasini nusxalash</button></div>
@@ -178,5 +193,6 @@
 <script src="js/sound.js"></script>
 <script src="js/poster.js"></script>
 <script src="js/panel.js"></script>
+<script src="js/install.js"></script>
 </body>
 </html>

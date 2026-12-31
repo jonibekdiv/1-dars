@@ -250,6 +250,9 @@ const TDM = (() => {
     for (const p of (hash.get('all') || '').split('~')) { const [r, k] = p.split('.'); if (okRoom(r) && k && k.length >= 16) { cupKeep(r, k); if (!hash.get('r')) { hash.set('r', r); hash.set('k', k); } } }
     let room = hash.get('r') || q.get('r') || '', key = hash.get('k') || '';
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('tdm:me') || '{}'); } catch (e) { /* private mode */ }
+    /* iPhone home-screen app: it always starts at the address it was added with. After the first start it opens the
+       tournament that was used last instead */
+    try { if (navigator.standalone && !sessionStorage.getItem('tdm:open')) { sessionStorage.setItem('tdm:open', '1'); if (saved.room && saved.key) { room = saved.room; key = saved.key; } } } catch (e) { /* private mode */ }
     if (!room) { room = saved.room || rnd(8); key = saved.key || rnd(24); }
     if (!key && saved.room === room) key = saved.key;
     if (!key) key = (cups().find(c => c.room === room) || {}).key || '';

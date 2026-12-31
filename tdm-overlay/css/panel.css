@@ -75,3 +75,4 @@ header{gap:12px} #cupbox{flex:1;max-width:340px} #cups{height:42px;padding:0 10p
 @media (max-width:380px){#tabs button{font-size:9.5px}}
 .looks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px} .looks button{padding:4px 4px 8px;border:2px solid transparent;font-size:14px} .looks img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:6px} .looks .on{border-color:#ffd23f;background:#1a2133;color:#ffd23f}
 [hidden]{display:none!important}
+#inbar{display:flex;gap:8px;padding:8px 12px;background:#14203c} #inbar button{padding:10px;border-radius:9px;background:#ffd23f;color:#101010;font-weight:700} #inbar-go{flex:1} #inbar-no{flex:none;width:44px;background:#242d42!important;color:#fff!important}
