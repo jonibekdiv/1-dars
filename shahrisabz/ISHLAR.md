@@ -226,3 +226,9 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - Oʻyin 18:18 da, shom paytida boshlanadi, shom sekinroq oʻtadi. Osmon, bulut, fonar va derazalar qayta sozlandi. "Shom" sozlamasi 18:12–19:24.
 - Eshik ochilganda mashina yonidagi boʻyoq eshik bilan birga ochiladi (`liveGeo`).
 - Sinov: kompyuter va iPhone oʻlchamida quvish, toʻsiq, vertolyot, hibs, sud: xato 0. Xotira choʻqqisi 482 MB (avval 462). Haqiqiy iPhone'da sinalmagan.
+
+## 36. Haqiqiy politsiya ovozlari va noutbuk tezligi (2026-12-31)
+
+- `assets/ovoz/p-uzun, p-tez, p-vert` (ElevenLabs sound effects v3 yozuvlari) va `p-oq, p-rats` (yig'ilgan); hammasini `asbob/sirena.py` kesadi. Eng yaqin ikki ekipajning o'z sirenasi: uzoqda cho'zib, 38 m dan yaqinda tez-tez. Masofa, tomon va Dopler hisoblanadi, mashina ichida ovoz bo'g'iqroq.
+- Noutbuk (Intel UHD, 'yuqori' sifat, 'Tiniqlik: yuqori' qo'lda tanlangan): 8-18 kadr/s o'lchandi. Qo'lda tanlangan tiniqlikda o'zi yengillashish umuman ishlamas edi, endi 22 kadrdan past bo'lsa ishlaydi. Showroom yonida kadriga 1 million uchburchak bor edi: 20 m dan narida yengil mashina, konsert olomoni va archa sharlari yengilroq.
+- Tunda osmon aksi har yarim soatda qayta yig'ilib kadrni ~150 ms to'xtatardi, endi yig'ilmaydi.
