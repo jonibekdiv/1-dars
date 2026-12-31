@@ -87,6 +87,24 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Shahar mashinalari (`modellar/`)
+
+Quyidagi modellar [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) asosida olingan va o'zgartirilgan: yengillashtirilgan, zavod belgilari va yozuvlari olingan, rangi almashadigan qilingan.
+
+- `nexia.glb`: "Daewoo Nexia 2", Q.SARDOR, https://sketchfab.com/3d-models/daewoo-nexia-2-046bb8f994c3472393551ac7f729a477
+- `cobalt.glb`: "Chevrolet Cobalt LTZ 2014", Q.SARDOR, https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-2014-f91cbef731444f939e263041400216ca
+- `gentra.glb`: "Gentra", uzb_rx7, https://sketchfab.com/3d-models/gentra-99f158337e2741ac9af2848675f9128a
+- `tracker.glb`: "Chevrolet Tracker 2", UZBEK 3D (Doniyor 3D), https://sketchfab.com/3d-models/chevrolet-tracker-2-11af5e8331e742238e4c5fb121960df6
+- `onix.glb`: "chevrolet onix", uzb_rx7, https://sketchfab.com/3d-models/chevrolet-onix-bfd798c2695847b28ab681d42abc7056
+- `malibu.glb`: "2021 Chevrolet Malibu 2LZ Premier", twr422, https://sketchfab.com/3d-models/2021-chevrolet-malibu-2lz-premier-c1e8e127ce114b14a166e93100642424
+- `matiz.glb`: "Daewoo-matiz", Serial Designation N-0X0010010, https://sketchfab.com/3d-models/daewoo-matiz-61be0476f0d64a9d8b37e4cdbc430fff
+- `damas.glb`: "Chevrolet Damas", own.guest, https://sketchfab.com/3d-models/chevrolet-damas-70f8556e4b3840e7b975f0e000b54757
+- `jiguli.glb`: "Lada VAZ 2106 AZELOW Style", Abram, https://sketchfab.com/3d-models/lada-vaz-2106-azelow-style-7e4171a38afb406681ae5e74db56fa99
+- `model3.glb`: "Tesla 2018 Model 3", Ameer Studio, https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f
+- `gelik.glb`: "Mercedes Benz G-class W263", Lexyc16, https://sketchfab.com/3d-models/mercedes-benz-g-class-w263-1a2a52b16cad4e618af347461817895c
+
+Matiz va Damas andijon_game (isfandiyorTM), Tracker mydashauto (thyagodantas) GitHub nusxalaridan olingan; muallifi va litsenziyasi yuqoridagi manbada.
+
 ## OpenStreetMap
 
 `assets/map.js` © OpenStreetMap contributors. Ma'lumotlar Open Database License (ODbL) 1.0 asosida tarqatiladi: https://www.openstreetmap.org/copyright

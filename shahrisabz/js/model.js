@@ -21,8 +21,8 @@ const MODEL = {
 };
 /* shahar ko'chalaridagi oddiy mashinalar, taksi va politsiya: [old raqam y, z, qiyalik, orqa y, z, qiyalik] */
 const SHAHAR = {
-  nexia: [.435, 2.26, -.01, .8, -2.255, -.02], cobalt: [.45, 2.245, -.06, .78, -2.175, -.05], gentra: [.42, 2.261, .02, .72, -2.091, .19], tracker: [.465, 2.118, -.05, .63, -2.068, .37], onix: [.495, 2.221, .07, .505, -2.2, 0], malibu: [.42, 2.47, .02, .81, -2.332, .08],
-  matiz: [.435, 1.755, -.02, .7, -1.72, .1], damas: [.54, 1.745, .01, .705, -1.688, 0], jiguli: [.4, 2.03, 0, .585, -1.94, -.3], model3: [.42, 2.347, -.02, .72, -2.291, .28], gelik: [.63, 2.417, .02, .56, -2.4, 0] };
+  nexia: [.435, 2.26, -.01, .8, -2.255, -.02], cobalt: [.45, 2.245, -.06, .78, -2.175, -.05], gentra: [.42, 2.261, .02, .72, -2.091, .19], tracker: [.465, 2.118, -.05, .63, -2.068, .37], onix: [.495, 2.221, .07, .5, -2.226, 0], malibu: [.42, 2.47, .02, .81, -2.332, .08],
+  matiz: [.435, 1.755, -.02, .7, -1.72, .1], damas: [.54, 1.745, .01, .705, -1.688, 0], jiguli: [.4, 2.03, 0, .585, -1.94, -.3], model3: [.42, 2.347, -.02, .72, -2.291, .28], gelik: [.63, 2.417, .02, .56, -2.19, 0] };
 const diskT = T => T.traverse(o => { if (o.isMesh && /^wheel_(yal|rangli)/.test(o.material.name)) o.material.color.setScalar(.42); }); /* kumushrang disk quyoshda oppoq bo'lib ketmaydi */
 for (const k in SHAHAR) MODEL[k] = { fayl: `modellar/${k}.glb`, bur: 0, boyoq: /^Kuzov$/, raqam: SHAHAR[k], sozla: /matiz|damas|onix|gelik/.test(k) ? null : diskT };
 MODEL.ypx = { ...MODEL.cobalt };
@@ -141,7 +141,8 @@ function modelKor(c) { if (modelKor.c === c) return; for (const [q, ich] of [[mo
    - yaqinlashilgan mashinaning modeli yuklanadi, bir vaqtda bittadan;
    - eng yaqin bir nechtasi GLB bo'lib ko'rinadi, qolgani yengil chizilgan holda turadi;
    - uzoqda qolganlari xotiradan o'chiriladi. */
-const MSON = MOBILE ? Math.max(0, 4 - XTR) : ORTA || ENGIL ? 6 : 10, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = MOBILE ? Math.max(1, 4 - XTR) : 18, modelX = {}; let mTv = 0, mBand = false;
+/* chizilgan mashina yaqindan 50 000 uchburchak, tayyor model 30-45 ming: tayyori yengilroq, shuning uchun ko'proq ko'rsatiladi */
+const MSON = MOBILE ? Math.max(0, 5 - XTR) : ORTA || ENGIL ? 12 : 16, MR = MOBILE ? 24 : ORTA || ENGIL ? 40 : 58, MXOTIRA = MOBILE ? Math.max(1, 5 - XTR) : 20, modelX = {}; let mTv = 0, mBand = false;
 function modelTick(dt) {
   if ((mTv -= dt) > 0) return; mTv = .4; const L = [];
   for (const c of cars) if (MODEL[c.type]) { c.mD = c === P.car ? -2 : c === own ? hyp(c.x - cam.position.x, c.z - cam.position.z) - 6 : hyp(c.x - cam.position.x, c.z - cam.position.z) - (c.m.glbOn ? 1.5 : 0); if (c.mD < MR * 1.5) L.push(c); }

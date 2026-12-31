@@ -240,3 +240,12 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - Katta xarita va minixarita: dala, yashil hudud, har bir uy va temir yo'l.
 - Aniq emas: OSM da konturi yo'q uylarning shakli va fasadi ochiq ma'lumotda yo'q, ular umumiy ko'rinishda.
 - Sinov: kompyuter va telefon o'lchamida haydash va quvish, xato 0. Telefon emulyatsiyasida JS xotirasi 435 -> 491 MB. Haqiqiy iPhone'da sinalmagan.
+
+## 38. Shahar mashinalari haqiqiy modellarda (2026-12-31)
+
+- Talab: ko'chadagi mashinalar avtosalondagidek haqiqiy bo'lsin. Nexia, Cobalt, Gentra, Tracker, Onix, Malibu, Matiz, Damas, Jiguli, Tesla Model 3, G-class uchun yangi GLB (`SHAHAR`, `js/model.js`); M5, S-klass va Porsche 911 avtosalondagi fayllardan foydalanadi.
+- Taksi katagi va YPX chizig'i GLB eshigining egriligiga o'zi yopishadi (`yonBezak`). YPX = Cobalt.
+- Spark, BYD Song, Huracan, Land Cruiser: bepul va tijoratga ruxsatli yaxshi model topilmadi. Ko'chadan olindi (o'rniga Onix, Tracker, Aventador, Range Rover Sport), do'konda chizilgan holda qoldi. Avtobus, yuk mashinasi va motosikl ham chizilgan.
+- Chizilgan mashina yaqindan 51 ming uchburchak, tayyor model 12-55 ming. Shuning uchun bir vaqtda ko'proq tayyor model chiqadi: telefon 5, 'orta' 12, 'yuqori' 16 ta.
+- Quvur: `asbob/model-aylantir.mjs` (maxsus formatlar) -> `asbob/model-umumiy.mjs` (yangi: `normal`, `engash`, `kes`, `qopqoq`, `tekis`) -> `modellar/`.
+- Sinov: har bir mashina oldi va orqasi, haydash, quvish, telefon o'lchami (JS xotirasi 493 MB), xato 0. Haqiqiy telefon va noutbukda tezlik o'lchanmagan.
