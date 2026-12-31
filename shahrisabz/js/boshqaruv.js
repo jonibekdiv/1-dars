@@ -56,7 +56,7 @@ function qolla(k) { const h = (...a) => !k || a.includes(k), c = document.body.c
   if (h('soya')) soyaHol(!!OPT.soya); if (h('aks')) refl.on = !MOBILE && !ORTA && !!OPT.aks; if (h('fps')) $('fps').hidden = !OPT.fps;
   if (h('ovoz')) SND.m?.gain.setTargetAtTime(OPT.ovoz * .625, SND.a.currentTime, .05);
   if (h('vaqt')) vaqtTick(); if (h('havo', 'fasl')) havoTanla(); }
-function vaqtTick() { if (OPT.vaqt === 'kun' && (S.t > 17 || S.t < 8)) S.t = 8; else if (OPT.vaqt === 'shom' && (S.t < 17.2 || S.t > 18.3)) S.t = 17.3; else if (OPT.vaqt === 'tun' && S.t > 5 && S.t < 20.5) S.t = 20.5; }
+function vaqtTick() { if (OPT.vaqt === 'kun' && (S.t > 17 || S.t < 8)) S.t = 8; else if (OPT.vaqt === 'shom' && (S.t < 18.2 || S.t > 19.4)) S.t = 18.3; else if (OPT.vaqt === 'tun' && S.t > 5 && S.t < 20.5) S.t = 20.5; }
 function soz(on = true) { if (on) { if (state === 'soz') return; if (!['play', 'pause', 'title'].includes(state)) return; zOld = state; state = 'soz'; document.exitPointerLock?.(); for (const k in K) K[k] = 0; rulNol(); SND.engine(0, 0, false, false); $('soz').hidden = false; if (zOld !== 'play') $('title').style.visibility = 'hidden'; sozChiz(); $('zX').focus({ preventScroll: true }); }
   else if (state === 'soz') { state = zOld; $('soz').hidden = true; $('title').style.visibility = ''; } }
 

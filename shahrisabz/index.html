@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="versiya" content="99eeda156e73">
+<meta name="versiya" content="1c60550f3cdc">
 <title>Shahrisabz Taxi: bepul 3D taksi o'yini</title>
 <meta name="description" content="Shahrisabz Taxi: brauzerda bepul 3D taksi o'yini. Qorli Shahrisabzning haqiqiy ko'chalarida taksi haydang, yo'lovchi tashing, Oqsaroy, Ko'k Gumbaz va hayvonot bog'ini kezing.">
 <link rel="canonical" href="https://shahrisabz-taxi.vercel.app/">
@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700&family=Unbounded:wght@700;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=f421364188">
+<link rel="stylesheet" href="style.css?v=c6d18bde4d">
 </head>
 <body>
 <canvas id="c" aria-label="O'yin maydoni"></canvas>
@@ -38,9 +38,11 @@
 <div id="hud" hidden>
   <div id="chap"><div id="onQ"><button id="onB"><i></i><span id="onN">Onlayn o'ynash</span></button><button id="onC" class="ik" aria-label="Suhbat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500A1.500 1.500 0 0 1 5.500 4h13A1.500 1.500 0 0 1 20 5.500v9a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500zM8 8.500h8M8 11.800h5"/></svg></button><button id="onM" class="ik" hidden></button></div><div id="ikon"><button id="bMap" class="ik" aria-label="Xarita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg></button><button id="bYol" class="ik" aria-label="Mashinani yo'lga qaytarish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.500v-3l1.600-4A2 2 0 0 1 7.500 7.200h6a2 2 0 0 1 1.900 1.300l1.600 4v3M4 12.500h13M4 15.500h13v2.500h-2v-2.500M4 15.500V18h2v-2.500M13 3.600h4.500A3.500 3.500 0 0 1 21 7.100V11M23 9l-2 2.200L18.800 9"/></svg></button><button id="bKun" class="ik" aria-label="Kunlik topshiriqlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a1.500 1.500 0 0 0-1.500 1.500v14A1.500 1.500 0 0 0 6 21h12a1.500 1.500 0 0 0 1.500-1.500v-14A1.500 1.500 0 0 0 18 4h-2M8 2.800h8v3H8zM8 13l2.700 2.700L16 10.500"/></svg></button></div><canvas id="map" width="300" height="300"></canvas><div id="loc"><b>Shahrisabz</b><span id="street"></span></div></div>
   <div id="lt"><div id="navi" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="navO" d=""/></svg><b id="navM"></b><span id="navT"></span><small id="navV"></small></div><div id="mis"><b id="mt"></b><span id="md"></span><i id="tm"></i></div><div id="ar" hidden><i id="arL"></i><span id="arT"></span></div></div>
-  <div id="top"><div class="tq"><svg class="pul" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 9.500v0M18 14.500v0"/></svg><b id="money"></b><button id="bPause" class="ik" aria-label="Pauza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.600"/></svg></button><button id="bSoz" class="ik" aria-label="Sozlamalar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.900l.1.100a2 2 0 1 1-2.900 2.900l-.1-.1a1.700 1.700 0 0 0-2.900 1.200V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-2.900-1.100l-.1.100a2 2 0 1 1-2.900-2.900l.1-.1A1.700 1.700 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.100-2.900l-.1-.1a2 2 0 1 1 2.900-2.900l.1.100A1.700 1.700 0 0 0 10 3.100V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 2.900 1.200l.1-.1a2 2 0 1 1 2.900 2.900l-.1.100a1.700 1.700 0 0 0 1.200 2.900h.1a2 2 0 1 1 0 4H21a1.700 1.700 0 0 0-1.600 1z"/></svg></button></div><div class="th"><span id="clock"></span><span id="rate"></span><div class="bar" aria-label="To'qlik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7h-3V8c0-3 1.500-5 3-5z"/></svg><u><i id="food"></i></u></div></div><div id="info"><span id="pts"></span><span id="fans"></span><span id="debt"></span></div><div id="stars" aria-label="Qidiruv darajasi"></div></div>
+  <div id="top"><div class="tq"><svg class="pul" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 9.500v0M18 14.500v0"/></svg><b id="money"></b><button id="bPause" class="ik" aria-label="Pauza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.600"/></svg></button><button id="bSoz" class="ik" aria-label="Sozlamalar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.900l.1.100a2 2 0 1 1-2.900 2.900l-.1-.1a1.700 1.700 0 0 0-2.900 1.200V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-2.900-1.100l-.1.100a2 2 0 1 1-2.900-2.900l.1-.1A1.700 1.700 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.100-2.900l-.1-.1a2 2 0 1 1 2.900-2.900l.1.100A1.700 1.700 0 0 0 10 3.100V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 2.900 1.200l.1-.1a2 2 0 1 1 2.900 2.900l-.1.100a1.700 1.700 0 0 0 1.200 2.900h.1a2 2 0 1 1 0 4H21a1.700 1.700 0 0 0-1.600 1z"/></svg></button></div><div class="th"><span id="clock"></span><span id="rate"></span><div class="bar" aria-label="To'qlik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7h-3V8c0-3 1.500-5 3-5z"/></svg><u><i id="food"></i></u></div></div><div id="info"><span id="pts"></span><span id="fans"></span><span id="debt"></span></div></div>
   <div id="holat" hidden><div class="mq"><svg viewBox="0 0 72 86" aria-hidden="true"><path d="M24 10q12-6 24 0l3 14v40l-3 12q-12 5-24 0l-3-12V24zM25 28q11-5 22 0M26 60q10 4 20 0"/><g id="shina" fill="#c4f000" stroke="none"><rect x="8" y="14" width="7" height="19" rx="2"/><rect x="57" y="14" width="7" height="19" rx="2"/><rect x="8" y="55" width="7" height="19" rx="2"/><rect x="57" y="55" width="7" height="19" rx="2"/></g></svg><b id="holN">100</b></div><button id="tamir" hidden aria-label="Mashinani ta'mirlash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4.500 4.500 0 0 1 5.800-1.300l-3 3 1.500 1.500 3-3a4.500 4.500 0 0 1-6 6L8 20.500A2.100 2.100 0 0 1 5 17.500l7.800-7.800a4.500 4.500 0 0 1 1.700-3.200z" transform="translate(-1.500 0)"/></svg><span id="tamN"></span></button></div>
+  <div id="stars" hidden></div>
   <div id="toast"></div>
+  <div id="rats" aria-live="polite"></div>
   <div id="cb"><div id="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8z"/><circle cx="12" cy="9" r="3"/></svg><span></span><p></p></div><div id="say"><b></b><span></span></div><div id="tip"></div></div>
   <div id="app"><div class="ah"><b>Yangi buyurtma</b><em id="aT"></em></div><div class="ap"><span id="aN"></span><small id="aR"></small></div><ol><li id="aF"></li><li id="aD"></li></ol><div class="ac"><span id="aL"></span><b id="aP"></b></div><u><i id="aB"></i></u><div class="ab"><button id="aY">Qabul qilish</button><button id="aX">Rad etish</button></div></div>
   <div id="slip"><b>YPX bayonnomasi</b><p id="bC"></p><p id="bW"></p><strong id="bV"></strong><dl><dt>Jarima</dt><dd id="bF"></dd><dt>50% chegirma bilan to'landi</dt><dd id="bH"></dd><dt>Jarima bali</dt><dd id="bP"></dd></dl><p id="bQ"></p></div>
@@ -87,10 +89,10 @@
 <script src="assets/skins.js?v=2dab15cd93"></script><script src="assets/qahramon.js?v=7515ed7449"></script><script>Yk(90)</script>
 <script src="assets/haykal.js?v=3ae9aaeb2b"></script>
 <script src="js/util.js?v=4c298b6d96"></script>
-<script src="js/gfx.js?v=c3c6646b01"></script>
+<script src="js/gfx.js?v=857e975082"></script>
 <script src="js/joylar.js?v=808cbcc19c"></script>
 <script src="js/materials.js?v=d282bc35e6"></script>
-<script src="js/cars.js?v=2f3d9afe7f"></script>
+<script src="js/cars.js?v=6eb5dcfe91"></script>
 <script src="js/lyuks.js?v=3c5a0f979f"></script>
 <script src="js/people.js?v=267d1d8793"></script>
 <script src="js/transport.js?v=753d2d4fb4"></script>
@@ -102,14 +104,14 @@
 <script src="js/shahar.js?v=999c85985f"></script>
 <script src="js/binolar.js?v=6e629df90b"></script>
 <script src="js/markaz.js?v=4dde71c987"></script>
-<script src="js/world.js?v=1a4380dbca"></script>
+<script src="js/world.js?v=6ef255fdcf"></script>
 <script src="js/audio.js?v=a107989945"></script>
 <script src="js/havo.js?v=928d4a470f"></script>
 <script src="js/salon.js?v=149686c43b"></script>
 <script src="js/zarar.js?v=13fd4e8001"></script>
-<script src="js/eshik.js?v=3f05bd532f"></script>
-<script src="js/boshqaruv.js?v=6052d148ff"></script>
-<script src="js/sud.js?v=c3e8b8e89b"></script>
+<script src="js/eshik.js?v=ff593ababb"></script>
+<script src="js/boshqaruv.js?v=51b83997e3"></script>
+<script src="js/sud.js?v=acac558805"></script>
 <script src="js/xizmat.js?v=f1a31e5e18"></script>
 <script src="js/model.js?v=8f6dc15fe7"></script>
 <script src="js/ega.js?v=c5244d9028"></script>
@@ -117,7 +119,8 @@
 <script src="js/salyut.js?v=64408a2607"></script>
 <script src="js/bayram.js?v=7c0b2e1a5c"></script>
 <script src="js/konsert.js?v=3a74130fd7"></script>
-<script src="js/game.js?v=6432c3e0ee"></script>
+<script src="js/politsiya.js?v=b86204fa36"></script>
+<script src="js/game.js?v=ba3490ba9e"></script>
 <script src="js/dokon.js?v=df234d61f1"></script>
 <script src="js/ovoz.js?v=108f06b56b"></script>
 <script src="js/emotsiya.js?v=28609a564f"></script>

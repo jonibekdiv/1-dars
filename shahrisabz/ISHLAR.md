@@ -215,3 +215,14 @@ Foydalanuvchi: "gapirsa odamlarga eshitilmayapti".
 - Mobil tarmoq to'g'ridan-to'g'ri ulanishga yo'l qo'ymasa (TURN server yo'q), 320 m gacha ovoz Supabase orqali ketadi: 12 kHz ADPCM, faqat gapirilganda sekundiga 5 xabar, har so'zlovchining o'z kanali. Bepul tarif sekundiga 100 xabar, shuning uchun bir vaqtda ko'p odam gapirsa uzilishi mumkin.
 - Sinov: /tmp/onv.js kabi ikki brauzer va soxta server. Haqiqiy iPhone'da sinalmagan.
 - Hisoblagich: Vercel Web Analytics. "/" = sayt ochildi, "/oyin" = o'yin boshlandi. Manzildagi hech narsa yuborilmaydi (shaxsiy M5 havolasi uchun). O'yinda ko'rinmaydi, son faqat Vercel'da.
+
+## 35. Politsiya va kechki koʻrinish (2026-12-31)
+
+Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinmagan.
+
+- `js/politsiya.js`: YPX mashinasi (koʻk chiziq, POLITSIYA 102, katakcha, panjara, tomdagi chiroq), havorang koʻylakli xodimlar, 5 yulduzgacha quvish, 3 yulduzdan vertolyot (projektor), 4 yulduzdan yoʻl toʻsigʻi va tikan (32 soniya tezlik yarmi), ratsiya yozuvi, sirena. Maqom Plaza yonida doimiy post.
+- Qutulish: politsiya koʻzidan yoʻqolib turish; vertolyot tepada boʻlsa bino yonida yashirinish kerak. Yulduzlar kulrang boʻlib miltillaydi.
+- Politsiya soni: telefonda 4, noutbukda 5, kuchli kompyuterda 6. Hammasi yuklanishda tayyorlanadi, oʻyin paytida shader yigʻilmaydi.
+- Oʻyin 18:18 da, shom paytida boshlanadi, shom sekinroq oʻtadi. Osmon, bulut, fonar va derazalar qayta sozlandi. "Shom" sozlamasi 18:12–19:24.
+- Eshik ochilganda mashina yonidagi boʻyoq eshik bilan birga ochiladi (`liveGeo`).
+- Sinov: kompyuter va iPhone oʻlchamida quvish, toʻsiq, vertolyot, hibs, sud: xato 0. Xotira choʻqqisi 482 MB (avval 462). Haqiqiy iPhone'da sinalmagan.
