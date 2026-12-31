@@ -207,3 +207,11 @@ Foydalanuvchi rasmida ko'rsatgan maydon (Maqom Plaza oldi, janubga qaragan tomon
 - Yarim tun sanog'i va she'r paytida buyurtma kartasi chiqmaydi.
 - Sun'iy g'o'ng'illagan ovoz olib tashlandi.
 - js/ovoz.js: 36 ta gap haqiqiy o'zbekcha ovozda (ElevenLabs eleven_v4: Abdulloh erkaklar, Dilzoda ayollar va Qor qiz, Pahlavon Qor bobo, Guli qo'shiqchi). asbob/ovoz.py manba yozuvni bo'laklarga kesadi va olomon shovqinini yig'adi. Ro'yxatda yo'q gap ovozsiz, faqat pufakda. Yangi gap qo'shish: yozuv, asbob/ovoz.py dagi vaqtlar, js/ovoz.js dagi matn aynan bir xil bo'lsin.
+
+## 34. Onlayn mikrofon va yashirin hisoblagich (2026-12-31)
+
+Foydalanuvchi: "gapirsa odamlarga eshitilmayapti".
+- js/onovoz.js: o'yinchilar ovozi WebAudio orqali chalinadi. Oldin <audio> edi, iPhone uni bosishsiz ochmaydi. Eshitilish 38 m dan butun ulanish masofasigacha (1000 m) uzaydi: 18 m gacha to'liq, 120 m dan keyin 40 foiz.
+- Mobil tarmoq to'g'ridan-to'g'ri ulanishga yo'l qo'ymasa (TURN server yo'q), 320 m gacha ovoz Supabase orqali ketadi: 12 kHz ADPCM, faqat gapirilganda sekundiga 5 xabar, har so'zlovchining o'z kanali. Bepul tarif sekundiga 100 xabar, shuning uchun bir vaqtda ko'p odam gapirsa uzilishi mumkin.
+- Sinov: /tmp/onv.js kabi ikki brauzer va soxta server. Haqiqiy iPhone'da sinalmagan.
+- Hisoblagich: Vercel Web Analytics. "/" = sayt ochildi, "/oyin" = o'yin boshlandi. Manzildagi hech narsa yuborilmaydi (shaxsiy M5 havolasi uchun). O'yinda ko'rinmaydi, son faqat Vercel'da.
