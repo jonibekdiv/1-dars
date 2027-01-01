@@ -267,3 +267,12 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - `moslash`: eng sekin 20% kadr hisobga olinmaydi, birinchi 5 soniya o'lchanmaydi, avval aks va AO o'chadi, tiniqlik PRM dan pastga tushmaydi. Telefon 50 kadrdan tez bo'lsa tiniqroq chizadi.
 - Old oyna shaklini o'lchash (`oynaYasa`) faqat oyna atrofidagi uchburchaklarda.
 - Topilgan yengil holat 6 soat eslab qolinadi (`mosSaqla`, `mosOl`).
+
+## 41. Megaloka, IT markaz, Chinor tagi (2027-01-01)
+
+- Talab: o'yinchilar so'ragan uchta joy, "idealni darajada". Foydalanuvchi uchta surat yubordi. Hammasi `js/mahalliy.js` da.
+- Megaloka: bu nom xaritalarda yo'q; foydalanuvchi suratidagi bino Mega Star, Ipak yo'li ko'chasi 362 (Yandex 39.067876, 66.834469), OSM konturi. O'yinda "Megaloka (Mega Star)".
+- IT markaz: Google 39.0594452, 66.8360919. Kesh Young Centre oynali binosi (chegarasi sun'iy yo'ldosh suratidan) va Uztelecom binosi (OSM konturi). Oldingi taxminiy "Aloqa markazi" olib tashlandi. IT testi: 5 savol, to'g'ri javobga 20 000 so'm.
+- Chorrahadagi ekran: Ipak yo'li va Fusunkor burchagi, bayroq halqasi yonida (Yandex panoramasi va foydalanuvchi surati). Ekrandagi yozuv o'zimizniki.
+- Chinor tagi: Yandex 39.055139, 66.821048, panorama 2019-yilgi: chinor, Diyor kafe, qabriston darvozasi, sharqiy tomondagi ikki bino. Taksi bekati Google 39.0563768, 66.821213; soyabon va lavha shakli o'zimizniki (surati yo'q).
+- Sinov: kompyuter va telefon o'lchami, haydash, quvish, xato 0; telefon emulyatsiyasida JS xotirasi 491 MB. Haqiqiy iPhone'da sinalmagan.

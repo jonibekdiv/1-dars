@@ -1,6 +1,5 @@
 /* Navro'z bog'i, chorraha ustidagi bayroq rangli halqa va uning ortidagi aloqa binosi */
 const NZ = { x: 480, z: -1636, r: Math.PI / 2 }, RING = { x: 505.75, z: 178.6, r: 9, y: 11.2 }, carousel = { g: new THREE.Group() };
-let ALOQA = null;
 const SKIN = [0xd6283a, 0xf2b632, 0xe8568f, 0xf6f1e6, 0x8a4fc4, 0xf07a28];
 const petal = (() => { const g = new THREE.SphereGeometry(1, 10, 8); g.scale(.42, 1, .2); g.translate(0, .95, 0); g.rotateX(.16); g.translate(0, 0, .4); return g; })();
 function lola(x, z, s, c) { /* lola gul haykali */
@@ -58,7 +57,7 @@ function navroz() {
     for (let i = 0; i < 90; i++) { const a = rnd() * TAU, d = rr(41, 53), X = Math.cos(a) * d, Z = Math.sin(a) * d; if (hyp(X - 42, Z + 32) < 12 || hyp(X - 39, Z - 8) < 11 || hyp(X + 39, Z + 8) < 13 || hyp(Math.abs(X) - 26.5, Math.abs(Z) - 33.5) < 8 || Math.abs(X) < 14 && (Z < 0 || Math.abs(X) < 8)) continue; trees.push([...at0(X, Z), rr(.8, 1.5), rnd() < .4 ? 1 : 0]); }
     for (let z = 56; z < 100; z += 7) for (const s of [-1, 1]) if (s * 1 && z !== 0) trees.push([...at0(s * 9.5, z), rr(.7, 1), 1]);
   });
-  buildCarousel(); kolQur(); flagRing(); aloqa();
+  buildCarousel(); kolQur(); flagRing(); for (let i = 0; i < 75; i++) rnd(); /* eski aloqa binosi olgan sonlar: shahar ko'rinishi o'zgarmasin */
 }
 function buildCarousel() {
   const b = new Batch(), gl = new Batch(), keep = BASE; BASE = new THREE.Matrix4(); b.cyl(0, 0, 0, 5.8, 5.9, .3, 0xb3222f, 48).cyl(0, .3, 0, .9, 1.1, 4, 0xf6f1e6, 24);
@@ -84,22 +83,4 @@ function flagRing() {
     /* to'rt ustun va troslar */
     for (let i = 0; i < 4; i++) { let a = i / 4 * TAU + .78, R = 15; for (; R < 46; R += 1) { let ok = false; for (const da of [0, .12, -.12, .24, -.24, .36, -.36]) { const X = Math.cos(a + da) * R, Z = Math.sin(a + da) * R, s = snap(x + X, z + Z); if (s.d > s.e.H + 1.6 && Math.abs(z + Z - NZ.z) > 12) { a += da; ok = true; break; } } if (ok) break; } const X = Math.cos(a) * R, Z = Math.sin(a) * R, top = 16.5; gaps.push([x + X, z + Z, 2.5]); B.plain.cyl(X, 0, Z, .16, .3, top, 0x7b8388, 16).cyl(X, 0, Z, .5, .6, .6, 0x9a9da0, 16); B.gold.add(new THREE.SphereGeometry(.26, 12, 8), X, top + .1, Z, 0xe0b040); col(X, Z, .8, .8, 10);
       for (const [yy, sag] of [[y + H, .5], [y + .2, .9]]) { const A = new THREE.Vector3(X, yy + 1.2, Z), E1 = new THREE.Vector3(Math.cos(a) * r, yy, Math.sin(a) * r), M = A.clone().add(E1).multiplyScalar(.5); M.y -= sag; B.plain.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, E1), 12, .035, 5), 0, 0, 0, 0x24282c); } } });
-}
-/* Halqa ortidagi uch qavatli bino: ko'k peshtoq, tomida antennalar, oldida oyna-gallereya va bayroqlar */
-function aloqa() {
-  const T = ALOQA; if (!T) return; addPlace('aloqa', 'Aloqa markazi', T.x, T.z, 34, "Bayroq halqasi yonidagi ko'k peshtoqli bino.", false); gaps.push([...loc(T, 0, 17), 20]); SPOTS.push([...loc(T, 0, 13), 5, 6]);
-  place(T.x, T.z, T.r, () => { B.pave.quad(-23, -15, 23, 16, .05, 0xc9c2b4, .25); const W = 40, D = 13, h = 11.4, BL = 0x1c6f96; CURV = true;
-    place(0, -7, 0, () => { B.plain.wall(0, 0, 0, W, h, D, 0xf3e9c9, 3, 3).box(0, 0, 0, W + .3, .7, D + .3, 0x8d8272).box(0, h, 0, W + .9, 1.7, D + .9, BL).box(0, h + 1.7, 0, W + 1.1, .16, D + 1.1, 0xd9e6ec).box(0, h - .16, 0, W + .5, .18, D + .5, 0xffffff); CURV = false;
-      for (let f = 0; f < 3; f++) for (const s of [-1, 1]) for (let i = 0; i < 12; i++) { const X = -W / 2 + 2.3 + i * 3.22, Y = 1.1 + f * 3.5, Z = s * D / 2; B.plain.box(X, Y - .1, Z, 1.72, 2.1, .18, 0xffffff); (rnd() < .4 ? B.lit : B.glass).box(X, Y, Z + s * .03, 1.5, 1.9, .16, 0x1d2a35); B.plain.box(X, Y, Z + s * .11, .07, 1.9, .05, 0xffffff).box(X, Y - .2, Z + s * .16, 1.9, .1, .34, 0xe6e0cf); if (f && i % 4 === 1 && s > 0) { B.plain.box(X + 1.55, Y + .2, Z + .3, .8, .58, .36, 0xe8e8e4); const g = new THREE.TorusGeometry(.2, .02, 5, 16); B.plain.add(g, X + 1.5, Y + .5, Z + .49, 0x777b80); } }
-      for (const s of [-1, 1]) for (let f = 0; f < 3; f++) for (let i = 0; i < 3; i++) { const Z = -3.8 + i * 3.8, Y = 1.1 + f * 3.5; B.plain.box(s * W / 2, Y - .1, Z, .18, 2.1, 1.72, 0xffffff); B.glass.box(s * (W / 2 + .03), Y, Z, .16, 1.9, 1.5, 0x1d2a35); }
-      B.plain.box(-6, h + .5, D / 2 + .5, 11, 2.5, .5, BL); label('ALOQA MARKAZI', -6, h + 1.75, D / 2 + .78, 10, 1.5);
-      /* antennalar */
-      for (const [X, Z, H] of [[-13, 0, 6], [-3, -2, 7.5], [7, 0, 9], [15, 1, 11]]) { const Y = h + 1.8; for (const [a, b] of [[-.3, -.3], [.3, -.3], [0, .35]]) B.plain.cyl(X + a, Y, Z + b, .035, .05, H, 0xb9c0c4, 6); for (let q = .5; q < H; q += .9) { const g = new THREE.TorusGeometry(.38, .025, 5, 3); g.rotateX(Math.PI / 2); B.plain.add(g, X, Y + q, Z, 0xb9c0c4); } for (let k = 0; k < 3; k++) { const a = k / 3 * TAU, g = new THREE.CapsuleGeometry(.13, 1.3, 4, 10); B.plain.add(g, X + Math.cos(a) * .62, Y + H - 1.2, Z + Math.sin(a) * .62, 0xf0f1f1); } if (H > 7) { const g = new THREE.SphereGeometry(.75, 18, 8, 0, TAU, 0, .95); g.rotateX(Math.PI / 2 + Math.PI); B.plain.add(g, X, Y + H * .5, Z + .1, 0xe9ebec); } B.glow.add(new THREE.SphereGeometry(.1, 8, 6), X, Y + H + .1, Z, 0xff5a4a); }
-      col(0, 0, W, D, h);
-      /* pastki gallereya */
-      B.plain.box(3, 3.7, D / 2 + 3, W - 8, .55, 6.4, 0x4a3b34).box(3, 4.25, D / 2 + 3, W - 7.6, .14, 6.8, 0x77706a); for (let i = 0; i < 8; i++) { const X = -12.2 + i * 4.35; B.plain.cyl(X, 0, D / 2 + 5.8, .18, .22, 3.7, 0xcfc6b4, 16); if (i === 7) break; const m = X + 2.17; B.glass.box(m, .4, D / 2 + 5.2, 3.9, 3.2, .1, 0x2a3138); for (const s of [-1, 1]) { const S1 = new THREE.Shape(); S1.moveTo(s * 1.9, 0); S1.lineTo(s * 1.9, 3.1); S1.lineTo(0, 3.1); S1.quadraticCurveTo(s * .4, 1.5, s * 1.55, 1.1); S1.lineTo(s * 1.5, 0); B.plain.add(new THREE.ExtrudeGeometry(S1, { depth: .05, bevelEnabled: false, curveSegments: 10 }), m, .45, D / 2 + 5.3, i % 3 === 1 ? 0xe2c88f : 0xb9b3ad); } } col(3, D / 2 + 3, W - 8, 6, 4); });
-    /* bayroq ustunlari, reklama taxtasi, archalar */
-    for (let i = 0; i < 4; i++) { const X = 1 + i * 3.4; B.plain.cyl(X, 0, 9.5, .05, .08, 9, 0xe3e6e8, 12); B.gold.add(new THREE.SphereGeometry(.13, 10, 8), X, 9.05, 9.5, 0xe0b040); const f = (y0, hh, c) => { const g = new THREE.PlaneGeometry(1.9, hh, 10, 1), P = g.attributes.position; for (let k = 0; k < P.count; k++) P.setZ(k, Math.sin(P.getX(k) * 3.2 + i) * .16); g.computeVertexNormals(); for (const s of [0, Math.PI]) { const q = g.clone(); if (s) { const I = q.index.array; for (let k = 0; k < I.length; k += 3) [I[k], I[k + 1]] = [I[k + 1], I[k]]; const N = q.attributes.normal; for (let k = 0; k < N.array.length; k++) N.array[k] *= -1; } B.plain.add(q, X + 1, y0, 9.5, c); } }; if (i % 2) f(8.2, 1.35, 0x1f9a4a); else { f(8.65, .45, 0x1eb4e0); f(8.2, .45, 0xffffff); f(7.75, .45, 0x1f9a4a); } col(X, 9.5, .4, .4, 8); }
-    B.plain.cyl(-15, 0, 11, .16, .2, 4, 0x8a9094, 14).box(-15, 3.9, 11, 6.4, 3.3, .35, 0xe8e8e4); label("TELEFON SERVIS", -15, 5.55, 11.2, 5.8, 1.5); label("TELEFON SERVIS", -15, 5.55, 10.8, 5.8, 1.5, Math.PI); col(-15, 11, .6, .6, 4);
-    for (const X of [-20, -10.5, -7.5]) trees.push([...at0(X, 7.5), rr(1, 1.3), 1]); });
 }
