@@ -10,14 +10,14 @@ function salonYop() { $('avto').hidden = true; if (state === 'shop') state = 'pl
 function salonChiz(tur) {
   $('avPul').textContent = fmt(S.money) + " so'm";
   $('avFil').replaceChildren(...DFIL.map(([k, n]) => { const b = dEl('button', '', n); b.setAttribute('aria-pressed', dFil === k); b.onclick = () => { dFil = k; salonChiz(); $('avRoy').scrollTop = 0; }; return b; }));
-  const L = dRoy(), eT = Math.max(...L.map(q => CARS[q[0]].top)), eA = Math.max(...L.map(q => CARS[q[0]].acc)); let mos;
+  const L = dRoy(), eT = Math.max(...L.map(q => CARS[q[0]].top)), eA = Math.min(...L.map(q => CARS[q[0]].hq?.s || 99)); let mos;
   $('avRoy').replaceChildren(...L.filter(dMos).map(q => { const [t, narx, k] = q, C = CARS[t], bor = dBor(t), li = dEl('li', S.car === t ? 'hoz' : ''), im = dEl('img');
     im.loading = 'lazy'; im.decoding = 'async'; im.width = 640; im.height = 360; im.alt = C.name; im.src = `rasm/avto/${t}.webp`;
     const bar = (n, v, s) => { const d = dEl('div', 'dx'), u = dEl('u'), i = dEl('i'); i.style.width = Math.round(v * 100) + '%'; u.append(i); d.append(dEl('span', '', n), u, dEl('b', '', s)); return d; };
     const pas = dEl('div', 'db'), sin = dEl('button', 'sin', "Sinab ko'rish"), ol = dEl('button', 'ol', S.car === t ? 'Haydayapsiz' : bor ? 'Tanlash' : 'Sotib olish'); ol.disabled = S.car === t || !bor && narx > S.money; sin.onclick = () => sinovOl(q);
     ol.onclick = () => { if (!bor && !ol.classList.contains('ishon')) { for (const b of document.querySelectorAll('#avRoy .ishon')) { b.classList.remove('ishon'); b.textContent = 'Sotib olish'; } ol.classList.add('ishon'); ol.textContent = 'Tasdiqlaysizmi?'; return; } mashinaOl(q); }; pas.append(sin, ol);
     const ma = dEl('div', 'dm'), sar = dEl('div', 'ds'); sar.append(dEl('h3', '', C.name), dEl('em', '', DRIFT.includes(t) ? 'Drift' : KL[k]));
-    ma.append(sar, bar('Tezlik', C.top / eT, Math.round(C.top * 3.6) + ' km/soat'), bar('Tezlanish', C.acc / eA, ''), dEl('strong', '', bor ? 'Sizniki' : fmt(narx) + " so'm"), dEl('small', '', !bor && narx > S.money ? `Yana ${fmt(narx - S.money)} so'm kerak` : '')); li.append(im, ma, pas); if (t === tur) { li.classList.add('tan'); mos = li; } return li; }));
+    ma.append(sar, bar('Tezlik', C.top / eT, Math.round(C.top * 3.6) + ' km/soat'), bar('0–100', C.hq ? (eA / C.hq.s) ** .6 : .1, C.hq ? String(C.hq.s).replace('.', ',') + ' s' : ''), dEl('strong', '', bor ? 'Sizniki' : fmt(narx) + " so'm"), dEl('small', '', !bor && narx > S.money ? `Yana ${fmt(narx - S.money)} so'm kerak` : '')); li.append(im, ma, pas); if (t === tur) { li.classList.add('tan'); mos = li; } return li; }));
   if (!$('avRoy').children.length) $('avRoy').append(dEl('li', 'bosh', "Bu bo'limda mashina yo'q."));
   if (dFil === 'meniki' && !EGA) { const li = dEl('li', 'hav'), i = dEl('input'), b = dEl('button', 'sin', 'Ochish'); i.placeholder = 'Shaxsiy havola'; i.setAttribute('aria-label', 'Shaxsiy havola'); b.onclick = () => { const m = /[#&]ega=([\w-]{40,50})/.exec(i.value); if (!m) return i.focus(); try { localStorage.setItem('sh-ega', m[1]); } catch { } save(); location.reload(); }; li.append(dEl('p', '', "Shaxsiy mashina havolangiz bo'lsa, shu yerga qo'ying."), i, b); $('avRoy').append(li); }
   mos?.scrollIntoView({ block: 'center' });

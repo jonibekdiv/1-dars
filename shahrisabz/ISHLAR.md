@@ -276,3 +276,16 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - Chorrahadagi ekran: Ipak yo'li va Fusunkor burchagi, bayroq halqasi yonida (Yandex panoramasi va foydalanuvchi surati). Ekrandagi yozuv o'zimizniki.
 - Chinor tagi: Yandex 39.055139, 66.821048, panorama 2019-yilgi: chinor, Diyor kafe, qabriston darvozasi, sharqiy tomondagi ikki bino. Taksi bekati Google 39.0563768, 66.821213; soyabon va lavha shakli o'zimizniki (surati yo'q).
 - Sinov: kompyuter va telefon o'lchami, haydash, quvish, xato 0; telefon emulyatsiyasida JS xotirasi 491 MB. Haqiqiy iPhone'da sinalmagan.
+
+## 42. Tun ko'rinishi, haqiqiy tezliklar va drift (2027-01-01)
+
+**Grafika** (foydalanuvchi yuborgan reel faqat namuna, undan hech narsa ko'chirilmagan): o'yin 21:30 da boshlanadi, osmon qorong'i, hamma ko'cha chirog'i yerni yoritadi, ho'l asfaltda nur aks etadi.
+- `js/gfx.js` `nurXarita`: chiroqlar nuri bitta rasmga (kompyuter 512, telefon 256) yig'iladi, kamera 40 m siljiganda yangilanadi. Sirt uni bir marta o'qiydi, shuning uchun chiroqlar soni kadrga ta'sir qilmaydi. Har pikselda hisoblanadigan chiroqlar soni kamaydi (`NS`: telefon 1, o'rta va yengil 2, kuchli 4).
+- `PAL` tungi qatorlari to'q, tunda soat sekinroq yuradi (o'yin soati 170 s).
+
+**Tezliklar** `js/tezlik.js` `HAQ`: eng katta tezlik, 0-100, yuritma, og'irlik taqsimoti. Dvigatel kuchi shu ikki raqamdan hisoblanadi, sinovda hammasi jadvalga mos chiqdi. Do'konda 0-100 ko'rinadi.
+- Saytdan tekshirilgani: Cobalt, Gentra, Nexia 2, Matiz, Damas, Jiguli (2106), Spark (1.2), BYD Song, Evo VIII, Silvia S15 (faqat tezligi), Malibu (1.5T, avtojurnal o'lchovi, 130 mil/soat taxminiy), Tracker (0-100).
+- Katalogdagi raqam xotiradan yozilgan, saytdan qayta tekshirilmagan: qolgan chet el mashinalari.
+- Rasmiy raqami topilmagan, taxminiy: Onix, Tracker eng katta tezligi, Jesko eng katta tezligi, Bentley va boshqa kontseptlar.
+
+**Fizika** `haydash()`: ikki o'qli model, shina ushlashi og'irlik va sirpanish burchagiga bog'liq. Qo'l tormozi orqa o'qni qulflaydi, orqa yoki to'liq yuritmali kuchli mashina gaz bilan 20-38 gradus driftni ushlab turadi, old yuritmali o'zi to'g'rilanadi. Mototsikl, avtobus, yuk mashinasi va politsiya eski `drive()` da.
