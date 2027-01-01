@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ranger Studio — kibersport efir tizimi</title>
+<link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('rs:theme') || 'dark';</script>
+</head>
+<body>
+
+<div id="home">
+  <header class="top glass">
+    <a class="brand" href="#"><img src="logo.svg" alt=""><span>RANGER<b>STUDIO</b></span></a>
+    <nav><a class="on" href="#">Bosh sahifa</a><a href="#modes">Overlaylar</a><a href="#screens">Ekranlar</a><a href="#events">Turnirlar</a></nav>
+    <div class="acts"><button class="btn icon" data-theme-btn aria-label="Kunduzgi yoki tungi rejim"></button><a class="btn" href="#cabinet">Kirish</a></div>
+  </header>
+
+  <section class="hero">
+    <div class="txt">
+      <p class="kicker">PUBG Mobile turnirlari uchun</p>
+      <h1>Turniringiz<br>kibersport efiriga<br>aylansin</h1>
+      <p>Jonli hisob, reyting, animatsiyalar. OBS'ga bitta havola, pult esa telefoningizda.</p>
+      <div class="row"><a class="btn red" href="#cabinet">Boshlash</a><a class="btn" href="#screens">▶ Ekranlarni ko'rish</a></div>
+    </div>
+    <ul class="feed" aria-hidden="true"><li><b>ZEUS_Aziz</b><i>︻╦╤─</i>Bekzod<em>HEADSHOT</em></li><li><b>NR_Diyor</b><i>︻╦╤─</i>Jasur</li><li><b>ZEUS_Aziz</b><i>︻╦╤─</i>Kamron<em>DOUBLE KILL</em></li></ul>
+  </section>
+
+  <section class="stats" aria-label="Imkoniyatlar"><div><b>25</b><span>jamoagacha klassik</span></div><div><b>1v1</b><span>TDM duel va setka</span></div><div><b>20+</b><span>efir ekranlari</span></div><div><b>1</b><span>OBS havolasi</span></div></section>
+  <main>
+    <h2>Yangiliklar</h2>
+    <div class="news">
+      <article class="card"><img src="img/n1.webp" alt=""><div><span class="tag">YANGI</span><h3>TDM turnir setkasi 4 xil dizaynda</h3></div></article>
+      <article class="card"><img src="img/n3.webp" alt=""><div><span class="tag">YANGI</span><h3>Panel endi telefonga o'rnatiladi</h3></div></article>
+      <article class="card"><img src="img/n2.webp" alt=""><div><span class="tag">KLASSIK</span><h3>Kill chatdan avtomatik yozish</h3></div></article>
+    </div>
+    <h2 id="modes">Overlaylar</h2>
+    <div class="modes">
+      <article class="card"><img src="img/classic.webp" alt="Klassik turnir reytingi"><div class="body"><h3>Klassik turnir</h3><p>Jamoaviy o'yinlar: jonli reyting, chempion, MVP, xarita.</p><a class="btn red" href="#cabinet">Ochish</a></div></article>
+      <article class="card"><img src="img/tdm.webp" alt="TDM duel efiri"><div class="body"><h3>TDM Duel</h3><p>1v1 bellashuv: hisob, VS, setka, tomoshabinlar ovozi.</p><a class="btn red" href="#cabinet">Ochish</a></div></article>
+    </div>
+
+    <h2 id="screens">Efir ekranlari</h2>
+    <div class="strip">
+      <figure class="card"><img src="img/champ.webp" alt=""><figcaption>Chempion</figcaption></figure>
+      <figure class="card"><img src="img/mvp.webp" alt=""><figcaption>MVP</figcaption></figure>
+      <figure class="card"><img src="img/frag.webp" alt=""><figcaption>Top fraggers</figcaption></figure>
+      <figure class="card"><img src="img/vs.webp" alt=""><figcaption>VS</figcaption></figure>
+      <figure class="card"><img src="img/win.webp" alt=""><figcaption>G'olib</figcaption></figure>
+      <figure class="card"><img src="img/bracket.webp" alt=""><figcaption>Setka</figcaption></figure>
+    </div>
+
+    <h2 id="events">Yaqin turnirlar <small>namuna</small></h2>
+    <div class="card list">
+      <div class="ev"><time><small>YAN</small>10</time><div><b>Kechki duel</b><span>TDM · 16 o'yinchi</span></div><a class="btn">Yozilish</a></div>
+      <div class="ev"><time><small>YAN</small>14</time><div><b>Bahor kubogi</b><span>Klassik · 22 jamoa</span></div><a class="btn">Yozilish</a></div>
+      <div class="ev"><time><small>YAN</small>21</time><div><b>Do'stlik o'yini</b><span>Klassik · 18 jamoa</span></div><a class="btn">Yozilish</a></div>
+    </div>
+    <section class="cta"><h2>Winner winner, chicken dinner</h2><p>Birinchi turniringizni bugun efirga chiqaring.</p><a class="btn red" href="#cabinet">Boshlash</a></section>
+  </main>
+  <footer>Ranger Studio · @Rangerbek</footer>
+</div>
+
+<div id="cabinet" hidden>
+  <aside class="side">
+    <a class="brand" href="#"><img src="logo.svg" alt=""><span>RANGER<b>STUDIO</b></span></a>
+    <p>Menyu</p><a class="on"><i>⌂</i><span>Bosh</span></a><a class=""><i>🏆</i><span>Turnirlar</span></a><a class=""><i>📺</i><span>Efir pulti</span></a>
+    <p>Kutubxona</p><a class=""><i>👥</i><span>Jamoalar</span></a><a class=""><i>🎨</i><span>Brendim</span></a><a class=""><i>📊</i><span>Natijalar</span></a>
+    <p>Boshqa</p><a class=""><i>⚙</i><span>Sozlamalar</span></a><a class=""><i>?</i><span>Yordam</span></a>
+    <a href="#" class="out"><i>⎋</i><span>Chiqish</span></a>
+  </aside>
+  <div class="work">
+    <div class="bar"><input class="glass" placeholder="Turnir yoki o'yinchi qidirish" aria-label="Qidirish"><button class="btn icon" data-theme-btn aria-label="Kunduzgi yoki tungi rejim"></button><button class="btn red">+ Yangi turnir</button></div>
+    <div class="cols">
+      <div class="mid">
+        <section class="banner"><div><span class="badge">● EFIRDA</span><h2>Kechki duel</h2><p>AZIZ 11 : 8 BEKZOD · Karta 1/3</p><div class="row"><button class="btn red">▶ Pultni ochish</button><button class="btn">OBS havolasi</button></div></div><span class="dots"><i></i><i></i><i class="on"></i><i></i></span></section>
+        <h3>Davom ettirish</h3>
+        <div class="strip three">
+          <figure class="card"><img src="img/classic.webp" alt=""><figcaption>Bahor kubogi</figcaption><u style="--p:65%"></u></figure>
+          <figure class="card"><img src="img/tdm.webp" alt=""><figcaption>Kechki duel</figcaption><u style="--p:35%"></u></figure>
+          <figure class="card"><img src="img/bracket.webp" alt=""><figcaption>TDM setka</figcaption><u style="--p:80%"></u></figure>
+        </div>
+        <h3>Ommabop ekranlar</h3>
+        <div class="strip four"><figure class="card"><img src="img/champ.webp" alt=""><figcaption>Chempion</figcaption></figure><figure class="card"><img src="img/mvp.webp" alt=""><figcaption>MVP</figcaption></figure><figure class="card"><img src="img/vs.webp" alt=""><figcaption>VS</figcaption></figure><figure class="card"><img src="img/win.webp" alt=""><figcaption>G'olib</figcaption></figure></div>
+        <h3>Turnirlarim</h3>
+        <div class="card list">
+          <div class="ev"><time><small>YAN</small>14</time><div><b>Bahor kubogi</b><span>Klassik · 20:00</span></div><a class="btn">Sozlash</a></div>
+          <div class="ev"><time><small>YAN</small>21</time><div><b>Do'stlik o'yini</b><span>Klassik · tugagan</span></div><a class="btn">Natijalar</a></div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="card pad"><h3>Efir holati</h3><p class="stat"><span>OBS</span><b class="ok">Ulangan</b></p><p class="stat"><span>Kill chat</span><b class="ok">O'qilyapti</b></p><p class="stat"><span>Yozilganlar</span><b>12</b></p></div>
+        <div class="card pad"><h3>Top o'yinchilar</h3><p class="stat"><span>1 · Aziz</span><b>14</b></p><p class="stat"><span>2 · Diyor</span><b>9</b></p><p class="stat"><span>3 · Jasur</span><b>8</b></p><p class="stat"><span>4 · Otabek</span><b>7</b></p></div>
+        <div class="card pad"><h3>Yordamchilar</h3><p class="stat"><span>Sardor</span><b>Pult</b></p><button class="btn wide">+ Qo'shish</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
