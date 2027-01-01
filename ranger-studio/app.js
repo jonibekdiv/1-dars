@@ -1,4 +1,4 @@
-/* Design prototype: day / night, the two pages and the menus. No data and no login yet. */
+/* Design prototype: day / night, the pages and the menus. No data and no login yet. */
 const root = document.documentElement;
 const buttons = document.querySelectorAll('[data-theme-btn]');
 function theme(t) {
@@ -8,10 +8,15 @@ function theme(t) {
 buttons.forEach(b => b.addEventListener('click', () => theme(root.dataset.theme === 'dark' ? 'light' : 'dark')));
 theme(root.dataset.theme);
 function page() {
-  const cab = location.hash === '#cabinet';
+  const key = location.hash.slice(1);
+  const cab = key === 'cabinet';
+  const over = showOverlay(key);
   document.getElementById('cabinet').hidden = !cab;
-  document.getElementById('home').hidden = cab;
-  if (cab) scrollTo(0, 0);
+  document.getElementById('ov').hidden = !over;
+  document.getElementById('home').hidden = cab || over;
+  if (cab || over) scrollTo({ top: 0, behavior: 'instant' });
+  /* coming back from another page, the browser looked for the anchor while home was still hidden */
+  else if (key) document.getElementById(key)?.scrollIntoView({ behavior: 'instant' });
 }
 addEventListener('hashchange', page);
 page();
@@ -48,4 +53,4 @@ side.forEach(a => {
     else document.getElementById('myt').scrollIntoView({ behavior: 'smooth' });
   });
 });
-document.querySelectorAll('button:not([data-theme-btn]), .ev .btn').forEach(b => b.addEventListener('click', soon));
+document.querySelectorAll('#home .ev .btn, #cabinet button:not([data-theme-btn])').forEach(b => b.addEventListener('click', soon));
