@@ -290,3 +290,12 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 
 **Fizika** `haydash()`: ikki o'qli model, shina ushlashi og'irlik va sirpanish burchagiga bog'liq. Qo'l tormozi orqa o'qni qulflaydi, orqa yoki to'liq yuritmali kuchli mashina gaz bilan 20-38 gradus driftni ushlab turadi, old yuritmali o'zi to'g'rilanadi. Mototsikl, avtobus, yuk mashinasi va politsiya eski `drive()` da.
 - Kuchsiz qurilmada tunda oy soyasi chizilmaydi (har uchinchi kadr 200 ta ortiqcha chizish edi, kadrlar notekis chiqardi), rasm filtri 8 dan 4 ga tushdi.
+
+## 43. Boshlang'ich taksi Cobalt, mashina bo'yog'i va chiroqlari (2027-01-01)
+
+- Talab: "nega bu mashinani chiroyli ideal qilmagansan" (oq Nexia chiroq ostida oqarib ketgan), keyin "shuni cobaltga almashtir hammaga faqat menikini emas".
+- `BT()` (`js/ega.js`): hamma o'yinchining boshlang'ich taksisi Cobalt, egasida (shaxsiy kalit bor) Nexia va M5 qoladi. Eski saqlangan o'yindagi Nexia ham Cobaltga almashadi (`egaMashina`).
+- `MASHINA` belgisi (`js/gfx.js`): mashina materialida ko'cha chirog'i nuri yo'nalishli va kuchsizroq, lakda osmon, ufq, chiroqlar va yorug' yo'l aksi. Diqqat: three.js `clone()` `defines` va `onBeforeCompile` ni ko'chirmaydi, nusxaga qayta yozish kerak.
+- `chiroqAjrat` (`js/model.js`): shahar modellarining fara va orqa chiroqlari alohida shakl; kechasi yonadi, tormozda yorishadi. Yog'du o'sha joydan chiqadi.
+- Qor va oq sirtlar chiroq ostida kamroq yorishadi. Avtosalondagi 10 ta rasm haqiqiy modeldan qayta olindi.
+- Sinov: 'yuqori', 'orta' va telefon o'lchami, xato 0, telefon xotirasi 435 MB. Haqiqiy qurilmada tezlik qayta o'lchanmagan.

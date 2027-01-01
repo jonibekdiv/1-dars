@@ -574,7 +574,7 @@ function buildLand() {
   const mm = new THREE.Mesh(mg, mountMat); mm.frustumCulled = false; far.add(mm);
 }
 const hazeU = { value: new THREE.Color() };
-const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color() }, night: { value: 0 }, bot: { value: 0 }, time: { value: 0 }, bul: { value: 0 }, tum: { value: 0 }, tNo: { value: NOI } };
+const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color() }, night: { value: 0 }, bot: { value: 0 }, time: { value: 0 }, bul: { value: 0 }, tum: { value: 0 }, tNo: { value: NOI } }; lit.uHz.value = skyU.hor.value; /* mashina lakida ufq rangi */
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
   vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}', /* osmon eng oxirida, faqat ochiq qolgan joyga chiziladi */
   fragmentShader: `varying vec3 d;uniform vec3 top,hor,sun,sunC;uniform float night,time,bot,bul,tum;
@@ -607,7 +607,7 @@ function setTime(t, px, pz) {
   mountMat.color.copy(sunL.color).multiplyScalar(.12 + .3 * sunL.intensity).lerp(_a.set(0x0a0e18), nightK * .85);
   const a = (t - 6) / 12.8 * Math.PI, day = t > 5.6 && t < 19.4, s = skyU.sun.value; s.set(Math.cos(a), Math.sin(a) * .85 - .1 * skyU.bot.value, .42).normalize(); const L = day ? _v.set(s.x, Math.max(s.y, .2), s.z).normalize() : _v.set(.45, .75, -.4).normalize();
   const T = SOYA * 2 / 1024, sx = Math.round(px / T) * T, sz = Math.round(pz / T) * T; sunL.target.position.set(sx, 0, sz); sunL.position.set(sx + L.x * 200, L.y * 200, sz + L.z * 200);
-  MAT.win.emissiveIntensity = nightK * 2.9; MAT.glow.color.setScalar(.55 + nightK * 2.2); MAT.lit.emissive.setRGB(1, .6, .27).multiplyScalar(nightK * .9); if (lampPools) lampPools.material.opacity = nightK * .15; if (halo) halo.material.opacity = nightK * .85; lit.uNight.value = nightK; { const ich = typeof SD !== 'undefined' && SD.ichi; lit.uLk.value = ich ? 0 : nightK * 9.5; lit.uLs.value = ich ? 5 / NS : .5; } carU.night.value = nightK; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
+  MAT.win.emissiveIntensity = nightK * 2.9; MAT.glow.color.setScalar(.55 + nightK * 2.2); MAT.lit.emissive.setRGB(1, .6, .27).multiplyScalar(nightK * .9); if (lampPools) lampPools.material.opacity = nightK * .15; if (halo) halo.material.opacity = nightK * .85; lit.uNight.value = nightK; { const ich = typeof SD !== 'undefined' && SD.ichi; lit.uLk.value = ich ? 0 : nightK * 9.5; lit.uLs.value = ich ? 5 / NS : .5; } carU.night.value = nightK; if (typeof faraM !== 'undefined' && faraM) faraM.emissiveIntensity = .05 + nightK * 1.5; for (const m of signs) m.emissiveIntensity = .12 + nightK * .9;
 }
 
 /* telefonda qurilish xotirasi: to'plam kattalashsa darrov hududlarga bo'linadi, butun shahar bir joyda yig'ilib turmaydi */

@@ -45,4 +45,5 @@ function m5Sozla(T) {
   xromAtrof();
 }
 /* birinchi kirishda egasiga topshiriladi */
-function egaMashina() { if (!EGA) { if (S.car === 'm5f90') S.car = 'nexia'; S.garage = S.garage.filter(t => t !== 'm5f90'); return; } if (!S.garage.includes('m5f90')) { S.garage.push('m5f90'); S.car = 'm5f90'; setTimeout(() => toast('M5 F90 Competition sizniki', "Xrom kuzov va karbon. Bu mashina faqat sizda bor."), 7000); } }
+const BT = () => EGA ? 'nexia' : 'cobalt'; /* boshlang'ich taksi: hammaga Cobalt, egasida Nexia qoladi */
+function egaMashina() { if (!EGA) { if (S.car === 'm5f90' || S.car === 'nexia') S.car = 'cobalt'; S.garage = [...new Set(['cobalt', ...S.garage.filter(t => t !== 'm5f90' && t !== 'nexia')])]; return; } for (const t of ['nexia']) if (!S.garage.includes(t)) S.garage.unshift(t); if (S.car === 'cobalt') S.car = 'nexia'; S.garage = S.garage.filter(t => t !== 'cobalt'); if (!S.garage.includes('m5f90')) { S.garage.push('m5f90'); S.car = 'm5f90'; setTimeout(() => toast('M5 F90 Competition sizniki', "Xrom kuzov va karbon. Bu mashina faqat sizda bor."), 7000); } }

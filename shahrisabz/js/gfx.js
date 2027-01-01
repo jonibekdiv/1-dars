@@ -6,7 +6,7 @@ const nurXarita = { x: 1e9, z: 1e9, src: null, tick(x, z) { if (!lampPos || this
   for (let i = 0; i < lampPos.length; i += 3) { const a = lampPos[i] / LMT - ox, b = lampPos[i + 2] / LMT - oz; if (a < -r || b < -r || a > LMN + r || b > LMN + r) continue; const x0 = Math.max(1, Math.ceil(a - r)), x1 = Math.min(LMN - 2, Math.floor(a + r)), y0 = Math.max(1, Math.ceil(b - r)), y1 = Math.min(LMN - 2, Math.floor(b + r));
     for (let q = y0; q <= y1; q++) for (let p = x0; p <= x1; p++) { const dx = (p - a) * LMT, dz = (q - b) * LMT, d2 = dx * dx + dz * dz; if (d2 >= R * R) continue; const u = 1 - d2 / (R * R), e = Math.min(1, u * 2.6), o = q * LMN + p; LMD[o] = Math.min(255, LMD[o] + 205 * e * e * (3 - 2 * e) / (1 + d2 / 34) ** 1.35); } }
   LMX.needsUpdate = true; lit.uLm.value.set((ox - .5) * LMT, (oz - .5) * LMT, 1 / (LMN * LMT)); } };
-const lit = { uL: { value: [...Array(NL)].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: new THREE.Color(1, .75, .46) }, uT: { value: 0 }, uSnow: { value: 1 }, uNight: { value: 0 }, tLm: { value: LMX }, uLm: { value: new THREE.Vector3(0, 0, 1) }, uLk: { value: 0 }, uLs: { value: .5 }, uHo: { value: 0 }, uRn: { value: 0 } }; /* uHo: yo'l ho'lligi siljishi (- quruq, + yomg'ir), uRn: yomg'ir kuchi */
+const lit = { uL: { value: [...Array(NL)].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: new THREE.Color(1, .75, .46) }, uT: { value: 0 }, uSnow: { value: 1 }, uNight: { value: 0 }, tLm: { value: LMX }, uLm: { value: new THREE.Vector3(0, 0, 1) }, uLk: { value: 0 }, uLs: { value: .5 }, uHz: { value: new THREE.Color() }, uHo: { value: 0 }, uRn: { value: 0 } }; /* uHo: yo'l ho'lligi siljishi (- quruq, + yomg'ir), uRn: yomg'ir kuchi */
 /* ---------- Yumshoq soya: to'siq yaqin bo'lsa chegarasi tiniq, uzoq bo'lsa yoyiladi. 16 ta oddiy namuna o'rniga aylanma disk ---------- */
 { const SN = MOBILE ? 4 : ORTA ? 6 : ENGIL ? 8 : 14, SB = MOBILE ? 0 : ORTA ? 2 : ENGIL ? 3 : 6, q = THREE.ShaderChunk.shadowmap_pars_fragment, k = 'float getShadow( sampler2D shadowMap', i = q.indexOf(k); if (i > 0) THREE.ShaderChunk.shadowmap_pars_fragment = q.slice(0, i) + `
   vec2 sVog(int i,float n,float a){float r=sqrt((float(i)+.5)/n),t=float(i)*2.399963+a;return r*vec2(cos(t),sin(t));}
@@ -19,14 +19,32 @@ const lit = { uL: { value: [...Array(NL)].map(() => new THREE.Vector4(0, -99, 0,
 /* yengil videokartalar: yonmagan fara uchun hisob qilinmaydi, atrof yorug'ligi aralashmaning bitta qatlamidan olinadi */
 { const C = THREE.ShaderChunk, a = C.lights_fragment_begin, i = a.indexOf('getSpotLightInfo('), j = a.indexOf('RE_Direct(', i); if (i > 0 && j > 0) C.lights_fragment_begin = a.slice(0, j) + 'if(directLight.color.r>0.)' + a.slice(j);
   if (MOBILE || ORTA || ENGIL) C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace('#ifdef USE_ENVMAP', '#ifdef USE_ENVMAP\n#ifdef ENVMAP_TYPE_CUBE_UV\nvec4 tCUV1(sampler2D e,vec3 d,float r){return vec4(bilinearCubeUV(e,d,floor(clamp(roughnessToMip(r),cubeUV_m0,CUBEUV_MAX_MIP)+.5)),1.);}\n#endif').replace(/textureCubeUV\(/g, 'tCUV1('); }
-const LU = s => Object.assign(s.uniforms, lit);
-THREE.ShaderChunk.lights_pars_begin += `\nuniform vec4 uL[${NL}];uniform vec3 uLc,uLm;uniform sampler2D tLm;uniform float uLk,uLs;`;
+const LU = s => Object.assign(s.uniforms, lit, { uNk: lit.uNight });
+THREE.ShaderChunk.lights_pars_begin += `\nuniform vec4 uL[${NL}];uniform vec3 uLc,uLm;uniform sampler2D tLm;uniform float uLk,uLs;\n#ifdef MASHINA\nuniform vec3 uHz;uniform float uNk;\n#endif`;
 THREE.ShaderChunk.lights_fragment_end = `
 #if defined( RE_Direct )
+#ifdef MASHINA
+vec3 mDif;
+#endif
 #ifdef STANDARD
-if(uLk>0.){vec3 lw=geometryPosition*mat3(viewMatrix)+cameraPosition;float lE=texture2D(tLm,(lw.xz-uLm.xy)*uLm.z).r;if(lE>.004){float ny=dot(geometryNormal,viewMatrix[1].xyz);reflectedLight.directDiffuse+=uLc*(lE*uLk*(ny>0.?.42+.58*ny:.42+.3*ny)*smoothstep(8.6,5.,lw.y))*BRDF_Lambert(material.diffuseColor);}}
+#ifdef MASHINA /* mashina: nur chiroq tomondan tushadi (yon tomon tomdan to'qroq, shakli bilinadi), lakda osmon, ufq, chiroqlar va yorug' yo'l aks etadi */
+{vec3 lw=geometryPosition*mat3(viewMatrix)+cameraPosition,wn=geometryNormal*mat3(viewMatrix),wR=reflect(-geometryViewDir,geometryNormal)*mat3(viewMatrix);float nv=clamp(dot(geometryNormal,geometryViewDir),0.,1.),fz=.06+.74*pow(1.-nv,5.),gl=smoothstep(.6,.2,roughnessFactor);vec3 rc=vec3(0.);
+ if(uLk>0.){vec2 lp=(lw.xz-uLm.xy)*uLm.z;float e=2.2*uLm.z,lE=texture2D(tLm,lp).r;if(lE>.004){vec2 g=vec2(texture2D(tLm,lp+vec2(e,0.)).r-texture2D(tLm,lp-vec2(e,0.)).r,texture2D(tLm,lp+vec2(0.,e)).r-texture2D(tLm,lp-vec2(0.,e)).r)/max(lE,.05);vec3 L=normalize(vec3(g.x*1.7,1.,g.y*1.7));float nl=clamp(dot(wn,L)*.86+.14,0.,1.);
+   reflectedLight.directDiffuse+=mix(uLc,vec3(.9),.3)*(lE*uLk*(.06+.36*nl*nl)*smoothstep(8.6,5.,lw.y))*BRDF_Lambert(material.diffuseColor);}
+  if(gl>.01){if(wR.y>.04){float ls=texture2D(tLm,lp+wR.xz*(min(60.,(7.-lw.y)/wR.y)*uLm.z)).r;ls*=ls;rc+=uLc*(ls*ls*uLk*.62);}else if(wR.y<-.03){float ls=texture2D(tLm,lp+wR.xz*(min(40.,lw.y/-wR.y)*uLm.z)).r;rc+=uLc*(ls*uLk*.05);}}}
+ #if MASHINA==1
+ if(gl>.01){float ba=.045+.05*sin(atan(wR.x,wR.z)*9.+lw.x*.11)*sin(atan(wR.x,wR.z)*23.+lw.z*.07)+.05;vec3 sk=uHz*(1.02-.4*smoothstep(.08,.9,wR.y)),er=uHz*mix(.34,.1,smoothstep(0.,-.4,wR.y));rc+=mix(er,mix(uHz*.17,sk,smoothstep(ba,ba+.04,wR.y)),smoothstep(-.015,.01,wR.y))+uLc*(uNk*.16*exp(-abs(wR.y-ba*.6)*24.));}
+ #endif
+ totalEmissiveRadiance+=rc*gl*fz;reflectedLight.directDiffuse*=1.-fz*gl*.7;
+ float ao=mix(.5,1.,smoothstep(.12,.8,lw.y+wn.y*.3));reflectedLight.directDiffuse*=ao;mDif=reflectedLight.directDiffuse;}
+#else
+if(uLk>0.){vec3 lw=geometryPosition*mat3(viewMatrix)+cameraPosition;float lE=texture2D(tLm,(lw.xz-uLm.xy)*uLm.z).r;if(lE>.004){float ny=dot(geometryNormal,viewMatrix[1].xyz);vec3 dc=material.diffuseColor;reflectedLight.directDiffuse+=uLc*(lE*uLk*(ny>0.?.42+.58*ny:.42+.3*ny)*smoothstep(8.6,5.,lw.y)*mix(1.,.42,smoothstep(.3,.85,max(dc.r,max(dc.g,dc.b)))))*BRDF_Lambert(dc);}} /* qor va oq devor chiroq tagida kuyib ketmaydi */
+#endif
 #endif
 for(int i=0;i<${NS};i++){ if(uL[i].w<=0.)continue; vec3 lv=(viewMatrix*vec4(uL[i].xyz,1.)).xyz-geometryPosition; float d2=dot(lv,lv); if(d2<1150.){ IncidentLight dl; dl.direction=lv/sqrt(d2); float a=clamp(1.-d2/1150.,0.,1.); dl.color=uLc*uL[i].w*uLs*a*a/(d2+3.); dl.visible=true; RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } }
+#ifdef MASHINA
+reflectedLight.directDiffuse=mix(mDif,reflectedLight.directDiffuse,.3);
+#endif
 #endif
 ` + THREE.ShaderChunk.lights_fragment_end;
 THREE.MeshStandardMaterial.prototype.onBeforeCompile = LU;

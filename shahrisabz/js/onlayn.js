@@ -10,7 +10,7 @@ const onMs = () => performance.now(), onSon = (v, a, b, d = 0) => typeof v === '
 const ONYOM = /(?<![\p{L}])(si[kq](ay|aman|ib|ish|il|tir|di|vor|e)[\p{L}'ʻ‘’`]*|qo['ʻ‘’`]?to[gq][\p{L}'ʻ‘’`]*|jala[bp]\p{L}*|haromi\p{L}*|qanjiq\p{L}*|dalb\p{L}*|onangni|onayni|sukas?|suchk\p{L}*|bly?at\p{L}*|pizd\p{L}*|xuy\p{L}*|huy(?!y)\p{L}*|f+u+c+k\p{L}*|сук[аи]|сучк\p{L}*|бля\p{L}*|ху[йяеё]\p{L}*|пизд\p{L}*|[её]б[ауён]\p{L}*|жала[бп]\p{L}*|[кқ]ўто[кқ]\p{L}*|си[кқ](ай|аман|иш|тир)\p{L}*|онангни)/giu;
 const onToza = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/(https?:\/\/|www\.|t\.me\/)\S*/gi, '…').replace(ONYOM, '***').replace(/\s+/g, ' ').trim().slice(0, n);
 const onRang = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 85% 66%)`; }, onXesh = id => { let h = 7; for (const c of id) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h; };
-const onTur = t => typeof t === 'string' && Object.hasOwn(CARS, t) && t !== 'bus' ? t : 'nexia';
+const onTur = t => typeof t === 'string' && Object.hasOwn(CARS, t) && t !== 'bus' ? t : 'cobalt';
 
 /* ---------- Server bilan aloqa (Phoenix protokoli) ---------- */
 const onTopic = () => 'realtime:shahar-' + ON.xona;
@@ -32,10 +32,10 @@ async function onHolat() { if (ON.hol !== 'ulandi' || !body) return; const N = O
   ON.prT = t; const o = ON.pr = { n: ON.nik, c: c.type, r: onMRang(c), x, z }; if (c.type === 'm5f90' && EGA) { ON.imzo ||= await egaImzo('sh|' + ONID + '|' + (ON.imT = Date.now())); o.e = ON.imzo; o.et = ON.imT; } onYoz('presence', { type: 'presence', event: 'track', payload: o }); }
 
 /* ---------- O'yinchilar ---------- */
-function onYangi(id) { const r = { id, n: "O'yinchi", tur: 'nexia', rang: 0xf4f4f1, x: 0, z: 0, b: [], of: null, kech: 160, son: 0, sT: 0, yoz: '', yT: 0, chT: -9, pc: null, dc: null, fail: 0, keyin: onMs() + 300 + Math.random() * 900, ega: false, k: -1, gap: 0 }; ON.R.set(id, r); return r; }
+function onYangi(id) { const r = { id, n: "O'yinchi", tur: 'cobalt', rang: 0xf4f4f1, x: 0, z: 0, b: [], of: null, kech: 160, son: 0, sT: 0, yoz: '', yT: 0, chT: -9, pc: null, dc: null, fail: 0, keyin: onMs() + 300 + Math.random() * 900, ega: false, k: -1, gap: 0 }; ON.R.set(id, r); return r; }
 function onKel(id, metas) { const m = Array.isArray(metas) && metas.at(-1); if (id === ONID || !m || !/^[\w-]{4,40}$/.test(id) || ON.R.size > 90 && !ON.R.has(id)) return; const y = !ON.R.has(id), r = ON.R.get(id) || onYangi(id); r.ref = m.phx_ref; r.n = onToza(m.n, 16) || "O'yinchi"; r.x = onSon(m.x, -4000, 4000); r.z = onSon(m.z, -4000, 4000);
   if (!r.dcOk) { onTurQoy(r, m.c, m.r); if (m.c === 'm5f90' && !r.ega && typeof m.e === 'string' && Math.abs(Date.now() - m.et) < 432e5) egaTekshir('sh|' + id + '|' + m.et, m.e).then(k => { if (k) { r.ega = true; onTurQoy(r, 'm5f90', m.r); onQayta(); } }); } if (r.nik) r.nik.textContent = r.n; if (y && ON.hol === 'ulandi' && onMs() - ON.t0 > 6e3) onLenta('', r.n + " o'yinga kirdi"); onQayta(); }
-const onTurQoy = (r, t, g) => { r.sor = t; t = onTur(t); r.tur = t === 'm5f90' && !r.ega ? 'nexia' : t; r.rang = Math.floor(onSon(g, 0, 0xffffff, 0xf4f4f1)); };
+const onTurQoy = (r, t, g) => { r.sor = t; t = onTur(t); r.tur = t === 'm5f90' && !r.ega ? 'cobalt' : t; r.rang = Math.floor(onSon(g, 0, 0xffffff, 0xf4f4f1)); };
 function onKet(id) { const r = ON.R.get(id); if (!r) return; onPcYop(r); ovYop(r); onYashir(r); r.el?.remove(); ON.R.delete(id); onQayta(); }
 function onYashir(r) { if (r.c) { scene.remove(r.c.m); const i = cars.indexOf(r.c); if (i >= 0) cars.splice(i, 1); r.c = null; } if (r.h) { scene.remove(r.h); r.h = null; } r.el?.classList.remove('on'); }
 function onQayta() { onPill(); if (ON.och && !ON.T.r) ON.T.r = setTimeout(() => { ON.T.r = 0; if (ON.och && ON.tab === 'odam') onChiz(); }, 250); }

@@ -17,5 +17,5 @@ const T=await p.evaluate(()=>{window.requestAnimationFrame=()=>0; document.getEl
   const oy=new THREE.Group();const g2=g.clone(true);oy.add(g2);oy.scale.y=-1;sc.add(oy);oy.traverse(o=>{if(o.isSprite)o.visible=false});g.traverse(o=>{if(o.isSprite)o.visible=false});
   const l=c.S.L,h=c.S.H,cm=new THREE.PerspectiveCamera(17.5,16/9,.3,4200),d=l*1.42+4.6,an=.66;cm.position.set(Math.sin(an)*d,1.55+h*.12,Math.cos(an)*d);cm.lookAt(0,h*.36,0);cm.updateMatrixWorld(); let n=0;while(NAV.length&&n++<500)shaklYukla(1e6);
   post.oddiy=false;for(let i=0;i<2;i++)post.render(renderer,sc,cm,{ex:1.0,sp:0,nk:0,th:1.6,fl:0,mb:false,cd:3}); sc.remove(G,oy);cars.splice(cars.indexOf(c),1);return !!g.glbOn};
- return ['nexia','m5f90',...AUTO.map(a=>a[0])]});
+ return ['nexia','cobalt','m5f90',...AUTO.map(a=>a[0])]});
 const K=(faqat||T).filter((_,i)=>i%qn===qi); for(const k of K){ if(fs.existsSync(`${out}/${k}.png`)&&!faqat)continue; const g=await p.evaluate(k=>OLIB(k),k).catch(e=>e.message.slice(0,200)); await p.screenshot({path:`${out}/${k}.png`}); console.log(k,g)} console.log('ERR',E.slice(0,4)); await b.close();srv.close()})().catch(e=>{console.log(String(e));process.exit(1)});

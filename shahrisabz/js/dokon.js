@@ -2,7 +2,7 @@
    Rasmlar rasm/avto/<tur>.webp, asbob/studiya.js yasaydi. Sinov mashinasi alohida turadi: garaj, pul va saqlangan o'yin o'zgarmaydi. */
 const SINOV = 180; let SNV = null, dFil = 'hammasi'; /* SNV: { c, tur, t, x, z, h } */
 const DFIL = [['hammasi', 'Hammasi'], ['comfort', 'Comfort'], ['biznes', 'Biznes'], ['drift', 'Drift'], ['meniki', 'Meniki']];
-const dRoy = () => [...(EGA ? [EGAM] : []), ['nexia', 0, 0, 0xf4f4f1], ...AUTO], dBor = t => S.garage.includes(t);
+const dRoy = () => [...(EGA ? [EGAM] : []), [BT(), 0, 0, 0xf4f4f1], ...AUTO], dBor = t => S.garage.includes(t);
 const dMos = ([t, , k]) => dFil === 'hammasi' || (dFil === 'meniki' ? dBor(t) : dFil === 'drift' ? DRIFT.includes(t) : KL[k].toLowerCase() === dFil && !DRIFT.includes(t));
 const dEl = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function salonOch(tur) { if (P.sud || P.act || P.rd || P.ride) return; if (SNV) return toast('Sinov haydovi ketyapti', "Avval mashinani qaytaring."); state = 'shop'; document.exitPointerLock?.(); for (const k in K) K[k] = 0; if (tur) dFil = 'hammasi'; $('avto').hidden = false; salonChiz(tur); }
