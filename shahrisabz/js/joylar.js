@@ -11,7 +11,7 @@ const GJOY = [
   /* to'yxonalar */
   ["KO'HINUR TO'YXONASI", 39.069441, 66.820883, 't', "Ko'hinur to'yxonasi"], ["SHUKRONA TO'YXONASI", 39.0632497, 66.8313095, 't', "Shukrona to'yxonasi"], ["OQSHOM TO'YXONASI", 39.0569501, 66.8522687, 't', "Oqshom to'yxonasi"],
   /* supermarketlar */
-  ['9 MARKET', 39.0428275, 66.8471834, 's', '9 Market'], ['MARKET', 39.0455907, 66.8484533, 's'], ['VISOL MARKET', 39.0537386, 66.848699, 's', 'Visol market'], ['ARZON MARKET', 39.0682017, 66.8327403, 's', 'Arzon market'], ['PEREKRESTOK', 39.0625333, 66.8356286, 's', "Perekrestok do'koni"], ['JAXON MARKET', 39.0639807, 66.8357306, 's', 'Jaxon market'], ['ALMAZ SUPERMARKET', 39.0424231, 66.821237, 's', 'Almaz supermarketi'],
+  ['9 MARKET', 39.0428275, 66.8471834, 's', '9 Market'], ['MARKET', 39.0455907, 66.8484533, 's'], ['VISOL MARKET', 39.0537386, 66.848699, 's', 'Visol market'], ['ARZON MARKET', 39.0682017, 66.8327403, 's', 'Arzon market'], ['PEREKRESTOK', 39.0625333, 66.8356286, 's', "Perekrestok do'koni"], ['JAXON MARKET', 39.0639807, 66.8357306, 's', 'Jaxon market'], ['ALMAZ SUPERMARKET', 39.0424231, 66.821237, 's', 'Almaz supermarketi', 1],
   /* restoranlar */
   ['OQ SAROY TAOMLARI', 39.0509871, 66.8515856, 'r', 'Oq saroy milliy taomlari'], ['1 METRLI SHASHLIK', 39.0607219, 66.8545881, 'r', '1 metrli shashlik'], ['HAVANA', 39.0466874, 66.8203708, 'r', 'Havana restorani'], ['SHAHRISABZ TABAKA', 39.0582268, 66.8124808, 'r', 'Shahrisabz Tabaka'], ['SOMSA SHASHLIK', 39.0639091, 66.8189563, 'r', 'Somsa va shashlik'], ["ULOQCHA GO'SHT", 39.0536386, 66.8535523, 'r', "Uloqcha go'sht markazi"], ['BALIQ XONA', 39.0491754, 66.8450548, 'r', 'Baliq xona'],
   /* bozor va savdo markazlari */

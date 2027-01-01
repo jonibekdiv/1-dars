@@ -55,6 +55,7 @@ O'lcham, yo'nalish va yo'lga tegish o'zi to'g'rilanadi. Model teskari tursa, `bu
 - `js/zoo.js`: hayvonot bog'i, hayvonlar va ajdar haykali
 - `js/binolar.js`: turizm texnikumi, Hamkorbank va Bunker tuning markazi
 - `js/markaz.js`: hokimlik, Osh markazi, bolalar shifoxonasi
+- `js/savdo.js`: 61-bozor, Makro, ikkita Kamolon kiyim do'koni
 - `js/emotsiya.js`: emotsiyalar va piyodalar bilan suhbat
 - `js/ega.js`: egasining shaxsiy M5 F90 mashinasi
 - `asbob/drift.mjs`, `asbob/drift-dizayn.mjs`: oltita drift mashinasining bo'yog'i va qanotlarini modelga tikadi; `asbob/kiyim.py`: qahramon kiyimi va yuzi (`assets/qahramon.js`)

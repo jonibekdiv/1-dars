@@ -250,7 +250,15 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - Quvur: `asbob/model-aylantir.mjs` (maxsus formatlar) -> `asbob/model-umumiy.mjs` (yangi: `normal`, `engash`, `kes`, `qopqoq`, `tekis`) -> `modellar/`.
 - Sinov: har bir mashina oldi va orqasi, haydash, quvish, telefon o'lchami (JS xotirasi 493 MB), xato 0. Haqiqiy telefon va noutbukda tezlik o'lchanmagan.
 
-## 39. Qotish va xira tasvir (2027-01-01)
+## 39. 61-bozor, Makro va Kamolon (2027-01-01)
+
+- Talab: "61 bozorni qosh makroni qosh kamolon dokonlarni qosh". Hammasi `js/savdo.js` da.
+- 61-bozor: Google nuqtasi 39.0424231, 66.821237 va Ipak yo'ligacha bo'lgan dehqon bozori; zal va do'kon qatorlari OSM konturlari bo'yicha. Tomlar ostiga qor tushmaydi (`tomOsti`, `js/gfx.js`).
+- Makro: Yandex 39.043432, 66.824715, OSM konturi; Yandex "Endi ishlamaydi" deydi, foydalanuvchi so'rovi bilan qo'shildi. Kamolon: Chilonzor 1 (39.042953, 66.824061) va Ipak yo'li, Namozgoh (39.066266, 66.8348568). Kamolonda kiyim rangi almashadi (`S.kiy`).
+- Aniq emas: bozor darvozasi, 61-bozor supermarketining fasadi va ikkinchi Kamolonning old tomoni (surati topilmadi). Kitobdagi Kamolon va shimoldagi Makro o'yin xaritasidan tashqarida.
+- Sinov: kompyuter va telefon o'lchamida suratlar, haydash, quvish, xato 0; telefon emulyatsiyasida JS xotirasi 491 MB. Haqiqiy iPhone'da sinalmagan.
+
+## 40. Qotish va xira tasvir (2027-01-01)
 
 - Shikoyat: 3D mashinalardan keyin o'yin qotadi va xiralashadi. Noutbukda (Intel UHD, batareyada) o'lchandi: Maqom Plaza oldida 10 kadr/s, tasvir 1.46 dan 0.77 gacha pasaygan. Xiralik effekt emas, `moslash()` sekin kadr uchun tiniqlikni tushirgani edi.
 - `uzoqKes` (js/game.js): bog' attraksionlari, haykal va boshqa hududga bo'linmagan narsalar tuman ortida ham chizilardi (100 mingdan ortiq uchburchak). Endi chizilmaydi.
@@ -258,3 +266,4 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - Model yuklash 5-6 barobar yengil (`qolip`, `gildiraklar`), yuklanishlar orasida tanaffus bor; ko'chadagi GLB kuchsiz videokartada 28 m gacha.
 - `moslash`: eng sekin 20% kadr hisobga olinmaydi, birinchi 5 soniya o'lchanmaydi, avval aks va AO o'chadi, tiniqlik PRM dan pastga tushmaydi. Telefon 50 kadrdan tez bo'lsa tiniqroq chizadi.
 - Old oyna shaklini o'lchash (`oynaYasa`) faqat oyna atrofidagi uchburchaklarda.
+- Topilgan yengil holat 6 soat eslab qolinadi (`mosSaqla`, `mosOl`).
