@@ -44,7 +44,7 @@ footer{text-align:center;color:var(--mute);padding:30px;border-top:1px solid var
 .side a.on{background:linear-gradient(180deg,#ff5566,#b3001c);color:#fff!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.5),0 0 26px rgba(255,42,64,.6)}
 .side .out{margin-top:auto}
 .work{flex:1;min-width:0;padding:22px 26px 40px}
-.bar{display:flex;gap:12px;margin-bottom:22px}.bar input{flex:1;max-width:380px;margin-right:auto;height:46px;border-radius:30px;padding:0 20px;color:var(--fg);font:inherit;border-color:var(--line)}
+.bar{display:flex;gap:12px;margin-bottom:22px}.search{flex:1;max-width:380px;margin-right:auto;height:46px;display:flex;align-items:center;gap:10px;padding:0 18px;border-radius:30px;border-color:var(--line)}.search input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--fg);font:inherit}.search:focus-within{border-color:var(--red)}
 .cols{display:grid;grid-template-columns:1fr 300px;gap:22px}
 .mid{min-width:0}.mid h3{margin:22px 0 12px;font-size:19px}
 .banner{min-height:280px;border-radius:24px;padding:30px 34px;display:flex;align-items:center;color:#fff;background:linear-gradient(90deg,rgba(40,4,10,.95) 30%,rgba(40,4,10,.3) 70%,transparent),url(img/hero.webp) right 22%/cover,linear-gradient(120deg,#3a060e,#8d0a1d)}
@@ -58,7 +58,7 @@ footer{text-align:center;color:var(--mute);padding:30px;border-top:1px solid var
 .hero{height:auto;padding:120px 20px 40px;background:linear-gradient(0deg,var(--bg),transparent 14%),linear-gradient(rgba(5,5,8,.55),rgba(5,5,8,.75)),url(img/hero.webp) 68% 20%/cover,#1a0508}
 .modes{grid-template-columns:1fr}.strip,.strip.three{grid-template-columns:repeat(2,1fr)}
 #cabinet{display:block}.side{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:5;height:auto;width:auto;flex-direction:row;justify-content:space-around;padding:8px;border:0;border-top:1px solid var(--line)}
-.side a:first-child,.side .out{display:none}.work{padding:14px 14px 90px}.bar{flex-wrap:wrap}.bar input{flex-basis:100%;max-width:none}.banner{padding:22px;min-height:240px}.banner h2{font-size:34px}
+.side a:first-child,.side .out{display:none}.work{padding:14px 14px 90px}.bar{flex-wrap:wrap}.search{flex-basis:100%;max-width:none}.banner{padding:22px;min-height:240px}.banner h2{font-size:34px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 
@@ -89,3 +89,40 @@ h1,h2,h3,.brand,.stats b,.feed b{font-family:'Black Ops One',Oswald,sans-serif;f
 .strip.four{grid-template-columns:repeat(2,1fr)}.banner{min-height:300px}}
 .cta{margin-top:56px;padding:56px 34px;border-radius:24px;color:#fff;text-align:left;background:linear-gradient(90deg,rgba(8,4,6,.55),rgba(8,4,6,.1) 50%,rgba(8,4,6,.8)),url(img/cta.webp) center/cover;display:flex;flex-direction:column;align-items:flex-end;text-align:right}.cta h2{margin:0;font-size:34px}.cta h2::before{content:none}.cta p{margin:6px 0 20px;color:#e6dadc}
 @media(max-width:760px){.cta{padding:36px 20px;background:linear-gradient(rgba(8,4,6,.6),rgba(8,4,6,.75)),url(img/cta.webp) 30% center/cover}.cta h2{font-size:26px}}
+
+/* animated line icons (Lucide, ISC licence) */
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ic *{transform-box:view-box;transform-origin:center}
+.side a i .ic{display:block;width:21px;height:21px}.side a.on .ic,.side a:hover .ic{filter:drop-shadow(0 0 6px rgba(255,42,64,.85))}
+.side a:not(:first-child):hover{color:var(--fg);background-color:var(--glass)}
+.stats em{display:flex;justify-content:center;margin-bottom:6px}.stats em .ic{width:34px;height:34px;color:var(--fg)}
+.feed i{display:flex;color:#ff4456}.pad h3{display:flex;align-items:center;gap:10px}.pad h3 .ic{color:var(--red)}
+.search .ic{color:var(--mute)}.stat b.ok::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:9px;background:currentColor;animation:blink 1.6s infinite}
+.live{display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:1px;border-radius:9px;background:#fff;animation:blink 1.2s infinite}
+[data-theme=dark] .i-moon,[data-theme=light] .i-sun{display:none}
+.i-sun{animation:spin 12s linear infinite}.i-moon{animation:rock 4s ease-in-out infinite}
+.i-house{animation:hop 3s ease-in-out infinite}.i-trophy{animation:rock 3.4s ease-in-out infinite}
+.i-monitor-play path:first-of-type{animation:blink 1.8s ease-in-out infinite}
+.i-users{animation:hop 3.6s .4s ease-in-out infinite}.i-palette{animation:rock 5s ease-in-out infinite}
+.i-chart-column path:not(:first-child){transform-origin:50% 71%;animation:grow 2.4s ease-in-out infinite}.i-chart-column path:nth-child(3){animation-delay:.3s}.i-chart-column path:nth-child(4){animation-delay:.6s}
+.i-settings{animation:spin 7s linear infinite}
+.i-circle-question-mark,.i-circle-help{animation:rock 4.4s 1s ease-in-out infinite}
+.i-log-out,.i-log-in,.i-arrow-right{animation:nudge 1.8s ease-in-out infinite}
+.i-circle-play{animation:beat 1.6s ease-in-out infinite}
+.i-link{animation:rock 3s ease-in-out infinite}
+.i-plus{animation:quarter 3s ease-in-out infinite}.i-user-plus,.i-shield-check{animation:beat 2.6s ease-in-out infinite}
+.i-swords{animation:beat 1.4s ease-in-out infinite}.i-crosshair{animation:aim 2.2s ease-in-out infinite}
+.i-radio path{animation:blink 1.5s ease-in-out infinite}.i-crown{animation:hop 2.8s ease-in-out infinite}
+.i-search{animation:seek 4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rock{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-13deg)}80%{transform:rotate(11deg)}90%{transform:rotate(-5deg)}}
+@keyframes hop{0%,65%,100%{transform:translateY(0)}75%{transform:translateY(-3px)}85%{transform:translateY(0)}92%{transform:translateY(-1px)}}
+@keyframes nudge{50%{transform:translateX(3px)}}
+@keyframes beat{50%{transform:scale(1.16)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes grow{50%{transform:scaleY(.4)}}
+@keyframes quarter{0%,60%{transform:rotate(0)}90%,100%{transform:rotate(90deg)}}
+@keyframes aim{50%{transform:rotate(90deg) scale(.8)}}
+@keyframes seek{0%,60%,100%{transform:translate(0,0)}70%{transform:translate(2px,-1px)}85%{transform:translate(-1px,1px)}}
+@media(max-width:760px){.side a i .ic{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){.ic,.ic *,.live,.stat b.ok::before{animation:none!important}}
