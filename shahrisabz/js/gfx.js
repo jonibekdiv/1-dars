@@ -1,5 +1,5 @@
 /* Grafika yadrosi: ko'cha chiroqlari nuri, qorli materiallar, ho'l yo'l aksi, yog'ayotgan qor va kino effektlari */
-const NL = MOBILE ? 3 : ORTA ? 5 : ENGIL ? 6 : 10, NS = MOBILE ? 1 : ORTA || ENGIL ? 2 : 4; /* NL: konus va qor uchun, NS: har pikselda yaltirash hisoblanadigan chiroqlar */
+const NL = MOBILE ? 3 : ORTA ? 5 : ENGIL ? 6 : 10, NS = MOBILE || ORTA || ENGIL ? 1 : 4; /* NL: konus va qor uchun, NS: har pikselda yaltirash hisoblanadigan chiroqlar */
 /* ---------- Chiroqlar nuri xaritasi: shahardagi hamma ko'cha chirog'i yerga tushirgan nur bitta rasmda. Sirt uni bir marta o'qiydi, chiroqlar soni kadrga ta'sir qilmaydi ---------- */
 const LMN = MOBILE ? 256 : 512, LMT = MOBILE ? 1.6 : 1.25, LMD = new Uint8Array(LMN * LMN), LMX = new THREE.DataTexture(LMD, LMN, LMN, THREE.RedFormat); LMX.magFilter = LMX.minFilter = THREE.LinearFilter; LMX.unpackAlignment = 1; LMX.needsUpdate = true;
 const nurXarita = { x: 1e9, z: 1e9, src: null, tick(x, z) { if (!lampPos || this.src === lampPos && Math.abs(x - this.x) < 40 && Math.abs(z - this.z) < 40) return; this.src = lampPos; this.x = x; this.z = z; const H = LMN / 2, ox = Math.round(x / LMT) - H, oz = Math.round(z / LMT) - H, R = 14, r = Math.ceil(R / LMT); LMD.fill(0);
@@ -31,7 +31,7 @@ for(int i=0;i<${NS};i++){ if(uL[i].w<=0.)continue; vec3 lv=(viewMatrix*vec4(uL[i
 ` + THREE.ShaderChunk.lights_fragment_end;
 THREE.MeshStandardMaterial.prototype.onBeforeCompile = LU;
 
-const photo = (n, i) => { const t = _tx(PHOTO[n][i], !i, i || n !== 'asphalt'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE ? 2 : ORTA ? 4 : 8; return t; };
+const photo = (n, i) => { const t = _tx(PHOTO[n][i], !i, i || n !== 'asphalt'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE ? 2 : ORTA || ENGIL ? 4 : 8; return t; };
 var imgLeft = 0;
 /* telefonda rasmlar birma-bir ochiladi: hammasi birdan ochilsa xotira yetmaydi */
 const NVB = [], navb = () => { if (NVB.on) (NVB.shift() || (() => { NVB.on = 0; }))(); };
@@ -58,7 +58,7 @@ const CRK = (() => { const N = MOBILE ? 512 : 1024, T = NOI.image.data, no = (x,
     { const e = Math.abs(y - .5 - (no(x, .3, 1) - .5) * .02), c = 1 - ss(.0012, .0032, e); h = h * (1 - c) + c * .2; b *= 1 - .66 * c; } /* ko'ndalang chok, mum bilan quyilgan */
     H[o] = h; B[o] = b; A[o] = t; }
   const D = new Uint8Array(N * N * 4), S = N / 1024 * 3.2; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = j * N + i, dx = (H[j * N + (i + 1) % N] - H[j * N + (i + N - 1) % N]) * S, dy = (H[(j + 1) % N * N + i] - H[(j + N - 1) % N * N + i]) * S, l = 1 / Math.hypot(dx, dy, 1); D[o * 4] = 127.5 - 127 * dx * l; D[o * 4 + 1] = 127.5 - 127 * dy * l; D[o * 4 + 2] = 255 * B[o]; D[o * 4 + 3] = 255 * Math.min(1, Math.max(0, A[o])); }
-  const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = MOBILE ? 2 : ORTA ? 4 : 8; t.needsUpdate = true; return t; })();
+  const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = MOBILE ? 2 : ORTA || ENGIL ? 4 : 8; t.needsUpdate = true; return t; })();
 /* m: material, k: turi. Barcha sirtlarda dunyo koordinatasi bo'yicha detal va qor */
 const WORN = ['banna', 'romb', 'girih', 'kufi', 'naqsh'];
 function winter(m, k) {

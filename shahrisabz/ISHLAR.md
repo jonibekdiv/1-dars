@@ -289,3 +289,4 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - Rasmiy raqami topilmagan, taxminiy: Onix, Tracker eng katta tezligi, Jesko eng katta tezligi, Bentley va boshqa kontseptlar.
 
 **Fizika** `haydash()`: ikki o'qli model, shina ushlashi og'irlik va sirpanish burchagiga bog'liq. Qo'l tormozi orqa o'qni qulflaydi, orqa yoki to'liq yuritmali kuchli mashina gaz bilan 20-38 gradus driftni ushlab turadi, old yuritmali o'zi to'g'rilanadi. Mototsikl, avtobus, yuk mashinasi va politsiya eski `drive()` da.
+- Kuchsiz qurilmada tunda oy soyasi chizilmaydi (har uchinchi kadr 200 ta ortiqcha chizish edi, kadrlar notekis chiqardi), rasm filtri 8 dan 4 ga tushdi.
