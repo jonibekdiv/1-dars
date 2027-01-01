@@ -249,3 +249,12 @@ Foydalanuvchi bergan reel faqat namuna boʻldi: model, belgi va rasm undan olinm
 - Chizilgan mashina yaqindan 51 ming uchburchak, tayyor model 12-55 ming. Shuning uchun bir vaqtda ko'proq tayyor model chiqadi: telefon 5, 'orta' 12, 'yuqori' 16 ta.
 - Quvur: `asbob/model-aylantir.mjs` (maxsus formatlar) -> `asbob/model-umumiy.mjs` (yangi: `normal`, `engash`, `kes`, `qopqoq`, `tekis`) -> `modellar/`.
 - Sinov: har bir mashina oldi va orqasi, haydash, quvish, telefon o'lchami (JS xotirasi 493 MB), xato 0. Haqiqiy telefon va noutbukda tezlik o'lchanmagan.
+
+## 39. Qotish va xira tasvir (2027-01-01)
+
+- Shikoyat: 3D mashinalardan keyin o'yin qotadi va xiralashadi. Noutbukda (Intel UHD, batareyada) o'lchandi: Maqom Plaza oldida 10 kadr/s, tasvir 1.46 dan 0.77 gacha pasaygan. Xiralik effekt emas, `moslash()` sekin kadr uchun tiniqlikni tushirgani edi.
+- `uzoqKes` (js/game.js): bog' attraksionlari, haykal va boshqa hududga bo'linmagan narsalar tuman ortida ham chizilardi (100 mingdan ortiq uchburchak). Endi chizilmaydi.
+- `turMat` (js/util.js): bitta material oddiy va nusxali shaklda aralash ishlatilgani uchun three.js kadriga 120 marta dastur qidirardi. Nusxali shakllar material "soyasi"ni oladi.
+- Model yuklash 5-6 barobar yengil (`qolip`, `gildiraklar`), yuklanishlar orasida tanaffus bor; ko'chadagi GLB kuchsiz videokartada 28 m gacha.
+- `moslash`: eng sekin 20% kadr hisobga olinmaydi, birinchi 5 soniya o'lchanmaydi, avval aks va AO o'chadi, tiniqlik PRM dan pastga tushmaydi. Telefon 50 kadrdan tez bo'lsa tiniqroq chizadi.
+- Old oyna shaklini o'lchash (`oynaYasa`) faqat oyna atrofidagi uchburchaklarda.
